@@ -6,6 +6,7 @@ import { compileStagePlan } from '../lib/agentic/workflow/stage-plan.mjs';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { buildRealDesignChecklist, runDesignReviewGate, appendNfrRowsToRtm } from '../lib/agentic/design-review.mjs';
 import { buildRtmMatrix, buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
+import { decodeWebResponse, filterWebRequestHeaders, MAX_WEB_RESPONSE_BODY } from '../lib/runtime/web-protocol.mjs';
 import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
 import { executeMultiStackSelfCheck } from '../lib/agentic/coder/multi-stack-self-check.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -303,4 +304,29 @@ test('CLI/SDK contract-only acceptance satisfies RTM, NFR rows, and release qual
   });
   assert.equal(report.exitCriteria.p0_verified, true);
   assert.equal(report.overallPassed, true);
+});
+
+test('web-protocol forwards Idempotency-Key while stripping credentials and supports 5000-row CSV responses up to 2 MiB', () => {
+  const headers = filterWebRequestHeaders({
+    'Content-Type': 'application/json',
+    'Idempotency-Key': 'ledger-key-001',
+    'X-Request-Id': 'req-42',
+    Authorization: 'Bearer secret',
+    Cookie: 'platform=secret; app_session=ok',
+  });
+  assert.deepEqual(headers, {
+    'content-type': 'application/json',
+    'idempotency-key': 'ledger-key-001',
+    'x-request-id': 'req-42',
+    cookie: 'app_session=ok',
+  });
+  const csvBody = Buffer.from('id,sku,amount\n' + '1,SKU-1,100\n'.repeat(50_000), 'utf8');
+  assert.ok(csvBody.length > 256 * 1024 && csvBody.length < MAX_WEB_RESPONSE_BODY);
+  const decoded = decodeWebResponse({
+    status: 200,
+    headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="ledger.csv"' },
+    bodyBase64: csvBody.toString('base64'),
+  });
+  assert.equal(decoded.body.length, csvBody.length);
+  assert.equal(decoded.headers['content-disposition'], 'attachment; filename="ledger.csv"');
 });
