@@ -19,6 +19,7 @@ import { readProjectFiles } from '../lib/runtime/project-files.mjs';
 import { computeSourceHash } from '../lib/agentic/coder/workspace.mjs';
 import { testInventory } from '../lib/agentic/test-inventory.mjs';
 import { stageQuestionSources, groundedAnswer } from '../lib/agentic/review/stage-question.mjs';
+import { reviewStageDiff } from '../lib/agentic/review/stage-diff-review.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -625,4 +626,39 @@ test('stageQuestionSources exposes downstream integration task ownership so supe
   assert.match(scopeSource.text, /src\/app\.mjs/u);
   const grounded = groundedAnswer(sources, { needsUser: false, sourceId: 'TASK-004-scope' });
   assert.equal(grounded.sourceId, 'TASK-004-scope');
+});
+
+test('reviewStageDiff switches to recheck mode and downgrades moving-goalpost new nitpicks to advisories on intermediate stage retry', async () => {
+  const ctx = {
+    spec: { requirements: [{ id: 'R1', title: 'Double blind' }] },
+    taskPlan: {
+      stages: [{ id: 'V1', index: 1, goal: 'Blinding', contract: 'blind', acceptance: ['no leak'], requirementIds: ['R1'], taskIds: ['T1'] }],
+      tasks: [{ id: 'T1', writePaths: ['src/access.mjs'] }],
+    },
+  };
+  const job1 = {
+    stage: ctx.taskPlan.stages[0], previousFiles: [],
+    base: { commit: '1'.repeat(40), digest: 'a'.repeat(64), files: [{ path: 'src/access.mjs', content: 'export const blind = s => s;\n' }] },
+    signal: AbortSignal.timeout(5000),
+  };
+  const res1 = await reviewStageDiff(ctx, job1, {
+    reviewer: () => ({ async chat() { return { content: JSON.stringify({ verdict: 'fail', summary: 'D1', blockingDefects: [{ key: 'BLIND_NFKC', title: 'missing NFKC', detail: 'fix nfkc', paths: ['src/access.mjs'], requirementIds: ['R1'] }], advisories: [] }) }; } }),
+  });
+  assert.equal(res1.ok, false);
+
+  // On V1.1 (new commit), original BLIND_NFKC is fixed, reviewer invents a brand-new edge nitpick -> downgraded to advisory so stage promotes!
+  const job2 = { ...job1, base: { commit: '2'.repeat(40), digest: 'b'.repeat(64), files: [{ path: 'src/access.mjs', content: 'export const blind = s => s.normalize("NFKC");\n' }] } };
+  let sawRecheckPrompt = false;
+  const res2 = await reviewStageDiff(ctx, job2, {
+    reviewer: () => ({
+      async chat({ messages }) {
+        sawRecheckPrompt = /复查模式/u.test(messages[0].content) && /BLIND_NFKC/u.test(messages[1].content);
+        return { content: JSON.stringify({ verdict: 'fail', summary: 'new nitpick', blockingDefects: [{ key: 'BLIND_FREE_TEXT_SPACES', title: 'unlisted path with spaces', detail: 'rare prose case', paths: ['src/access.mjs'], requirementIds: ['R1'] }], advisories: [] }) };
+      },
+    }),
+  });
+  assert.equal(sawRecheckPrompt, true);
+  assert.equal(res2.ok, true);
+  assert.equal(res2.diffReview.advisories.length, 1);
+  assert.match(res2.diffReview.advisories[0].title, /转交终审/u);
 });
