@@ -7,6 +7,9 @@ import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { buildRealDesignChecklist, runDesignReviewGate, appendNfrRowsToRtm } from '../lib/agentic/design-review.mjs';
 import { buildRtmMatrix, buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
 import { decodeWebResponse, filterWebRequestHeaders, MAX_WEB_RESPONSE_BODY } from '../lib/runtime/web-protocol.mjs';
+import { freezeBusinessContract, validateBusinessContract } from '../lib/agentic/acceptance/http-business-contract.mjs';
+import { runHttpProcessVerification } from '../lib/agentic/acceptance/http-process.mjs';
+import { startNativeHttpRuntime } from '../lib/runtime/native-http-runtime.mjs';
 import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
 import { executeMultiStackSelfCheck } from '../lib/agentic/coder/multi-stack-self-check.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -329,4 +332,155 @@ test('web-protocol forwards Idempotency-Key while stripping credentials and supp
   });
   assert.equal(decoded.body.length, csvBody.length);
   assert.equal(decoded.headers['content-disposition'], 'attachment; filename="ledger.csv"');
+});
+
+test('http-process contract and runner support fail-closed ephemeral env, live raw-body HMAC, capture, POST readback, concurrency, 413 size, and real restart', async () => {
+  const ws = await mkdtemp(path.join(os.tmpdir(), 'tf-mcp-bot-'));
+  try {
+    await mkdir(path.join(ws, 'src'), { recursive: true });
+    await writeFile(path.join(ws, 'src', 'server.mjs'), [
+      "import http from 'node:http';",
+      "import { createHmac, timingSafeEqual } from 'node:crypto';",
+      "import { readFileSync, writeFileSync, existsSync } from 'node:fs';",
+      'const secret = (process.env.WEBHOOK_SECRET || "").trim();',
+      'if (!secret) { console.error("WEBHOOK_SECRET required"); process.exit(1); }',
+      'const port = Number(process.env.PORT || 3000);',
+      'const dbFile = "state.json";',
+      'const load = () => existsSync(dbFile) ? JSON.parse(readFileSync(dbFile, "utf8")) : { tickets: [], tokens: {}, deliveries: [] };',
+      'const save = d => writeFileSync(dbFile, JSON.stringify(d));',
+      'const send = (res, s, o) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };',
+      'const server = http.createServer((req, res) => {',
+      '  if (req.method === "GET" && req.url === "/healthz") return send(res, 200, { ok: true });',
+      '  if (req.method === "GET" && req.url === "/tools") return send(res, 200, { tools: [{ name: "list_tickets" }] });',
+      '  const chunks = []; let total = 0; let tooBig = false;',
+      '  req.on("data", c => { total += c.length; if (total > 1048576) { tooBig = true; req.resume(); } else chunks.push(c); });',
+      '  req.on("end", () => {',
+      '    if (tooBig) return send(res, 413, { error: "too_large" });',
+      '    const raw = Buffer.concat(chunks);',
+      '    if (req.method === "POST" && req.url === "/webhook/events") {',
+      '      const ts = Number(req.headers["x-webhook-timestamp"]);',
+      '      const sig = String(req.headers["x-webhook-signature"] || "");',
+      '      if (!Number.isFinite(ts) || Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) return send(res, 401, { error: "expired" });',
+      '      const expected = "sha256=" + createHmac("sha256", secret).update(Buffer.concat([Buffer.from(ts + "."), raw])).digest("hex");',
+      '      if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return send(res, 401, { error: "bad_sig" });',
+      '      const body = JSON.parse(raw.toString("utf8"));',
+      '      const db = load();',
+      '      if (!db.deliveries.includes(body.deliveryId)) { db.deliveries.push(body.deliveryId); db.tickets.push({ title: body.title }); save(db); }',
+      '      return send(res, 200, { ok: true, deliveryId: body.deliveryId });',
+      '    }',
+      '    let body; try { body = JSON.parse(raw.toString("utf8")); } catch { return send(res, 400, { error: "bad_json" }); }',
+      '    const db = load();',
+      '    if (req.method === "POST" && req.url === "/tools/confirmations") {',
+      '      const tok = "tok_" + Object.keys(db.tokens).length + "_" + Date.now();',
+      '      db.tokens[tok] = { used: false }; save(db);',
+      '      return send(res, 200, { confirmationToken: tok, status: "minted" });',
+      '    }',
+      '    if (req.method === "POST" && req.url === "/tools/call") {',
+      '      if (body.tool === "list_tickets") return send(res, 200, { status: "ok", tickets: db.tickets });',
+      '      if (body.tool === "create_ticket") {',
+      '        const entry = db.tokens[body.confirmationToken];',
+      '        if (!entry) return send(res, 403, { error: "invalid_token" });',
+      '        if (entry.used) return send(res, 409, { error: "already_used" });',
+      '        entry.used = true; db.tickets.push({ title: body.title }); save(db);',
+      '        return send(res, 200, { status: "created", title: body.title });',
+      '      }',
+      '    }',
+      '    return send(res, 404, { error: "not_found" });',
+      '  });',
+      '});',
+      'server.listen(port, "127.0.0.1");',
+    ].join('\n'), 'utf8');
+
+    // Verify fail-closed: starting without syntheticTestEnv or with non-ephemeral secret must fail!
+    await assert.rejects(
+      startNativeHttpRuntime({ workspace: ws, startCommand: 'node src/server.mjs', healthcheckPath: '/healthz', extraEnv: { WEBHOOK_SECRET: 'leaked-host-secret' }, timeoutMs: 3000 }),
+      /提前退出/u,
+    );
+    await assert.rejects(
+      startNativeHttpRuntime({ workspace: ws, startCommand: 'node src/server.mjs', healthcheckPath: '/healthz', syntheticTestEnv: { WEBHOOK_SECRET: 'not-ephemeral' }, timeoutMs: 3000 }),
+      /提前退出/u,
+    );
+
+    const profile = resolveProjectProfile({ archetypeId: 'bot-mcp', stackId: 'node-mcp-bot', runtimeMode: 'native' });
+    const spec = {
+      title: 'MCP Bot',
+      persistenceRequired: true,
+      requirements: [
+        { id: 'REQ-001', title: 'Tools & Webhook' },
+        { id: 'REQ-002', title: 'Confirm & Restart' },
+      ],
+      apiRoutes: ['GET /healthz', 'GET /tools', 'POST /tools/confirmations', 'POST /tools/call', 'POST /webhook/events'],
+    };
+    const testPlan = {
+      runtimeEnvKeys: ['WEBHOOK_SECRET'],
+      testMatrix: [
+        { id: 'TM-001', reqId: 'REQ-001', scenario: 'GET /tools list', inputType: 'positive', viewport: 'api', expectedResult: '200' },
+        { id: 'TM-002', reqId: 'REQ-001', scenario: 'POST /webhook/events raw HMAC', inputType: 'positive', viewport: 'api', expectedResult: '200' },
+        { id: 'TM-003', reqId: 'REQ-001', scenario: 'POST /webhook/events expired & tampered', inputType: 'security', viewport: 'api', expectedResult: '401' },
+        { id: 'TM-004', reqId: 'REQ-001', scenario: 'POST /webhook/events >1 MiB', inputType: 'boundary', viewport: 'api', expectedResult: '413' },
+        { id: 'TM-005', reqId: 'REQ-002', scenario: 'POST /tools/confirmations then POST /tools/call concurrent consume', inputType: 'positive', viewport: 'api', expectedResult: '200 and 409' },
+        { id: 'TM-006', reqId: 'REQ-002', scenario: 'Restart and replay consumed token', inputType: 'persistence', viewport: 'api', expectedResult: '409 after restart' },
+      ],
+    };
+    const businessCases = [
+      { id: 'BIZ-001', name: 'Discover tools', reqIds: ['REQ-001'], matrixIds: ['TM-001'], method: 'GET', path: '/tools', expectedStatus: 200, expectContains: 'list_tickets' },
+      {
+        id: 'BIZ-002', name: 'Signed raw-byte webhook', reqIds: ['REQ-001'], matrixIds: ['TM-002'],
+        method: 'POST', path: '/webhook/events',
+        body: '{\n  "deliveryId":  "del-raw-1",\n  "title":  "webhook-alpha"\n}',
+        sign: { algorithm: 'hmac-sha256', secretEnv: 'WEBHOOK_SECRET', signatureHeader: 'X-Webhook-Signature', signaturePrefix: 'sha256=', timestampHeader: 'X-Webhook-Timestamp', timestampFormat: 'unix_seconds', payloadFormat: '{timestamp}.{rawBody}' },
+        expectedStatus: 200,
+        readback: { method: 'POST', path: '/tools/call', body: { tool: 'list_tickets' }, expectedStatus: 200, expectContains: 'webhook-alpha' },
+      },
+      {
+        id: 'BIZ-003', name: 'Tampered raw body rejected', reqIds: ['REQ-001'], matrixIds: ['TM-003'],
+        method: 'POST', path: '/webhook/events', body: '{"deliveryId":"del-tamp","title":"bad"}',
+        sign: { algorithm: 'hmac-sha256', secretEnv: 'WEBHOOK_SECRET', signatureHeader: 'X-Webhook-Signature', signaturePrefix: 'sha256=', timestampHeader: 'X-Webhook-Timestamp', timestampFormat: 'unix_seconds', payloadFormat: '{timestamp}.{rawBody}', tamperBody: true },
+        expectedStatus: 401,
+      },
+      {
+        id: 'BIZ-004', name: 'Expired timestamp rejected', reqIds: ['REQ-001'], matrixIds: ['TM-003'],
+        method: 'POST', path: '/webhook/events', body: '{"deliveryId":"del-old","title":"old"}',
+        sign: { algorithm: 'hmac-sha256', secretEnv: 'WEBHOOK_SECRET', signatureHeader: 'X-Webhook-Signature', signaturePrefix: 'sha256=', timestampHeader: 'X-Webhook-Timestamp', timestampFormat: 'unix_seconds', timestampOffsetSec: -350, payloadFormat: '{timestamp}.{rawBody}' },
+        expectedStatus: 401,
+      },
+      {
+        id: 'BIZ-005', name: 'Oversized body 413', reqIds: ['REQ-001'], matrixIds: ['TM-004'],
+        method: 'POST', path: '/webhook/events', bodySizeBytes: 1048577, expectedStatus: 413,
+      },
+      {
+        id: 'BIZ-006', name: 'Mint confirmation token', reqIds: ['REQ-002'], matrixIds: ['TM-005'],
+        method: 'POST', path: '/tools/confirmations', body: { op: 'create_ticket' },
+        expectedStatus: 200, expectContains: 'minted', capture: { confirmToken: 'confirmationToken' },
+      },
+      {
+        id: 'BIZ-007', name: 'Concurrent write consume', reqIds: ['REQ-002'], matrixIds: ['TM-005'],
+        method: 'POST', path: '/tools/call', body: { tool: 'create_ticket', confirmationToken: '{{confirmToken}}', title: 'confirmed-beta' },
+        concurrency: 4, conflictStatus: 409, expectedStatus: 200,
+        readback: { method: 'POST', path: '/tools/call', body: { tool: 'list_tickets' }, expectedStatus: 200, expectContains: 'confirmed-beta' },
+      },
+      {
+        id: 'BIZ-008', name: 'Replay consumed token after restart', reqIds: ['REQ-002'], matrixIds: ['TM-006'],
+        restartBefore: true, method: 'POST', path: '/tools/call',
+        body: { tool: 'create_ticket', confirmationToken: '{{confirmToken}}', title: 'confirmed-beta' },
+        expectedStatus: 409,
+      },
+    ];
+    const contract = freezeBusinessContract({ spec, testPlan, businessCases, healthPath: '/healthz' });
+    assert.equal(validateBusinessContract(contract), null);
+    assert.deepEqual(contract.runtimeEnvKeys, ['WEBHOOK_SECRET']);
+    const result = await runHttpProcessVerification({ workspace: ws, stackProfile: profile, contract });
+    assert.equal(result.ok, true, JSON.stringify(result.failures));
+    assert.equal(result.businessVerified, 8);
+    assert.equal(result.terminationConfirmed, true);
+    const concurrentCase = result.cases.find(c => c.id === 'BIZ-007');
+    assert.equal(concurrentCase.observations.concurrentWrites, 4);
+    const actionSteps = concurrentCase.requestLog.filter(s => s.phase === 'action');
+    assert.equal(actionSteps.filter(s => s.status === 200).length, 1);
+    assert.equal(actionSteps.filter(s => s.status === 409).length, 3);
+    const restartCase = result.cases.find(c => c.id === 'BIZ-008');
+    assert.equal(restartCase.observations.restartReads, 1);
+  } finally {
+    await rm(ws, { recursive: true, force: true });
+  }
 });
