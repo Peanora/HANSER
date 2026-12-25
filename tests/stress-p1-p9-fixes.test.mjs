@@ -4,6 +4,8 @@ import { resolvePresentationProfile } from '../lib/agentic/spec/presentation-spe
 import { presentationFindings } from '../lib/agentic/spec/presentation-guards.mjs';
 import { compileStagePlan } from '../lib/agentic/workflow/stage-plan.mjs';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
+import { buildRealDesignChecklist, runDesignReviewGate } from '../lib/agentic/design-review.mjs';
+import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
 
 test('resolvePresentationProfile returns none for headless Chinese wording and non-UI stack profiles', () => {
   const p5Prompt = '开发一个命令行账单清洗、核销与对账 CLI 工具（无需 Web 界面或 HTTP 服务），使用 Node.js/TypeScript 实现。';
@@ -89,4 +91,92 @@ test('compileStagePlan supports non-legacy CLI stackProfile without requiring pu
   });
   assert.equal(compiled.tasks.length, 1);
   assert.deepEqual(compiled.tasks[0].writePaths, ['src/cli.mjs', 'tests/cli.test.mjs']);
+});
+
+test('non-web CLI and SDK stacks get stack contract in design review and defer DR-03/DR-04', () => {
+  const cliProfile = resolveProjectProfile({ archetypeId: 'cli-tool', stackId: 'node-ts-cli' });
+  const sdkProfile = resolveProjectProfile({ archetypeId: 'sdk-library', stackId: 'ts-npm-sdk' });
+  const spec = {
+    title: 'Billing CLI',
+    summary: 'CLI tool',
+    persistenceRequired: false,
+    requirements: [{ id: 'REQ-001', title: 'Parse', description: 'Parse CSV' }],
+    apiRoutes: [],
+    uiFlows: [],
+  };
+  const taskPlan = {
+    tasks: [{
+      id: 'TASK-001',
+      title: 'CLI core',
+      requirementIds: ['REQ-001'],
+      writePaths: ['package.json', 'src/cli.mjs', 'tests/cli.test.mjs'],
+    }],
+  };
+  const checks = buildRealDesignChecklist({ spec, taskPlan, stackProfile: cliProfile });
+  assert.equal(checks.find(c => c.id === 'DR-03')?.status, 'deferred');
+  assert.equal(checks.find(c => c.id === 'DR-04')?.status, 'deferred');
+  assert.equal(checks.find(c => c.id === 'DR-05')?.status, 'pass');
+
+  const msgs = buildDesignReviewMessages({
+    requirements: '开发 SDK',
+    spec,
+    taskPlan,
+    stackProfile: sdkProfile,
+    preparationMode: 'efficient',
+  });
+  assert.match(msgs[0].content, /package\.json is permitted/u);
+  assert.doesNotMatch(msgs[0].content, /public\/index\.html/u);
+});
+
+test('adaptive design review skips redundant QA audit and repair calls when a structural blocker already exists', async () => {
+  const cliProfile = resolveProjectProfile({ archetypeId: 'cli-tool', stackId: 'node-ts-cli' });
+  const spec = {
+    title: 'Billing CLI',
+    summary: 'CLI tool',
+    persistenceRequired: false,
+    requirements: [{ id: 'REQ-001', title: 'Parse', description: 'Parse CSV' }],
+    nonFunctionalRequirements: [],
+    apiRoutes: [],
+    uiFlows: [],
+  };
+  const taskPlan = {
+    tasks: [{
+      id: 'TASK-001',
+      title: 'CLI core',
+      requirementIds: ['REQ-001'],
+      writePaths: ['src/cli.mjs', 'tests/cli.test.mjs'],
+    }],
+  };
+  const purposes = [];
+  const llm = {
+    async chat({ purpose }) {
+      purposes.push(purpose);
+      return {
+        content: JSON.stringify({
+          verdict: 'revise',
+          summary: 'Structural issue requires replan',
+          checklist: [{ id: 'DR-01', item: 'Coverage', status: 'pass', evidence: 'ok' }],
+          blockingFindings: [{ id: 'DRF-01', title: 'Missing entrypoint', detail: 'Add CLI entry', target: 'planning' }],
+          testPlan: {
+            testStrategy: { unit: 'node --test', api: 'N/A', e2e: 'N/A' },
+            testMatrix: [{ id: 'TM-001', reqId: 'REQ-001', dimension: 'cli', scenario: 'run', inputType: 'positive', viewport: 'api', expectedResult: 'exit 0' }],
+            exitCriteria: [{ key: 'unit_passed', criterion: 'pass' }],
+          },
+          risks: [],
+        }),
+        receipt: { inputTokens: 100, outputTokens: 50, durationMs: 10 },
+      };
+    },
+  };
+  const report = await runDesignReviewGate({
+    llm,
+    adaptive: true,
+    preparationMode: 'efficient',
+    stackProfile: cliProfile,
+    requirements: 'CLI tool',
+    spec,
+    taskPlan,
+  });
+  assert.equal(report.verdict, 'revise');
+  assert.deepEqual(purposes, ['design_review_gate']);
 });
