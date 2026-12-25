@@ -524,4 +524,10 @@ test('http-business-contract allows concurrency up to 32, rejects un-captured te
   const badMsg = validateBusinessContract(badHeaderContract);
   assert.match(badMsg, /BIZ-99/u);
   assert.doesNotMatch(badMsg, /super-secret-cookie/u);
+  const jsonPathCapture = freezeBusinessContract({
+    spec, testPlan: { testMatrix: [{ id: 'TM-001', reqId: 'REQ-001', scenario: 'POST /tools/call', inputType: 'positive', viewport: 'api', expectedResult: '200' }] },
+    businessCases: [{ id: 'BIZ-1', name: 'JSONPath capture', reqIds: ['REQ-001'], matrixIds: ['TM-001'], method: 'POST', path: '/tools/call', body: { op: 'mint' }, expectedStatus: 200, expectContains: 'ok', capture: { tok: '$.data.confirmationToken' } }],
+  });
+  assert.equal(validateBusinessContract(jsonPathCapture), null);
+  assert.equal(jsonPathCapture.businessCases[0].capture.tok, 'data.confirmationToken');
 });
