@@ -6,6 +6,10 @@ import { compileStagePlan } from '../lib/agentic/workflow/stage-plan.mjs';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { buildRealDesignChecklist, runDesignReviewGate } from '../lib/agentic/design-review.mjs';
 import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
+import { executeMultiStackSelfCheck } from '../lib/agentic/coder/multi-stack-self-check.mjs';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 
 test('resolvePresentationProfile returns none for headless Chinese wording and non-UI stack profiles', () => {
   const p5Prompt = '开发一个命令行账单清洗、核销与对账 CLI 工具（无需 Web 界面或 HTTP 服务），使用 Node.js/TypeScript 实现。';
@@ -179,4 +183,30 @@ test('adaptive design review skips redundant QA audit and repair calls when a st
   });
   assert.equal(report.verdict, 'revise');
   assert.deepEqual(purposes, ['design_review_gate']);
+});
+
+test('executeMultiStackSelfCheck allows intermediate non-test layers when incremental=true while keeping final check strict', async () => {
+  const cliProfile = resolveProjectProfile({ archetypeId: 'cli-tool', stackId: 'node-ts-cli' });
+  const ws = await mkdtemp(path.join(os.tmpdir(), 'tf-multistack-inc-'));
+  try {
+    await mkdir(path.join(ws, 'src'), { recursive: true });
+    await writeFile(path.join(ws, 'src', 'errors.mjs'), 'export class CliError extends Error {}\n', 'utf8');
+    const ctx = {
+      workspace: ws,
+      filePolicy: cliProfile.filePolicy,
+      stackProfile: cliProfile,
+      requireUnitTests: true,
+      selfCheckHistory: [],
+    };
+    const inc = await executeMultiStackSelfCheck(ctx, { incremental: true });
+    assert.equal(inc.ok, true);
+    assert.equal(inc.syntax.ok, true);
+    assert.equal(inc.tests.skipped, true);
+
+    const finalCheck = await executeMultiStackSelfCheck(ctx, { incremental: false });
+    assert.equal(finalCheck.ok, false);
+    assert.match(finalCheck.error, /runnable unit tests/iu);
+  } finally {
+    await rm(ws, { recursive: true, force: true });
+  }
 });
