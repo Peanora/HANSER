@@ -505,3 +505,23 @@ test('http-process contract and runner support fail-closed ephemeral env, live r
     await rm(ws, { recursive: true, force: true });
   }
 });
+
+test('http-business-contract allows concurrency up to 32, rejects un-captured template vars, and diagnoses invalid cases without leaking secrets', () => {
+  const spec = {
+    title: 'Bot', persistenceRequired: false,
+    requirements: [{ id: 'REQ-001', title: 'Tool' }],
+    apiRoutes: ['GET /tools', 'POST /tools/call'],
+  };
+  const badVarContract = freezeBusinessContract({
+    spec, testPlan: { testMatrix: [{ id: 'TM-001', reqId: 'REQ-001', scenario: 'POST /tools/call', inputType: 'positive', viewport: 'api', expectedResult: '200' }] },
+    businessCases: [{ id: 'BIZ-1', name: 'Uncaptured ref', reqIds: ['REQ-001'], matrixIds: ['TM-001'], method: 'POST', path: '/tools/call', readOnly: true, body: { confirmationToken: '{{missingVar}}' }, expectedStatus: 200, expectContains: 'ok', concurrency: 20 }],
+  });
+  assert.match(validateBusinessContract(badVarContract), /\{\{missingVar\}\}/u);
+  const badHeaderContract = freezeBusinessContract({
+    spec, testPlan: { testMatrix: [{ id: 'TM-001', reqId: 'REQ-001', scenario: 'GET /tools', inputType: 'positive', viewport: 'api', expectedResult: '200' }] },
+    businessCases: [{ id: 'BIZ-99', name: 'Bad header', reqIds: ['REQ-001'], matrixIds: ['TM-001'], method: 'GET', path: '/tools', headers: { Cookie: 'super-secret-cookie' }, expectedStatus: 200, expectContains: 'ok' }],
+  });
+  const badMsg = validateBusinessContract(badHeaderContract);
+  assert.match(badMsg, /BIZ-99/u);
+  assert.doesNotMatch(badMsg, /super-secret-cookie/u);
+});
