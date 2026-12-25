@@ -4,7 +4,8 @@ import { resolvePresentationProfile } from '../lib/agentic/spec/presentation-spe
 import { presentationFindings } from '../lib/agentic/spec/presentation-guards.mjs';
 import { compileStagePlan } from '../lib/agentic/workflow/stage-plan.mjs';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
-import { buildRealDesignChecklist, runDesignReviewGate } from '../lib/agentic/design-review.mjs';
+import { buildRealDesignChecklist, runDesignReviewGate, appendNfrRowsToRtm } from '../lib/agentic/design-review.mjs';
+import { buildRtmMatrix, buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
 import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
 import { executeMultiStackSelfCheck } from '../lib/agentic/coder/multi-stack-self-check.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -209,4 +210,97 @@ test('executeMultiStackSelfCheck allows intermediate non-test layers when increm
   } finally {
     await rm(ws, { recursive: true, force: true });
   }
+});
+
+test('CLI/SDK contract-only acceptance satisfies RTM, NFR rows, and release quality gate without HTTP/browser suites', () => {
+  const cliProfile = resolveProjectProfile({ archetypeId: 'cli-tool', stackId: 'node-ts-cli' });
+  const spec = {
+    title: 'Billing CLI',
+    summary: 'CSV reconciliation tool',
+    persistenceRequired: false,
+    requirements: [
+      { id: 'REQ-001', title: 'Parse dirty CSV', description: 'Handle BOM/CRLF/quotes', priority: 'P0' },
+      { id: 'REQ-002', title: 'Exit codes', description: '0/1/2 exit contract', priority: 'P0' },
+    ],
+    nonFunctionalRequirements: [
+      { id: 'NFR-001', category: 'performance', requirement: 'Handle 100k rows streaming', metric: 'streaming', testableClause: 'Handle 100k rows streaming' },
+      { id: 'NFR-002', category: 'usability', requirement: 'Clear CLI stderr/stdout', metric: 'exit codes', testableClause: 'Clear CLI stderr/stdout' },
+    ],
+  };
+  const testPlan = {
+    testMatrix: [
+      { id: 'TM-001', reqId: 'REQ-001', dimension: 'parse', scenario: 'BOM + CRLF', inputType: 'positive', viewport: 'api', expectedResult: 'exit 0' },
+      { id: 'TM-002', reqId: 'REQ-001', dimension: 'parse', scenario: 'Bad CSV', inputType: 'negative', viewport: 'api', expectedResult: 'exit 1' },
+      { id: 'TM-003', reqId: 'REQ-002', dimension: 'exit', scenario: 'Dirty rows exit 2', inputType: 'boundary', viewport: 'api', expectedResult: 'exit 2' },
+      { id: 'TM-004', reqId: 'NFR-001', dimension: 'perf', scenario: '100k rows', inputType: 'boundary', viewport: 'api', expectedResult: 'completes' },
+      { id: 'TM-005', reqId: 'NFR-002', dimension: 'cli', scenario: 'stderr output', inputType: 'positive', viewport: 'api', expectedResult: 'clear error' },
+    ],
+    exitCriteria: [{ key: 'p0_verified', criterion: 'P0 verified' }, { key: 'contract_passed', criterion: 'CLI contract passed' }],
+  };
+  const attempts = [{
+    attempt: 1,
+    candidateCommit: 'abc123',
+    sourceHash: 'hash123',
+    selfCheck: { ok: true, testsPassed: 10, testsFailed: 0, testsSkipped: false, smokeOk: true },
+    http: { ok: true, skipped: true, passed: 0, failed: 0, cases: [] },
+    browser: { ok: true, skipped: true, passed: 0, failed: 0, cases: [] },
+    contract: {
+      engine: 'cli',
+      ok: true,
+      passed: 3,
+      failed: 0,
+      skipped: 0,
+      candidateCommit: 'abc123',
+      sourceHash: 'hash123',
+      cases: [
+        { id: 'CLI-001', name: '[REQ-001][NFR-002] Parse BOM/CRLF CSV', passed: true, skipped: false },
+        { id: 'CLI-002', name: '[REQ-002] Dirty rows return exit 2', passed: true, skipped: false },
+        { id: 'CLI-003', name: '[REQ-001][NFR-001] 100k streaming CSV', passed: true, skipped: false },
+      ],
+    },
+    review: { verdict: 'pass', issues: [], blockingCodeDefects: [], blockingVerificationGaps: [] },
+  }];
+  const tasks = [{ id: 'TASK-001', requirementIds: ['REQ-001', 'REQ-002'], writePaths: ['src/cli.mjs', 'tests/cli.test.mjs'] }];
+  const baseRtm = buildRtmMatrix({
+    spec,
+    tasks,
+    candidateFiles: [{ path: 'src/cli.mjs', content: '' }, { path: 'tests/cli.test.mjs', content: '' }],
+    testPlan,
+    attempts,
+    candidateCommit: 'abc123',
+    sourceHash: 'hash123',
+    review: attempts[0].review,
+  });
+  const rtm = appendNfrRowsToRtm(baseRtm, {
+    spec,
+    testPlan,
+    stackProfile: cliProfile,
+    attempts,
+    candidateCommit: 'abc123',
+    sourceHash: 'hash123',
+  });
+  assert.deepEqual(rtm.summary.missingMatrixIds, []);
+  assert.deepEqual(rtm.summary.untestedReqIds, []);
+  const report = buildIntegrationTestReport({
+    spec,
+    appProfile: cliProfile,
+    attempts,
+    testPlan,
+    rtm,
+    candidateCommit: 'abc123',
+    sourceHash: 'hash123',
+    releaseVerification: {
+      status: 'checks_passed',
+      candidateCommit: 'abc123',
+      sourceHash: 'hash123',
+      sourceUnchanged: true,
+      terminationConfirmed: true,
+      coldStart: { passed: true, skipped: false, terminationConfirmed: true },
+      contractSuite: attempts[0].contract,
+      http: attempts[0].http,
+      browserSuite: attempts[0].browser,
+    },
+  });
+  assert.equal(report.exitCriteria.p0_verified, true);
+  assert.equal(report.overallPassed, true);
 });
