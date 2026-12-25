@@ -7,6 +7,7 @@ import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { buildRealDesignChecklist, runDesignReviewGate, appendNfrRowsToRtm } from '../lib/agentic/design-review.mjs';
 import { buildRtmMatrix, buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
 import { decodeWebResponse, filterWebRequestHeaders, MAX_WEB_RESPONSE_BODY } from '../lib/runtime/web-protocol.mjs';
+import { DEFAULT_QUEUE_LIMIT, MAX_QUEUE_LIMIT, startWebRuntime } from '../lib/runtime/web-runtime.mjs';
 import { freezeBusinessContract, validateBusinessContract } from '../lib/agentic/acceptance/http-business-contract.mjs';
 import { runHttpProcessVerification } from '../lib/agentic/acceptance/http-process.mjs';
 import { startNativeHttpRuntime } from '../lib/runtime/native-http-runtime.mjs';
@@ -332,6 +333,20 @@ test('web-protocol forwards Idempotency-Key while stripping credentials and supp
   });
   assert.equal(decoded.body.length, csvBody.length);
   assert.equal(decoded.headers['content-disposition'], 'attachment; filename="ledger.csv"');
+});
+
+test('web-runtime keeps default queueLimit=32 and validates configurable acceptance queueLimit up to 256', async () => {
+  assert.equal(DEFAULT_QUEUE_LIMIT, 32);
+  assert.equal(MAX_QUEUE_LIMIT, 256);
+  const absWs = path.resolve(os.tmpdir(), 'tf-queue-limit-check');
+  await assert.rejects(
+    startWebRuntime({ workspace: absWs, executable: process.execPath, queueLimit: 0 }),
+    { code: 'invalid_budget' },
+  );
+  await assert.rejects(
+    startWebRuntime({ workspace: absWs, executable: process.execPath, queueLimit: MAX_QUEUE_LIMIT + 1 }),
+    { code: 'invalid_budget' },
+  );
 });
 
 const MOCK_MCP_BOT_SERVER = [
