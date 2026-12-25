@@ -18,6 +18,7 @@ import { installWebShell, validateWebDeliverySources } from '../lib/runtime/web-
 import { readProjectFiles } from '../lib/runtime/project-files.mjs';
 import { computeSourceHash } from '../lib/agentic/coder/workspace.mjs';
 import { testInventory } from '../lib/agentic/test-inventory.mjs';
+import { stageQuestionSources, groundedAnswer } from '../lib/agentic/review/stage-question.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -604,4 +605,24 @@ test('validateWebDeliverySources allows standard JS sanitization regexes while s
       /疑似宿主路径/u,
     );
   }
+});
+
+test('stageQuestionSources exposes downstream integration task ownership so supervisor answers wiring questions without pausing for user', () => {
+  const plan = {
+    stages: [
+      { index: 0, id: 'V0', contract: 'base' },
+      { index: 1, id: 'V1', contract: 'purchases and transfers' },
+    ],
+    tasks: [
+      { id: 'TASK-001', title: 'Base', stageIndex: 0, dependsOn: [], writePaths: ['src/app.mjs'], acceptance: ['base ok'], owner: '开发01' },
+      { id: 'TASK-002', title: 'Purchases', stageIndex: 1, dependsOn: ['TASK-001'], writePaths: ['src/purchases.mjs'], acceptance: ['purchases ok'], owner: '开发01' },
+      { id: 'TASK-004', title: 'V1 Integration', stageIndex: 1, dependsOn: ['TASK-001', 'TASK-002'], writePaths: ['src/app.mjs', 'public/app.js'], acceptance: ['wires routes'], owner: '开发02' },
+    ],
+  };
+  const sources = stageQuestionSources(plan, plan.tasks[1]);
+  const scopeSource = sources.find(s => s.id === 'TASK-004-scope');
+  assert.ok(scopeSource, 'Expected downstream TASK-004-scope source');
+  assert.match(scopeSource.text, /src\/app\.mjs/u);
+  const grounded = groundedAnswer(sources, { needsUser: false, sourceId: 'TASK-004-scope' });
+  assert.equal(grounded.sourceId, 'TASK-004-scope');
 });
