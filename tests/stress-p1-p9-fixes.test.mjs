@@ -17,6 +17,7 @@ import { runCodingStageLoop } from '../lib/agentic/coder/stage-loop.mjs';
 import { installWebShell } from '../lib/runtime/web-delivery.mjs';
 import { readProjectFiles } from '../lib/runtime/project-files.mjs';
 import { computeSourceHash } from '../lib/agentic/coder/workspace.mjs';
+import { testInventory } from '../lib/agentic/test-inventory.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -563,4 +564,18 @@ test('native coding retries cleanly when delivery content safety rejects a hardc
   const outcome = await runCodingStageLoop(ctx, { stageMaxTurns: 3, requireFullSelfCheck: true });
   assert.equal(outcome.ok, true, outcome.error);
   assert.equal(ctx.turns, 2);
+});
+
+test('testInventory dynamic template test names produce null entries safely handled by stage verification and acceptance tag collection', async () => {
+  const code = [
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    'const suffix = "A";',
+    'test(`[REQ-001][TM-001] dynamic ${suffix}`, () => { assert.ok(true); });',
+    'test("[REQ-002][TM-002] static", () => { assert.ok(true); });',
+  ].join('\n');
+  const inv = testInventory(code);
+  assert.ok(inv.names.includes(null));
+  assert.ok(inv.names.includes('[REQ-002][TM-002] static'));
+  assert.deepEqual(inv.tags, ['[REQ-002]', '[TM-002]']);
 });
