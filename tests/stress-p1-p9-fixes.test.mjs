@@ -13,6 +13,10 @@ import { runHttpProcessVerification } from '../lib/agentic/acceptance/http-proce
 import { startNativeHttpRuntime } from '../lib/runtime/native-http-runtime.mjs';
 import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
 import { executeMultiStackSelfCheck } from '../lib/agentic/coder/multi-stack-self-check.mjs';
+import { runCodingStageLoop } from '../lib/agentic/coder/stage-loop.mjs';
+import { installWebShell } from '../lib/runtime/web-delivery.mjs';
+import { readProjectFiles } from '../lib/runtime/project-files.mjs';
+import { computeSourceHash } from '../lib/agentic/coder/workspace.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -530,4 +534,33 @@ test('http-business-contract allows concurrency up to 32, rejects un-captured te
   });
   assert.equal(validateBusinessContract(jsonPathCapture), null);
   assert.equal(jsonPathCapture.businessCases[0].capture.tok, 'data.confirmationToken');
+});
+
+test('native coding retries cleanly when delivery content safety rejects a hardcoded host path instead of crashing', async t => {
+  const ws = await mkdtemp(path.join(os.tmpdir(), 'tf-native-safe-'));
+  t.after(() => rm(ws, { recursive: true, force: true }));
+  await installWebShell({ workspace: ws });
+  const goodApp = { path: 'src/app.mjs', content: 'export async function createApp(){return {async handle(){return {status:200,body:"ok"}}}}\n' };
+  const badTest = { path: 'tests/db.test.mjs', content: '// fixture path /tmp/demo.sqlite\nexport const ok = true;\n' };
+  const goodTest = { path: 'tests/db.test.mjs', content: 'import os from "node:os";\nexport const ok = Boolean(os.tmpdir());\n' };
+  const ctx = {
+    workspace: ws, combinedSignal: new AbortController().signal, rawLlm: { nativeAgent: true },
+    turns: 0, maxTurns: 3, toolLog: [], onProgress() {}, requirements: 'demo', attempt: 1,
+    async wrappedChat(opts) {
+      if (this.turns === 1) return { changes: [goodApp, badTest], toolCalls: [], content: 'first try' };
+      const feedback = opts.messages.at(-1).content;
+      assert.match(feedback, /tests\/db\.test\.mjs/u);
+      assert.doesNotMatch(feedback, /\/tmp\/demo\.sqlite/u);
+      return { changes: [goodApp, goodTest], toolCalls: [], content: 'fixed' };
+    },
+    async executeSelfCheck() {
+      const files = await readProjectFiles(ws);
+      this.lastSelfCheckHash = computeSourceHash(files);
+      this.lastSelfCheckPassed = true;
+      return { ok: true };
+    },
+  };
+  const outcome = await runCodingStageLoop(ctx, { stageMaxTurns: 3, requireFullSelfCheck: true });
+  assert.equal(outcome.ok, true, outcome.error);
+  assert.equal(ctx.turns, 2);
 });
