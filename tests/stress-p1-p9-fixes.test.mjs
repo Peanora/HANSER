@@ -334,62 +334,64 @@ test('web-protocol forwards Idempotency-Key while stripping credentials and supp
   assert.equal(decoded.headers['content-disposition'], 'attachment; filename="ledger.csv"');
 });
 
+const MOCK_MCP_BOT_SERVER = [
+  "import http from 'node:http';",
+  "import { createHmac, timingSafeEqual } from 'node:crypto';",
+  "import { readFileSync, writeFileSync, existsSync } from 'node:fs';",
+  'const secret = (process.env.WEBHOOK_SECRET || "").trim();',
+  'if (!secret) { console.error("WEBHOOK_SECRET required"); process.exit(1); }',
+  'const port = Number(process.env.PORT || 3000);',
+  'const dbFile = "state.json";',
+  'const load = () => existsSync(dbFile) ? JSON.parse(readFileSync(dbFile, "utf8")) : { tickets: [], tokens: {}, deliveries: [] };',
+  'const save = d => writeFileSync(dbFile, JSON.stringify(d));',
+  'const send = (res, s, o) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };',
+  'const server = http.createServer((req, res) => {',
+  '  if (req.method === "GET" && req.url === "/healthz") return send(res, 200, { ok: true });',
+  '  if (req.method === "GET" && req.url === "/tools") return send(res, 200, { tools: [{ name: "list_tickets" }] });',
+  '  const chunks = []; let total = 0; let tooBig = false;',
+  '  req.on("data", c => { total += c.length; if (total > 1048576) { tooBig = true; req.resume(); } else chunks.push(c); });',
+  '  req.on("end", () => {',
+  '    if (tooBig) return send(res, 413, { error: "too_large" });',
+  '    const raw = Buffer.concat(chunks);',
+  '    if (req.method === "POST" && req.url === "/webhook/events") {',
+  '      const ts = Number(req.headers["x-webhook-timestamp"]);',
+  '      const sig = String(req.headers["x-webhook-signature"] || "");',
+  '      if (!Number.isFinite(ts) || Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) return send(res, 401, { error: "expired" });',
+  '      const expected = "sha256=" + createHmac("sha256", secret).update(Buffer.concat([Buffer.from(ts + "."), raw])).digest("hex");',
+  '      if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return send(res, 401, { error: "bad_sig" });',
+  '      const body = JSON.parse(raw.toString("utf8"));',
+  '      const db = load();',
+  '      if (!db.deliveries.includes(body.deliveryId)) { db.deliveries.push(body.deliveryId); db.tickets.push({ title: body.title }); save(db); }',
+  '      return send(res, 200, { ok: true, deliveryId: body.deliveryId });',
+  '    }',
+  '    let body; try { body = JSON.parse(raw.toString("utf8")); } catch { return send(res, 400, { error: "bad_json" }); }',
+  '    const db = load();',
+  '    if (req.method === "POST" && req.url === "/tools/confirmations") {',
+  '      const tok = "tok_" + Object.keys(db.tokens).length + "_" + Date.now();',
+  '      db.tokens[tok] = { used: false }; save(db);',
+  '      return send(res, 200, { confirmationToken: tok, status: "minted" });',
+  '    }',
+  '    if (req.method === "POST" && req.url === "/tools/call") {',
+  '      if (body.tool === "list_tickets") return send(res, 200, { status: "ok", tickets: db.tickets });',
+  '      if (body.tool === "create_ticket") {',
+  '        const entry = db.tokens[body.confirmationToken];',
+  '        if (!entry) return send(res, 403, { error: "invalid_token" });',
+  '        if (entry.used) return send(res, 409, { error: "already_used" });',
+  '        entry.used = true; db.tickets.push({ title: body.title }); save(db);',
+  '        return send(res, 200, { status: "created", title: body.title });',
+  '      }',
+  '    }',
+  '    return send(res, 404, { error: "not_found" });',
+  '  });',
+  '});',
+  'server.listen(port, "127.0.0.1");',
+].join('\n');
+
 test('http-process contract and runner support fail-closed ephemeral env, live raw-body HMAC, capture, POST readback, concurrency, 413 size, and real restart', async () => {
   const ws = await mkdtemp(path.join(os.tmpdir(), 'tf-mcp-bot-'));
   try {
     await mkdir(path.join(ws, 'src'), { recursive: true });
-    await writeFile(path.join(ws, 'src', 'server.mjs'), [
-      "import http from 'node:http';",
-      "import { createHmac, timingSafeEqual } from 'node:crypto';",
-      "import { readFileSync, writeFileSync, existsSync } from 'node:fs';",
-      'const secret = (process.env.WEBHOOK_SECRET || "").trim();',
-      'if (!secret) { console.error("WEBHOOK_SECRET required"); process.exit(1); }',
-      'const port = Number(process.env.PORT || 3000);',
-      'const dbFile = "state.json";',
-      'const load = () => existsSync(dbFile) ? JSON.parse(readFileSync(dbFile, "utf8")) : { tickets: [], tokens: {}, deliveries: [] };',
-      'const save = d => writeFileSync(dbFile, JSON.stringify(d));',
-      'const send = (res, s, o) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };',
-      'const server = http.createServer((req, res) => {',
-      '  if (req.method === "GET" && req.url === "/healthz") return send(res, 200, { ok: true });',
-      '  if (req.method === "GET" && req.url === "/tools") return send(res, 200, { tools: [{ name: "list_tickets" }] });',
-      '  const chunks = []; let total = 0; let tooBig = false;',
-      '  req.on("data", c => { total += c.length; if (total > 1048576) { tooBig = true; req.resume(); } else chunks.push(c); });',
-      '  req.on("end", () => {',
-      '    if (tooBig) return send(res, 413, { error: "too_large" });',
-      '    const raw = Buffer.concat(chunks);',
-      '    if (req.method === "POST" && req.url === "/webhook/events") {',
-      '      const ts = Number(req.headers["x-webhook-timestamp"]);',
-      '      const sig = String(req.headers["x-webhook-signature"] || "");',
-      '      if (!Number.isFinite(ts) || Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) return send(res, 401, { error: "expired" });',
-      '      const expected = "sha256=" + createHmac("sha256", secret).update(Buffer.concat([Buffer.from(ts + "."), raw])).digest("hex");',
-      '      if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return send(res, 401, { error: "bad_sig" });',
-      '      const body = JSON.parse(raw.toString("utf8"));',
-      '      const db = load();',
-      '      if (!db.deliveries.includes(body.deliveryId)) { db.deliveries.push(body.deliveryId); db.tickets.push({ title: body.title }); save(db); }',
-      '      return send(res, 200, { ok: true, deliveryId: body.deliveryId });',
-      '    }',
-      '    let body; try { body = JSON.parse(raw.toString("utf8")); } catch { return send(res, 400, { error: "bad_json" }); }',
-      '    const db = load();',
-      '    if (req.method === "POST" && req.url === "/tools/confirmations") {',
-      '      const tok = "tok_" + Object.keys(db.tokens).length + "_" + Date.now();',
-      '      db.tokens[tok] = { used: false }; save(db);',
-      '      return send(res, 200, { confirmationToken: tok, status: "minted" });',
-      '    }',
-      '    if (req.method === "POST" && req.url === "/tools/call") {',
-      '      if (body.tool === "list_tickets") return send(res, 200, { status: "ok", tickets: db.tickets });',
-      '      if (body.tool === "create_ticket") {',
-      '        const entry = db.tokens[body.confirmationToken];',
-      '        if (!entry) return send(res, 403, { error: "invalid_token" });',
-      '        if (entry.used) return send(res, 409, { error: "already_used" });',
-      '        entry.used = true; db.tickets.push({ title: body.title }); save(db);',
-      '        return send(res, 200, { status: "created", title: body.title });',
-      '      }',
-      '    }',
-      '    return send(res, 404, { error: "not_found" });',
-      '  });',
-      '});',
-      'server.listen(port, "127.0.0.1");',
-    ].join('\n'), 'utf8');
+    await writeFile(path.join(ws, 'src', 'server.mjs'), MOCK_MCP_BOT_SERVER, 'utf8');
 
     // Verify fail-closed: starting without syntheticTestEnv or with non-ephemeral secret must fail!
     await assert.rejects(
@@ -420,10 +422,12 @@ test('http-process contract and runner support fail-closed ephemeral env, live r
         { id: 'TM-004', reqId: 'REQ-001', scenario: 'POST /webhook/events >1 MiB', inputType: 'boundary', viewport: 'api', expectedResult: '413' },
         { id: 'TM-005', reqId: 'REQ-002', scenario: 'POST /tools/confirmations then POST /tools/call concurrent consume', inputType: 'positive', viewport: 'api', expectedResult: '200 and 409' },
         { id: 'TM-006', reqId: 'REQ-002', scenario: 'Restart and replay consumed token', inputType: 'persistence', viewport: 'api', expectedResult: '409 after restart' },
+        { id: 'TM-007', reqId: 'REQ-001', scenario: 'Missing WEBHOOK_SECRET fail-closed startup', inputType: 'security', viewport: 'api', expectedResult: 'non-zero exit' },
       ],
     };
     const businessCases = [
-      { id: 'BIZ-001', name: 'Discover tools', reqIds: ['REQ-001'], matrixIds: ['TM-001'], method: 'GET', path: '/tools', expectedStatus: 200, expectContains: 'list_tickets' },
+      { id: 'BIZ-001', name: 'Discover tools', reqIds: ['REQ-001'], matrixIds: ['TM-001'], method: 'GET', path: '/tools', expectedStatus: 200, expectContains: 'list_tickets', expectNotContainsEnv: ['WEBHOOK_SECRET'] },
+      { id: 'BIZ-009', name: 'Fail-closed startup without WEBHOOK_SECRET', reqIds: ['REQ-001'], matrixIds: ['TM-007'], startupFailOmitEnv: ['WEBHOOK_SECRET'] },
       {
         id: 'BIZ-002', name: 'Signed raw-byte webhook', reqIds: ['REQ-001'], matrixIds: ['TM-002'],
         method: 'POST', path: '/webhook/events',
@@ -471,8 +475,10 @@ test('http-process contract and runner support fail-closed ephemeral env, live r
     assert.deepEqual(contract.runtimeEnvKeys, ['WEBHOOK_SECRET']);
     const result = await runHttpProcessVerification({ workspace: ws, stackProfile: profile, contract });
     assert.equal(result.ok, true, JSON.stringify(result.failures));
-    assert.equal(result.businessVerified, 8);
+    assert.equal(result.businessVerified, 9);
     assert.equal(result.terminationConfirmed, true);
+    const failStartup = result.cases.find(c => c.id === 'BIZ-009');
+    assert.equal(failStartup.observations.startupFailExitCode, 1);
     const concurrentCase = result.cases.find(c => c.id === 'BIZ-007');
     assert.equal(concurrentCase.observations.concurrentWrites, 4);
     const actionSteps = concurrentCase.requestLog.filter(s => s.phase === 'action');
