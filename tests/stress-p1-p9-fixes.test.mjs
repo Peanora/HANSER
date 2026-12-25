@@ -14,7 +14,7 @@ import { startNativeHttpRuntime } from '../lib/runtime/native-http-runtime.mjs';
 import { buildDesignReviewMessages } from '../lib/agentic/prompts/design-review.mjs';
 import { executeMultiStackSelfCheck } from '../lib/agentic/coder/multi-stack-self-check.mjs';
 import { runCodingStageLoop } from '../lib/agentic/coder/stage-loop.mjs';
-import { installWebShell } from '../lib/runtime/web-delivery.mjs';
+import { installWebShell, validateWebDeliverySources } from '../lib/runtime/web-delivery.mjs';
 import { readProjectFiles } from '../lib/runtime/project-files.mjs';
 import { computeSourceHash } from '../lib/agentic/coder/workspace.mjs';
 import { testInventory } from '../lib/agentic/test-inventory.mjs';
@@ -578,4 +578,30 @@ test('testInventory dynamic template test names produce null entries safely hand
   assert.ok(inv.names.includes(null));
   assert.ok(inv.names.includes('[REQ-002][TM-002] static'));
   assert.deepEqual(inv.tags, ['[REQ-002]', '[TM-002]']);
+});
+
+test('validateWebDeliverySources allows standard JS sanitization regexes while still rejecting real Windows UNC, drive, and POSIX host paths', () => {
+  const safeApp = {
+    path: 'src/app.mjs',
+    content: [
+      'export async function createApp() {',
+      '  const badPath = /[\\\\/\\0]/;',
+      '  const badHeader = /[\\\\\\r\\n]/;',
+      '  const badEsc = /\\\\|\\//;',
+      '  return { async handle(req) { return { status: badPath.test(req.path) || badHeader.test("") || badEsc.test("") ? 400 : 200, headers: {}, body: "ok" }; } };',
+      '}',
+    ].join('\n'),
+  };
+  assert.equal(validateWebDeliverySources([safeApp]).length, 1);
+  for (const bad of [
+    'const p = "C:\\\\Users\\\\alice\\\\db.sqlite";',
+    'const u = "\\\\\\\\fileserver\\\\share\\\\secret.txt";',
+    'const x = "/Users/alice/app.sqlite";',
+    'const y = "/tmp/leaked.db";',
+  ]) {
+    assert.throws(
+      () => validateWebDeliverySources([{ path: 'src/app.mjs', content: `${safeApp.content}\n${bad}\n` }]),
+      /疑似宿主路径/u,
+    );
+  }
 });
