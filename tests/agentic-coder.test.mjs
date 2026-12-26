@@ -367,11 +367,11 @@ test('incremental budget keeps frontend and integration turns after 6 database a
   assert.equal(ctx.allLayerCommits.length, 4);
   assert.equal(ctx.lastSelf.ok, true);
   assert.equal(ctx.lastSelf.sourceHash, ctx.lastCoding.sourceHash);
-  assert.equal(progress.at(-1).maxTurns, 4 * 48);
+  assert.equal(progress.at(-1).maxTurns, Infinity);
   assert.deepEqual(progress.filter(p => p.taskTurn === 1).map(p => p.turn), [1, 7, 21, 28]);
-  assert.ok(ctx.limits.maxTotalCalls >= 54 + 4 * 48);
-  assert.ok(ctx.limits.timeoutMs >= 4 * 600_000);
-  assert.equal(ctx.limits.maxCoderTurnsPerAttempt, 26);
+  assert.equal(ctx.limits.maxTotalCalls, Infinity);
+  assert.equal(ctx.limits.timeoutMs, Infinity);
+  assert.equal(ctx.limits.maxCoderTurnsPerAttempt, Infinity);
 });
 
 test('incremental budget stops a task at its own limit even when other tasks have spare turns', async t => {
