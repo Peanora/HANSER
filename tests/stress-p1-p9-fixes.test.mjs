@@ -20,6 +20,7 @@ import { computeSourceHash } from '../lib/agentic/coder/workspace.mjs';
 import { testInventory } from '../lib/agentic/test-inventory.mjs';
 import { stageQuestionSources, groundedAnswer } from '../lib/agentic/review/stage-question.mjs';
 import { reviewStageDiff } from '../lib/agentic/review/stage-diff-review.mjs';
+import { validateHttpTestSemantics } from '../lib/agentic/acceptance/http-ast-guard.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -661,4 +662,40 @@ test('reviewStageDiff switches to recheck mode and downgrades moving-goalpost ne
   assert.equal(res2.ok, true);
   assert.equal(res2.diffReview.advisories.length, 1);
   assert.match(res2.diffReview.advisories[0].title, /转交终审/u);
+});
+
+test('http-ast-guard allows defensive helper parameter guards without treating them as valid assertions or forbidding the script', () => {
+  const validWithHelperGuard = [
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { requestJson } from './harness.mjs';",
+    'async function apiWrite(method, path, body) {',
+    '  assert.notEqual(method, "GET");',
+    '  assert.notEqual(method, "HEAD");',
+    '  const res = await requestJson(path, { method, body });',
+    '  assert.equal(res.status, 201);',
+    '  return res;',
+    '}',
+    'test("[REQ-001] create item", async () => { await apiWrite("POST", "/api/items", { name: "A" }); });',
+  ].join('\n');
+  assert.deepEqual(validateHttpTestSemantics(validWithHelperGuard), { ok: true, errors: [] });
+
+  // Cheat attempt: helper only guards param and never asserts response -> STILL rejected!
+  const cheatHelperOnly = [
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { requestJson } from './harness.mjs';",
+    'async function cheat(method) { assert.notEqual(method, "GET"); await requestJson("/api/items"); }',
+    'test("[REQ-001] fake", async () => { await cheat("POST"); });',
+  ].join('\n');
+  assert.equal(validateHttpTestSemantics(cheatHelperOnly).ok, false);
+
+  // Direct constant assertion inside test body -> STILL rejected!
+  const directConstant = [
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { requestJson } from './harness.mjs';",
+    'test("[REQ-001] const", async () => { await requestJson("/api/items"); assert.equal(1, 1); });',
+  ].join('\n');
+  assert.equal(validateHttpTestSemantics(directConstant).ok, false);
 });
