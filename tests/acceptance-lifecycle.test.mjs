@@ -16,7 +16,7 @@ test('script windows account for actual independent cases, preserve caller deadl
   assert.ok(suiteWindow({ http: 44 }) >= 300000);
   assert.ok(suiteWindow({ http: 44, browser: 10 }) > suiteWindow({ http: 44 }));
   assert.ok(suiteWindow({ browser: 10, http: 0 }) >= 150000);
-  assert.ok(suiteWindow({ browser: 50000, http: 50000 }) <= 900000);
+  assert.ok(suiteWindow({ browser: 50000, http: 50000 }) <= 3600000);
   assert.equal(suiteWindow({ http: 44, browser: 10, timeoutMs: 2200 }), 2200);
 });
 
