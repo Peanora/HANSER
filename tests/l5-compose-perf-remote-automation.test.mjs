@@ -105,11 +105,11 @@ test('startComposeRuntime executes config check, up -d, port resolution, healthc
 });
 
 test('perf-harness computes percentiles, distinguishes platform budget rejections, and detects baseline regressions (C12 / E08)', async () => {
-  // Check web-runtime maxResponseProtocolBytes budget bounds.
-  assert.equal(DEFAULT_RESPONSE_PROTOCOL_BYTES, 4 * 1024 * 1024);
-  assert.equal(MAX_RESPONSE_PROTOCOL_BYTES, 256 * 1024 * 1024);
+  // Check web-runtime maxResponseProtocolBytes budget bounds (unlimited by default, invalid values rejected).
+  assert.equal(DEFAULT_RESPONSE_PROTOCOL_BYTES, Infinity);
+  assert.equal(MAX_RESPONSE_PROTOCOL_BYTES, Infinity);
   await assert.rejects(
-    startWebRuntime({ workspace: os.tmpdir(), executable: process.execPath, maxResponseProtocolBytes: MAX_RESPONSE_PROTOCOL_BYTES + 1 }),
+    startWebRuntime({ workspace: os.tmpdir(), executable: process.execPath, maxResponseProtocolBytes: -1 }),
     { code: 'invalid_budget' },
   );
 
