@@ -70,3 +70,22 @@ test('cumulative supervision accepts scoped legacy paths and still denies runner
     assert.throws(()=>supervisedPaths(ctx.state,bf,[bad]),{code:'worker_supervision_blocked'});
   }
 });
+
+test('milestone preserves pass-1 legacy repair writePaths when pass-2 in-place repair overwrites workers',async t=>{
+  const {executeMilestoneWithAutoRepair} = await import('../lib/agentic/workflow/auto-milestone.mjs');
+  const ctx = await fixture(t);
+  let call = 0;
+  const out = await executeMilestoneWithAutoRepair({
+    ctx,allTasks:tasks,milestone:{id:'M2',index:2,tasks:tasks.slice(-1)},total:2,
+    integrationWt:ctx.state.brownfield,currentHead:'abc',repairNote:evidence,
+    runPass:async input=>{
+      call++;
+      return call===1
+        ? {headCommitSha:'p1',ok:false,parallelSummary:{workers:input.tasks},testResult:{ok:false,diagnostics:tasks[3].writePaths[0]+':12'}}
+        : {headCommitSha:'p2',ok:true,parallelSummary:{workers:input.tasks},testResult:{ok:true}};
+    },
+  });
+  assert.equal(call,2);
+  for (const file of legacy) assert.ok(out.enforcedPaths.includes(file), 'missing pass-1 legacy path '+file);
+  assert.ok(out.enforcedPaths.includes(tasks[3].writePaths[0]));
+});
