@@ -11,6 +11,8 @@ const priorFailureText = '- FAIL Game.Tests.A: expected 1\n- FAIL Game.Tests.A: 
 
 test('failed-first extracts names across stderr/stdout and limits to eight', () => {
   assert.deepEqual(extractFailedUnityTests(priorFailureText), {names:['Game.Tests.A'], platforms:['PlayMode']});
+  assert.deepEqual(extractFailedUnityTests('[unity-tests] EditMode failed=1\n- FAIL Game.Test(2,3): mismatch'),
+    {names:['Game.Test'],platforms:['EditMode']});
   assert.deepEqual(extractFailedUnityTests('EditMode passed=1'), {names:[], platforms:[]});
   assert.equal(extractFailedUnityTests(Array.from({length:10},(_,i)=>'- FAIL T.'+i+': x').join('\n')).names.length,8);
 });
@@ -67,6 +69,8 @@ test('frozen runner executes only after successful precheck and always unfiltere
   for (const extra of [{},{skipFailedFirstCheck:true},{independent:true},...['api_test','release','review','e2e_test'].map(runSource=>({runSource}))])
     assert.equal((await run(extra)).stdout.trim(),'full');
   assert.equal(calls,2);
+  const renamed=await run({runFilteredTest:async()=>({ok:false,noMatches:true,total:0})});
+  assert.equal(renamed.stdout.trim(),'full');
   assert.equal(await readFile(file,'utf8'),source);
   await writeFile(file,"console.error('regression');process.exitCode=1");
   const regression=await run();
@@ -145,4 +149,38 @@ test('isolated quick-check probe never pollutes the agent live copy with Unity o
   assert.equal(existsSync(path.join(cwd, 'visual-qa')), false);
   assert.equal(existsSync(path.join(cwd, 'Library')), false);
   assert.equal(existsSync(probePath), false);
+});
+
+test('runner failure stays red while a fresh assertion warms the next isolated run',async t=>{
+  const root=await mkdtemp(path.join(os.tmpdir(),'tf-red-'));
+  const cwd=path.join(root,'project');
+  const env=process.env;
+  process.env={...env,TASKFLOW_UNITY_CACHE_ROOT:path.join(root,'cache')};
+  t.after(async()=>{ process.env=env; await rm(root,{recursive:true,force:true,maxRetries:4}); });
+  for (const name of ['ProjectSettings','Packages']) await mkdir(path.join(cwd,name),{recursive:true});
+  await writeFile(path.join(cwd,'ProjectSettings/ProjectVersion.txt'),'m_EditorVersion: 6000.6.5f1');
+  await writeFile(path.join(cwd,'Packages/packages-lock.json'),'{}');
+  const file=path.join(cwd,'run-unity-tests.mjs');
+  await writeFile(file,[
+    "import {mkdirSync,writeFileSync,existsSync} from 'node:fs';",
+    "if (existsSync('Library/DataStore/blob')) console.log('warm');",
+    "mkdirSync('Logs/taskflow-verify',{recursive:true});",
+    "mkdirSync('Library/DataStore',{recursive:true});",
+    "for(const name of ['ArtifactDB','SourceAssetDB','DataStore/blob']) writeFileSync('Library/'+name,'ok');",
+    "writeFileSync('Logs/taskflow-verify/editmode-results-'+Date.now()+'-'+process.pid+'.xml',",
+    "'<test-run result=\"Failed\" total=\"1\" failed=\"1\" passed=\"0\"><test-case result=\"Failed\" fullname=\"Demo.Bad\"><failure><message>bad</message></failure></test-case></test-run>');",
+    "console.log('[unity-tests] EditMode total=1 failed=1');",
+    "console.error('- FAIL Demo.Bad: bad');",
+    "throw Error('EditMode 未全部通过，退出码 2');",
+  ].join('\n'));
+  const opts={runSource:'coding',skipFastUnityCompile:true,snapshot:{exists:true,isGitRepo:true,worktreeDirty:false,worktreePath:cwd}};
+  const run=()=>runRepoVerifyCommand(cwd,'node run-unity-tests.mjs',opts);
+  const first=await run();
+  assert.equal(first.ok,false);
+  assert.equal(first.unityCache.saved,true,first.stderr);
+  assert.match(first.diagnostics,/- FAIL Demo.Bad:/u);
+  const second=await run();
+  assert.equal(second.ok,false);
+  assert.equal(second.libraryCacheHit,true);
+  assert.match(second.stdout,/warm/u);
 });
