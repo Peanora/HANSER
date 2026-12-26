@@ -748,7 +748,7 @@ function setInputCapForTest(t, value) {
   t.after(() => set(previous));
 }
 
-test('F-8: default scaling is capped at 12M for both coding and verification', async t => {
+test('F-8: default scaling expands up to 100M for large coding and verification runs', async t => {
   setInputCapForTest(t, undefined);
   const rootDir = await makeTempDir(t);
   const makeContext = async () => {
@@ -763,12 +763,12 @@ test('F-8: default scaling is capped at 12M for both coding and verification', a
   assert.equal(coding.limits.maxTotalInputTokens, 2_000_000);
   allocateCodingBudget(coding, 20);
   assert.equal(coding.limits.maxTotalInputTokens, 9_600_000);
-  allocateCodingBudget(coding, 40);
-  assert.equal(coding.limits.maxTotalInputTokens, 12_000_000);
+  allocateCodingBudget(coding, 400);
+  assert.equal(coding.limits.maxTotalInputTokens, 100_000_000);
   const verification = await makeContext();
-  verification.specResult = { spec: { sliceOutline: { journeys: Array.from({ length: 40 }, (_, i) => ({ id: 'J-' + i })) } } };
+  verification.specResult = { spec: { sliceOutline: { journeys: Array.from({ length: 400 }, (_, i) => ({ id: 'J-' + i })) } } };
   allocateVerificationBudget(verification);
-  assert.equal(verification.limits.maxTotalInputTokens, 12_000_000);
+  assert.equal(verification.limits.maxTotalInputTokens, 100_000_000);
 });
 
 test('F-8: preserves baseline 2M maxTotalInputTokens and dynamic task/E2E expansion up to configured 6M', async t => {

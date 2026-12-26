@@ -24,6 +24,11 @@ import { validateHttpTestSemantics } from '../lib/agentic/acceptance/http-ast-gu
 import { runPostMergeContractCheck } from '../lib/agentic/coder/contract-check.mjs';
 import { fixtureSource } from '../lib/agentic/acceptance/playwright-native.mjs';
 import { suiteWindow } from '../lib/agentic/acceptance/lifecycle.mjs';
+import { rewindCheckpoint } from '../lib/agentic/delivery/checkpoint.mjs';
+import { ACCEPTANCE_POLICY_HASH } from '../lib/agentic/acceptance/validation.mjs';
+import { STAGE_LIMITS } from '../lib/core/stage-policy.mjs';
+import { AGENTIC_BUDGET } from '../lib/agentic/nodes/context.mjs';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -346,9 +351,9 @@ test('web-protocol forwards Idempotency-Key while stripping credentials and supp
   assert.equal(decoded.headers['content-disposition'], 'attachment; filename="ledger.csv"');
 });
 
-test('web-runtime keeps default queueLimit=32 and validates configurable acceptance queueLimit up to 256', async () => {
+test('web-runtime keeps default queueLimit=32 and validates configurable acceptance queueLimit up to 2048', async () => {
   assert.equal(DEFAULT_QUEUE_LIMIT, 32);
-  assert.equal(MAX_QUEUE_LIMIT, 256);
+  assert.equal(MAX_QUEUE_LIMIT, 2048);
   const absWs = path.resolve(os.tmpdir(), 'tf-queue-limit-check');
   await assert.rejects(
     startWebRuntime({ workspace: absWs, executable: process.execPath, queueLimit: 0 }),
@@ -739,7 +744,66 @@ test('Playwright fixture suppresses ERR_INTERNET_DISCONNECTED only during simula
   assert.match(fixtureSource, /simulatedOffline \|\| Date\.now\(\) <= offlineWindowUntil/u);
   assert.match(fixtureSource, /ERR_INTERNET_DISCONNECTED/u);
   assert.equal(suiteWindow({ http: 1 }), 150_000);
-  assert.ok(suiteWindow({ http: 12 }) >= 240_000);
+  assert.ok(suiteWindow({ http: 12 }) >= 600_000);
   assert.ok(suiteWindow({ http: 44, browser: 10 }) > suiteWindow({ http: 44 }));
-  assert.equal(suiteWindow({ http: 50000, browser: 50000 }), 900_000);
+  assert.equal(suiteWindow({ http: 50000, browser: 50000 }), 3_600_000);
+});
+
+test('large-project ceilings are lifted cleanly and rewindCheckpoint(e2e_test, feedback) clears stale authoring failures', () => {
+  assert.ok(STAGE_LIMITS.tasks >= 400 && STAGE_LIMITS.paths >= 64);
+  assert.ok(AGENTIC_BUDGET.timeoutMs >= 7_200_000 && AGENTIC_BUDGET.maxTotalCalls >= 400);
+  assert.ok(MAX_WEB_RESPONSE_BODY >= 16 * 1024 * 1024);
+  assert.ok(MAX_QUEUE_LIMIT >= 2048);
+
+  const files = [{ path: 'src/app.mjs', content: 'export async function createApp(){return{async handle(){return{status:200,headers:{},body:"ok"}}}}\n' }];
+  const sourceHash = computeSourceHash(files);
+  const httpTestCode = [
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { requestJson } from './harness.mjs';",
+    'test("[REQ-001] ok", async () => { const res = await requestJson("/api/health"); assert.equal(res.status, 200); });',
+  ].join('\n');
+  const httpHash = createHash('sha256').update(httpTestCode).digest('hex');
+  const browserTestCode = [
+    "import { test, expect } from './fixtures.mjs';",
+    'test("[TM-001] page loads", async ({ page }) => { await page.goto("/"); await expect(page.locator("body")).toBeVisible(); });',
+  ].join('\n');
+  const browserHash = createHash('sha256').update(browserTestCode).digest('hex');
+  const candidateCommit = 'a'.repeat(40);
+  const execData = {
+    candidate: { status: 'completed', candidateCommit, sourceHash, files },
+    selfCheck: { ok: true },
+    staticAudit: { ok: true },
+    stage: {
+      nodeId: 'review',
+      candidateCommit,
+      scripts: {
+        httpTestCode, httpHash,
+        browserTestCode,
+        browserHash,
+        browserTitles: ['[TM-001] page loads'],
+        applicationFailures: [{ name: 'case-4', stage: 'authoring', message: 'stale CSP error' }],
+        pending: ['case-5'],
+      },
+      execution: {
+        http: { ok: true, passed: 1, failed: 0, testedScriptHash: httpHash, testedSourceHash: sourceHash },
+        sourceHash, sourceUnchanged: true, terminationConfirmed: true,
+        browserSuite: { ok: false, applicationFailures: [{ name: 'case-4', stage: 'authoring', message: 'stale CSP error' }] },
+      },
+    },
+    attemptNumber: 3,
+    policyHash: ACCEPTANCE_POLICY_HASH,
+    lastCodingDurationMs: 1000,
+  };
+  const checksum = createHash('sha256').update(JSON.stringify(execData)).digest('hex');
+  const cp = { greenfieldSnapshot: { execution: { ...execData, checksum }, attempts: [{ attemptId: 'attempt-3' }] }, priorNodeTraces: {}, priorArtifacts: [] };
+
+  const withoutFeedback = rewindCheckpoint(cp, 'e2e_test');
+  assert.equal(withoutFeedback.greenfieldSnapshot.execution.stage.scripts.applicationFailures.length, 1);
+
+  const withFeedback = rewindCheckpoint(cp, 'e2e_test', 'Platform CSP fixed; re-author and run all browser cases.');
+  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.applicationFailures, undefined);
+  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.pending, undefined);
+  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.browserTestCode, undefined);
+  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.httpTestCode, httpTestCode);
 });
