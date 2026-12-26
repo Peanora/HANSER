@@ -22,6 +22,8 @@ import { stageQuestionSources, groundedAnswer } from '../lib/agentic/review/stag
 import { reviewStageDiff } from '../lib/agentic/review/stage-diff-review.mjs';
 import { validateHttpTestSemantics } from '../lib/agentic/acceptance/http-ast-guard.mjs';
 import { runPostMergeContractCheck } from '../lib/agentic/coder/contract-check.mjs';
+import { fixtureSource } from '../lib/agentic/acceptance/playwright-native.mjs';
+import { suiteWindow } from '../lib/agentic/acceptance/lifecycle.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -730,4 +732,14 @@ test('WEB_CSP allows same-origin blob: in connect-src for client-side JSON/CSV e
   assert.match(WEB_CSP, /script-src 'self'/u);
   assert.match(WEB_CSP, /object-src 'none'/u);
   assert.doesNotMatch(WEB_CSP, /unsafe-inline|unsafe-eval|https:/u);
+});
+
+test('Playwright fixture suppresses ERR_INTERNET_DISCONNECTED only during simulated setOffline windows and suiteWindow scales safely', () => {
+  assert.match(fixtureSource, /context\.setOffline = async value/u);
+  assert.match(fixtureSource, /simulatedOffline \|\| Date\.now\(\) <= offlineWindowUntil/u);
+  assert.match(fixtureSource, /ERR_INTERNET_DISCONNECTED/u);
+  assert.equal(suiteWindow({ http: 1 }), 150_000);
+  assert.ok(suiteWindow({ http: 12 }) >= 240_000);
+  assert.ok(suiteWindow({ http: 44, browser: 10 }) > suiteWindow({ http: 44 }));
+  assert.equal(suiteWindow({ http: 50000, browser: 50000 }), 900_000);
 });
