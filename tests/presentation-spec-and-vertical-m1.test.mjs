@@ -10,7 +10,7 @@ import { normalizeSpec, renderSpecMarkdown, normalizeTaskDag, normalizePlanningM
 import { buildSpecMessages } from '../lib/agentic/prompts/spec.mjs';
 import { buildPmPlanMessages } from '../lib/agentic/prompts/planning.mjs';
 import { buildAutoMilestonePlanningPromptNote, runAutoMilestoneTeam, executeMilestoneWithAutoRepair } from '../lib/agentic/workflow/auto-milestone.mjs';
-import { enforceMilestoneCompletion, nextUnfinishedMilestone, resolvePendingMilestone } from '../lib/agentic/workflow/brownfield-nodes.mjs';
+import { enforceMilestoneCompletion, nextUnfinishedMilestone, resolvePendingMilestone, resolveMilestoneInitialHead } from '../lib/agentic/workflow/brownfield-nodes.mjs';
 import { evaluateRuntimeProof, resolveRuntimeProofPolicy } from '../lib/agentic/workflow/runtime-proof.mjs';
 import { normalizeProjectManifest } from '../lib/runtime/project-manifest.mjs';
 
@@ -233,4 +233,6 @@ test('resolvePendingMilestone returns null on fresh multi-milestone run without 
   };
   assert.equal(resolvePendingMilestone(resumedState), 'M2');
   assert.equal(resumedState.blockedMilestone, 'M2');
+  assert.equal(resolveMilestoneInitialHead(resumedState, null, { worktreePath: '/tmp/wt' }, null), 'a'.repeat(40));
+  assert.equal(resolveMilestoneInitialHead(freshState, null, null, 'b'.repeat(40)), 'b'.repeat(40));
 });

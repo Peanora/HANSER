@@ -36,6 +36,7 @@ import { browserModule } from '../lib/agentic/acceptance/playwright-source.mjs';
 import { buildReviewSystemPrompt } from '../lib/agentic/prompts/review.mjs';
 import { validateTaskDagStructure } from '../lib/agentic/planning.mjs';
 import { runRepoVerifyCommand } from '../lib/agentic/brownfield.mjs';
+import { cacheName, includeSource } from '../lib/runtime/git-snapshot.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -899,4 +900,9 @@ test('runRepoVerifyCommand handles Infinity timeout without ERR_OUT_OF_RANGE and
   assert.match(revPrompt, /distant server-seeded deadline windows/u);
   const accPrompt = buildAcceptanceTestSystemPrompt();
   assert.match(accPrompt, /distant|far in the future/u);
+
+  // Node 22 node-compile-cache directory must be treated as ignorable runtime cache, not out-of-scope agent change
+  assert.equal(cacheName.test('node-compile-cache'), true);
+  assert.equal(includeSource('node-compile-cache/v22.21.0-x64/abc123'), false);
+  assert.equal(includeSource('src/domain/money.mjs'), true);
 });
