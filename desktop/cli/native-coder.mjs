@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { runAppServer } from './app-server.mjs';
+import { createUnityQuickCheckBridge } from '../../lib/runtime/unity-quick-check.mjs';
+import { isWindowsUnitySandbox, runAppServer } from './app-server.mjs';
 import { withNativeCopy, withReadOnlyCopy } from './native-workspace.mjs';
 import { withProjectedExecutionWorkspace } from '../../lib/runtime/execution-workspace.mjs';
 import { runAntigravity } from './antigravity.mjs';
@@ -326,6 +327,12 @@ function shouldUseStreamingWorkspace(nativeTask) {
   );
 }
 
+function unityTools(adapter, task, cwd, signal) {
+  if (adapter.executor !== 'codex' || task.readOnly || process.env.TASKFLOW_UNITY_QUICK_CHECK === '0'
+    || !isWindowsUnitySandbox(cwd)) return {};
+  return {toolBridge:createUnityQuickCheckBridge({cwd,repoPath:task.repoPath || task.workspace,signal})};
+}
+
 export function createNativeCoder({ launch, model, reasoningEffort, run, nativeSessions = createNativeSessions(), execute,
   seatContextSoftCap = DEFAULT_SEAT_CONTEXT_SOFT_CAP }) {
   const adapter = resolveNativeAdapter(launch, execute, false);
@@ -356,8 +363,9 @@ export function createNativeCoder({ launch, model, reasoningEffort, run, nativeS
           meta.session = session.info;
           const runSignal = signal ? AbortSignal.any([signal, session.signal]) : session.signal;
           try {
+            const tools = unityTools(adapter,nativeTask,cwd,runSignal);
             const response = await invokeWithSeat(adapter.invoke, seat, (resumeConversationId, handoff) => ({
-              launch, cwd, model, reasoningEffort, prompt: nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || ''),
+              ...tools, launch, cwd, model, reasoningEffort, prompt: nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || ''),
               ...(readOnlyExternalDirs.length ? { readOnlyExternalDirs } : {}),
               ...(resumeConversationId ? { resumeConversationId } : {}),
               ...(seat.persistThread ? { persistThread: true } : {}),
