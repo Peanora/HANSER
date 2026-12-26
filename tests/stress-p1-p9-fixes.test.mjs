@@ -21,6 +21,7 @@ import { testInventory } from '../lib/agentic/test-inventory.mjs';
 import { stageQuestionSources, groundedAnswer } from '../lib/agentic/review/stage-question.mjs';
 import { reviewStageDiff } from '../lib/agentic/review/stage-diff-review.mjs';
 import { validateHttpTestSemantics } from '../lib/agentic/acceptance/http-ast-guard.mjs';
+import { runPostMergeContractCheck } from '../lib/agentic/coder/contract-check.mjs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -698,4 +699,28 @@ test('http-ast-guard allows defensive helper parameter guards without treating t
     'test("[REQ-001] const", async () => { await requestJson("/api/items"); assert.equal(1, 1); });',
   ].join('\n');
   assert.equal(validateHttpTestSemantics(directConstant).ok, false);
+});
+
+test('runPostMergeContractCheck recognizes serviceWorker.register, Web Workers, and importScripts while still flagging unwired scripts', () => {
+  const wired = runPostMergeContractCheck({
+    files: [
+      { path: 'public/index.html', content: '<!doctype html><script type="module" src="/app.js"></script>' },
+      { path: 'public/app.js', content: 'import { initOffline } from "./persistence.js"; initOffline(); new Worker("/calc-worker.js");' },
+      { path: 'public/persistence.js', content: 'export function initOffline() { navigator.serviceWorker?.register("/sw.js"); }' },
+      { path: 'public/sw.js', content: 'importScripts("/sw-helper.js"); self.addEventListener("fetch", () => {});' },
+      { path: 'public/sw-helper.js', content: 'self.__helperReady = true;' },
+      { path: 'public/calc-worker.js', content: 'self.onmessage = () => {};' },
+    ],
+  });
+  assert.equal(wired.ok, true, JSON.stringify(wired.issues));
+
+  const unwired = runPostMergeContractCheck({
+    files: [
+      { path: 'public/index.html', content: '<!doctype html><script type="module" src="/app.js"></script>' },
+      { path: 'public/app.js', content: 'console.log("ok");' },
+      { path: 'public/orphan.js', content: 'export const unused = 1;' },
+    ],
+  });
+  assert.equal(unwired.ok, false);
+  assert.ok(unwired.issues.some(i => i.code === 'unwired_frontend_asset' && i.file === 'public/orphan.js'));
 });
