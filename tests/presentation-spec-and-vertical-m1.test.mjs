@@ -10,7 +10,7 @@ import { normalizeSpec, renderSpecMarkdown, normalizeTaskDag, normalizePlanningM
 import { buildSpecMessages } from '../lib/agentic/prompts/spec.mjs';
 import { buildPmPlanMessages } from '../lib/agentic/prompts/planning.mjs';
 import { buildAutoMilestonePlanningPromptNote, runAutoMilestoneTeam, executeMilestoneWithAutoRepair } from '../lib/agentic/workflow/auto-milestone.mjs';
-import { enforceMilestoneCompletion, nextUnfinishedMilestone } from '../lib/agentic/workflow/brownfield-nodes.mjs';
+import { enforceMilestoneCompletion, nextUnfinishedMilestone, resolvePendingMilestone } from '../lib/agentic/workflow/brownfield-nodes.mjs';
 import { evaluateRuntimeProof, resolveRuntimeProofPolicy } from '../lib/agentic/workflow/runtime-proof.mjs';
 import { normalizeProjectManifest } from '../lib/runtime/project-manifest.mjs';
 
@@ -212,4 +212,25 @@ test('enforceMilestoneCompletion prevents follow-up waves from bypassing unfinis
   enforceMilestoneCompletion({state,run},{ok:true,headCommitSha:'4e3a8f6'});
   assert.equal(state.blockedMilestone,undefined);
   assert.equal(run.blockedMilestone,undefined);
+});
+
+test('resolvePendingMilestone returns null on fresh multi-milestone run without brownfield state', () => {
+  const planTasks = [
+    { id: 'TASK-001', milestone: 'M1', writePaths: ['src/a.mjs'], dependsOn: [] },
+    { id: 'TASK-002', milestone: 'M2', writePaths: ['src/b.mjs'], dependsOn: ['TASK-001'] },
+  ];
+  const freshState = {
+    autoMilestone: { enabled: true, maxMilestones: 8 },
+    taskPlan: { tasks: planTasks },
+  };
+  assert.equal(resolvePendingMilestone(freshState), null);
+  assert.equal(freshState.blockedMilestone, undefined);
+
+  const resumedState = {
+    ...freshState,
+    brownfield: { headCommitSha: 'a'.repeat(40) },
+    milestones: [{ milestoneId: 'M1', ok: true, milestoneGateStatus: 'passed' }],
+  };
+  assert.equal(resolvePendingMilestone(resumedState), 'M2');
+  assert.equal(resumedState.blockedMilestone, 'M2');
 });
