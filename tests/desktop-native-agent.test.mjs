@@ -99,6 +99,33 @@ function boot(script, { account = 'chatgpt', server = 'disabled', writableRoots 
     "});",
   ].join('\n')],{ windowsHide:true, stdio:['pipe','pipe','pipe'] });
 }
+test('coding bridge keeps write sandbox and rejects replay and foreign tools or turns',async()=>{
+  const calls=[];
+  const toolBridge={tool:{name:'unity_quick_check'},invoke:async(args,{signal})=>{
+    calls.push([args,signal.aborted]);
+    return {ok:true,data:'x'.repeat(14000)};
+  }};
+  const script=`
+    if(method==='initialize'&&!params.capabilities?.experimentalApi)process.exit(10);
+    if(method==='thread/resume'&&(params.sandbox!=='workspace-write'||params.dynamicTools[0].name!=='unity_quick_check'
+      ||!params.developerInstructions.includes('unity_quick_check')))process.exit(11);
+    if(method==='turn/start'){
+      reply({turn:{id:'tr'}});
+      event('turn/started',{turn:{id:'tr'}});
+      [{},{},{threadId:'bad'},{turnId:'bad'},{tool:'bad'},{callId:''}].forEach((override,i)=>
+        send({id:100+i,method:'item/tool/call',params:{threadId:'th',turnId:'tr',tool:'unity_quick_check',
+          callId:i<2?'same':String(i),arguments:{mode:'compile'},...override}}));
+    }
+    if(!method&&id>=100){
+      if(result.success!==(id===100)||result.contentItems[0].text.length>12000)process.exit(12);
+      if(++globalThis.responses===6)event('turn/completed',{turn:{id:'tr',status:'completed'}});
+    }
+    if(method==='initialize')globalThis.responses=0;
+  `;
+  await runAppServer({cwd:process.cwd(),prompt:'test',timeoutMs:5000,resumeThreadId:'th',boot:boot(script),toolBridge});
+  assert.deepEqual(calls,[[{mode:'compile'},false]]);
+});
+
 test('resumed Codex turns account for new work only, including multiple tool steps',async()=>{
   let reported;
   const out=await runAppServer({cwd:process.cwd(),prompt:'test',resumeConversationId:'th',timeoutMs:5000,

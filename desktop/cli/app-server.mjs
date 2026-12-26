@@ -180,21 +180,28 @@ async function checkTools(rpc, threadId) {
   }
 }
 
-async function startThread(rpc, { cwd, model, readOnly, bridge, resumeConversationId, resumeThreadId, forkFromThreadId, persistThread = false }) {
+function threadInstructions(cwd,readOnly,bridge,toolBridge) {
+  const baseInstructions = readOnly ? readerInstructions : devInstructions;
+  const unitySandboxNote = toolBridge
+    ? '\nDo NOT run Unity.exe or the Unity runner via shell. Before finishing use unity_quick_check with mode:"compile" (~3s C# check), then mode:"test" with testPlatform and a specific testFilter for a single relevant test. Diagnostics only. The host independently verifies the full suite.'
+    : !readOnly && isWindowsUnitySandbox(cwd)
+    ? '\nIMPORTANT (Unity on Windows sandbox): Do NOT run Unity.exe or scripts/run-unity-tests.mjs inside this sandbox — Unity Licensing Client IPC is unreachable here and hangs 60s+ per retry. Directly edit the target C# source/test files, double-check syntax/types by reading the files, and finish immediately; the Taskflow host runs scripts/run-unity-tests.mjs outside the sandbox (~30s) right after you return.'
+    : '';
+  return bridge?.instructions ?? (baseInstructions + unitySandboxNote);
+}
+
+async function startThread(rpc, { cwd, model, readOnly, bridge, toolBridge, resumeConversationId, resumeThreadId, forkFromThreadId, persistThread = false }) {
+  const dynamic = bridge || toolBridge;
   await rpc.request('initialize', { clientInfo: { name: 'taskflow_desktop', title: 'Taskflow', version: '0.3.0' },
-    ...(bridge ? {capabilities:{experimentalApi:true}} : {}) }, limits.handshake);
+    ...(dynamic ? {capabilities:{experimentalApi:true}} : {}) }, limits.handshake);
   rpc.send({ method: 'initialized', params: {} });
   const config = await threadConfig(rpc, cwd);
   const requested = model === 'codex-default' ? undefined : model;
-  const baseInstructions = readOnly ? readerInstructions : devInstructions;
-  const unitySandboxNote = !readOnly && isWindowsUnitySandbox(cwd)
-    ? '\nIMPORTANT (Unity on Windows sandbox): Do NOT run Unity.exe or scripts/run-unity-tests.mjs inside this sandbox — Unity Licensing Client IPC is unreachable here and hangs 60s+ per retry. Directly edit the target C# source/test files, double-check syntax/types by reading the files, and finish immediately; the Taskflow host runs scripts/run-unity-tests.mjs outside the sandbox (~30s) right after you return.'
-    : '';
-  const developerInstructions = bridge?.instructions ?? (baseInstructions + unitySandboxNote);
+  const developerInstructions = threadInstructions(cwd,readOnly,bridge,toolBridge);
   const baseParams = {
     cwd, approvalPolicy: 'never', sandbox: readOnly ? 'read-only' : 'workspace-write', modelProvider: 'openai',
     config, model: requested, developerInstructions,
-    ...(bridge ? {dynamicTools:[bridge.tool]} : {}),
+    ...(dynamic ? {dynamicTools:[dynamic.tool]} : {}),
   };
   const resumeId = resumeThreadId || resumeConversationId || null;
   let result;
@@ -334,18 +341,35 @@ async function executeTurn(rpc, state, wait, ready, options) {
   };
 }
 
+function codingTool(bridge, state, signal) {
+  const seen = new Set();
+  return async params => {
+    if (typeof params?.callId !== 'string' || !params.callId.trim() || seen.has(params.callId)
+      || !state.turnId || params.turnId !== state.turnId || params.threadId !== state.threadId
+      || params.tool !== bridge.tool.name || state.completed || signal.aborted) throw Error('不匹配的工具回调。');
+    seen.add(params.callId);
+    const result = await bridge.invoke(params.arguments, { signal });
+    const text = JSON.stringify(result).slice(0,12000);
+    return {success:result.ok === true,contentItems:[{type:'inputText',text}]};
+  };
+}
+
 export async function runAppServer(options) {
   const { launch, cwd, signal, onEvent = () => {}, boot = serverProcess, timeoutMs = limits.turn } = options;
   signal?.throwIfAborted();
   const state = { done: Promise.withResolvers(), completed: false,
     resumed: Boolean(options.resumeConversationId || options.resumeThreadId || options.forkFromThreadId) };
-  const rpc = connect(boot(launch, cwd, options.readOnly), (method, params) => consume(state, method, params, onEvent));
+  const controller = new AbortController();
+  const active = signal ? AbortSignal.any([signal,controller.signal]) : controller.signal;
+  const onTool = options.toolBridge && codingTool(options.toolBridge,state,active);
+  const rpc = connect(boot(launch, cwd, options.readOnly), (method, params) => consume(state, method, params, onEvent), onTool);
   const deadline = executionDeadline(signal, timeoutMs);
   const wait = promise => Promise.race([promise, rpc.failed, deadline.promise]);
   try {
     const ready = await wait(startThread(rpc, options));
     return await executeTurn(rpc, state, wait, ready, options);
   } finally {
+    controller.abort();
     deadline.dispose();
     if (state.turnId && !state.completed) {
       await rpc.request('turn/interrupt', { threadId: state.threadId, turnId: state.turnId }, 1100).catch(() => {});
