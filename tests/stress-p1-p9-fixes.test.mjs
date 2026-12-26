@@ -37,6 +37,7 @@ import { buildReviewSystemPrompt } from '../lib/agentic/prompts/review.mjs';
 import { validateTaskDagStructure } from '../lib/agentic/planning.mjs';
 import { runRepoVerifyCommand } from '../lib/agentic/brownfield.mjs';
 import { cacheName, includeSource } from '../lib/runtime/git-snapshot.mjs';
+import { validateSupplementScript } from '../lib/agentic/workflow/supplement-test.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -905,4 +906,10 @@ test('runRepoVerifyCommand handles Infinity timeout without ERR_OUT_OF_RANGE and
   assert.equal(cacheName.test('node-compile-cache'), true);
   assert.equal(includeSource('node-compile-cache/v22.21.0-x64/abc123'), false);
   assert.equal(includeSource('src/domain/money.mjs'), true);
+
+  // Brownfield supplement test script allows >24 KiB by default while enforcing explicit maxBytes and security checks
+  const bigSup = 'import test from "node:test";\n' + '// ' + 'x'.repeat(30_000) + '\ntest("ok", () => {});\n';
+  assert.doesNotThrow(() => validateSupplementScript('node', bigSup));
+  assert.throws(() => validateSupplementScript('node', bigSup, { maxBytes: 24576 }), /24576/u);
+  assert.throws(() => validateSupplementScript('node', 'import { exec } from "node:child_process";'), /危险操作/u);
 });
