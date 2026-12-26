@@ -10,13 +10,12 @@ import { runProcess } from '../lib/runtime/managed-process.mjs';
 
 const load = () => import('../lib/agentic/acceptance/lifecycle.mjs');
 
-test('script windows account for actual independent cases, preserve caller deadlines and remain bounded', async () => {
+test('script windows default to unlimited and preserve explicit caller deadlines', async () => {
   const { suiteWindow } = await load();
-  assert.equal(suiteWindow({ http: 1 }), 150000);
-  assert.ok(suiteWindow({ http: 44 }) >= 300000);
-  assert.ok(suiteWindow({ http: 44, browser: 10 }) > suiteWindow({ http: 44 }));
-  assert.ok(suiteWindow({ browser: 10, http: 0 }) >= 150000);
-  assert.ok(suiteWindow({ browser: 50000, http: 50000 }) <= 3600000);
+  assert.equal(suiteWindow({ http: 1 }), Infinity);
+  assert.equal(suiteWindow({ http: 44 }), Infinity);
+  assert.equal(suiteWindow({ browser: 10, http: 0 }), Infinity);
+  assert.equal(suiteWindow({ browser: 50000, http: 50000 }), Infinity);
   assert.equal(suiteWindow({ http: 44, browser: 10, timeoutMs: 2200 }), 2200);
 });
 

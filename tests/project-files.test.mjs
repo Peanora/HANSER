@@ -32,11 +32,14 @@ test('拒绝越界、保留目录、Windows保留名、ADS及编码歧义', () =
 });
 
 test('大小和数量按UTF-8字节限制，拒绝二进制与非法Unicode', () => {
-  assert.equal(validateProjectFiles([file('src/a.txt', 'x'.repeat(1024 * 1024))]).length, 1);
-  assert.throws(() => validateProjectFiles([file('src/a.txt', 'x'.repeat(1024 * 1024 + 1))]), /1024 KiB/u);
-  assert.throws(() => validateProjectFiles([file('src/a.txt', '汉'.repeat(350 * 1024))]), /1024 KiB/u);
-  assert.throws(() => validateProjectFiles(Array.from({ length: 33 }, (_, index) => file(`src/${index}.txt`, 'x'.repeat(1024 * 1024)))), /32 MiB/u);
-  assert.throws(() => validateProjectFiles(Array.from({ length: 501 }, (_, index) => file(`src/${index}.js`))), /500/u);
+  const boundedPolicy = { maxFileBytes: 128 * 1024, maxTotalBytes: 2 * 1024 * 1024, maxFiles: 60 };
+  assert.equal(validateProjectFiles([file('src/a.txt', 'x'.repeat(2 * 1024 * 1024))]).length, 1);
+  assert.equal(validateProjectFiles(Array.from({ length: 120 }, (_, index) => file(`src/${index}.js`))).length, 120);
+  assert.equal(validateProjectFiles([file('src/a.txt', 'x'.repeat(128 * 1024))], boundedPolicy).length, 1);
+  assert.throws(() => validateProjectFiles([file('src/a.txt', 'x'.repeat(128 * 1024 + 1))], boundedPolicy), /128 KiB/u);
+  assert.throws(() => validateProjectFiles([file('src/a.txt', '汉'.repeat(44 * 1024))], boundedPolicy), /128 KiB/u);
+  assert.throws(() => validateProjectFiles(Array.from({ length: 17 }, (_, index) => file(`src/${index}.txt`, 'x'.repeat(128 * 1024))), boundedPolicy), /2 MiB/u);
+  assert.throws(() => validateProjectFiles(Array.from({ length: 61 }, (_, index) => file(`src/${index}.js`)), boundedPolicy), /60/u);
   for (const content of ['binary\0data', '\ud800', '\x1b[31m']) assert.throws(() => validateProjectFiles([file('src/a.js', content)]), /纯文本/u);
 });
 
@@ -119,8 +122,9 @@ test('读取拒绝超限或非法UTF-8的允许源码', async t => {
   const { workspace } = await setup(t);
   await fs.mkdir(path.join(workspace, 'src'));
   const target = path.join(workspace, 'src/a.txt');
-  await fs.writeFile(target, Buffer.alloc(1024 * 1024 + 1, 97));
-  await assert.rejects(readProjectFiles(workspace), /1024 KiB/u);
+  await fs.writeFile(target, Buffer.alloc(128 * 1024 + 1, 97));
+  assert.equal((await readProjectFiles(workspace)).length, 1);
+  await assert.rejects(readProjectFiles(workspace, { maxFileBytes: 128 * 1024 }), /128 KiB/u);
   await fs.writeFile(target, Buffer.from([0xc3, 0x28]));
   await assert.rejects(readProjectFiles(workspace), /UTF-8/u);
 });
@@ -147,8 +151,8 @@ test('并发批次串行合并且保留未声明文件，完整源码仍受总�
   const { workspace } = await setup(t);
   await Promise.all([applyProjectFiles({ workspace, files: [file('src/a.js')] }), applyProjectFiles({ workspace, files: [file('src/b.js')] })]);
   assert.equal((await readProjectFiles(workspace)).length, 2);
-  const large = Array.from({ length: 33 }, (_, index) => file(`docs/${index}.txt`, 'x'.repeat(1024 * 1024)));
-  await assert.rejects(applyProjectFiles({ workspace, files: large }), /32 MiB/u);
+  const large = Array.from({ length: 16 }, (_, index) => file(`docs/${index}.txt`, 'x'.repeat(128 * 1024)));
+  await assert.rejects(applyProjectFiles({ workspace, files: large, policy: { maxTotalBytes: 2 * 1024 * 1024 } }), /2 MiB/u);
   assert.equal((await readProjectFiles(workspace)).length, 2);
   await assert.rejects(fs.stat(path.join(workspace, 'docs')), { code: 'ENOENT' });
 });

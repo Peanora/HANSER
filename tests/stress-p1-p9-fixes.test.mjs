@@ -351,16 +351,16 @@ test('web-protocol forwards Idempotency-Key while stripping credentials and supp
   assert.equal(decoded.headers['content-disposition'], 'attachment; filename="ledger.csv"');
 });
 
-test('web-runtime keeps default queueLimit=32 and validates configurable acceptance queueLimit up to 2048', async () => {
-  assert.equal(DEFAULT_QUEUE_LIMIT, 32);
-  assert.equal(MAX_QUEUE_LIMIT, 2048);
+test('web-runtime defaults queueLimit to unlimited and still rejects invalid non-positive queueLimit', async () => {
+  assert.equal(DEFAULT_QUEUE_LIMIT, Infinity);
+  assert.equal(MAX_QUEUE_LIMIT, Infinity);
   const absWs = path.resolve(os.tmpdir(), 'tf-queue-limit-check');
   await assert.rejects(
     startWebRuntime({ workspace: absWs, executable: process.execPath, queueLimit: 0 }),
     { code: 'invalid_budget' },
   );
   await assert.rejects(
-    startWebRuntime({ workspace: absWs, executable: process.execPath, queueLimit: MAX_QUEUE_LIMIT + 1 }),
+    startWebRuntime({ workspace: absWs, executable: process.execPath, queueLimit: -1 }),
     { code: 'invalid_budget' },
   );
 });
@@ -743,17 +743,18 @@ test('Playwright fixture suppresses ERR_INTERNET_DISCONNECTED only during simula
   assert.match(fixtureSource, /context\.setOffline = async value/u);
   assert.match(fixtureSource, /simulatedOffline \|\| Date\.now\(\) <= offlineWindowUntil/u);
   assert.match(fixtureSource, /ERR_INTERNET_DISCONNECTED/u);
-  assert.equal(suiteWindow({ http: 1 }), 150_000);
-  assert.ok(suiteWindow({ http: 12 }) >= 600_000);
-  assert.ok(suiteWindow({ http: 44, browser: 10 }) > suiteWindow({ http: 44 }));
-  assert.equal(suiteWindow({ http: 50000, browser: 50000 }), 3_600_000);
+  assert.equal(suiteWindow({ http: 1 }), Infinity);
+  assert.equal(suiteWindow({ http: 12 }), Infinity);
+  assert.equal(suiteWindow({ http: 44, browser: 10, timeoutMs: 5000 }), 5000);
 });
 
-test('large-project ceilings are lifted cleanly and rewindCheckpoint(e2e_test, feedback) clears stale authoring failures', () => {
-  assert.ok(STAGE_LIMITS.tasks >= 400 && STAGE_LIMITS.paths >= 64);
-  assert.ok(AGENTIC_BUDGET.timeoutMs >= 7_200_000 && AGENTIC_BUDGET.maxTotalCalls >= 400);
-  assert.ok(MAX_WEB_RESPONSE_BODY >= 16 * 1024 * 1024);
-  assert.ok(MAX_QUEUE_LIMIT >= 2048);
+test('large-project ceilings are removed by default (unlimited) and rewindCheckpoint(e2e_test, feedback) clears stale authoring failures', () => {
+  assert.equal(STAGE_LIMITS.tasks, Infinity);
+  assert.equal(STAGE_LIMITS.paths, Infinity);
+  assert.equal(AGENTIC_BUDGET.timeoutMs, Infinity);
+  assert.equal(AGENTIC_BUDGET.maxTotalCalls, Infinity);
+  assert.equal(MAX_WEB_RESPONSE_BODY, Infinity);
+  assert.equal(MAX_QUEUE_LIMIT, Infinity);
 
   const files = [{ path: 'src/app.mjs', content: 'export async function createApp(){return{async handle(){return{status:200,headers:{},body:"ok"}}}}\n' }];
   const sourceHash = computeSourceHash(files);

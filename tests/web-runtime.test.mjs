@@ -48,7 +48,9 @@ test('web requests permit only local paths, known methods and bounded UTF-8 text
   }
   assert.throws(() => normalizeWebRequest({ method: 'CONNECT', path: '/' }), { code: 'invalid_method' });
   assert.throws(() => normalizeWebRequest({ method: 'GET', path: '/', body: 'x' }), { code: 'invalid_body' });
-  assert.throws(() => normalizeWebRequest({ method: 'POST', path: '/', body: 'x'.repeat(MAX_WEB_BODY + 1) }), { code: 'body_limit' });
+  assert.equal(MAX_WEB_BODY, Infinity);
+  assert.equal(normalizeWebRequest({ method: 'POST', path: '/', body: 'x'.repeat(512 * 1024) }).body.length, 512 * 1024);
+  assert.throws(() => normalizeWebRequest({ method: 'POST', path: '/', body: 'x'.repeat(1025) }, { maxBodyBytes: 1024 }), { code: 'body_limit' });
 });
 
 test('web request filtering drops platform credentials and unrelated headers', () => {
