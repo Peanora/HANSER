@@ -6,7 +6,7 @@ import { compileStagePlan } from '../lib/agentic/workflow/stage-plan.mjs';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { buildRealDesignChecklist, runDesignReviewGate, appendNfrRowsToRtm } from '../lib/agentic/design-review.mjs';
 import { buildRtmMatrix, buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
-import { decodeWebResponse, filterWebRequestHeaders, MAX_WEB_RESPONSE_BODY } from '../lib/runtime/web-protocol.mjs';
+import { decodeWebResponse, filterWebRequestHeaders, MAX_WEB_RESPONSE_BODY, WEB_CSP } from '../lib/runtime/web-protocol.mjs';
 import { DEFAULT_QUEUE_LIMIT, MAX_QUEUE_LIMIT, startWebRuntime } from '../lib/runtime/web-runtime.mjs';
 import { freezeBusinessContract, validateBusinessContract } from '../lib/agentic/acceptance/http-business-contract.mjs';
 import { runHttpProcessVerification } from '../lib/agentic/acceptance/http-process.mjs';
@@ -723,4 +723,11 @@ test('runPostMergeContractCheck recognizes serviceWorker.register, Web Workers, 
   });
   assert.equal(unwired.ok, false);
   assert.ok(unwired.issues.some(i => i.code === 'unwired_frontend_asset' && i.file === 'public/orphan.js'));
+});
+
+test('WEB_CSP allows same-origin blob: in connect-src for client-side JSON/CSV exports while keeping strict script/object/origin controls', () => {
+  assert.match(WEB_CSP, /connect-src 'self' blob:/u);
+  assert.match(WEB_CSP, /script-src 'self'/u);
+  assert.match(WEB_CSP, /object-src 'none'/u);
+  assert.doesNotMatch(WEB_CSP, /unsafe-inline|unsafe-eval|https:/u);
 });
