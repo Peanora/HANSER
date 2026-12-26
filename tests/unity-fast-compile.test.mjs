@@ -84,3 +84,40 @@ test('fastCheckUnityCSharp fails open when non-Unity or host compiler/cache is u
   assert.equal(okRes.ok, true);
   assert.equal(okRes.checkedAssemblies, 1);
 });
+
+test('fastCheckUnityCSharp skips monolithic UnityEditor.dll when modular UnityEditor.CoreModule.dll is present', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'tf-ufc-ed-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const unityEditorRoot = path.join(root, 'FakeUnity', 'Editor');
+  const unityData = path.join(unityEditorRoot, 'Data');
+  await mkdir(path.join(unityData, 'DotNetSdk', 'sdk', '8.0.318', 'Roslyn', 'bincore'), { recursive: true });
+  await mkdir(path.join(unityData, 'Managed', 'UnityEngine'), { recursive: true });
+  await writeFile(path.join(unityData, 'DotNetSdk', 'sdk', '8.0.318', 'Roslyn', 'bincore', 'csc.dll'), 'stub');
+  await writeFile(path.join(unityData, 'Managed', 'UnityEngine', 'UnityEngine.CoreModule.dll'), 'stub');
+  await writeFile(path.join(unityData, 'Managed', 'UnityEngine', 'UnityEditor.CoreModule.dll'), 'stub');
+  await writeFile(path.join(unityData, 'Managed', 'UnityEditor.dll'), 'stub');
+
+  const project = path.join(root, 'Proj');
+  await mkdir(path.join(project, 'ProjectSettings'), { recursive: true });
+  await mkdir(path.join(project, 'Library', 'ScriptAssemblies'), { recursive: true });
+  await mkdir(path.join(project, 'Assets', 'Scripts', 'World'), { recursive: true });
+  await writeFile(path.join(project, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.6.5f1\n');
+  await writeFile(path.join(project, 'Library', 'ScriptAssemblies', 'Unity.InputSystem.dll'), 'stub');
+  await writeFile(path.join(project, 'Assets', 'Scripts', 'World', 'Game.World.asmdef'), JSON.stringify({ name: 'Game.World', references: [] }));
+  await writeFile(path.join(project, 'Assets', 'Scripts', 'World', 'Catalog.cs'), 'public class Catalog {}');
+
+  const { readFile } = await import('node:fs/promises');
+  let rspText = '';
+  const res = await fastCheckUnityCSharp({
+    worktreePath: project,
+    env: { UNITY_EDITOR_PATH: unityEditorRoot },
+    execImpl: async (_bin, args) => {
+      if (args[0] === '--version') return { stdout: '8.0.318', stderr: '' };
+      rspText = await readFile(args[1].slice(1), 'utf8');
+      return { stdout: '', stderr: '' };
+    },
+  });
+  assert.equal(res.ok, true);
+  assert.match(rspText, /UnityEditor\.CoreModule\.dll/iu);
+  assert.doesNotMatch(rspText, /[\\/]UnityEditor\.dll/iu);
+});
