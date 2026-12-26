@@ -35,6 +35,7 @@ import { evaluateItemEvidenceSupport } from '../lib/agentic/evidence-grounding.m
 import { browserModule } from '../lib/agentic/acceptance/playwright-source.mjs';
 import { buildReviewSystemPrompt } from '../lib/agentic/prompts/review.mjs';
 import { validateTaskDagStructure } from '../lib/agentic/planning.mjs';
+import { runRepoVerifyCommand } from '../lib/agentic/brownfield.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -880,4 +881,22 @@ test('verbatim source PRD clauses with piecewise thresholds verify without false
   const capped = validateTaskDagStructure({ rawTasks: [bigTask], tasks: [bigTask], spec: { requirements: [{ id: 'REQ-001' }] }, maxWritePathsPerTask: 3 });
   assert.equal(capped.ok, false);
   assert.deepEqual(capped.oversizedTaskIds, ['TASK-001']);
+});
+
+test('runRepoVerifyCommand handles Infinity timeout without ERR_OUT_OF_RANGE and review/acceptance prompts document IME & distant wall-clock boundaries', async () => {
+  const ws = await mkdtemp(path.join(os.tmpdir(), 'tf-bf-inf-timeout-'));
+  try {
+    await mkdir(path.join(ws, 'tests'), { recursive: true });
+    await writeFile(path.join(ws, 'tests', 'ok.test.mjs'), 'import test from "node:test"; import assert from "node:assert/strict"; test("ok", () => assert.equal(1 + 1, 2));\n', 'utf8');
+    const res = await runRepoVerifyCommand(ws, 'node --test tests/ok.test.mjs', { timeoutMs: Infinity });
+    assert.equal(res.ok, true, res.stderr || res.stdout);
+    assert.equal(res.errorCode, null);
+  } finally {
+    await rm(ws, { recursive: true, force: true });
+  }
+  const revPrompt = buildReviewSystemPrompt(null, {});
+  assert.match(revPrompt, /no OS-native CJK\/Pinyin IME engine/u);
+  assert.match(revPrompt, /distant server-seeded deadline windows/u);
+  const accPrompt = buildAcceptanceTestSystemPrompt();
+  assert.match(accPrompt, /distant|far in the future/u);
 });
