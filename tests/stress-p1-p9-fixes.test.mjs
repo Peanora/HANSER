@@ -758,7 +758,7 @@ test('Playwright fixture suppresses ERR_INTERNET_DISCONNECTED only during simula
   assert.equal(suiteWindow({ http: 44, browser: 10, timeoutMs: 5000 }), 5000);
 });
 
-test('large-project ceilings are removed by default (unlimited) and rewindCheckpoint(e2e_test, feedback) clears stale authoring failures', () => {
+test('large-project ceilings are removed by default (unlimited) and rewindCheckpoint(e2e_test) preserves HTTP stage and authoring failures', () => {
   assert.equal(STAGE_LIMITS.tasks, Infinity);
   assert.equal(STAGE_LIMITS.paths, Infinity);
   assert.equal(AGENTIC_BUDGET.timeoutMs, Infinity);
@@ -809,14 +809,9 @@ test('large-project ceilings are removed by default (unlimited) and rewindCheckp
   const checksum = createHash('sha256').update(JSON.stringify(execData)).digest('hex');
   const cp = { greenfieldSnapshot: { execution: { ...execData, checksum }, attempts: [{ attemptId: 'attempt-3' }] }, priorNodeTraces: {}, priorArtifacts: [] };
 
-  const withoutFeedback = rewindCheckpoint(cp, 'e2e_test');
-  assert.equal(withoutFeedback.greenfieldSnapshot.execution.stage.scripts.applicationFailures.length, 1);
-
-  const withFeedback = rewindCheckpoint(cp, 'e2e_test', 'Platform CSP fixed; re-author and run all browser cases.');
-  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.applicationFailures, undefined);
-  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.pending, undefined);
-  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.browserTestCode, undefined);
-  assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.httpTestCode, httpTestCode);
+  const rewound = rewindCheckpoint(cp, 'e2e_test');
+  assert.equal(rewound.greenfieldSnapshot.execution.stage.scripts.applicationFailures.length, 1);
+  assert.equal(rewound.greenfieldSnapshot.execution.stage.scripts.httpTestCode, httpTestCode);
 });
 
 test('TEST_RUNNER_SOURCE rejects >30s dead-sleep timers from acceptance tests immediately while allowing short timers', async t => {

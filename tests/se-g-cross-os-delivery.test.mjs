@@ -661,7 +661,10 @@ test('v8 support is bound to the policy and exact host fixture before restart ob
   const { zipBytes } = await sealFixtureArchive();
   const current = readWebArchiveEntries(zipBytes).entries.get(pathInZip).content;
   const original = current.replace(/  readDelivery: async[\s\S]*?  restartApp: async/u, '  restartApp: async')
-    .replace("pw.test.step('Restart application with same database', async () => ", '').replace('    }));', '    });');
+    .replace("pw.test.step('Restart application with same database', async () => ", '').replace('    }));', '    });')
+    .replace(/\n    let simulatedOffline = false;[\s\S]*?return rawSetOffline\(next\);\n    \};/u, '')
+    .replace(/\n      if \(msg\.type\(\) === 'error'\n        && !\/\^Failed to load resource: the server responded with a status of 4\\d\\d\\b\/\.test\(msg\.text\(\)\)\n        && !\(\(simulatedOffline \|\| Date\.now\(\) <= offlineWindowUntil\) && \/\^Failed to load resource: net::ERR_INTERNET_DISCONNECTED\\b\/\.test\(msg\.text\(\)\)\)\) \{\n        errors\.push\(msg\.text\(\)\);\n      \}/u,
+      "\n      if (msg.type() === 'error' && !/^Failed to load resource: the server responded with a status of 4\\d\\d\\b/.test(msg.text())) errors.push(msg.text());");
   assert.equal(sha256(original), 'f33e58b2bf313cebd4c837c883fe20804d20e2cac69e1f2da722024b5e203adb');
   const check = (fixture, version) => {
     const prior = repackArchive(zipBytes, ({ files, manifest }) => {

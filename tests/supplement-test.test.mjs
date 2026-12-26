@@ -11,8 +11,10 @@ test('stack selection and script guards',()=>{
     assert.equal(detectSupplementStack({changedFiles:[file],existingPaths:['Tests.csproj','Lib.csproj']}),expected);
   assert.equal(detectSupplementStack({changedFiles:['a.cs'],existingPaths:['LibTests.csproj']}),null);
   for (const [stack,code] of [['python','import subprocess'],['python','import requests'],['node','node:child_process'],['dotnet','Process.Start()'],
-    ['node','import { x } from "../src/app.mjs"'],['node','https://localhost.example'],['node','http://127.0.0.1.evil/x'],['node','http://evil'],['node','../../secret'],['python','.env'],['node','中'.repeat(9000)]])
+    ['node','import { x } from "../src/app.mjs"'],['node','https://localhost.example'],['node','http://127.0.0.1.evil/x'],['node','http://evil'],['node','../../secret'],['python','.env']])
     assert.throws(()=>validateSupplementScript(stack,code));
+  assert.throws(()=>validateSupplementScript('node','中'.repeat(9000),{maxBytes:24576}));
+  validateSupplementScript('node','中'.repeat(9000));
   validateSupplementScript('node','fetch(`http://127.0.0.1:${srv.server.address().port}/api`)');
   validateSupplementScript('node','const base = "http://127.0.0.1:" + port;');
   validateSupplementScript('python','def test_invalid_requests():\n    requests = [-1, 0]\n    assert len(requests) == 2\n');
