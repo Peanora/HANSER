@@ -28,6 +28,9 @@ import { rewindCheckpoint } from '../lib/agentic/delivery/checkpoint.mjs';
 import { ACCEPTANCE_POLICY_HASH } from '../lib/agentic/acceptance/validation.mjs';
 import { STAGE_LIMITS } from '../lib/core/stage-policy.mjs';
 import { AGENTIC_BUDGET } from '../lib/agentic/nodes/context.mjs';
+import { TEST_RUNNER_SOURCE } from '../lib/agentic/acceptance/harness-source.mjs';
+import { runProcess } from '../lib/runtime/managed-process.mjs';
+import { buildAcceptanceTestSystemPrompt } from '../lib/agentic/prompts/acceptance.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -807,4 +810,26 @@ test('large-project ceilings are removed by default (unlimited) and rewindCheckp
   assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.pending, undefined);
   assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.browserTestCode, undefined);
   assert.equal(withFeedback.greenfieldSnapshot.execution.stage.scripts.httpTestCode, httpTestCode);
+});
+
+test('TEST_RUNNER_SOURCE rejects >30s dead-sleep timers from acceptance tests immediately while allowing short timers', async t => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-dead-sleep-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  await writeFile(path.join(cwd, 'runner.cjs'), TEST_RUNNER_SOURCE);
+  await writeFile(path.join(cwd, 'http.test.mjs'), [
+    'import { test } from "node:test";',
+    'test("short timer ok", async () => new Promise(resolve => setTimeout(resolve, 20)));',
+    'test("dead sleep rejected", async () => new Promise(resolve => setTimeout(resolve, 120_000)));',
+  ].join('\n'));
+  const started = Date.now();
+  const res = await runProcess(process.execPath, ['runner.cjs', 'http.test.mjs'], { cwd, timeoutMs: 10_000 });
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed < 5000, `Expected immediate rejection, took ${elapsed}ms`);
+  assert.equal(res.stopReason, null);
+  const parsed = JSON.parse(res.stdout);
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.passed, 1);
+  assert.equal(parsed.failed, 1);
+  assert.match(parsed.failures[0].message, /exceeds 30000ms safety guard/u);
+  assert.match(buildAcceptanceTestSystemPrompt(), /Never sleep with setTimeout for more than 5 seconds/u);
 });
