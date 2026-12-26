@@ -34,6 +34,7 @@ import { buildAcceptanceTestSystemPrompt } from '../lib/agentic/prompts/acceptan
 import { evaluateItemEvidenceSupport } from '../lib/agentic/evidence-grounding.mjs';
 import { browserModule } from '../lib/agentic/acceptance/playwright-source.mjs';
 import { buildReviewSystemPrompt } from '../lib/agentic/prompts/review.mjs';
+import { validateTaskDagStructure } from '../lib/agentic/planning.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -869,4 +870,14 @@ test('verbatim source PRD clauses with piecewise thresholds verify without false
   assert.doesNotMatch(buildReviewSystemPrompt(null, { attempt: 1, allTestsPassed: true }), /RECHECK CONVERGENCE MODE/u);
   assert.doesNotMatch(buildReviewSystemPrompt(null, { attempt: 3, allTestsPassed: false }), /RECHECK CONVERGENCE MODE/u);
   assert.match(buildReviewSystemPrompt(null, { attempt: 3, allTestsPassed: true }), /RECHECK CONVERGENCE MODE/u);
+  assert.match(buildReviewSystemPrompt(null, {}), /serviceWorkers: "block"/u);
+
+  // validateTaskDagStructure honors Infinity maxWritePathsPerTask instead of falling back to 3
+  const bigTask = { id: 'TASK-001', requirementIds: ['REQ-001'], writePaths: ['src/a.mjs', 'src/b.mjs', 'src/c.mjs', 'src/d.mjs', 'src/e.mjs'], dependsOn: [] };
+  const unlim = validateTaskDagStructure({ rawTasks: [bigTask], tasks: [bigTask], spec: { requirements: [{ id: 'REQ-001' }] }, maxWritePathsPerTask: Infinity });
+  assert.equal(unlim.ok, true);
+  assert.equal(unlim.maxWritePathsPerTask, Infinity);
+  const capped = validateTaskDagStructure({ rawTasks: [bigTask], tasks: [bigTask], spec: { requirements: [{ id: 'REQ-001' }] }, maxWritePathsPerTask: 3 });
+  assert.equal(capped.ok, false);
+  assert.deepEqual(capped.oversizedTaskIds, ['TASK-001']);
 });
