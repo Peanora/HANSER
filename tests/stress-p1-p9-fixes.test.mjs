@@ -31,6 +31,9 @@ import { AGENTIC_BUDGET } from '../lib/agentic/nodes/context.mjs';
 import { TEST_RUNNER_SOURCE } from '../lib/agentic/acceptance/harness-source.mjs';
 import { runProcess } from '../lib/runtime/managed-process.mjs';
 import { buildAcceptanceTestSystemPrompt } from '../lib/agentic/prompts/acceptance.mjs';
+import { evaluateItemEvidenceSupport } from '../lib/agentic/evidence-grounding.mjs';
+import { browserModule } from '../lib/agentic/acceptance/playwright-source.mjs';
+import { buildReviewSystemPrompt } from '../lib/agentic/prompts/review.mjs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -832,4 +835,38 @@ test('TEST_RUNNER_SOURCE rejects >30s dead-sleep timers from acceptance tests im
   assert.equal(parsed.failed, 1);
   assert.match(parsed.failures[0].message, /exceeds 30000ms safety guard/u);
   assert.match(buildAcceptanceTestSystemPrompt(), /Never sleep with setTimeout for more than 5 seconds/u);
+});
+
+test('verbatim source PRD clauses with piecewise thresholds verify without false self-conflict, >128KiB browser scripts pass, and review >=3 enables convergence', () => {
+  const p3Clause = '4. 取消规则边界：距离开始时间 >= 120 分钟可无损取消；< 120 分钟且 > 0 分钟取消时仍允许释放时段，但须标记为“临期取消”并记 1 次违约分；已开始的预订普通成员不可取消（返回 409），仅管理员可强制终止并填写原因。';
+  const p4Clause = '1. 管理员可配置审批流模板：支持条件分支（例如金额 < 5000 元只走部门主管，>= 5000 元必须额外经过财务总监）';
+  const p3Check = evaluateItemEvidenceSupport({
+    item: { id: 'PRD-005', title: p3Clause.slice(0, 48), requirement: p3Clause },
+    citedSegments: [{ id: 'SRC-01', text: p3Clause }],
+  });
+  assert.equal(p3Check.verified, true);
+  assert.equal(p3Check.status, 'verified');
+  const p4Check = evaluateItemEvidenceSupport({
+    item: { id: 'PRD-002', title: p4Clause.slice(0, 32), requirement: p4Clause },
+    citedSegments: [{ id: 'SRC-01', text: p4Clause }],
+  });
+  assert.equal(p4Check.verified, true);
+  // Contradictory title MUST still fail closed even when body quotes source verbatim
+  const badTitleCheck = evaluateItemEvidenceSupport({
+    item: { id: 'PRD-X', title: '允许未登录用户随意删除全部数据', requirement: p3Clause },
+    citedSegments: [{ id: 'SRC-01', text: p3Clause }],
+  });
+  assert.equal(badTitleCheck.verified, false);
+
+  // >128 KiB Playwright module passes by default while explicit maxBytes still rejects
+  const bigPw = 'import { test, expect } from "./fixtures.mjs";\n'
+    + 'test("[TM-001] big", async ({ page }) => { const pad = "' + 'a'.repeat(140_000) + '"; await expect(page.locator("body")).toBeVisible(); void pad; });\n';
+  assert.ok(Buffer.byteLength(bigPw) > 128 * 1024);
+  assert.ok(browserModule(bigPw).statements.length === 1);
+  assert.throws(() => browserModule(bigPw, { maxBytes: 128 * 1024 }), /128 KiB/u);
+
+  // Review convergence mode activates only on attempt >= 3 with green tests
+  assert.doesNotMatch(buildReviewSystemPrompt(null, { attempt: 1, allTestsPassed: true }), /RECHECK CONVERGENCE MODE/u);
+  assert.doesNotMatch(buildReviewSystemPrompt(null, { attempt: 3, allTestsPassed: false }), /RECHECK CONVERGENCE MODE/u);
+  assert.match(buildReviewSystemPrompt(null, { attempt: 3, allTestsPassed: true }), /RECHECK CONVERGENCE MODE/u);
 });
