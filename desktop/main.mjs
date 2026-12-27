@@ -1,4 +1,4 @@
-import {initHistory,changeHistory,historyOps} from './session-history.mjs';
+import {desktopHome,initHistory,changeHistory,historyOps} from './session-history.mjs';
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, Notification, session } from 'electron';
 import { fork, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -15,7 +15,7 @@ import { handleMaterials } from './materials.mjs';
 import { handleAssistant } from './assistant.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const home = process.env.HANSER_DESKTOP_HOME || path.join(app.getPath('appData'), 'HANSER Desktop');
+const home = desktopHome(app.getPath('appData'), process.env);
 app.setPath('userData', home);
 app.setName('HANSER Desktop');
 app.setAppUserModelId('HANSER.Desktop');
