@@ -716,6 +716,10 @@
 .fl-dock-logs strong { font-weight: 600; }
 .fl-dock-ticker { font-family: var(--tf-font-mono); font-size: 11px; color: rgba(255, 255, 255, 0.65); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 
+@media (max-width: 1140px) {
+  .fl-space-pill span { display: none; }
+  .fl-float-right .fl-space-pill { padding-inline: 10px; }
+}
 @media (max-width: 820px) {
   .fl-float-header { padding: 0 10px; height: 50px; gap: 6px; }
   .fl-float-nav, .fl-run-pill, .fl-cmdk-pill, .fl-stage-tools { display: none; }

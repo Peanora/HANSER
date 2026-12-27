@@ -11,6 +11,7 @@
     "demo": "node scripts/demo.mjs",
     "desktop": "npm run ui:build && electron desktop/main.mjs",
     "desktop:test": "npm run ui:build && node desktop/smoke.mjs",
+    "desktop:test:space": "npm run ui:build && node desktop/space-smoke.mjs",
     "desktop:test:assistant": "npm run ui:build && node desktop/agent-smoke.mjs",
     "desktop:test:chat": "npm run ui:build && node desktop/agent-smoke.mjs --chat",
     "desktop:test:core": "npm run ui:build && node desktop/agent-smoke.mjs --core",

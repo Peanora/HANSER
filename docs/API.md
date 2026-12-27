@@ -1,5 +1,29 @@
 # 本地原型接口约定
 
+## 运行与版本
+
+[运行与版本](PROJECT_SPACE.md)的接口由[本机路由](../lib/server/routes-space.mjs)处理，使用原有的团队会话和本机访问校验。团队模式需要已登录，写操作由 owner 执行。本机核对与留档只在浏览器内完成，无文件上传接口。
+
+下表的 `:pid` 是项目编号，`:rid` 是运行编号，`R` 代表 `/api/space/:pid/:rid`。JSON 写入要求字段匹配。请求格式不符返回 400，越权或不允许的来源返回 403，缺少对象返回 404，修订号、证据或执行基线不匹配返回 409。
+
+| 入口 | 方法与含义 |
+| --- | --- |
+| `/api/space` | GET 返回简要目录、变更计数、团队模式与写权限。独立于原运行的选择状态。 |
+| `/api/space/group` 与 `/api/space/:pid/organize` | POST 批量管理展示分组或将单个项目拆出。带入目录中各项目的 `revision`。 |
+| `R` 与 `R/label` | GET 详情含凭据、调用、阶段、任务、核对项与附属记录。POST label 保存版本名称、说明、实测标记和可选封面，需版本标记的 `revision`。 |
+| `R/image?sha=…` 与 `R/player` | GET 返回同版且已核对的 PNG 或 Windows ZIP。POST `R/verify-player` 传空对象，核对原始 ZIP、主程序和首帧。详情 `frame` 包含摘要匹配的首帧宽高与 `logIssue`（图形初始化失败、分辨率切换失败或未检测到异常），无有效原图时为 `null`。未检出异常不代表已验证启动。 |
+| `R/sources`、`R/source?path=…`、`R/material?path=…` 与 `R/patch` | GET 已交付源码索引、单文件、已登记资料或本轮补丁。路径必须相对，源码按受支持格式与快照限制读取。 |
+| `R/compare`、`R/files` 与 `R/diff` | GET 按 `?project=目标项目&run=目标运行` 对照语义变化与文件。单文件差异另传 `path`。 |
+| `R/discussion` | POST 传 `op`、`message` 与 `revision`。新建时附 `category`、`scope` 与 `ref`。跟进、解决和重开使用事项 `id`。 |
+| `R/review` 与 `R/audit` | POST 人工记录传 `stamp/type/id/status/note`。独立检查传 `rules` 数组，元素为 `{kind,path,expected}`，最多 32 条，保留最近 12 份检查记录。 |
+| `R/baseline` | POST 固定条件使用 `{op:"pin",auditId}`，停用和手动核对使用 `{op:"unpin",id}`、`{op:"check",id}`。基线适用于来源项目组，自动检查只覆盖后来创建的版本。 |
+| `R/watch` | POST 传 `enabled/autoPause/calls/tokens/peak/idleMinutes/revision`。阈值均为非负整数。团队模式不允许自动暂停。 |
+| `R/outline` 与 `R/handoff` | POST 传 `sections/note/limit`，预览或保存交接。篇幅限制为 800 到 12000 字。 |
+| `R/plan` 与 `R/save-plan` | POST 传 `feedback/handoffId`，预览影响或保存草稿。不带交接时传空字符串。 |
+| `R/fork` 与 `/api/space/:pid/fork-target` | POST 前者增加 `name/proof`，创建独立 Git 工作树与项目。后者向新项目传空对象，核对分支基线。均不启动模型。 |
+
+启动、暂停、恢复、停止、回滚、分阶段指令、模型用量确认及 SSE 订阅继续走原接口。Web 交付迭代可选传 `spacePlan: {handoffId, proof}`。控制器用当前交付和修改要求重建计划并校验历史引用。未提供该字段的既有调用保持兼容。
+
 ## 分阶段交付接口（实验，已做离线验证）
 
 新建标准 Node Web 运行时，`POST /api/projects/:projectId/runs` 的 `automaticDelivery.stagePolicy` 可显式启用[主管调度](STAGE_COORDINATION.md)。仍需 `modelUsageConfirmed: true`。不支持存量仓库、锁定的流程版本、自定义图和其他技术栈。被拒绝时不会自动退到其他执行方式。

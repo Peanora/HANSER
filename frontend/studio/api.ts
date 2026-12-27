@@ -477,13 +477,15 @@ export const studioApi = {
       `/api/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/automatic-delivery/file?path=${encodeURIComponent(filePath)}`,
       { cache: 'no-store' },
     ),
-  iterateDelivery: (projectId: string, runId: string, feedback: string, workflowTemplate?: 'standard' | 'fast', modelSelection?: WorkflowModelSelection) =>
+  iterateDelivery: (projectId: string, runId: string, feedback: string, workflowTemplate?: 'standard' | 'fast', modelSelection?: WorkflowModelSelection,
+    spacePlan?: { proof: string; handoffId: string }) =>
     requestJson<{ run: RunRecord }>(`/api/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}/automatic-delivery/iterate`, {
       method: 'POST',
       body: JSON.stringify({
         feedback,
         modelUsageConfirmed: true,
         ...(modelSelection ? { modelSelection } : {}),
+        ...(spacePlan ? { spacePlan } : {}),
         ...(workflowTemplate ? { workflowTemplate } : {}),
       }),
     }),

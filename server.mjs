@@ -25,6 +25,7 @@ import { createProjectsRouter } from './lib/server/routes-projects.mjs';
 import { createAgenticRouter } from './lib/server/routes-agentic.mjs';
 import { createRosterRouter } from './lib/server/routes-roster.mjs';
 import { createAutomationRouter } from './lib/server/routes-automation.mjs';
+import { createSpaceRouter } from './lib/server/routes-space.mjs';
 import { createWorkbenchRouter } from './lib/server/routes-workbench.mjs';
 import { createSseBroker } from './lib/server/sse-broker.mjs';
 
@@ -76,10 +77,9 @@ async function routeApiRequest(ctx, routers) {
     if (await routers.settingsTools.handleFactory({ ...reqCtx, projectId: segments[2] })) return;
   }
   if (await routers.projects.handle({ request, response, segments, method })) return;
-  if (await routers.workbench.handle(reqCtx)) return;
-  if (await routers.roster.handle(reqCtx)) return;
-  if (await routers.automation.handle(reqCtx)) return;
-  if (await routers.agentic.handle(reqCtx)) return;
+  for (const router of [routers.space, routers.workbench, routers.roster, routers.automation, routers.agentic]) {
+    if (await router.handle(reqCtx)) return;
+  }
   throw new HttpError(404, '未找到该接口。');
 }
 
@@ -229,6 +229,7 @@ export async function createApp(options = {}) {
     agentic: createAgenticRouter({ server, store, teamAccess, agenticDelivery, sseBroker, workflowEngine, desktopModels, memoryStore, commandTrustStore }),
     roster: createRosterRouter({ server, store, memoryStore, resolveWorkflowLlm }),
     automation: createAutomationRouter({ server, store, mergeQueue, automationHub, microIteration, options }),
+    space: createSpaceRouter({ server, store, teamAccess, workflowEngine, agenticDelivery }),
     workbench: createWorkbenchRouter({ server, store, memoryStore, mergeQueue }),
   };
 
@@ -238,6 +239,7 @@ export async function createApp(options = {}) {
   const close = () => {
     if (!closing) {
       closing = (async () => {
+        await routers.space.close();
         await Promise.allSettled([
           workflowEngine.shutdown(),
           agenticDelivery.shutdown(),

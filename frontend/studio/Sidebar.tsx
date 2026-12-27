@@ -6,6 +6,7 @@ import {
   Container,
   History,
   Plus,
+  PanelsTopLeft,
   Search,
   Settings2,
   SlidersHorizontal,
@@ -74,6 +75,7 @@ export function Sidebar({
   onDeleteProject,
   onSelectWorkspace,
   onOpenWorkflowConfig,
+  onOpenSpace,
   onOpenRuntimeEnv,
   onSelectRun,
 }: {
@@ -91,6 +93,7 @@ export function Sidebar({
   onDeleteProject: (target: ProjectSummary) => void;
   onSelectWorkspace: (ws: WorkspaceId) => void;
   onOpenWorkflowConfig: () => void;
+  onOpenSpace: () => void;
   onOpenRuntimeEnv?: () => void;
   onSelectRun: (runId: string) => void;
 }) {
@@ -194,6 +197,9 @@ export function Sidebar({
           <div className="st-sidebar-section">
             <div className="st-sec-head"><span>工作区</span></div>
             <div className="st-nav-list">
+              <button type="button" className="st-nav-item" onClick={() => { onOpenSpace(); onCloseMobile(); }}>
+                <PanelsTopLeft size={16} strokeWidth={1.85} /><span>运行与版本</span>
+              </button>
               {WORKSPACES.map(({ id, label, icon: Icon }) => {
                 const badge = badges[id];
                 const isActive = activeWs === id && view !== 'workflow';

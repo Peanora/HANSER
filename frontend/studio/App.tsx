@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Download, Inbox, Menu, Play, Plus, RefreshCw, Search, Square, X } from 'lucide-react';
+import { opensSpace, writeSpaceLocation } from '../space/location';
 import { formatTime, studioApi } from './api';
 import { canDownload } from './delivery';
 import { NewProjectModal, StartDeliveryModal } from './Modals';
@@ -21,6 +22,8 @@ import { ExecutionView, RequirementsSpecView, TraceView } from './Views';
 import { ALL_VIEW_LABELS, WORKSPACES, subTabsForView, viewForStage, workspaceForView } from './workspace-nav';
 import type { ConfirmOptions } from './ConfirmModal';
 import type { RunRecord, StudioViewId, WorkbenchInboxItem, WorkspaceId, WorkflowVersionRecord } from './types';
+
+const ProjectSpace = lazy(() => import('../space/ProjectSpace'));
 
 type InspectorTabId = 'logs' | 'artifacts' | 'context' | 'evidence' | 'discussion';
 
@@ -261,10 +264,12 @@ function StudioShell({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const inSpace = view === 'space';
   useEffect(() => {
+    if (inSpace) return;
     if (ctx.activeRunStatus === 'awaiting_prd_approval') setView('meeting');
     if (ctx.activeRunStatus === 'awaiting_human') setView('execution');
-  }, [ctx.currentRun?.id, ctx.activeRunStatus, setView]);
+  }, [ctx.currentRun?.id, ctx.activeRunStatus, setView, inSpace]);
 
   const activeWorkspace = workspaceForView(view);
   const subTabs = subTabsForView(view);
@@ -362,6 +367,22 @@ function StudioShell({
     </>
   );
 
+  if (view === 'space') {
+    return <>
+      <Suspense fallback={<div className="st-empty">正在打开运行与版本…</div>}>
+        <ProjectSpace currentId={ctx.project?.id} currentRunId={ctx.currentRun?.id} confirm={confirm} toast={showToast}
+          exit={() => setView('overview')} create={() => setNewProjectOpen(true)}
+          open={async (projectId, runId, target, node) => {
+            ctx.setProjects((await studioApi.listProjects()).projects);
+            const run = await ctx.loadProject(projectId, runId);
+            if (node) selectStage(node);
+            else setView(target ?? defaultViewForRun(run));
+          }} />
+      </Suspense>
+      {sharedOverlays}
+    </>;
+  }
+
   // L1: Standalone Pure-White Fluid Main Flowchart Outer Layer
   if (view === 'overview') {
     return (
@@ -423,6 +444,7 @@ function StudioShell({
         onDeleteProject={p => void actions.handleDeleteProject(p)}
         onSelectWorkspace={handleSelectWorkspace}
         onOpenWorkflowConfig={() => setView('workflow')}
+        onOpenSpace={() => setView('space')}
         onOpenRuntimeEnv={() => setRuntimeEnvOpen(true)}
         onSelectRun={id => {
           setMobileNavOpen(false);
@@ -577,7 +599,10 @@ export function StudioApp() {
     view: StudioViewId;
     pinnedStage: string;
     preferredInspectorTab: InspectorTabId | null;
-  }>({ view: 'overview', pinnedStage: '', preferredInspectorTab: null });
+  }>(() => ({ view: opensSpace() ? 'space' : 'overview', pinnedStage: '', preferredInspectorTab: null }));
+  useEffect(() => {
+    if (view !== 'space' && opensSpace()) writeSpaceLocation();
+  }, [view]);
   const [error, setError] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef<number | null>(null);
@@ -593,7 +618,11 @@ export function StudioApp() {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMsg(''), 3200);
   }, []);
-  const onRunAutoLoaded = useCallback((run: RunRecord | null) => setView(defaultViewForRun(run)), [setView]);
+  const onRunAutoLoaded = useCallback((run: RunRecord | null) => {
+    locate(current => current.view === 'space' ? current : {
+      view: defaultViewForRun(run), pinnedStage: '', preferredInspectorTab: null,
+    });
+  }, []);
 
   return (
     <RunProvider onBootstrapError={setError} onRunAutoLoaded={onRunAutoLoaded}>
