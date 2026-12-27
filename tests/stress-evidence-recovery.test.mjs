@@ -171,8 +171,10 @@ test('P8 repairs only invalid HTTP cases with the original matrix still enforced
     scenario: 'GET /tools', expectedResult: '200' };
   const good = { id: 'BIZ-003', name: 'tools', path: '/tools', method: 'GET', expectedStatus: 200,
     expectContains: 'ready', expectNotContains: 'broken', reqIds: [row.reqId], matrixIds: [row.id] };
-  const plan = { verdict: 'pass', testPlan: { testMatrix: [row], businessCases: [{ ...good, expectContains: '{{ticketA}}' }] } };
-  const run = async (businessCases, failFast = false) => {
+  const source = { ...good, name: 'capture tool', id: 'BIZ-001', capture: { toolName: '$.name' } };
+  const patch = { id: good.id, expectContains: '{{toolName}}' };
+  const plan = { verdict: 'pass', testPlan: { testMatrix: [row], businessCases: [source, { ...good, expectContains: '{{ticketA}}' }] } };
+  const run = async (patches, failFast = false) => {
     const calls = [];
     const report = await runDesignReviewGate({ spec, adaptive: true, failFast, requirements: '工具列表',
       stackProfile: resolveProjectProfile({ archetypeId: 'bot-mcp', stackId: 'node-mcp-bot' }),
@@ -180,23 +182,27 @@ test('P8 repairs only invalid HTTP cases with the original matrix still enforced
       llm: { async chat({ purpose }) {
         calls.push(purpose);
         const reply = purpose === 'design_review_test_plan_audit' ? { verdict: 'pass', findings: [] }
-          : calls.length === 1 ? plan : { testMatrix: [], businessCases };
+          : calls.length === 1 ? plan : { patches };
         return { content: JSON.stringify(reply), receipt: { purpose } };
       } },
     });
     return { report, calls };
   };
-  const { report, calls } = await run([good]);
-  assert.deepEqual(calls, ['design_review_gate', 'repair_http_business_cases', 'design_review_test_plan_audit']);
+  const { report, calls } = await run([patch]);
+  assert.deepEqual(calls, ['design_review_gate', 'design_review_http_business_repair', 'design_review_test_plan_audit']);
   assert.equal(report.verdict, 'pass', JSON.stringify(report.checklist.filter(r => r.status === 'fail')));
   assert.equal(report.testPlan.testMatrix[0].id, row.id);
+  assert.equal(report.testPlan.businessCases[1].expectContains, patch.expectContains);
+  assert.equal(report.testPlan.businessCases[1].expectNotContains, good.expectNotContains);
+  assert.equal((await run([{ ...patch, expectContains: 'ready' }])).report.verdict, 'revise');
+  assert.equal((await run([{ ...patch, matrixIds: ['TM-999'] }])).report.verdict, 'revise');
   assert.deepEqual(report.receipts.map(r => r.purpose), calls);
   assert.equal((await run([])).report.verdict, 'revise');
-  assert.equal((await run([{ ...good, expectedStatus: 204 }])).report.verdict, 'revise');
-  assert.equal((await run([{ ...good, expectContains: undefined }])).report.verdict, 'revise');
-  assert.equal((await run([{ ...good, expectNotContains: 'something else' }])).report.verdict, 'revise');
-  assert.equal((await run([{ ...good, id: 'BIZ-raw' }])).report.verdict, 'revise');
-  assert.equal((await run([good], true)).calls.length, 1);
+  assert.equal((await run([{ ...patch, expectedStatus: 204 }])).report.verdict, 'revise');
+  assert.equal((await run([{ ...patch, expectContains: undefined }])).report.verdict, 'revise');
+  assert.equal((await run([{ ...patch, expectNotContains: 'something else' }])).report.verdict, 'revise');
+  assert.equal((await run([{ ...patch, id: 'BIZ-raw' }])).report.verdict, 'revise');
+  assert.equal((await run([patch], true)).calls.length, 1);
 });
 
 test('P8 a server-assigned ID can be queried immediately after creation without losing the original readback', async () => {
@@ -209,18 +215,23 @@ test('P8 a server-assigned ID can be queried immediately after creation without 
   const read = { ...common, body: { name: 'query', ticketId: '{{ticketA}}' }, expectContains: 'marker' };
   const next = { ...read, ...links, id: 'BIZ-004', name: 'read', readOnly: true };
   const plan = { verdict: 'pass', testPlan: { testMatrix: [row], businessCases: [{ ...create, readback: read }] } };
-  const run = businessCases => runDesignReviewGate({
+  const run = (businessCases = plan.testPlan.businessCases) => runDesignReviewGate({
     spec: { requirements: [{ id: row.reqId, title: '创建并查询工单' }], apiRoutes: ['POST /tools/call'] },
     requirements: '创建并查询工单', adaptive: true,
     stackProfile: resolveProjectProfile({ archetypeId: 'bot-mcp', stackId: 'node-mcp-bot' }),
     taskPlan: { tasks: [{ id: 'TASK-001', title: 'service', requirementIds: [row.reqId], writePaths: ['src/server.mjs'] }] },
     llm: { async chat({ purpose }) {
-      const data = purpose === 'design_review_gate' ? plan : purpose === 'repair_http_business_cases'
-        ? { businessCases } : { verdict: 'pass', findings: [] };
+      const data = purpose === 'design_review_gate' ? { ...plan, testPlan: { ...plan.testPlan, businessCases } }
+        : { verdict: 'pass', findings: [] };
       return { content: JSON.stringify(data) };
     } },
   });
-  const report = await run([create, next]);
+  // The gate splits self-dependent readbacks before requesting any model patch.
+  const report = await run();
+  assert.deepEqual(report.testPlan.businessCases.map(c => c.id), [create.id, create.id + '-READ']);
+  assert.deepEqual(report.testPlan.businessCases[1].body, read.body);
+  assert.equal(report.testPlan.businessCases[1].expectContains, read.expectContains);
+  assert.equal((await run([create, next])).verdict, 'pass');
   assert.equal(report.verdict, 'pass', JSON.stringify(report.blockingFindings));
   for (const invalid of [[create], [create, { ...next, expectContains: 'other' }], [next, create]]) {
     assert.equal((await run(invalid)).verdict, 'revise');
