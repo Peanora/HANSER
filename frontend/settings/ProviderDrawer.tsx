@@ -62,6 +62,8 @@ function ProviderFields({
   }, [error]);
 
   function applyPreset(preset: ProviderPreset) {
+    const keyField = formRef.current?.querySelector<HTMLInputElement>('#provider-key');
+    if (keyField && preset.baseUrl !== baseUrl) keyField.value = '';
     setActivePresetId(preset.id);
     if (!provider) {
       setName(uniqueProviderName(preset.defaultName, existingNames));
@@ -141,7 +143,7 @@ function ProviderFields({
       <header className="settings-drawer-heading">
         <div>
           <h2 id="provider-dialog-heading">{provider ? '编辑 API 服务' : '添加 API 服务'}</h2>
-          <p>选择主流大模型预设或填写任意 OpenAI 兼容接口，填入 API 密钥即可开用</p>
+          <p>选择预设或填写兼容接口，核对模型 ID 和地址后再测试连接</p>
         </div>
         <button type="button" className="settings-close" data-close-provider="" aria-label="关闭服务编辑" disabled={busy} onClick={onClose}>
           <X size={16} aria-hidden="true" />
@@ -192,7 +194,11 @@ function ProviderFields({
               name="baseUrl"
               type="url"
               value={baseUrl}
-              onChange={e => setBaseUrl(e.currentTarget.value)}
+              onChange={e => {
+                setActivePresetId('');
+                setTestResult(null);
+                setBaseUrl(e.currentTarget.value);
+              }}
               maxLength={2000}
               autoComplete="off"
               spellCheck={false}

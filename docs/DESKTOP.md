@@ -74,7 +74,7 @@
 
 **交互终端权限。** 点「启动」打开的 CLI 终端直接在所选目录中运行，可修改未提交的文件、执行命令或使用网络。它使用工具自己的账户和权限，可能消耗额度，不经过 HANSER 审批、沙箱或交付验证。HANSER 不会自动发送需求、读取终端内容作为主管上下文或代替用户批准操作。不要在进行自动开发的目录里同时手动修改相同文件。原有「终端」仍只提供限定的查询命令。
 
-**分配给研发角色。** 点击「分配角色」可使用下表前六款。检测到 Codex 和 Claude Code 时会检查登录，其他四款标注「登录待核实」。请先用相应 CLI 登录并选择默认模型。绑定本身不会发出模型请求。保存后，咨询和自动工作流会将本次请求交给绑定的工具，使用独立进程与临时目录。适配器请求禁用工具或拒绝操作，返回的函数请求由 HANSER 核对本轮列表后交给原有执行器。它依赖本机工具正确执行权限选项，请只使用可信的版本和本机配置。启动失败、凭据失效、未授权工具请求或回执不完整时会报错，不能自动改用其他服务。已有角色绑定可重新选择，重启后保留。
+**分配给研发角色。** 点击「分配角色」可使用下表前七款。检测到 Codex 和 Claude Code 时会检查登录，其余工具的登录状态可能标注「登录待核实」。请先用相应 CLI 登录并选择默认模型。绑定本身不会发出模型请求。保存后，咨询和自动工作流会将本次请求交给绑定的工具，使用独立进程与临时目录。适配器请求禁用工具或拒绝操作，返回的函数请求由 HANSER 核对本轮列表后交给原有执行器。它依赖本机工具正确执行权限选项，请只使用可信的版本和本机配置。启动失败、凭据失效、未授权工具请求或回执不完整时会报错，不能自动改用其他服务。已有角色绑定可重新选择，重启后保留。
 
 | 工具 | 入口 | 环境变量中的代号 | 可分配角色 |
 | --- | --- | --- | --- |
@@ -84,8 +84,8 @@
 | OpenCode | opencode | OPENCODE | 是 |
 | Gemini CLI | gemini | GEMINI | 是 |
 | Antigravity | agy | AGY | 是，需登录官方 CLI |
+| Kimi Code CLI | kimi 或 kimi-code | KIMI | 是，托管文本模式 |
 | Cursor Agent | cursor-agent 或 Cursor 目录中的 agent | CURSOR | 仅交互 |
-| Kimi Code CLI | kimi 或 kimi-code | KIMI | 仅交互 |
 | Hermes Agent | hermes | HERMES | 仅交互 |
 | GitHub Copilot | copilot | COPILOT | 仅交互，VS Code 启动器可能提示安装 |
 | Qwen Code | qwen | QWEN | 仅交互 |
@@ -95,8 +95,30 @@
 | Cline | cline | CLINE | 仅交互 |
 | Goose | goose session | GOOSE | 仅交互 |
 | Kiro CLI | kiro-cli chat | KIRO | 仅交互 |
+| Auggie | auggie | AUGGIE | 仅交互 |
+| Autohand Code | autohand | AUTOHAND | 仅交互 |
+| CodeBuddy | codebuddy | CODEBUDDY | 仅交互 |
+| Codebuff | codebuff | CODEBUFF | 仅交互 |
+| Continue | cn | CONTINUE | 仅交互 |
+| Crush | crush | CRUSH | 仅交互 |
+| Deep Agents Code | dcode 或 deepagents | DEEPAGENTS | 仅交互 |
+| gptme | gptme | GPTME | 仅交互 |
+| Junie CLI | junie | JUNIE | 仅交互 |
+| Letta Code | letta | LETTA | 仅交互 |
+| mini-SWE-agent | mini | MINISWE | 仅交互 |
+| Mistral Vibe | vibe | VIBE | 仅交互 |
+| nanobot | nanobot agent | NANOBOT | 仅交互 |
+| oh-my-pi | omp | OMP | 仅交互 |
+| Open Interpreter | interpreter | INTERPRETER | 仅交互 |
+| OpenClaw | openclaw tui | OPENCLAW | 仅交互 |
+| Qoder CLI | qoder | QODER | 仅交互 |
+| Rovo Dev | acli rovodev run | ROVO | 仅交互 |
+| Kilo Code | kilo | KILO | 仅交互 |
+| TRAE CLI | traecli | TRAE | 仅交互 |
 
-便携包不捆绑上述工具。程序从本机 PATH 和常见安装位置识别，Windows 使用 .exe 或已知 npm 包的 JS 入口，忽略 .cmd、.bat、.ps1 包装脚本。请先自行安装 CLI 并在工具内登录。HANSER 不向本机进程注入已保存的 API 密钥。单独依赖环境变量密钥登录的工具可能需要另配账户。安装到已有目录后点击「重新检测」。修改 PATH 或覆盖路径后要重启应用。
+**Kimi 托管模式**使用独立临时目录，通过标准输入发送会话，指定不含工具的 Agent、空 MCP 配置文件和临时技能目录，读取最后一条文本。需要支持 [自定义 Agent](https://moonshotai.github.io/kimi-cli/en/customization/agents.html) 和 [命令行选项](https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html) 的版本。请先在本机配置账号和默认模型。用量缺失时记为未知。
+
+便携包不捆绑上述工具。程序从本机 PATH 和常见安装位置识别，Windows 使用 .exe 或已知 npm 包的 JS 入口，不会直接执行 .cmd、.bat、.ps1 包装脚本，部分 .cmd 可定位到真实程序。请先自行安装 CLI 并在工具内登录。HANSER 不向本机进程注入已保存的 API 密钥。单独依赖环境变量密钥登录的工具可能需要另配账户。安装到已有目录后点击「重新检测」。修改 PATH 或覆盖路径后要重启应用。
 
 可用 `HANSER_<代号>_EXE` 指向本地程序的绝对路径，可选 `HANSER_<代号>_MODEL` 指定角色使用的模型，默认为 CLI 自身设置。以下示例从解压目录运行，按实际安装位置修改路径。
 

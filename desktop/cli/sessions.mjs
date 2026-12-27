@@ -20,6 +20,11 @@ function ptyModelArgs(key, model) {
   return [];
 }
 const summary = ({ id, key, dir, code, owner, seq, model }) => ({ id, key, dir, code, owner, seq, ...(model ? { model } : {}) });
+export function terminalArguments(key) {
+  const commands = { goose: ['session'], kiro: ['chat'], nanobot: ['agent'], openclaw: ['tui'], rovo: ['rovodev', 'run'] };
+  return Object.hasOwn(commands, key) ? commands[key] : [];
+}
+
 export function createSessions(registry, emit) {
   const sessions = new Map();
   function output(row, chunk) {
@@ -40,7 +45,7 @@ export function createSessions(registry, emit) {
     if (!(await stat(cwd)).isDirectory()) throw Error('需要项目目录。');
     const { spawn } = await import('node-pty');
     const env = cliEnvironment(key, true);
-    const subcommand = { goose: ['session'], kiro: ['chat'] }[key] ?? [];
+    const subcommand = terminalArguments(key);
     const modelArgs = ptyModelArgs(key, model);
     const pty = spawn(item.command, [...item.prefix, ...subcommand, ...modelArgs], {
       cwd,

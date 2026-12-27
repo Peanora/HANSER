@@ -94,14 +94,14 @@ test('CLI discovery uses absolute directories and known package entrypoints, nev
     agents.map((agent) => ['HANSER_' + agent.key.toUpperCase() + '_EXE', process.execPath]),
   );
   const foundAll = await discover({ roots: [], environment: files });
-  assert.equal(foundAll.length, 17);
+  assert.equal(foundAll.length, 37);
   const registry = createRegistry({
     scan: async () => foundAll,
     check: async (item) => ({ ...item, status: 'terminal' }),
   });
   const catalog = await registry.refresh();
   assert.deepEqual(catalog.filter(row => row.role).map(row => row.key).sort(),
-    ['agy', 'claude', 'codex', 'gemini', 'opencode', 'pi']);
+    ['agy', 'claude', 'codex', 'gemini', 'kimi', 'opencode', 'pi']);
   assert.ok(catalog.every((row) => row.installed));
   assert.equal(JSON.stringify(catalog).includes('node.exe'), false);
 });

@@ -388,9 +388,9 @@ export function ServicesPanel({ snapshot, busy, rowErrors, onSelectPreset, onEdi
         <div className="settings-paper-heading settings-paper-heading-flex">
           <div>
             <h2><Sparkles size={15} className="settings-h2-ico" /> 主流大模型快捷接入</h2>
-            <p className="settings-paper-sub">点击任一厂商自动填入官方地址与推荐模型，粘贴 API 密钥即可开用</p>
+            <p className="settings-paper-sub">选择服务后核对可用模型 ID。连通测试会向所选服务发送请求。</p>
           </div>
-          <span className="settings-catalog-tip"><KeyRound size={12} /> 兼容所有 OpenAI Chat Completions 接口</span>
+          <span className="settings-catalog-tip"><KeyRound size={12} /> OpenAI Chat Completions 兼容协议</span>
         </div>
         <div className="settings-preset-grid">
           {PROVIDER_PRESETS.map(preset => (
@@ -406,8 +406,8 @@ export function ServicesPanel({ snapshot, busy, rowErrors, onSelectPreset, onEdi
                 <span className={`settings-vendor-pill settings-tone-${preset.tone}`}>{preset.badge}</span>
                 <strong>{preset.vendor}</strong>
               </div>
-              <span className="settings-preset-card-model">{preset.defaultModel}</span>
-              <span className="settings-preset-card-hint">{preset.local ? '本机免密钥' : '填 Key 开用'}</span>
+              <span className="settings-preset-card-model">{preset.defaultModel || '填写已加载的模型 ID'}</span>
+              <span className="settings-preset-card-hint">{preset.local ? '本机服务' : '需 API Key'}</span>
             </button>
           ))}
         </div>

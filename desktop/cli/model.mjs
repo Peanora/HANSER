@@ -9,7 +9,7 @@ import { knownContextWindowForModel, normalizeEffort } from './discovery-meta.mj
 import { runAntigravity } from './antigravity.mjs';
 import { ManagedReplyError, parseVirtualReply, validateManagedArguments } from '../../lib/core/managed-reply.mjs';
 
-export const modelKeys = new Set(['codex', 'claude', 'pi', 'opencode', 'gemini', 'agy']);
+export const modelKeys = new Set(['codex', 'claude', 'pi', 'opencode', 'gemini', 'agy', 'kimi']);
 const limit = 4 * 1024 * 1024;
 const invalid = () => Object.assign(Error('CLI 回执不完整或包含未经请求的工具操作。'), { code: 'cli_incomplete' });
 const safeInt = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
@@ -103,6 +103,7 @@ function parseOpenCode(lines) {
   );
 }
 function decode(key, stdout) {
+  if (key === 'kimi') return textOnly(stdout.trim(), counts(null, null));
   if (key === 'claude') return parseClaude(stdout);
   if (key === 'gemini') return parseGemini(stdout);
   const lines = stdout
@@ -220,6 +221,15 @@ async function argumentsFor(item, cwd, { streaming = false, reasoningEffort = ''
       ];
     case 'opencode':
       return ['run', '--format', 'json', ...model];
+    case 'kimi': {
+      // Print mode auto-approves tools. Never inherit the default agent or global MCP file.
+      const spec = path.join(cwd, 'agent.yaml');
+      const mcp = path.join(cwd, 'mcp.json');
+      await writeFile(spec, 'version: 1\nagent:\n  name: hanser\n  system_prompt_path: ./system.md\n  tools: []\n', { flag: 'wx' });
+      await writeFile(path.join(cwd, 'system.md'), 'Respond only to the supplied HANSER conversation. Do not execute tools.', { flag: 'wx' });
+      await writeFile(mcp, '{"mcpServers":{}}', { flag: 'wx' });
+      return ['--quiet', '--agent-file', spec, '--mcp-config-file', mcp, '--skills-dir', cwd, ...model];
+    }
     case 'gemini': {
       const policy = path.join(cwd, 'hanser.toml');
       await writeFile(policy, '[[rule]]\ntoolName = "*"\npriority = 999\ndecision = "deny"\n', { flag: 'wx' });
@@ -483,9 +493,9 @@ function consumeStreamLine(key, line, state, emitDelta) {
 async function streamCliChat(item, { messages, maxTokens = 4096, reasoningEffort = '', signal, onChunk }) {
   signal?.throwIfAborted();
   const body = { model: item.model, messages, max_tokens: maxTokens, ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}) };
-  if (item.key === 'codex' || item.key === 'agy') {
+  if (['codex', 'agy', 'kimi'].includes(item.key)) {
     const result = await invoke(item, body, signal, runProcess, onChunk);
-    if (item.key === 'codex') onChunk?.(result.text);
+    if (item.key !== 'agy') onChunk?.(result.text);
     return {
       text: result.text,
       usage: normalizeUsageObject(result.usage, item.model),

@@ -1,8 +1,19 @@
-# HANSER
+<h1 align="center">HANSER</h1>
 
-**在本机组织多 Agent 开发，从一条需求追到一次可复验的交付。** 你可以新建应用，也可以打开已有 Git 仓库继续修改。工作台把需求、任务、候选提交、测试结果和交付包放在同一次运行中，方便回答三个问题——改了什么、谁验证过、交付的是哪一版？
+<p align="center">
+  <strong>从需求到交付的本地多 Agent 开发工作台</strong>
+</p>
 
-[快速启动](#快速启动) · [一分钟离线演示](#一分钟离线演示) · [从需求到交付](#从需求到交付) · [运行与版本](#运行与版本) · [Unity 四版案例](#游戏交付案例) · [代码与验证](#代码与验证)
+<p align="center">
+  <a href="#本机-cli"><kbd>37 款 CLI</kbd></a>
+  <a href="#api-服务"><kbd>20 个 API 预设</kbd></a>
+  <a href="#从需求到交付"><kbd>5 个研发角色</kbd></a>
+  <a href="docs/showcase/README.md"><kbd>Unity 四版实测</kbd></a>
+</p>
+
+你可以从一句话新建应用，也可以打开已有 Git 仓库继续修改。HANSER 把需求、任务、候选提交、测试结果和交付包放在同一次运行中，方便回答三个问题——改了什么、谁验证过、交付的是哪一版？
+
+[快速启动](#快速启动) · [CLI 与 API](#cli-与-api) · [一分钟离线演示](#一分钟离线演示) · [从需求到交付](#从需求到交付) · [运行与版本](#运行与版本) · [Unity 四版案例](#游戏交付案例) · [代码与验证](#代码与验证)
 
 ![HANSER 工作台的需求输入与示例入口](docs/images/hanser-workbench.png)
 
@@ -59,6 +70,61 @@ npm run demo
 这里验证的是需求与设计的关联，脚本不会调用模型或生成应用。要验证业务行为，可以在「软件开发」中试用下面的需求，先打开「流程预览」检查范围。
 
 > 作者提交初稿后生成带稿件编号和版本号的回执。编辑退回后，作者可以提交修改稿。两次回执都能按版本查询，重新启动服务后仍可读取。未退回的稿件不能直接提交修改稿。
+
+## CLI 与 API
+
+桌面端和网页端都可以保存多个 API 服务，为需求分析、工程设计、测试设计、编码和代码审查分别选择模型。桌面端还可以把本机 CLI 分配给角色，或直接在项目目录打开交互终端。
+
+### 本机 CLI
+
+**7 款支持托管角色和交互终端**　点击名称查看安装说明。
+
+<a href="https://github.com/openai/codex"><kbd>Codex</kbd></a>
+<a href="https://code.claude.com/docs/en/overview"><kbd>Claude Code</kbd></a>
+<a href="https://pi.dev/"><kbd>Pi</kbd></a>
+<a href="https://opencode.ai/docs/cli/"><kbd>OpenCode</kbd></a>
+<a href="https://github.com/google-gemini/gemini-cli"><kbd>Gemini CLI</kbd></a>
+<a href="https://antigravity.google/docs/getting-started/?tab=cli"><kbd>Antigravity</kbd></a>
+<a href="https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html"><kbd>Kimi Code CLI</kbd></a>
+
+1. 安装所需工具，在它自己的终端中登录并选好模型。进入桌面「本机 CLI」，点击「重新检测」。
+2. 点击「分配角色」，给需要的角色选择 CLI 并保存。例如需求和设计用 API，代码审查用 Kimi。开始任务时选「按角色分别使用模型」。
+3. 查看运行中的角色分工和用量。托管模式由 HANSER 检查工具请求，Kimi 使用无工具的临时 Agent，整条回复完成后显示。原生编码权限另见[桌面执行方式](docs/DESKTOP.md)。
+
+**另外 30 款提供交互终端**　选择项目和工具，点击「启动」，核对目录后操作。完整命令、别名和手动指定路径的方法见[本机 CLI 对照表](docs/DESKTOP.md#本机-cli)。
+
+| 工具 | 交互终端入口 |
+| --- | --- |
+| A – C | Aider、Amp、Auggie、Autohand Code、Cline、CodeBuddy、Codebuff、Continue、Crush、Cursor Agent |
+| D – K | Deep Agents Code、Factory Droid、GitHub Copilot、Goose、gptme、Hermes Agent、Junie CLI、Kilo Code、Kiro CLI |
+| L – T | Letta Code、mini-SWE-agent、Mistral Vibe、nanobot、oh-my-pi、Open Interpreter、OpenClaw、Qoder CLI、Qwen Code、Rovo Dev、TRAE CLI |
+
+> 交互终端按工具自身的权限直接操作目录，可能写文件、联网和消耗额度。HANSER 不会把终端输出自动计为验收结果。自动发现只说明找到了程序入口，登录和工具版本仍需核对。
+
+### API 服务
+
+网页端打开 [API 服务](http://127.0.0.1:4317/api-settings.html)，桌面端进入「模型设置 → API 服务」。从下列 20 个预设选择入口，也可以手动填写其他兼容服务。
+
+| 类型 | 预设 |
+| --- | --- |
+| 云端模型 | OpenAI GPT、Google Gemini、Anthropic Claude、DeepSeek、智谱 GLM、通义千问、Moonshot Kimi、MiniMax 国际、Mistral、xAI Grok、Cohere |
+| 平台与推理服务 | OpenRouter、硅基流动、百度千帆、Groq、Together AI、Fireworks AI |
+| 本机推理 | Ollama、LM Studio、vLLM |
+
+1. **核对地址和模型。** 预设使用 OpenAI Chat Completions 兼容路径。模型 ID 以账号或本机实际可用列表为准。LM Studio 默认填入 `http://127.0.0.1:1234/v1`，vLLM 默认填入 `http://127.0.0.1:8000/v1`，两者都需填写已加载模型的 ID。
+2. **填写凭据。** 远程服务需要对应的 API Key。切换预设时核对目标地址，跨来源修改服务时需重新填写密钥。不要把密钥放进 URL、需求或截图。
+3. **测试并分配。** 「测试连通」会发出一次可能计费的短请求。确认后点「保存并应用」，进入 [Agent 角色](http://127.0.0.1:4317/agent-settings.html) 分配。需要函数调用或 JSON 输出时，先确认所选模型支持对应能力。
+
+<details>
+<summary>查看 API 配置界面</summary>
+
+![API 服务页，展示 20 个厂商与本机推理预设](docs/images/hanser-api-services.png)
+
+</details>
+
+[预设地址与模型示例](frontend/settings/presets.ts) · [CLI 发现](desktop/cli/catalog.mjs) · [托管调用](desktop/cli/model.mjs) · [离线接入测试](tests/provider-catalog.test.mjs)
+
+离线测试检查程序发现、Kimi 模拟进程、请求格式和凭据隔离。各家服务的实时可用性、账号权限、原生协议、工具调用和费用需要分别确认。
 
 ## 从需求到交付
 

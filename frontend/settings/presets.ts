@@ -14,6 +14,16 @@ export interface ProviderPreset {
   local?: boolean;
 }
 
+function compatible(id: string, vendor: string, baseUrl: string, model: string,
+  tone: ProviderPreset['tone'], local = false): ProviderPreset {
+  return {
+    id, vendor, badge: local ? 'Local' : 'API', tone, defaultName: vendor, baseUrl,
+    defaultModel: model, models: model ? [model] : [], local, jsonMode: false, thinking: '',
+    keyPlaceholder: local ? '按本机服务设置填写，可留空' : '填写 ' + vendor + ' API Key',
+    hint: local ? '先启动本机服务，填写已加载的模型 ID。' : '使用 Chat Completions 兼容接口，模型 ID 以账号实际可用列表为准。',
+  };
+}
+
 export const PROVIDER_PRESETS: ProviderPreset[] = [
   {
     id: 'openai',
@@ -128,18 +138,28 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     thinking: '',
     local: true,
   },
+  compatible('anthropic', 'Anthropic Claude', 'https://api.anthropic.com/v1', 'claude-sonnet-4-6', 'amber'),
+  compatible('mistral', 'Mistral', 'https://api.mistral.ai/v1', 'mistral-small-latest', 'violet'),
+  compatible('xai', 'xAI Grok', 'https://api.x.ai/v1', 'grok-4.6', 'slate'),
+  compatible('groq', 'Groq', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile', 'amber'),
+  compatible('minimax', 'MiniMax 国际', 'https://api.minimax.io/v1', 'MiniMax-M3', 'sky'),
+  compatible('siliconflow', '硅基流动', 'https://api.siliconflow.cn/v1', 'deepseek-ai/DeepSeek-V3.2', 'indigo'),
+  compatible('qianfan', '百度千帆', 'https://qianfan.baidubce.com/v2', 'ernie-4.0-turbo-8k', 'blue'),
+  compatible('together', 'Together AI', 'https://api.together.ai/v1', 'moonshotai/Kimi-K3', 'violet'),
+  compatible('cohere', 'Cohere', 'https://api.cohere.ai/compatibility/v1', 'command-a-plus-05-2026', 'emerald'),
+  compatible('fireworks', 'Fireworks AI', 'https://api.fireworks.ai/inference/v1', 'accounts/fireworks/models/llama-v3p1-8b-instruct', 'amber'),
+  compatible('lmstudio', 'LM Studio', 'http://127.0.0.1:1234/v1', '', 'teal', true),
+  compatible('vllm', 'vLLM', 'http://127.0.0.1:8000/v1', '', 'teal', true),
 ];
 
 export function detectPresetByUrl(baseUrl: string): ProviderPreset | undefined {
-  const lower = String(baseUrl || '').toLowerCase();
-  if (!lower) return undefined;
-  return PROVIDER_PRESETS.find(preset => {
-    try {
-      return lower.includes(new URL(preset.baseUrl).hostname);
-    } catch {
-      return false;
-    }
-  });
+  try {
+    const url = new URL(baseUrl);
+    const normalize = (value: URL) => value.origin + value.pathname.replace(/\/+$/u, '');
+    return PROVIDER_PRESETS.find(preset => normalize(url) === normalize(new URL(preset.baseUrl)));
+  } catch {
+    return undefined;
+  }
 }
 
 export function uniqueProviderName(baseName: string, existingNames: string[]): string {

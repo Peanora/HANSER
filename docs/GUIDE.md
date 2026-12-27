@@ -181,10 +181,11 @@ node scripts/derive-design.mjs examples/periodical.srs.json --markdown
 <a href="https://github.com/google-gemini/gemini-cli"><kbd>Gemini CLI</kbd></a>
 <a href="https://antigravity.google/docs/getting-started/?tab=cli"><kbd>Antigravity</kbd></a>
 
-**仅支持交互终端**
+<a href="https://moonshotai.github.io/kimi-cli/"><kbd>Kimi Code CLI</kbd></a>
+
+**仅支持交互终端（节选）**
 
 <a href="https://cursor.com/cli"><kbd>Cursor Agent</kbd></a>
-<a href="https://github.com/MoonshotAI/kimi-code"><kbd>Kimi Code CLI</kbd></a>
 <a href="https://hermesagent.com/docs"><kbd>Hermes Agent</kbd></a>
 <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli"><kbd>GitHub Copilot</kbd></a>
 <a href="https://github.com/QwenLM/qwen-code"><kbd>Qwen Code</kbd></a>
@@ -195,13 +196,15 @@ node scripts/derive-design.mjs examples/periodical.srs.json --markdown
 <a href="https://goose-docs.ai/docs/quickstart/"><kbd>Goose</kbd></a>
 <a href="https://kiro.dev/docs/cli/"><kbd>Kiro CLI</kbd></a>
 
-点击名称可查看官方说明。安装并登录所需工具后，到「本机 CLI」点「重新检测」。找不到入口时可[手动指定程序路径](DESKTOP.md#本机-cli)。
+[完整的 37 款 CLI 启动命令和路径变量](DESKTOP.md#本机-cli)涵盖 Continue、Crush、Mistral Vibe、OpenClaw、Qoder、TRAE 等工具。点击上方名称可查看官方说明。安装并登录所需工具后，到「本机 CLI」点「重新检测」。找不到入口时可[手动指定程序路径](DESKTOP.md#本机-cli)。
 
-HANSER 会检查 Codex 和 Claude Code 的登录状态。给角色分配 Codex 需要原生程序和 ChatGPT 登录。Pi、OpenCode、Antigravity 和 Gemini CLI 的登录状态请在工具内确认。
+HANSER 会检查 Codex 和 Claude Code 的登录状态。给角色分配 Codex 需要原生程序和 ChatGPT 登录。Pi、OpenCode、Antigravity、Kimi 和 Gemini CLI 的登录状态请在工具内确认。
 
 ### 使用 API
 
 打开「模型设置 → API 服务」，填写兼容 Chat Completions 的基础地址、模型名和所需密钥，再到「Agent 角色」绑定。需要工具调用的角色应选择支持相应能力的服务。不同角色可以混用 API 和 CLI。
+
+[20 个 API 预设](../README.md#api-服务)使用 Chat Completions 兼容地址。模型名称是示例，可替换成自己账号已开通的模型。LM Studio 和 vLLM 需要填写实际加载的模型 ID。切换供应商后重新填写密钥，已保存的密钥不会自动带到其他来源。连通测试只验证一次短请求，可能产生费用。
 
 > **权限与费用**　直接打开的 CLI 可以修改所选目录的文件、运行命令，不经过 HANSER 的审批或沙箱。自动流程中的 CLI 通过独立进程回复，工具请求由 HANSER 按当前步骤校验。咨询、开发、部分重试和直接使用 CLI 都可能消耗账户额度。绑定失败时不会自动换用其他服务。
 
