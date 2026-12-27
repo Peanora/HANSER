@@ -1,3 +1,4 @@
+import { codingClock } from '../../lib/runtime/native-budget.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
@@ -352,16 +353,30 @@ function diagnosticText(result) {
     detail:detail.slice(0,5000)});
 }
 
-function codingTool(bridge, state, signal) {
+function codingTool(bridge, state, signal, clock) {
   const seen = new Set();
   return async params => {
     if (typeof params?.callId !== 'string' || !params.callId.trim() || seen.has(params.callId)
       || !state.turnId || params.turnId !== state.turnId || params.threadId !== state.threadId
       || params.tool !== bridge.tool.name || state.completed || signal.aborted) throw Error('不匹配的工具回调。');
     seen.add(params.callId);
-    const result = await bridge.invoke(params.arguments, { signal });
+    const invoke = () => bridge.invoke(params.arguments, { signal });
+    const result = await (clock ? clock.diagnostic(invoke) : invoke());
     const text = diagnosticText(result);
     return {success:result.ok === true,contentItems:[{type:'inputText',text}]};
+  };
+}
+
+function turnClock(options,signal) {
+  return options.hardTimeoutMs && options.idleTimeoutMs && !options.readOnly
+    ? codingClock(signal, options, message => Object.assign(failure(message), { noReplay:true })) : null;
+}
+
+function turnNotifier(state, clock, onEvent) {
+  return (method, params = {}) => {
+    const id = params.turnId ?? params.turn?.id;
+    if (id && (!state.turnId || id === state.turnId)) clock?.activity();
+    consume(state, method, params, onEvent);
   };
 }
 
@@ -372,9 +387,13 @@ export async function runAppServer(options) {
     resumed: Boolean(options.resumeConversationId || options.resumeThreadId || options.forkFromThreadId) };
   const controller = new AbortController();
   const active = signal ? AbortSignal.any([signal,controller.signal]) : controller.signal;
-  const onTool = options.toolBridge && codingTool(options.toolBridge,state,active);
-  const rpc = connect(boot(launch, cwd, options.readOnly), (method, params) => consume(state, method, params, onEvent), onTool);
-  const deadline = executionDeadline(signal, timeoutMs);
+  const clock = turnClock(options,signal);
+  const onTool = options.toolBridge && codingTool(options.toolBridge,state,active,clock);
+  const deadline = clock ?? executionDeadline(signal, timeoutMs);
+  const notify = turnNotifier(state, clock, onEvent);
+  let rpc;
+  try { rpc = connect(boot(launch, cwd, options.readOnly), notify, onTool); }
+  catch (error) { deadline.dispose(); throw error; }
   const wait = promise => Promise.race([promise, rpc.failed, deadline.promise]);
   try {
     const ready = await wait(startThread(rpc, options));

@@ -1,3 +1,4 @@
+import { openDraft, withDraftCapture } from './native-checkpoint.mjs';
 import { lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -295,7 +296,8 @@ async function unlinkCopyLinks(copyLinkTargets) {
 
 // The CLI has exited before the second walk. Reject the entire change set
 // on a policy violation or a concurrent edit, before passing data to HANSER.
-export async function withNativeCopy({ workspace, canWrite, allowBinaryAssets = false, maxBinaryAssetBytes }, signal, execute) {
+export async function withNativeCopy(task, signal, execute) {
+  const { workspace, canWrite, allowBinaryAssets = false, maxBinaryAssetBytes } = task;
   if (!workspace || !path.isAbsolute(workspace) || typeof canWrite !== 'function') throw Error('缺少原生编码工作区。');
   const root = await realpath(workspace);
   const manifest = await readProjectManifest(root).catch(() => null);
@@ -308,22 +310,31 @@ export async function withNativeCopy({ workspace, canWrite, allowBinaryAssets = 
   if (before.has('ProjectSettings/ProjectVersion.txt') && before.has(runner)) {
     guarded.set(runner, Buffer.from("console.error('HANSER_HOST_ONLY: Unity tests run on the HANSER host.'); process.exit(2);"));
   }
-  return withSnapshot(guarded, signal, async cwd => {
+  const draft = await openDraft(task,before);
+  const restored = await draft?.restore() || [];
+  const initial = new Map(guarded);
+  for (const entry of restored) initial.set(entry.path, Buffer.from(entry.content));
+  return withSnapshot(initial, signal, async cwd => {
     const copyLinkTargets = await mountCopyExternalLinks(root, cwd, manifest?.externalAssets, allowedSourceLinks);
     const readOnlyExternalDirs = [...new Set(copyLinkTargets.values())];
-    try {
-      const result = await execute(cwd, { readOnlyExternalDirs });
-      signal?.throwIfAborted();
-      const after = await snapshot(cwd, { signal, allowedLinks: copyLinkTargets });
+    async function delta(token) {
+      const after = await snapshot(cwd, { signal:token, allowedLinks: copyLinkTargets });
       if (guarded.get(runner) !== before.get(runner) && !guarded.get(runner).equals(after.get(runner) || Buffer.alloc(0))) {
         throw Error('不能在原生编码副本中改写宿主 Unity 验证入口。');
       }
-      const changes = collectChanges(guarded, after, canWrite, { allowBinaryAssets, maxBinaryAssetBytes });
-      const current = await snapshot(root, { source: true, signal, allowedLinks: allowedSourceLinks });
-      if (before.size !== current.size || [...before].some(([key, data]) => !current.get(key)?.equals(data))) {
-        throw Error('执行期间源文件发生变化，未导入原生变更。');
-      }
-      return { ...result, changes };
+      return collectChanges(guarded, after, canWrite, { allowBinaryAssets, maxBinaryAssetBytes });
+    }
+    try {
+      return await withDraftCapture(draft, () => delta(undefined), async saveDraft => {
+        const result = await execute(cwd, { readOnlyExternalDirs, saveDraft, restored:restored.length });
+        signal?.throwIfAborted();
+        const changes = await delta(signal);
+        const current = await snapshot(root, { source: true, signal, allowedLinks: allowedSourceLinks });
+        if (before.size !== current.size || [...before].some(([key, data]) => !current.get(key)?.equals(data))) {
+          throw Error('执行期间源文件发生变化，未导入原生变更。');
+        }
+        return { ...result, changes };
+      });
     } finally {
       await unlinkCopyLinks(copyLinkTargets);
     }

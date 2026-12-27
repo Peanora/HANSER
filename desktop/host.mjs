@@ -34,7 +34,7 @@ const sessions = createSessions(registry, (terminal) => send({ terminal }));
 function initDesktopMemory(dataDir) {
   memoryStore?.close?.();
   memoryStore = openProjectMemoryStore(path.join(dataDir, 'project-memory.sqlite'));
-  nativeSessions = createNativeSessions({ memoryStore });
+  nativeSessions = createNativeSessions({ memoryStore, dataDir });
   return memoryStore;
 }
 function terminalRequest(p) {

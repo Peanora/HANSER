@@ -126,6 +126,25 @@ test('coding bridge keeps write sandbox and rejects replay and foreign tools or 
   assert.deepEqual(calls,[[{mode:'compile'},false]]);
 });
 
+test('Codex pipe excludes the awaited Unity diagnostic from the active coding deadline',async()=>{
+  const toolBridge={tool:{name:'unity_quick_check'},invoke:async()=>{
+    await new Promise(resolve=>setTimeout(resolve,2450));
+    return {ok:true};
+  }};
+  const script=`
+    if(method==='turn/start'){
+      reply({turn:{id:'tr'}});
+      event('turn/started',{turn:{id:'tr'}});
+      send({id:100,method:'item/tool/call',params:{threadId:'th',turnId:'tr',tool:'unity_quick_check',
+        callId:'wait',arguments:{mode:'test'}}});
+    }
+    if(!method&&id===100&&result.success)event('turn/completed',{turn:{id:'tr',status:'completed'}});
+    if(method==='turn/interrupt')reply({});
+  `;
+  await runAppServer({cwd:process.cwd(),prompt:'test',timeoutMs:2000,hardTimeoutMs:12000,
+    idleTimeoutMs:5000,resumeThreadId:'th',boot:boot(script),toolBridge});
+});
+
 test('resumed Codex turns account for new work only, including multiple tool steps',async()=>{
   let reported;
   const out=await runAppServer({cwd:process.cwd(),prompt:'test',resumeConversationId:'th',timeoutMs:5000,
