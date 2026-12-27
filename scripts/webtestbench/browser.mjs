@@ -95,9 +95,9 @@ export async function runBrowser({ scratch, output, site, instruction, sampleId,
       ? await planBlackBox({ requirements: instruction, dom: dom + '\n\n## Interaction observations\n' + observation.text, chat, signal })
       : smokePlan(sampleId);
     const assetLog = path.join(output, 'blocked-assets.jsonl');
-    project.env.TASKFLOW_WTB_OUTCOMES = '1';
+    project.env.HANSER_WTB_OUTCOMES = '1';
     await writeFile(assetLog, '');
-    if (sampleId === '0040' || sampleId === '0042') project.env.TASKFLOW_WTB_ASSET_LOG = assetLog;
+    if (sampleId === '0040' || sampleId === '0042') project.env.HANSER_WTB_ASSET_LOG = assetLog;
     const rows = await executePlan(project, plan, output, signal);
     const blockedAssets = (await readFile(assetLog, 'utf8')).split('\n').filter(Boolean).length;
     return { browserVersion, rows, blockedAssets, missedProbes: observation.missed };

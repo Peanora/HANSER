@@ -21,7 +21,7 @@ async function fixture(t) {
   return {worktreePath:repo,headCommitSha:git('rev-parse','HEAD')};
 }
 
-test('director observes a frozen repo, disproves a hypothesis in isolation and hands off a revised plan',{skip:process.env.TASKFLOW_TEST_REAL_SANDBOX!=='1'},async t=>{
+test('director observes a frozen repo, disproves a hypothesis in isolation and hands off a revised plan',{skip:process.env.HANSER_TEST_REAL_SANDBOX!=='1'},async t=>{
   const brownfield=await fixture(t);
   let round=0;
   const replies=input=>{

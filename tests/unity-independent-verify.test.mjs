@@ -36,11 +36,11 @@ test('Unity api_test executes the unfiltered runner again for matching green, re
   const {worktreePath,liveSnapshot,testResult} = await fixture(t);
   const env = process.env;
   process.env = {...env,GIT_CEILING_DIRECTORIES:path.dirname(worktreePath),
-    TASKFLOW_UNITY_TEST_FILTER:'Old.Case',TASKFLOW_UNITY_TEST_PLATFORM:'EditMode'};
+    HANSER_UNITY_TEST_FILTER:'Old.Case',HANSER_UNITY_TEST_PLATFORM:'EditMode'};
   t.after(()=>{process.env=env;});
   await mkdir(path.join(worktreePath,'scripts'));
   await writeFile(path.join(worktreePath,'scripts/run-unity-tests.mjs'),[
-    "if (process.env.TASKFLOW_UNITY_TEST_FILTER || process.env.TASKFLOW_UNITY_TEST_PLATFORM) throw Error('filtered verification');",
+    "if (process.env.HANSER_UNITY_TEST_FILTER || process.env.HANSER_UNITY_TEST_PLATFORM) throw Error('filtered verification');",
     "console.log('[unity-tests] EditMode total=1 passed=1 failed=0 skipped=0');",
     "console.log('[unity-tests] PlayMode total=1 passed=1 failed=0 skipped=0');",
   ].join('\n'));

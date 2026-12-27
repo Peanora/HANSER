@@ -175,7 +175,7 @@ test('a nominally passing browser case needs an actual page check and assertion'
 
 test('a warm cache or a hydrated copy cannot hide changes to evidence on disk', async t => {
   const { storedEvidenceAvailable } = await import('../lib/agentic/workflow/evidence-policy.mjs');
-  const directory = await mkdtemp(path.join(tmpdir(), 'taskflow-node-evidence-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'hanser-node-evidence-'));
   const store = new ProjectStore(directory);
   t.after(async () => {
     store.close();

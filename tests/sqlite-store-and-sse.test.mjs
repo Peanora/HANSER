@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { SqliteProjectStore } from '../lib/core/sqlite-store.mjs';
-import { ProjectStore } from '../lib/core/store.mjs';
 import { SSE_EVENT_TYPES, createDefaultWorkflowGraphDraft } from '../lib/core/contracts.mjs';
 import { startServer } from '../server.mjs';
 
@@ -113,10 +112,10 @@ test('SqliteProjectStore persists versions, attempts, checkpoints, audit events,
     nodeId: 'coding',
     label: 'Layer 0 通过',
     gitCommitSha: 'a'.repeat(40),
-    gitTag: 'taskflow/run-active-1/layer-0',
+    gitTag: 'hanser/run-active-1/layer-0',
   });
   assert.equal(store1.listCheckpoints('run-active-1').length, 1);
-  assert.equal(store1.getCheckpoint('run-active-1', cp.id).gitTag, 'taskflow/run-active-1/layer-0');
+  assert.equal(store1.getCheckpoint('run-active-1', cp.id).gitTag, 'hanser/run-active-1/layer-0');
 
   const ev = store1.appendAuditEvent({
     projectId: project.id,
@@ -140,7 +139,7 @@ test('SqliteProjectStore persists versions, attempts, checkpoints, audit events,
   assert.ok(events.some(e => e.eventType === SSE_EVENT_TYPES.RUN_STATUS && e.payload.status === 'interrupted_recoverable'));
 });
 
-test('ProjectStore syncs to taskflow.sqlite and SSE endpoint streams live events + Last-Event-ID replay', async t => {
+test('ProjectStore syncs to hanser.sqlite and SSE endpoint streams live events + Last-Event-ID replay', async t => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'sse-http-'));
   const app = await startServer({ dataDir: dir, port: 0, loadEnv: false });
   t.after(async () => {
@@ -156,7 +155,7 @@ test('ProjectStore syncs to taskflow.sqlite and SSE endpoint streams live events
   await app.store.save(project);
 
   // Verify SQLite file exists on disk
-  const dbStat = await stat(path.join(dir, 'taskflow.sqlite'));
+  const dbStat = await stat(path.join(dir, 'hanser.sqlite'));
   assert.ok(dbStat.size > 0);
 
   // Publish 1 event before subscribing

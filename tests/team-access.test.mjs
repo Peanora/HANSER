@@ -11,7 +11,7 @@ const evidenceRoot = path.resolve(import.meta.dirname, '../output/full-goal-2026
 const ownerPassword = 'Synthetic-Owner-Password-5381!';
 const memberPassword = 'Synthetic-Member-Password-6932!';
 const badPassword = 'Synthetic-Wrong-Password-1111!';
-const token = cookie => cookie.split(';')[0].slice('taskflow_session='.length);
+const token = cookie => cookie.split(';')[0].slice('hanser_session='.length);
 async function root() { await mkdir(evidenceRoot, { recursive: true }); return mkdtemp(path.join(evidenceRoot, 'case-')); }
 async function service(t, options = {}) { const rootDir = await root(), team = await createTeamAccess({ rootDir, ...options }); t.after(() => team.close()); return { rootDir, team }; }
 async function setup(t, options = {}) { const instance = await service(t, options), owner = await instance.team.setup({ name: '负责人', password: ownerPassword }); return { ...instance, owner }; }
@@ -20,7 +20,7 @@ const status = (expected, error) => error?.status === expected;
 test('real SQLite stores salted scrypt hashes and only opaque hashed expiring sessions', async t => {
   let time = 1000; const { team, owner, rootDir } = await setup(t, { now: () => time });
   assert.deepEqual(Object.keys(owner.user), ['id', 'name', 'role', 'active']); assert.equal(owner.user.role, 'owner'); assert.equal(Object.isFrozen(owner.user), true);
-  assert.match(owner.cookie, /^taskflow_session=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; SameSite=Strict; Max-Age=28800$/u);
+  assert.match(owner.cookie, /^hanser_session=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; SameSite=Strict; Max-Age=28800$/u);
   const member = await team.createMember(owner.cookie, { name: '审阅者', password: ownerPassword, role: 'reviewer' });
   const db = new DatabaseSync(path.join(rootDir, 'team.sqlite'));
   try {
@@ -61,8 +61,8 @@ test('role changes and disable/re-enable revoke all earlier sessions immediately
 
 test('opaque cookies reject duplicate, malformed and altered tokens; logout and TTL do not revive sessions', async t => {
   const { team, owner } = await setup(t);
-  const original = token(owner.cookie); for (const value of ['', null, 'x'.repeat(8193), `taskflow_session=${original}; taskflow_session=${original}`, `taskflow_session=${original.slice(0, -1)}`, `taskflow_session=${original}!`, `taskflow_session=${original[0] === 'A' ? 'B' : 'A'}${original.slice(1)}`]) assert.equal(team.identity(value), null);
-  assert.equal(team.identity(`other=present; taskflow_session=${original}; tail=present`).id, owner.user.id);
+  const original = token(owner.cookie); for (const value of ['', null, 'x'.repeat(8193), `hanser_session=${original}; hanser_session=${original}`, `hanser_session=${original.slice(0, -1)}`, `hanser_session=${original}!`, `hanser_session=${original[0] === 'A' ? 'B' : 'A'}${original.slice(1)}`]) assert.equal(team.identity(value), null);
+  assert.equal(team.identity(`other=present; hanser_session=${original}; tail=present`).id, owner.user.id);
   const output = team.logout(owner.cookie); assert.match(output.cookie, /Max-Age=0$/u); assert.equal(team.identity(owner.cookie), null); assert.equal(team.identity(output.cookie), null); assert.throws(() => team.requireRole(owner.cookie, ['owner']), error => status(401, error));
 });
 

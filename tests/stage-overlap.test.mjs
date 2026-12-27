@@ -7,7 +7,7 @@ import { runStageSchedule, stageSourceHash } from '../lib/agentic/workflow/stage
 import { stageFixture, stageAdapters } from './helpers/stage-fixture.mjs';
 
 test('T01 QA holds a sealed V1 while an isolated V2 worker writes to disk', { timeout: 10000 }, async t => {
-  const root = await mkdtemp(path.join(tmpdir(), 'taskflow-overlap-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'hanser-overlap-'));
   t.after(() => rm(root, { force: true, recursive: true }));
   const reading = Promise.withResolvers();
   const written = Promise.withResolvers();

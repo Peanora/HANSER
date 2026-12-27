@@ -33,7 +33,7 @@ async function seed() {
 let app;
 try {
   const id = await seed();
-  const env = { ...process.env, TASKFLOW_DESKTOP_HOME: home, TASKFLOW_NODE: process.execPath,
+  const env = { ...process.env, HANSER_DESKTOP_HOME: home, HANSER_NODE: process.execPath,
     LLM_BASE_URL: 'http://127.0.0.1:1/v1', LLM_API_KEY: 'offline' };
   delete env.ELECTRON_RUN_AS_NODE;
   app = await _electron.launch({ args: ['desktop/main.mjs'], env, timeout: 20000 });

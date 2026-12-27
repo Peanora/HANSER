@@ -40,7 +40,7 @@ async function fixture(t, desktop) {
     await app.close();
     await rm(dataDir, { recursive: true, force: true, maxRetries: 5 });
   });
-  const headers = { 'content-type': 'application/json', 'x-taskflow-desktop': 'offline' };
+  const headers = { 'content-type': 'application/json', 'x-hanser-desktop': 'offline' };
   const post = (url, body) => fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
   const base = app.url + '/api/projects';
   const { project } = await (await post(base, { filename: 'req.md', content: 'Deliver the requested core feature.' })).json();

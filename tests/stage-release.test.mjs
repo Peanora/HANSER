@@ -68,7 +68,7 @@ test('T09 · changing sources, commit, requirements or QA evidence forbids inher
 });
 
 test('T06/T09 · rebuild immutable Git refs from the journal and materialize the identical verified tree', async t => {
-  const home = await mkdtemp(path.join(tmpdir(), 'taskflow-stage-git-'));
+  const home = await mkdtemp(path.join(tmpdir(), 'hanser-stage-git-'));
   t.after(() => rm(home, { recursive: true, force: true }));
   async function repo(name) {
     const workspace = path.join(home, name);

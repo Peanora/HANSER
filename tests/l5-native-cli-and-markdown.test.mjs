@@ -196,8 +196,8 @@ test('bot-markdown-sync performs 3-way sync, blocks silent overwrite on conflict
   // 1. Initial export DB -> disk.
   const exp = await syncProjectBotsMarkdown({ memoryStore: store, projectId: 'p1', repoRoot, direction: 'bidirectional', botIds: ['backend'] });
   assert.equal(exp.conflicts.length, 0);
-  const memFile = path.join(repoRoot, '.taskflow', 'bots', 'backend.MEMORY.md');
-  const soulFile = path.join(repoRoot, '.taskflow', 'bots', 'backend.SOUL.md');
+  const memFile = path.join(repoRoot, '.hanser', 'bots', 'backend.MEMORY.md');
+  const soulFile = path.join(repoRoot, '.hanser', 'bots', 'backend.SOUL.md');
   assert.match(await readFile(memFile, 'utf8'), /鉴权约定/u);
 
   // 2. Unchanged -> no_op.

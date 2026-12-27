@@ -780,7 +780,7 @@ test('agentic coder probe_browser runs declarative Edge interaction steps and re
             arguments: {
               viewport: 'desktop',
               steps: [
-                { action: 'fill', testId: 'name-input', value: 'Taskflow' },
+                { action: 'fill', testId: 'name-input', value: 'HANSER' },
                 { action: 'click', testId: 'add-btn' },
                 { action: 'text', testId: 'greeting' },
                 { action: 'assertNoOverflow' },
@@ -793,7 +793,7 @@ test('agentic coder probe_browser runs declarative Edge interaction steps and re
         const probeMsg = JSON.parse(messages.filter(m => m.role === 'tool').at(-1).content);
         assert.equal(probeMsg.ok, true);
         assert.equal(probeMsg.steps.length, 4);
-        assert.equal(probeMsg.steps[2].value, 'Hi Taskflow');
+        assert.equal(probeMsg.steps[2].value, 'Hi HANSER');
         return {
           toolCalls: [{
             name: 'finish',

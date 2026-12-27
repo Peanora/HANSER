@@ -11,7 +11,7 @@ export const agentBridge = {
   instructions: nativeInstructions,
   tool: {
     type: 'function',
-    name: 'taskflow',
+    name: 'hanser',
     description:
       '唯一工作区工具。传入 actions 数组，按先后顺序执行工具发现、读写、搜索、受限程序与测试、浏览器验证、动态任务编排或子任务委派，实际结果以工具回传为准。',
     inputSchema: {
@@ -81,7 +81,7 @@ export function createLeadModels({ workflows, registry, openThread = openAgentTh
         const selected = role === 'lead' ? defaults : overrides[node] || defaults;
         if (selected.executor === 'native' && selected.targetId !== 'codex-local')
           throw Error(
-            '原生主会话和只读协作者需要 Codex。其他 CLI 可选 Taskflow 托管，原生编码仍可在软件流程使用。',
+            '原生主会话和只读协作者需要 Codex。其他 CLI 可选 HANSER 托管，原生编码仍可在软件流程使用。',
           );
         const normalized =
           selected.executor !== 'native' && selected.targetId && selected.targetId !== 'spec' && selected.targetId !== 'codex-local'
@@ -110,7 +110,7 @@ export function createLeadModels({ workflows, registry, openThread = openAgentTh
   async function open(turn, binding, signal, worker) {
     if (binding.targetId !== 'codex-local') {
       throw Error(
-        '原生主会话和只读协作者需要 Codex。其他 CLI 可选 Taskflow 托管，原生编码仍可在软件流程使用。',
+        '原生主会话和只读协作者需要 Codex。其他 CLI 可选 HANSER 托管，原生编码仍可在软件流程使用。',
       );
     }
     const launch = registry.requireLaunch('codex');
@@ -136,7 +136,7 @@ export function createLeadModels({ workflows, registry, openThread = openAgentTh
     const cwd = await mkdtemp(path.join(root, 'tf-lead-'));
     const slot = { owner: turn.owner, key, root, cwd };
     try {
-      await mkdir(path.join(cwd, '.taskflow-tmp'));
+      await mkdir(path.join(cwd, '.hanser-tmp'));
       slot.thread = await openThread({ launch, cwd, model: binding.model, signal, bridge: agentBridge });
       if (!worker) threads.set(turn.owner, slot);
       return slot;

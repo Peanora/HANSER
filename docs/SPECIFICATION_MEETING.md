@@ -1,6 +1,6 @@
 # 多 Agent 规格评审
 
-需求规格评审以用户提供的《Taskflow 多 Agent 规格评审方案 v0.2》为依据。工作台展示每条需求、各专业席和整份设计规格的评审。会议经人工联合确认后可进入工程规划。软件测试和交付继续使用各自的证据门禁。
+需求规格评审以用户提供的《HANSER 多 Agent 规格评审方案 v0.2》为依据。工作台展示每条需求、各专业席和整份设计规格的评审。会议经人工联合确认后可进入工程规划。软件测试和交付继续使用各自的证据门禁。
 
 ## 流程
 
@@ -76,4 +76,4 @@ npm start
 
 离线单次席位等待默认 3 秒。每运行最多 20 轮、每节点最多 20 次尝试，单份节点产物上限 2MB。当前角色逻辑固定，同一个模型服务可承接多个独立角色。模型适配通过本机模拟 HTTP 服务回归，多模型语义审阅质量及供应商实际计费待实测。后续开发、测试及交付门禁在本工作台展示定义。
 
-免费回归命令为 `npm run spec-review:test`。可查看 [验证记录](VERIFICATION.md) 和 [分层 Review 任务记录](tasks/specification-review-chain.md)。
+免费回归命令为 `npm run spec-review:test`。可查看 [验证记录](VERIFICATION.md) 和 [分层 Review 任务记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/specification-review-chain.md)。

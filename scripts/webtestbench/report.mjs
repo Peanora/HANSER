@@ -116,9 +116,9 @@ function executionLines(rows) {
 export function summary(report) {
   const { index, mode, rows = [], score, usage } = report;
   const lines = [
-    '# ' + index + ' · ' + (mode === 'smoke' ? '固定用例接入检查' : 'Taskflow 黑盒评测'),
+    '# ' + index + ' · ' + (mode === 'smoke' ? '固定用例接入检查' : 'HANSER 黑盒评测'),
     '',
-    mode === 'smoke' ? '固定样例只验证接入链路，不能用于评价模型。' : '用例由 Taskflow 生成，断言失败项需结合浏览器记录复核。',
+    mode === 'smoke' ? '固定样例只验证接入链路，不能用于评价模型。' : '用例由 HANSER 生成，断言失败项需结合浏览器记录复核。',
     '',
     '运行状态 ' + report.status,
     '模型请求 ' + usage.calls + ' 次，未知用量 ' + usage.unknownUsageCalls + ' 次。',

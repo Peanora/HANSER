@@ -54,8 +54,8 @@ test('legacy Unity stack authorizes just two source files for one actual worker'
 test('rejects protected, ambiguous, linked, traversing and missing files without replaying the pool', async t => {
   const {put,ctx,worktreePath,select} = await fixture(t);
   const blocked = ['Assets/Frozen.cs','Assets/Mounted/External.cs','Assets/Tests/Verification.asmdef',
-    'Assets/.taskflow/Private.cs','Assets/ExternalAssets/Copy.cs','Assets/Sub/Independent.cs',
-    'Assets/X/Duplicate.cs','Assets/Y/Duplicate.cs','Assets/_taskflow_verify/Probe.cs'];
+    'Assets/.hanser/Private.cs','Assets/ExternalAssets/Copy.cs','Assets/Sub/Independent.cs',
+    'Assets/X/Duplicate.cs','Assets/Y/Duplicate.cs','Assets/_hanser_verify/Probe.cs'];
   for (const file of blocked) await put(file);
   await symlink(path.join(worktreePath,'Assets/Editor'),path.join(worktreePath,'Assets/Linked'),'junction');
   ctx.state.frozenTestPaths = ['Assets/Frozen.cs'];

@@ -1,4 +1,4 @@
-# Taskflow 集成记录（模块 A）
+# HANSER 集成记录（模块 A）
 
 > 说明：本文件按真实日期如实记录各模块 PR 合并至 `main` 后的提交号、全量回归结果与冲突处理。尚未提 PR 或尚未合入 `main` 的模块如实标为 `待提交 / 待合入`，不提前伪造通过记录。
 
@@ -46,7 +46,7 @@
   2. 本地续合并 PR #36（`feat/F-status-archive` → `c62f532`）、PR #40（`feat/a-task-actuals` → `bfbae13`）、PR #37（`feat/D2-wideband-delphi` → `07a52e7`）、PR #38/#42（`feat/D4a-estimate-deviation` → `0452b50`），模块 D 全部 7 个 PR 均已获评审人 E（`uly609`）Approve。
 - **冲突与门禁收口**：
   - 全程零合并冲突；
-  - 因 #37/#38/#42 链式 PR 基线早于 F 的 `Taskflow quality` 门禁，合并后本地全量门禁检出 1 处 `server:typecheck` 诊断（`lib/agentic/prompts/planning.mjs:67`）与 7 处 ESLint `complexity` 警告（`lib/agentic/planning.mjs` 6 处、`lib/agentic/prompts/planning.mjs` 1 处）；
+  - 因 #37/#38/#42 链式 PR 基线早于 F 的 `HANSER quality` 门禁，合并后本地全量门禁检出 1 处 `server:typecheck` 诊断（`lib/agentic/prompts/planning.mjs:67`）与 7 处 ESLint `complexity` 警告（`lib/agentic/planning.mjs` 6 处、`lib/agentic/prompts/planning.mjs` 1 处）；
   - 通过纯函数拆分与补齐 JSDoc 参数类型清零全部诊断（0 `eslint-disable`、0 行为/接口/断言变更），并将 `scripts/lint-baseline.json` 由 94 收紧至 86（移除已清零的 `planning.mjs` 与 `schedule.mjs`）。
 - **实测全量回归**：`npm run check` 通过（`ui:typecheck` + `server:typecheck` + 149 脚本 + 136 MD / 184 路径 0 失效）；`LINT_BASE=origin/main npm run lint` 与 `npm run lint` 均通过（156 文件、86 基线警告、改动/新增文件 0 警告）；`npm test` **205 项：193 通过 / 0 失败 / 0 取消 / 12 环境跳过**（+48 项模块 D 测试全绿）。
 

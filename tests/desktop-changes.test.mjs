@@ -13,7 +13,7 @@ test('desktop local controller checks its token and accepts versioned supplement
     await rm(dataDir, { recursive: true, force: true });
   });
   const base = app.url + '/api/projects';
-  const headers = { 'Content-Type': 'application/json', 'X-Taskflow-Desktop': 'offline' };
+  const headers = { 'Content-Type': 'application/json', 'X-HANSER-Desktop': 'offline' };
   const post = (url, body) => fetch(url, { headers, method: 'POST', body: JSON.stringify(body) });
   assert.equal((await fetch(base)).status, 403);
   const { project } = await (await post(base, { filename: '需求.md', content: '活动报名' })).json();

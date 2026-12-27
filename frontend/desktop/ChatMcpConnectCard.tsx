@@ -401,7 +401,7 @@ export function ChatMcpConnectCard({
         {intent.syncRepoPath && intent.suggestedManifestVerifiers.length > 0 && (
           <label className="chatMcpCheck">
             <input type="checkbox" checked={syncManifest} onChange={(e) => setSyncManifest(e.target.checked)} />
-            同时写入 <code>{intent.syncRepoPath}\.taskflow\project.json</code> 的 Unity MCP 验收器（
+            同时写入 <code>{intent.syncRepoPath}\.hanser\project.json</code> 的 Unity MCP 验收器（
             {intent.suggestedManifestVerifiers.length} 项）
           </label>
         )}

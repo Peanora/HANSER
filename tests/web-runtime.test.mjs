@@ -12,7 +12,7 @@ import { startWebRuntime } from '../lib/runtime/web-runtime.mjs';
 import { decodeWebResponse, filterWebRequestHeaders, filterWebResponseHeaders, MAX_WEB_BODY, normalizeWebRequest, WEB_CSP, WebLineDecoder } from '../lib/runtime/web-protocol.mjs';
 
 async function fixture(t, source = 'export async function createApp(){throw new Error("not run by ordinary tests")}') {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'taskflow-web-test-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'hanser-web-test-'));
   t.after(async () => {
     const relative = path.relative(path.resolve(os.tmpdir()), root);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));
@@ -24,7 +24,7 @@ async function fixture(t, source = 'export async function createApp(){throw new 
   return { root, workspace };
 }
 
-const real = { skip: process.env.TASKFLOW_TEST_REAL_SANDBOX !== '1', timeout: 40_000 };
+const real = { skip: process.env.HANSER_TEST_REAL_SANDBOX !== '1', timeout: 40_000 };
 const options = workspace => ({ workspace, timeoutMs: 20_000, requestTimeoutMs: 5000 });
 function call(runtime, method, pathname, { headers = {}, body = '', host, origin } = {}) {
   const url = new URL(runtime.url);

@@ -349,7 +349,7 @@ export interface RollbackCheckpointRequest {
 // Contract C: Requirements Critique & Git Worktree / Brownfield
 // ---------------------------------------------------------------------------
 
-export const RESCUE_REF_PREFIX = 'refs/taskflow-rescue/' as const;
+export const RESCUE_REF_PREFIX = 'refs/hanser-rescue/' as const;
 
 export const CRITIQUE_SEVERITIES = ['blocking', 'advisory'] as const;
 export type CritiqueSeverity = (typeof CRITIQUE_SEVERITIES)[number];

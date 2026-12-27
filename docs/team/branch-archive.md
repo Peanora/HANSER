@@ -148,7 +148,7 @@
 | `codex/paid-evolution-close` | `48ac170` | 外部工作树 | docs: record final native verification and business handoff | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/planning-approval-ui` | `4335ad8` | 无 | fix: allow returning from plan review to specification revision | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/planning-approvals` | `f868232` | 无 | feat: gate planning on versioned spec and plan approvals | 已归档提交号并清理本地分支（保留外部目录） |
-| `codex/platform-completion` | `56e99c6` | 无 | fix: select a compatible Node runtime before starting Taskflow | 已归档提交号并清理本地分支（保留外部目录） |
+| `codex/platform-completion` | `56e99c6` | 无 | fix: select a compatible Node runtime before starting HANSER | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/project-code-tools` | `371a9d3` | 无 | feat: add bounded multi-file project proposal tools | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/prs-6-8-local-candidate` | `18434e1` | 无 | Integrate workbench PRs while retaining specification decisions | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/prs-6-8-remote-candidate` | `87de2d1` | 外部工作树 | Merge branch 'codex/fix-pr-8-question-labels' into codex/prs-6-8-remote-candidat | 已归档提交号并清理本地分支（保留外部目录） |
@@ -192,8 +192,8 @@
 | `codex/strict-verification-wire` | `b59182c` | 外部工作树 | Give strict staged browser requests exact observable goals | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/systematic-workflow-audit` | `cad57ac` | 外部工作树 | Record three new live minimum deliveries on the owned Edge pin | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/task-owner-prefix-coverage` | `76e921d` | 外部工作树 | Prove inherited browser results in their owning task first | 已归档提交号并清理本地分支（保留外部目录） |
-| `codex/taskflow-audit-native-e2e` | `2899b05` | 外部工作树 | Exercise unattended native automatic delivery | 已归档提交号并清理本地分支（保留外部目录） |
-| `codex/taskflow-exact-browser-proof` | `13124a2` | 外部工作树 | Require same-task browser transition and persistence proofs | 已归档提交号并清理本地分支（保留外部目录） |
+| `codex/hanser-audit-native-e2e` | `2899b05` | 外部工作树 | Exercise unattended native automatic delivery | 已归档提交号并清理本地分支（保留外部目录） |
+| `codex/hanser-exact-browser-proof` | `13124a2` | 外部工作树 | Require same-task browser transition and persistence proofs | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/transactional-task-store` | `28c2a34` | 无 | feat: add transactional versioned task scheduling store | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/verification-large-plan-closure` | `f435b42` | 外部工作树 | Focus large HTTP drafts on bounded requirement subsets | 已归档提交号并清理本地分支（保留外部目录） |
 | `codex/verification-model` | `2871e24` | 无 | test: cover verification model credential framing with guard v2 | 已归档提交号并清理本地分支（保留外部目录） |

@@ -112,7 +112,7 @@ function buildPrdResume(firstResult, capturedCheckpoint) {
 }
 
 async function runLiveCase(caseDef, llm, timeoutMs, runDir) {
-  const workspaceRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), `taskflow-bench-${caseDef.id}-`)));
+  const workspaceRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), `hanser-bench-${caseDef.id}-`)));
   const progressEvents = [];
   const startedAt = Date.now();
   let lastCheckpoint = null;
@@ -202,7 +202,7 @@ async function notifyDegradation(degradation, reportMarkdown, currentRun) {
   }
   const webhookUrl = (process.env.BENCHMARK_WEBHOOK_URL || '').trim();
   if (webhookUrl) {
-    const summaryText = `Taskflow Benchmark 质量退化 (${currentRun.commitSha}): ${degradation.alerts.map(a => a.message).join(' | ')}`;
+    const summaryText = `HANSER Benchmark 质量退化 (${currentRun.commitSha}): ${degradation.alerts.map(a => a.message).join(' | ')}`;
     await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -66,7 +66,7 @@ test('cumulative supervision accepts scoped legacy paths and still denies runner
   const paths = gatherEnforcedPaths(ctx.state,bf);
   for (const file of legacy) assert.ok(paths.includes(file));
   assert.doesNotThrow(()=>supervisedPaths(ctx.state,bf,[tasks[0].writePaths[0],...legacy]));
-  for (const bad of ['Assets/Other.cs','scripts/run-unity-tests.mjs','.taskflow/X.cs']) {
+  for (const bad of ['Assets/Other.cs','scripts/run-unity-tests.mjs','.hanser/X.cs']) {
     assert.throws(()=>supervisedPaths(ctx.state,bf,[bad]),{code:'worker_supervision_blocked'});
   }
 });

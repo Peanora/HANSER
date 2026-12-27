@@ -96,10 +96,10 @@ test('isolated command sees declared junction and cleanup leaves pool and worktr
   t.after(()=>rm(root,{recursive:true,force:true,maxRetries:4}));
   const cwd=path.join(root,'repo'),pool=path.join(root,'pool');
   await mkdir(pool);
-  await mkdir(path.join(cwd,'.taskflow'),{recursive:true});
+  await mkdir(path.join(cwd,'.hanser'),{recursive:true});
   await writeFile(path.join(pool,'keep'),'original');
   await writeFile(path.join(cwd,'local'),'live');
-  await writeFile(path.join(cwd,'.taskflow/project.json'),JSON.stringify({externalAssets:[{mount:'ExternalAssets',source:pool,readOnly:true}]}));
+  await writeFile(path.join(cwd,'.hanser/project.json'),JSON.stringify({externalAssets:[{mount:'ExternalAssets',source:pool,readOnly:true}]}));
   await symlink(pool,path.join(cwd,'ExternalAssets'),'junction');
   await writeFile(path.join(cwd,'run-unity-tests.mjs'),[
     "import {lstatSync,readFileSync,writeFileSync} from 'node:fs';",

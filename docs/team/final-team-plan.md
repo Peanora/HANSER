@@ -34,7 +34,7 @@
 ### 契约 A：SQLite 存储与 SSE 实时事件总线（成员 1 实现）
 
 1. **SQLite 数据库位置与参数**：
-   - 文件路径：`path.join(store.directory, 'taskflow.sqlite')`
+   - 文件路径：`path.join(store.directory, 'hanser.sqlite')`
    - 必须开启：`PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;`
    - 必须建表：`projects`、`workflow_versions`、`runs`、`node_attempts`、`checkpoints`、`audit_events`（见 `docs/tasks/final-team-plan.md` 字段约定，外键级联删除）。
 2. **Store 对外导出与方法签名（向后 100% 兼容现有 `ProjectStore`）**：
@@ -99,7 +99,7 @@
   2. `provisionWorktree({ repoPath, worktreesRoot, runId, baseCommit })` → `Promise<{ worktreePath, branchName, baseCommitSha }>`
   3. `resolveInsideWorktree(worktreePath, candidatePath)` → `string`（越界或空字节抛 `HttpError(403, ...)`）
   4. `createCheckpoint({ worktreePath, runId, nodeId, message })` → `Promise<{ commitSha, gitTag, changedFiles }>`
-  5. `rewindToCheckpoint({ worktreePath, runId, targetCommitSha })` → `Promise<{ rescueRef, restoredCommitSha }>`（`rescueRef` 必须以 `RESCUE_REF_PREFIX` 即 `refs/taskflow-rescue/` 开头）
+  5. `rewindToCheckpoint({ worktreePath, runId, targetCommitSha })` → `Promise<{ rescueRef, restoredCommitSha }>`（`rescueRef` 必须以 `RESCUE_REF_PREFIX` 即 `refs/hanser-rescue/` 开头）
   6. `diffSinceCommit({ worktreePath, baseCommitSha })` → `Promise<WorktreeDiffSummary>`
   7. `removeWorktree({ repoPath, worktreePath, keepBranch = true })` → `Promise<{ removed: boolean }>`
 - `lib/agentic/brownfield.mjs` 必须命名导出：
@@ -198,7 +198,7 @@
 
 硬性要求：
 1. 直接 import `lib/core/contracts.mjs` 的 `GIT_COMMIT_SHA_RE`、`RESCUE_REF_PREFIX` 和 `lib/core/documents.mjs` 的 `HttpError`。
-2. `lib/runtime/git-worktree.mjs` 严格按契约 C.2 命名导出全部 7 个函数：`inspectLocalGitRepo`、`provisionWorktree`、`resolveInsideWorktree`、`createCheckpoint`、`rewindToCheckpoint`、`diffSinceCommit`、`removeWorktree`。全部使用 `execFile` 参数数组调用 git（严禁 shell 拼接），适配 Windows 路径与符号链接防逃逸；`rewindToCheckpoint` 必须先将失败现场保存到 `refs/taskflow-rescue/...` 再回退。
+2. `lib/runtime/git-worktree.mjs` 严格按契约 C.2 命名导出全部 7 个函数：`inspectLocalGitRepo`、`provisionWorktree`、`resolveInsideWorktree`、`createCheckpoint`、`rewindToCheckpoint`、`diffSinceCommit`、`removeWorktree`。全部使用 `execFile` 参数数组调用 git（严禁 shell 拼接），适配 Windows 路径与符号链接防逃逸；`rewindToCheckpoint` 必须先将失败现场保存到 `refs/hanser-rescue/...` 再回退。
 3. `lib/agentic/brownfield.mjs` 导出 `runBrownfieldDeliveryStep(...)`，在隔离 Worktree 中盘点并局部修改已有 Node/TS 仓库，运行仓库自带测试命令，返回真实测试日志与 `diffSinceCommit` 补丁，确保原仓库主分支零污染。
 4. 保留现有绿地全栈编码链路 100% 兼容。
 5. 严禁修改 lib/core/store.mjs、lib/core/contracts.mjs、lib/server/*、frontend/*。

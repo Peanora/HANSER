@@ -8,13 +8,13 @@ import { runRepoVerifyCommand } from '../lib/agentic/brownfield.mjs';
 
 const legacy = [
   "import {mkdirSync, writeFileSync, existsSync} from 'node:fs';",
-  "const suite=process.env.TASKFLOW_UNITY_TEST_PLATFORM || 'EditMode';",
-  "if(process.env.TASKFLOW_UNITY_TEST_FILTER) throw Error('leaked filter');",
+  "const suite=process.env.HANSER_UNITY_TEST_PLATFORM || 'EditMode';",
+  "if(process.env.HANSER_UNITY_TEST_FILTER) throw Error('leaked filter');",
   "if(suite==='PlayMode' && !existsSync('Library/DataStore/blob')) throw Error('cold');",
   "mkdirSync('Library/DataStore',{recursive:true});",
   "for(const file of ['ArtifactDB','SourceAssetDB','DataStore/blob']) writeFileSync('Library/'+file,'ok');",
-  "mkdirSync('Logs/taskflow-verify',{recursive:true});",
-  "const xml='Logs/taskflow-verify/'+suite.toLowerCase()+'-results-'+Date.now()+'-'+process.pid+'.xml';",
+  "mkdirSync('Logs/hanser-verify',{recursive:true});",
+  "const xml='Logs/hanser-verify/'+suite.toLowerCase()+'-results-'+Date.now()+'-'+process.pid+'.xml';",
   "const name=suite+'.City.Bake';",
   "writeFileSync(xml,'<test-run result=\"Failed\" total=\"2\" passed=\"0\" failed=\"1\" inconclusive=\"1\"><test-case result=\"Failed\" fullname=\"'+name+'\"><failure><message>bad</message></failure></test-case></test-run>');",
   "console.log('[unity-tests] '+suite+' total=2 failed=1');",
@@ -26,10 +26,10 @@ async function fixture(t,source) {
   const root=await mkdtemp(path.join(os.tmpdir(),'tf-loop-'));
   const cwd=path.join(root,'repo');
   const env=process.env;
-  process.env={...env,UNITY_EDITOR_PATH:process.execPath,TASKFLOW_UNITY_CACHE_DIR:root,
-    TASKFLOW_UNITY_CACHE_ROOT:path.join(root,'cache'),TASKFLOW_UNITY_TEST_FILTER:'Injected',
-    TASKFLOW_UNITY_TEST_PLATFORM:'PlayMode'};
-  delete process.env.TASKFLOW_UNITY_COLLECT_BOTH;
+  process.env={...env,UNITY_EDITOR_PATH:process.execPath,HANSER_UNITY_CACHE_DIR:root,
+    HANSER_UNITY_CACHE_ROOT:path.join(root,'cache'),HANSER_UNITY_TEST_FILTER:'Injected',
+    HANSER_UNITY_TEST_PLATFORM:'PlayMode'};
+  delete process.env.HANSER_UNITY_COLLECT_BOTH;
   t.after(async()=>{process.env=env;await rm(root,{recursive:true,force:true,maxRetries:4});});
   for (const name of ['ProjectSettings','Packages','scripts']) await mkdir(path.join(cwd,name),{recursive:true});
   await writeFile(path.join(cwd,'ProjectSettings/ProjectVersion.txt'),'m_EditorVersion: 6000.6.5f1');
@@ -59,13 +59,13 @@ test('frozen EditMode failure supplements PlayMode once in the same warm probe o
     assert.match(independent.stdout,/EditMode/u);
     assert.doesNotMatch(independent.stdout,/PlayMode/u);
   }
-  process.env.TASKFLOW_UNITY_COLLECT_BOTH='0';
+  process.env.HANSER_UNITY_COLLECT_BOTH='0';
   assert.doesNotMatch((await run()).stdout,/PlayMode/u);
   assert.equal(await readFile(script,'utf8'),legacy);
 });
 
 test('a pre-selector frozen script uses the host PlayMode template for diagnostics, never for acceptance',async t=>{
-  const {root,script,run}=await fixture(t,legacy.replace('process.env.TASKFLOW_UNITY_TEST_PLATFORM','undefined'));
+  const {root,script,run}=await fixture(t,legacy.replace('process.env.HANSER_UNITY_TEST_PLATFORM','undefined'));
   const shim=path.join(root,'editor.mjs');
   await writeFile(shim,[
     "import child from 'node:child_process';",
@@ -100,7 +100,7 @@ test('no second PlayMode after a full sweep, compile error, or missing XML',asyn
 });
 
 test('inconclusive prechecks fall through to one unfiltered sweep, only real failures short circuit',async t=>{
-  const {run}=await fixture(t,"console.log(process.env.TASKFLOW_UNITY_TEST_FILTER || process.env.TASKFLOW_UNITY_TEST_PLATFORM || 'full')");
+  const {run}=await fixture(t,"console.log(process.env.HANSER_UNITY_TEST_FILTER || process.env.HANSER_UNITY_TEST_PLATFORM || 'full')");
   const precheck=outcome=>run({priorFailureText:'[unity-tests] EditMode failed=1\n- FAIL City.Test: bad',
     runFilteredTest:async()=>outcome});
   for (const outcome of [
@@ -122,7 +122,7 @@ test('inconclusive prechecks fall through to one unfiltered sweep, only real fai
 });
 
 test('failed-first includes prior cases beyond the eight-name preview and batches by filter length',async t=>{
-  const {run}=await fixture(t,"console.log(process.env.TASKFLOW_UNITY_TEST_FILTER || process.env.TASKFLOW_UNITY_TEST_PLATFORM || 'full')");
+  const {run}=await fixture(t,"console.log(process.env.HANSER_UNITY_TEST_FILTER || process.env.HANSER_UNITY_TEST_PLATFORM || 'full')");
   const names=Array.from({length:12},(_,i)=>'City.Tests.LegacyCase'+i);
   const priorFailureText=['[unity-tests] PlayMode total=12 failed=12',...names.map(n=>'- FAIL '+n+': bad')].join('\n');
   const groups=[];

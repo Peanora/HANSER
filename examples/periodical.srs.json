@@ -1,5 +1,5 @@
 {
-  "schema": "taskflow.srs.v1",
+  "schema": "hanser.srs.v1",
   "title": "校园期刊投稿",
   "summary": "作者提交初稿或修改稿，编辑可以退回稿件并填写意见。",
   "source": {

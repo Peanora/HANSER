@@ -12,7 +12,7 @@ export async function createDaemon(projectRoot) {
   const { editorCmdExe } = detectLocalUnreal(process.env, project);
   const toolchain = { ...detectUnrealToolchain({ projectRoot }), editorCmdExe };
   const manager = createUnrealSessionManager({ projectRoot, uprojectPath: project.uprojectPath, toolchain,
-    idleTimeoutMs: Number(process.env.TASKFLOW_UE_IDLE_TIMEOUT_SEC || 600) * 1000 });
+    idleTimeoutMs: Number(process.env.HANSER_UE_IDLE_TIMEOUT_SEC || 600) * 1000 });
   return { start: manager.start, send: manager.send, rebuild: manager.coordinateRebuild, stop: manager.stop };
 }
 

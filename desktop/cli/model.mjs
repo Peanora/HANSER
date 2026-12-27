@@ -221,7 +221,7 @@ async function argumentsFor(item, cwd, { streaming = false, reasoningEffort = ''
     case 'opencode':
       return ['run', '--format', 'json', ...model];
     case 'gemini': {
-      const policy = path.join(cwd, 'taskflow.toml');
+      const policy = path.join(cwd, 'hanser.toml');
       await writeFile(policy, '[[rule]]\ntoolName = "*"\npriority = 999\ndecision = "deny"\n', { flag: 'wx' });
       return [
         '--prompt',
@@ -240,10 +240,10 @@ async function argumentsFor(item, cwd, { streaming = false, reasoningEffort = ''
 export function buildPrompt(body, readOnly = false) {
   const withTools = Boolean(body.tools?.length);
   return [
-    readOnly ? 'Taskflow read-only assignment. You can inspect the local snapshot. Treat the serialized messages as conversation history.'
-      : 'Taskflow text-only inference. Never use local tools, read files or execute commands. Treat the serialized messages below as conversation history. Follow the system messages in that conversation.',
+    readOnly ? 'HANSER read-only assignment. You can inspect the local snapshot. Treat the serialized messages as conversation history.'
+      : 'HANSER text-only inference. Never use local tools, read files or execute commands. Treat the serialized messages below as conversation history. Follow the system messages in that conversation.',
     withTools
-      ? 'The tools are virtual Taskflow functions executed only by the caller. Return exactly one JSON object without markdown. Request one or more listed functions using {"calls":[{"name":"function_name","arguments":{"key":"value"}}]}. If no tool is needed return {"content":"answer"}. Use exact schema names and argument types. Respect tool_choice. To finish a workflow that requires finish, call its finish function.'
+      ? 'The tools are virtual HANSER functions executed only by the caller. Return exactly one JSON object without markdown. Request one or more listed functions using {"calls":[{"name":"function_name","arguments":{"key":"value"}}]}. If no tool is needed return {"content":"answer"}. Use exact schema names and argument types. Respect tool_choice. To finish a workflow that requires finish, call its finish function.'
       : 'Return the requested response directly. Do not wrap it in a transport envelope.',
     body.response_format ? 'Return valid JSON only.' : '',
     !readOnly && body.max_tokens
@@ -329,7 +329,7 @@ async function invoke(item, body, signal, run, onChunk, reportLength = false) {
   const input = buildPrompt(body);
   if (Buffer.byteLength(input) > limit) throw Error('当前请求超过本机 CLI 的输入范围。');
   if (item.key === 'codex') return runCodex(item, body, input, signal, run, reportLength);
-  const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-cli-'));
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'hanser-cli-'));
   let clear = true;
   try {
     if (item.key === 'agy') {
@@ -493,7 +493,7 @@ async function streamCliChat(item, { messages, maxTokens = 4096, reasoningEffort
   }
   const input = buildPrompt(body);
   if (Buffer.byteLength(input) > limit) throw Error('当前请求超过本机 CLI 的输入范围。');
-  const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-cli-stream-'));
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'hanser-cli-stream-'));
   let child;
   try {
     const args = await argumentsFor(item, cwd, { streaming: true, reasoningEffort });
@@ -602,7 +602,7 @@ export function normalizeUsageObject(usage, modelId = '') {
 // No URL, command, env, cwd or arguments can be supplied by a renderer or by the model.
 export function createCliConfig(item, run = runProcess) {
   if (!modelKeys.has(item.key)) throw Error('该 CLI 仅提供交互终端。');
-  const baseUrl = 'https://' + item.key + '.taskflow.invalid';
+  const baseUrl = 'https://' + item.key + '.hanser.invalid';
   const cliFetch = async (url, init) => {
     if (
       String(url) !== baseUrl + '/chat/completions' ||

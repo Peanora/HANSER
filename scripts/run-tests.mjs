@@ -77,7 +77,7 @@ const args = process.argv.slice(2);
 const layerIdx = args.indexOf('--layer');
 const layer = layerIdx >= 0 ? args[layerIdx + 1] : 'all';
 const reporter = args.includes('--dot') ? 'dot' : 'tap';
-// Limit simultaneous test files independently of the workers inside Taskflow.
+// Limit simultaneous test files independently of the workers inside HANSER.
 // Browser and sandbox tests can compete for process startup time on a busy host.
 const limits = args.filter(arg => arg === '--test-concurrency' || arg.startsWith('--test-concurrency='));
 if (limits.length > 1 || (limits.length && !/^--test-concurrency=[1-9]\d*$/u.test(limits[0]))) {

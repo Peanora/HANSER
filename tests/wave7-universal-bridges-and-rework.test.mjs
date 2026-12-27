@@ -158,8 +158,8 @@ test('Wave 7 (Block 3): single_dev_mvp bounded auto-rework automatically fixes f
     git(repoDir, ['init', '-b', 'main']);
     git(repoDir, ['config', 'user.name', 'Wave7 Test']);
     git(repoDir, ['config', 'user.email', 'wave7@local.invalid']);
-    await mkdir(path.join(repoDir, '.taskflow'), { recursive: true });
-    await writeFile(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+    await mkdir(path.join(repoDir, '.hanser'), { recursive: true });
+    await writeFile(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
       version: 1,
       name: 'rework-repo',
       archetype: 'web-fullstack',
@@ -340,14 +340,14 @@ test('Wave 7 (Unity/MCP store bridge): real createMcpStore resolves via resolveS
     assert.equal(parsedDotnet.ok, true);
     assert.equal(parsedDotnet.executable, 'dotnet');
 
-    await mkdir(path.join(dir, '.taskflow'), { recursive: true });
-    await writeFile(path.join(dir, '.taskflow', 'project.json'), JSON.stringify({
+    await mkdir(path.join(dir, '.hanser'), { recursive: true });
+    await writeFile(path.join(dir, '.hanser', 'project.json'), JSON.stringify({
       version: 1,
       name: 'unity-fighter',
       commands: { test: 'dotnet test Tests/FighterCore.Tests/FighterCore.Tests.csproj --nologo' },
     }));
     const detected = await detectWorktreeVerifyCommand(dir);
-    assert.equal(detected.source, '.taskflow/project.json');
+    assert.equal(detected.source, '.hanser/project.json');
     assert.equal(detected.command, 'dotnet test Tests/FighterCore.Tests/FighterCore.Tests.csproj --nologo');
   } finally {
     await stub.close();
@@ -358,13 +358,13 @@ test('Wave 7 (Unity/MCP store bridge): real createMcpStore resolves via resolveS
 test('Wave 7 (NL Chat-to-MCP & Anti-Idle Retry): parse-intent, quick-add with manifest sync, and native zero-diff 1-time retry', async () => {
   // 1. Deterministic NL parser tests (Unity, injection rejection, preset)
   const unityParsed = parseMcpNaturalLanguageIntent({
-    prompt: '帮我接上本机 Unity MCP，项目在 E:\\GameDev\\TaskflowFighter3D',
+    prompt: '帮我接上本机 Unity MCP，项目在 E:\\GameDev\\HANSERFighter3D',
     detectUnityCli: () => ({ found: true, path: 'C:/Unity/unity.exe' }),
   });
   assert.equal(unityParsed.ok, true);
   assert.equal(unityParsed.draft.id, 'unity-mcp');
   assert.equal(unityParsed.draft.command, 'C:/Unity/unity.exe');
-  assert.deepEqual(unityParsed.draft.args, ['mcp', '--project-path', 'E:\\GameDev\\TaskflowFighter3D', '--no-banner']);
+  assert.deepEqual(unityParsed.draft.args, ['mcp', '--project-path', 'E:\\GameDev\\HANSERFighter3D', '--no-banner']);
   assert.equal(unityParsed.suggestedManifestVerifiers.length, 3);
   assert.equal(unityParsed.requiresConfirmation, true);
 
@@ -377,13 +377,13 @@ test('Wave 7 (NL Chat-to-MCP & Anti-Idle Retry): parse-intent, quick-add with ma
   assert.equal(normalChat.skipped, true);
   const chatUnity = parseMcpNaturalLanguageIntent({
     prompt: '帮我接一下本机 Unity 的 MCP',
-    repoPath: 'E:\\GameDev\\TaskflowFighter3D',
+    repoPath: 'E:\\GameDev\\HANSERFighter3D',
     strictChatTrigger: true,
     detectUnityCli: () => ({ found: true, path: 'C:/Unity/unity.exe' }),
   });
   assert.equal(chatUnity.ok, true);
   assert.equal(chatUnity.draft.id, 'unity-mcp');
-  assert.equal(chatUnity.syncRepoPath, 'E:\\GameDev\\TaskflowFighter3D');
+  assert.equal(chatUnity.syncRepoPath, 'E:\\GameDev\\HANSERFighter3D');
 
   // 2. HTTP parse-intent + quick-add + live probe + manifest sync
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'tf-w7-nl-data-'));
@@ -423,7 +423,7 @@ test('Wave 7 (NL Chat-to-MCP & Anti-Idle Retry): parse-intent, quick-add with ma
     assert.equal(added.ok, true);
     assert.equal(added.server.id, 'unity-mcp');
     assert.equal(added.manifestSynced.ok, true);
-    const syncedManifest = JSON.parse(await readFile(path.join(repoDir, '.taskflow', 'project.json'), 'utf8'));
+    const syncedManifest = JSON.parse(await readFile(path.join(repoDir, '.hanser', 'project.json'), 'utf8'));
     assert.ok(syncedManifest.mcpTools.includes('unity-mcp'));
     assert.equal(syncedManifest.mcpVerifiers.length, 3);
 

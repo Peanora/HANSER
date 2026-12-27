@@ -53,7 +53,7 @@
 
 ## P8 可复验成果（不冒充 completed ZIP）
 
-候选提交 `856e949855a8811b05c9846717c04ca15bb8bcba` 的 3 个文件（`package.json`、`src/server.mjs`、`tests/server.test.mjs`）导出到全新空目录后：`node --test` **22/22 通过**；`verify-p8.mjs` 真实启动服务、真实发 HTTP 请求并真实杀进程重启，**10/10 PASS**：原始字节验签与篡改字节、±301 秒时间戳、`<!-- taskflow-bot -->` 防循环、确认令牌缺 / 篡改 / 重放、1 MiB 与畸形 JSON 与脱敏、6 并发 `deliveryId` 幂等、重启后 `deliveryId` 与令牌不可重放、只读工具直连、缺密钥 fail-closed。
+候选提交 `856e949855a8811b05c9846717c04ca15bb8bcba` 的 3 个文件（`package.json`、`src/server.mjs`、`tests/server.test.mjs`）导出到全新空目录后：`node --test` **22/22 通过**；`verify-p8.mjs` 真实启动服务、真实发 HTTP 请求并真实杀进程重启，**10/10 PASS**：原始字节验签与篡改字节、±301 秒时间戳、`<!-- hanser-bot -->` 防循环、确认令牌缺 / 篡改 / 重放、1 MiB 与畸形 JSON 与脱敏、6 并发 `deliveryId` 幂等、重启后 `deliveryId` 与令牌不可重放、只读工具直连、缺密钥 fail-closed。
 
 - **A 表业务 Bug（1 个）**：`POST /tools/confirm` 对无 `ticketId` 的 `ticket.create` 签发令牌返回 `500`。根因是 `confirmation_tokens.targetTicketId TEXT NOT NULL` 与 `handleToolConfirm` 传入 `args.ticketId || null` 冲突；随包 22 个单测与平台 18 项探测用例都没覆盖。脚本中以「④a 签发入口业务 Bug 复现」明确标注，不写成业务验收通过。
 - **B 表平台问题**：验收运行时密钥注入死锁；spec 侧整批用例判无效且模型不收敛；`quality_gate` 与独立审查本次均正确发挥作用，未伪造通过。默认流程下 P8 原有的 `FEAS-HTTP`、spec 侧 HTTP 计划冻结、DR-04、`writePaths` 冲突、PRD 语义误报、Flash 编码空转等问题依然存在，复跑只是绕开，不是修复。

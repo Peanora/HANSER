@@ -157,7 +157,7 @@ async function npmCodex(root, pkg) {
   }
 }
 async function discoverOne(agent, roots, env, allowAppxCodex) {
-  const prefix = 'TASKFLOW_' + agent.key.toUpperCase();
+  const prefix = 'HANSER_' + agent.key.toUpperCase();
   const launch = await locate(agent, roots, env[prefix + '_EXE'], { allowAppxCodex, environment: env });
   if (!launch) return;
   const chosen = env[prefix + '_MODEL']?.trim();

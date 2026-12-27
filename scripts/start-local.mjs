@@ -11,7 +11,7 @@ const probe = "const v=process.versions.node.split('.').map(Number);if(v[0]<22||
 
 export function findRuntime(env = process.env) {
   const name = process.platform === 'win32' ? 'node.exe' : 'node';
-  const candidates = env.TASKFLOW_NODE ? [env.TASKFLOW_NODE] : [
+  const candidates = env.HANSER_NODE ? [env.HANSER_NODE] : [
     process.execPath, path.join(root, '.runtime', name),
     ...(env.PATH || env.Path || '').split(path.delimiter).filter(Boolean).map(directory => path.join(directory.replace(/^"|"$/g, ''), name)),
     path.join(os.homedir(), '.cache', 'codex-runtimes', 'codex-primary-runtime', 'dependencies', 'node', 'bin', name),
@@ -21,9 +21,9 @@ export function findRuntime(env = process.env) {
     const result = spawnSync(executable, ['-e', probe], { encoding: 'utf8', timeout: 10000, windowsHide: true });
     if (result.status === 0 && /^\d+\.\d+\.\d+$/.test(result.stdout || '')) return { executable, version: result.stdout };
   }
-  throw new Error(env.TASKFLOW_NODE
-    ? 'TASKFLOW_NODE must point to a working Node.js >=22.21.0 with node:sqlite. Check this setting or remove it.'
-    : 'Node.js >=22.21.0 with node:sqlite is required. Install a supported version or set TASKFLOW_NODE to its absolute node executable path.');
+  throw new Error(env.HANSER_NODE
+    ? 'HANSER_NODE must point to a working Node.js >=22.21.0 with node:sqlite. Check this setting or remove it.'
+    : 'Node.js >=22.21.0 with node:sqlite is required. Install a supported version or set HANSER_NODE to its absolute node executable path.');
 }
 
 export function main(args = process.argv.slice(2)) {
@@ -35,7 +35,7 @@ export function main(args = process.argv.slice(2)) {
     if (result.error) throw result.error;
     return result.status === null ? 1 : result.status;
   };
-  console.log(`[Taskflow] Node.js ${runtime.version}: ${runtime.executable}`);
+  console.log(`[HANSER] Node.js ${runtime.version}: ${runtime.executable}`);
   if (!existsSync(path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'))) {
     throw new Error('前端构建依赖缺失。请在项目目录运行 npm ci --ignore-scripts。');
   }
@@ -46,5 +46,5 @@ export function main(args = process.argv.slice(2)) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try { process.exitCode = main(); }
-  catch (error) { console.error(`[Taskflow] ${error.message}`); process.exitCode = 1; }
+  catch (error) { console.error(`[HANSER] ${error.message}`); process.exitCode = 1; }
 }

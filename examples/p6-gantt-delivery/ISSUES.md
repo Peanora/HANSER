@@ -1,6 +1,6 @@
 # P6 排班编辑器问题与修复记录
 
-2026-12-25，Windows，Taskflow 基线 3cab5874，手动选择 web-fullstack / node-zero-dep-web、fast，免 Docker。原始题卡见 [requirements.md](requirements.md)。所有运行统计均为平台回执，未知用量未折算为零。原生回合不等于模型内部请求次数。
+2026-12-25，Windows，HANSER 基线 3cab5874，手动选择 web-fullstack / node-zero-dep-web、fast，免 Docker。原始题卡见 [requirements.md](requirements.md)。所有运行统计均为平台回执，未知用量未折算为零。原生回合不等于模型内部请求次数。
 
 ## 正式交付与复验
 

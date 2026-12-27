@@ -1,6 +1,6 @@
 @import "../styles/tokens.css";
 
-body[data-taskflow-tool] {
+body[data-hanser-tool] {
   --tool-bg: var(--tf-canvas);
   --tool-paper: var(--tf-surface);
   --tool-ink: var(--tf-ink);
@@ -25,9 +25,9 @@ body[data-taskflow-tool] {
   -webkit-font-smoothing: antialiased;
 }
 
-body[data-taskflow-tool] *, body[data-taskflow-tool] *::before, body[data-taskflow-tool] *::after { box-sizing: border-box; }
-body[data-taskflow-tool] [hidden] { display: none !important; }
-body[data-taskflow-tool] :focus-visible { outline: 2px solid var(--tool-accent); outline-offset: 2px; }
+body[data-hanser-tool] *, body[data-hanser-tool] *::before, body[data-hanser-tool] *::after { box-sizing: border-box; }
+body[data-hanser-tool] [hidden] { display: none !important; }
+body[data-hanser-tool] :focus-visible { outline: 2px solid var(--tool-accent); outline-offset: 2px; }
 
 .tools-header {
   position: sticky;

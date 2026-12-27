@@ -399,10 +399,10 @@ function FluidGenesisEmpty({
         <div className="fl-genesis-center">
           <div className="fl-genesis-badge">
             <i className="fl-pulse-dot" />
-            <span>共识规划 · V0 MVP 基线 · 切分支分阶段并行 · 独立验收交付</span>
+            <span>规格确认 · 并行开发 · 独立验收</span>
           </div>
-          <h2 className="fl-genesis-title">先立最小闭环 MVP，再切分支逐阶段演进。</h2>
-          <p className="fl-genesis-sub">输入需求或导入文档。三方共识冻结规格后，主管先建立可运行 V0 MVP 基线，再按阶段切出隔离分支并行开发、快检与独立验收，逐步合并交付。</p>
+          <h2 className="fl-genesis-title">先跑通 MVP，再分阶段交付</h2>
+          <p className="fl-genesis-sub">输入需求或导入文档，确认规格后，主管会先建立可运行的初版。各组在独立分支上并行开发，每个阶段通过验收后再合并。</p>
 
           <div className="fl-composer fl-ceramic">
             {fileBase64 ? (

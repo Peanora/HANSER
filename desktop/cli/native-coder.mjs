@@ -142,7 +142,7 @@ function createRoleMemory(memoryStore = null, persistCodex = false) {
   };
 }
 
-// Taskflow owns routing and cancellation. No renderer access to the process,
+// HANSER owns routing and cancellation. No renderer access to the process,
 // raw command stream, server thread IDs, account or absolute workspace paths.
 export function createNativeSessions({ memoryStore = null, persistCodex = false } = {}) {
   const active = new Map();
@@ -328,7 +328,7 @@ function shouldUseStreamingWorkspace(nativeTask) {
 }
 
 function unityTools(adapter, task, cwd, signal) {
-  if (adapter.executor !== 'codex' || task.readOnly || process.env.TASKFLOW_UNITY_QUICK_CHECK === '0'
+  if (adapter.executor !== 'codex' || task.readOnly || process.env.HANSER_UNITY_QUICK_CHECK === '0'
     || !isWindowsUnitySandbox(cwd)) return {};
   return {toolBridge:createUnityQuickCheckBridge({cwd,repoPath:task.repoPath || task.workspace,signal})};
 }

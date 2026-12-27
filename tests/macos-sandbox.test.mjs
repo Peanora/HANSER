@@ -50,7 +50,7 @@ test('buildMacosSeatbeltProfile enforces deny-default, no network, and read-only
 test('real macOS Seatbelt preflight proves all 4 isolation invariants', {
   skip: process.platform !== 'darwin',
 }, async t => {
-  const workspace = await mkdtemp(path.join(os.tmpdir().startsWith('/var/') ? `/private${os.tmpdir()}` : os.tmpdir(), 'taskflow-macos-sb-'));
+  const workspace = await mkdtemp(path.join(os.tmpdir().startsWith('/var/') ? `/private${os.tmpdir()}` : os.tmpdir(), 'hanser-macos-sb-'));
   t.after(() => rm(workspace, { recursive: true, force: true }));
   const sandbox = createWindowsSandbox();
   const env = await sandbox.preflight({ workspace });

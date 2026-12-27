@@ -153,7 +153,7 @@ test('T06 unknown in-flight requests pause, a locked QA suite is reused on autho
 });
 
 test('T06 journal distinguishes out-of-order receipts from an unanswered call', async t => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'taskflow-journal-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'hanser-journal-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const request = id => ({ dispatchId: id, role: 'coding', purpose: 'loop', model: 'local' });
   for (const id of ['a', 'b', 'c']) recordStageInvocation(dir, request(id));

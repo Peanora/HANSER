@@ -1,4 +1,4 @@
-name: Taskflow Benchmark & Quality Patrol Bot
+name: HANSER Benchmark & Quality Patrol Bot
 
 on:
   push:

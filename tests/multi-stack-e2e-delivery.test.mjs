@@ -124,7 +124,7 @@ test('End-to-End Delivery: cli-tool (node-ts-cli) runs full pipeline to sealed &
 
     assert.equal(result.status, 'completed', `CLI delivery failed: ${result.error}`);
     assert.equal(result.integrationReport?.overallPassed, true);
-    assert.equal(result.delivery?.manifest?.format, 'taskflow-multistack-delivery-v2');
+    assert.equal(result.delivery?.manifest?.format, 'hanser-multistack-delivery-v2');
     assert.equal(result.delivery?.manifest?.appProfile?.archetypeId, 'cli-tool');
     assert.equal(result.releaseVerification?.status, 'checks_passed');
     assert.equal(hasVerifiedArchive(result.delivery, result.releaseVerification, appProfile), true);

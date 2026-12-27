@@ -816,7 +816,7 @@ test('large-project ceilings are removed by default (unlimited) and rewindCheckp
 });
 
 test('TEST_RUNNER_SOURCE rejects >30s dead-sleep timers from acceptance tests immediately while allowing short timers', async t => {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-dead-sleep-'));
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'hanser-dead-sleep-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   await writeFile(path.join(cwd, 'runner.cjs'), TEST_RUNNER_SOURCE);
   await writeFile(path.join(cwd, 'internal.mjs'), [
@@ -946,7 +946,7 @@ test('regression outer prohibition', () => {
 
 test('regression finite env ceilings', async t => {
   const { allocateCodingBudget, reserveModelInput } = await import('../lib/agentic/nodes/context.mjs');
-  for (const [key, value] of Object.entries({ TASKFLOW_MAX_INPUT_TOKENS: '500000', TASKFLOW_DELIVERY_TIMEOUT_MS: '600000' })) {
+  for (const [key, value] of Object.entries({ HANSER_MAX_INPUT_TOKENS: '500000', HANSER_DELIVERY_TIMEOUT_MS: '600000' })) {
     const old = process.env[key];
     t.after(() => { if (old == null) delete process.env[key]; else process.env[key] = old; });
     process.env[key] = value;

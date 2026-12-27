@@ -72,7 +72,7 @@ test('full host proof reuses once, rejects synthetic/filtered/forced evidence an
   const command = 'node scripts/run-unity-tests.mjs';
   await mkdir(path.join(cwd,'scripts'));
   await writeFile(path.join(cwd,'scripts/run-unity-tests.mjs'),
-    "if(process.env.TASKFLOW_UNITY_TEST_FILTER || process.env.TASKFLOW_UNITY_TEST_PLATFORM) throw Error('filter');\n"+
+    "if(process.env.HANSER_UNITY_TEST_FILTER || process.env.HANSER_UNITY_TEST_PLATFORM) throw Error('filter');\n"+
     "for(const s of ['EditMode','PlayMode'])console.log('[unity-tests] '+s+' total=1 passed=1 failed=0 skipped=0');");
   const headCommitSha = commit();
   const live = await inspectWorktreeVerificationState({worktreePath:cwd,verifyCommandOverride:command,includeDiff:false});
@@ -81,7 +81,7 @@ test('full host proof reuses once, rejects synthetic/filtered/forced evidence an
   const env = process.env;
   t.after(()=>{process.env=env;});
   for (const mode of ['reuse','filtered','synthetic','forced','fresh','failed','screens','execution','tree','command']) {
-    process.env={...env,TASKFLOW_FORCE_INDEPENDENT_UNITY_API_TEST:mode==='forced'?'1':'0'};
+    process.env={...env,HANSER_FORCE_INDEPENDENT_UNITY_API_TEST:mode==='forced'?'1':'0'};
     const bf = {headCommitSha,worktreePath:cwd,testResult:mode==='synthetic'?structuredClone(result):{...result}};
     const ctx = context(bf);
     ctx.inspectWorktree=()=>live;
@@ -161,7 +161,7 @@ test('standalone child failure sweeps both suites and publishes only clean cache
   `);
   const env=process.env;
   const cache=await mkdtemp(path.join(os.tmpdir(),'tf-wave-cache-'));
-  process.env={...env,UNITY_EDITOR_PATH:process.execPath,TASKFLOW_UNITY_CACHE_ROOT:cache};
+  process.env={...env,UNITY_EDITOR_PATH:process.execPath,HANSER_UNITY_CACHE_ROOT:cache};
   t.after(async()=>{process.env=env; await rm(cache,{recursive:true,force:true});});
   const result=await runRepoVerifyCommand(cwd,'node scripts/run-unity-tests.mjs',{runSource:'coding',skipFastUnityCompile:true});
   assert.equal(result.ok,false);

@@ -16,7 +16,7 @@ import { buildUniversalFixtureSource } from '../lib/agentic/acceptance/playwrigh
 
 test('Wave 2: playwright-native universal fixture supports local multi-origin allowlist while preserving external blocking', () => {
   const universalSource = buildUniversalFixtureSource();
-  assert.match(universalSource, /TASKFLOW_ALLOWED_LOCAL_ORIGINS/u);
+  assert.match(universalSource, /HANSER_ALLOWED_LOCAL_ORIGINS/u);
   assert.match(universalSource, /Blocked external request:/u);
 });
 
@@ -149,7 +149,7 @@ test('Wave 2: universal Playwright bridge drives ProjectAdapter and real browser
     try {
       const resetRes = await fetch(`${bridge.bridgeUrl}/reset`, {
         method: 'POST',
-        headers: { 'x-taskflow-token': bridge.token },
+        headers: { 'x-hanser-token': bridge.token },
       });
       assert.equal(resetRes.status, 200);
       const data = await resetRes.json();

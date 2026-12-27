@@ -26,7 +26,7 @@ function readArgValue(flag) {
 }
 
 function printStatus(env) {
-  console.log('\n=== Taskflow 双模式运行环境检测 ===');
+  console.log('\n=== HANSER 双模式运行环境检测 ===');
   console.log(`平台: ${env.platform} | Node: ${env.nodeVersion}`);
   console.log(`[本机轻量模式] 状态: 已就绪 | 沙盒配置: ${env.nativeMode.sandboxConfigured ? '已配置' : '未配置'}`);
   console.log(`[Docker 模式]  安装: ${env.dockerMode.installed ? env.dockerMode.version : '未安装'} | 服务运行: ${env.dockerMode.daemonRunning ? '运行中' : '未运行'}`);

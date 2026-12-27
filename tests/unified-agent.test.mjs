@@ -782,9 +782,9 @@ test('preview URLs reject broken paths and other hosts without throwing into the
   assert.equal(previewAsset(files, previewUrl('说明.html')).body.toString(), '文档');
   for (const address of [
     'invalid',
-    'https://taskflow-preview.invalid/%',
+    'https://hanser-preview.invalid/%',
     'https://invalid.example/说明.html',
-    'https://name@taskflow-preview.invalid/说明.html',
+    'https://name@hanser-preview.invalid/说明.html',
   ])
     assert.equal(previewAsset(files, address), null);
 });

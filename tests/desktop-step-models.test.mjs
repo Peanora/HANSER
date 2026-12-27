@@ -150,7 +150,7 @@ test('read-only seats see a filtered pinned Git commit, never working edits or o
   const reader = agents.createNativeReader({ ...opts, execute: async options => {
     copy = options.cwd;
     assert.equal(options.readOnly, true);
-    assert.deepEqual((await readdir(copy)).sort(), ['.taskflow-tmp','index.js']);
+    assert.deepEqual((await readdir(copy)).sort(), ['.hanser-tmp','index.js']);
     assert.equal(await readFile(path.join(copy,'index.js'),'utf8'), 'before');
     options.onUsage({ sent: true });
     const [slot] = sessions.list('p','r');

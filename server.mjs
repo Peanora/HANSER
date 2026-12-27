@@ -97,7 +97,7 @@ function writeErrorResponse(response, error) {
 
 function createRequestHandler({ publicDir, mcpStore, agentSettings, getRouters, desktopToken }) {
   return async (request, response) => {
-    if (desktopToken && request.headers['x-taskflow-desktop'] !== desktopToken) {
+    if (desktopToken && request.headers['x-hanser-desktop'] !== desktopToken) {
       response.writeHead(403);
       return response.end();
     }
@@ -134,7 +134,7 @@ function resolveDesktopWorkflowModels(options, agentSettings, teamAccess) {
 async function initCoreServices(options) {
   const store = options.store ?? await new ProjectStore(options.dataDir ?? process.env.DATA_DIR ?? path.join(ROOT, 'data')).init();
   const host = options.host ?? process.env.HOST ?? '127.0.0.1';
-  const teamEnabled = options.teamEnabled ?? process.env.TASKFLOW_TEAM_MODE === '1';
+  const teamEnabled = options.teamEnabled ?? process.env.HANSER_TEAM_MODE === '1';
   const agentSettings = await createAgentSettings({
     directory: path.join(store.directory, 'agent-settings'),
     desktopCli: resolveDesktopCli(options, host, teamEnabled),
@@ -201,7 +201,7 @@ export async function createApp(options = {}) {
     agenticDelivery,
   });
   const factoryWorkbench = options.factoryWorkbench ?? createFactoryWorkbench({
-    binaryPath: options.factoryBinaryPath ?? process.env.TASKFLOW_FACTORY_EXE ?? factoryBinaryPath(ROOT),
+    binaryPath: options.factoryBinaryPath ?? process.env.HANSER_FACTORY_EXE ?? factoryBinaryPath(ROOT),
     dataDir: store.directory,
     handoffDir: path.join(store.directory, 'factory-handoffs'),
   });
@@ -281,7 +281,7 @@ export async function startServer(options = {}) {
 
 async function buildLocalCliOptions() {
   const host = process.env.HOST ?? '127.0.0.1';
-  if (process.env.TASKFLOW_TEAM_MODE === '1' || process.env.TASKFLOW_DISABLE_LOCAL_CLI === '1') return {};
+  if (process.env.HANSER_TEAM_MODE === '1' || process.env.HANSER_DISABLE_LOCAL_CLI === '1') return {};
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) return {};
   try {
     const [{ createRegistry }, { createDesktopWorkflows }, { createNativeSessions }] = await Promise.all([
@@ -305,7 +305,7 @@ async function buildLocalCliOptions() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   buildLocalCliOptions().then(localCli => startServer(localCli)).then(app => {
-    console.log(`\n  Taskflow SE 研发工作台  ${app.url}\n  默认工作流：三席需求会议 → 设计规格 → PM DAG → 增量编码自测 → 独立 HTTP & Edge E2E → 独立代码审查 → 1+3 交付摘要与 ZIP 冷启复验\n  本地数据保存在 data/；按 Ctrl+C 停止。\n`);
+    console.log(`\n  HANSER SE 研发工作台  ${app.url}\n  默认工作流：三席需求会议 → 设计规格 → PM DAG → 增量编码自测 → 独立 HTTP & Edge E2E → 独立代码审查 → 1+3 交付摘要与 ZIP 冷启复验\n  本地数据保存在 data/；按 Ctrl+C 停止。\n`);
     let stopping = false;
     const stop = async () => { if (stopping) return; stopping = true; await app.close(); process.exit(0); };
     process.on('SIGINT', stop);

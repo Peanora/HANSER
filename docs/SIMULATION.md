@@ -48,4 +48,4 @@ flowchart LR
 
 ## 验证方式
 
-`npm run simulation:test`运行相关自动化和实际Edge页面检查，使用临时数据，不调用模型。完整历史测试中的真实MXC/编码/付费模型不在本轮范围。当前验证结果见[任务记录](tasks/simulated-task-orchestration.md)。
+`npm run simulation:test`运行相关自动化和实际Edge页面检查，使用临时数据，不调用模型。完整历史测试中的真实MXC/编码/付费模型不在本轮范围。当前验证结果见[任务记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/simulated-task-orchestration.md)。

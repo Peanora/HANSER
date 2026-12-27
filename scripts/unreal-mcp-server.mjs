@@ -17,7 +17,7 @@ import { detectLocalUnreal, detectUnrealProject } from '../lib/runtime/unreal-ad
 import { collectVisualQaEvidence, evaluateApiTestVisualGate } from '../lib/agentic/workflow/visual-qa-loop.mjs';
 
 const execFileAsync = promisify(execFile);
-const SERVER_INFO = { name: 'taskflow-unreal-mcp', version: '1.0.0' };
+const SERVER_INFO = { name: 'hanser-unreal-mcp', version: '1.0.0' };
 const PROTOCOL_VERSION = '2025-03-26';
 
 function parseCliProjectPath(argv) {
@@ -503,7 +503,7 @@ async function inspectWorkspace(projectRoot, proj, op, args, fn) {
       session = await openSession(projectRoot, proj, await readProjectManifest(projectRoot));
       sessions.set(projectRoot, session);
     }
-    session.deadline = Date.now() + Number(process.env.TASKFLOW_UE_IDLE_TIMEOUT_SEC || 600) * 1000;
+    session.deadline = Date.now() + Number(process.env.HANSER_UE_IDLE_TIMEOUT_SEC || 600) * 1000;
     try {
       const result = await session.daemon.send(op, args, {
         coldFallback: () => session.stageDir ? fn(session.stageDir) : coldFallback(),

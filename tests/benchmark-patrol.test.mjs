@@ -97,7 +97,7 @@ test('extractCaseMetrics and detectQualityDegradation catch success drop, coding
 });
 
 test('benchmark-patrol-bot CLI --dry-run generates history, report, and SVG chart', async () => {
-  const outDir = await mkdtemp(path.join(os.tmpdir(), 'taskflow-bench-cli-'));
+  const outDir = await mkdtemp(path.join(os.tmpdir(), 'hanser-bench-cli-'));
   try {
     execFileSync(process.execPath, [
       'scripts/benchmark-patrol-bot.mjs',

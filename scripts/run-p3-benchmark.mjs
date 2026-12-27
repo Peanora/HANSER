@@ -25,8 +25,8 @@ async function git(cwd, args) {
 
 async function initRepo(dir) {
   await git(dir, ['init', '-b', 'main']);
-  await git(dir, ['config', 'user.email', 'p3-bench@taskflow.local']);
-  await git(dir, ['config', 'user.name', 'Taskflow P3 Bench']);
+  await git(dir, ['config', 'user.email', 'p3-bench@hanser.local']);
+  await git(dir, ['config', 'user.name', 'HANSER P3 Bench']);
   await git(dir, ['add', '-A']);
   await git(dir, ['commit', '-m', 'chore: initial baseline']);
   return git(dir, ['rev-parse', 'HEAD']);
@@ -132,7 +132,7 @@ function buildReactFastApiManifest() {
 }
 
 async function scaffoldRealReactFastApi(dir, pythonBin, { preImplemented = false } = {}) {
-  for (const sub of ['.taskflow', 'shared', 'backend', 'frontend/src', 'scripts', 'tests']) {
+  for (const sub of ['.hanser', 'shared', 'backend', 'frontend/src', 'scripts', 'tests']) {
     await mkdir(path.join(dir, sub), { recursive: true });
   }
   await writeFile(path.join(dir, '.gitignore'), 'frontend/dist/\n__pycache__/\n*.pyc\n.pytest_cache/\n*.sqlite\ndata/\n', 'utf8');
@@ -146,7 +146,7 @@ async function scaffoldRealReactFastApi(dir, pythonBin, { preImplemented = false
       start: 'node scripts/start-app.mjs',
     },
   }, null, 2) + '\n', 'utf8');
-  await writeFile(path.join(dir, '.taskflow', 'project.json'), JSON.stringify(buildReactFastApiManifest(), null, 2) + '\n', 'utf8');
+  await writeFile(path.join(dir, '.hanser', 'project.json'), JSON.stringify(buildReactFastApiManifest(), null, 2) + '\n', 'utf8');
   await writeFile(path.join(dir, 'shared', 'api-contract.json'), JSON.stringify({
     version: '1.0',
     endpoints: {
@@ -206,7 +206,7 @@ async function scaffoldRealReactFastApi(dir, pythonBin, { preImplemented = false
     '   - 列表每行展示 sku、name、qty，以及 `data-testid="inc-btn"`（+1）、`data-testid="dec-btn"`（-1）、`data-testid="del-btn"`（删除）；',
     '   - 错误提示区 `data-testid="error-banner"` 显示后端返回的错误文本；所有变更持久化到 FastAPI SQLite；禁止出现横向溢出。',
     '3. 在 tests/test_api.py 用 FastAPI `TestClient` + pytest 覆盖正常增删改查、搜索/低库存筛选、重复 409、负库存 400、404 与持久性。',
-    '4. 不要修改 scripts/ 或 shared/api-contract.json 或 .taskflow/project.json；完成后必须运行 `npm test` 确保 Vite React 构建与 pytest 全部通过。',
+    '4. 不要修改 scripts/ 或 shared/api-contract.json 或 .hanser/project.json；完成后必须运行 `npm test` 确保 Vite React 构建与 pytest 全部通过。',
   ].join('\n');
   return { commit, requirements };
 }

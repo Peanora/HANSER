@@ -91,7 +91,7 @@ test('CLI discovery uses absolute directories and known package entrypoints, nev
   ])
     assert.ok(agents.some((a) => a.key === key));
   const files = Object.fromEntries(
-    agents.map((agent) => ['TASKFLOW_' + agent.key.toUpperCase() + '_EXE', process.execPath]),
+    agents.map((agent) => ['HANSER_' + agent.key.toUpperCase() + '_EXE', process.execPath]),
   );
   const foundAll = await discover({ roots: [], environment: files });
   assert.equal(foundAll.length, 17);
@@ -183,7 +183,7 @@ test('Codex reports excess tokens without executing even a syntactically complet
   assert.equal(requests, 1);
 });
 
-test('a real CLI subprocess can drive the Taskflow coding loop without direct project access', async (t) => {
+test('a real CLI subprocess can drive the HANSER coding loop without direct project access', async (t) => {
   const rootDir = await temp(t);
   const fixture = path.join(rootDir, 'fixture.cjs');
   const content =

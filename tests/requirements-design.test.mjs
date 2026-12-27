@@ -98,7 +98,7 @@ test('meeting handoff supplies the archived SRS as the source of design modules'
 });
 
 test('CLI converts an exported SRS in isolation to identical design files, including UTF-8 BOM input', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'taskflow-srs-'));
+  const dir = await mkdtemp(join(tmpdir(), 'hanser-srs-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const script = fileURLToPath(new URL('../scripts/derive-design.mjs', import.meta.url));
   const srs = toRequirementsSpec(meeting());

@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 if (process.isMainFrame) {
-  contextBridge.exposeInMainWorld('taskflow', {
+  contextBridge.exposeInMainWorld('hanser', {
     close: () => ipcRenderer.invoke('desktop-close'),
     call: (op, params = {}) => ipcRenderer.invoke('desktop', op, params),
     listen: (callback) => {
