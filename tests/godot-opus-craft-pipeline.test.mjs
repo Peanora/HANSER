@@ -4,9 +4,25 @@ import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { validateProjectFiles } from '../lib/runtime/project-files.mjs';
 import { getGodotCraftKitFiles } from '../lib/runtime/godot-craft-kit.mjs';
 import { auditGodotAesthetics } from '../lib/agentic/acceptance/godot-aesthetic-audit.mjs';
+import { evaluateDesignEvidenceFeasibility } from '../lib/agentic/design-review.mjs';
 
 describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
   const godotProfile = resolveProjectProfile({ archetypeId: 'web-game', stackId: 'godot4-3d-game' });
+
+  it('does not falsely demand a desktop browser channel for native Godot 4 NFRs in design_review', () => {
+    const spec = {
+      requirements: [{ id: 'REQ-001', title: '3D 魔法演武场' }],
+      nonFunctionalRequirements: [{ id: 'NFR-003', category: 'usability', requirement: '点击施法与界面清晰不遮挡', testableClause: '1280x800 下点击施法正常' }],
+    };
+    const testPlan = {
+      testMatrix: [
+        { id: 'TM-001', reqId: 'REQ-001', viewport: 'api', title: '无头逻辑自测' },
+        { id: 'TM-002', reqId: 'NFR-003', viewport: 'api', title: 'Godot 实机与无头交互检查' },
+      ],
+    };
+    const res = evaluateDesignEvidenceFeasibility({ stackProfile: godotProfile, spec, testPlan });
+    assert.equal(res.ok, true, `unexpected findings: ${JSON.stringify(res.findings)}`);
+  });
 
   it('provides valid Godot craft kit files accepted by GODOT_GAME_FILE_POLICY', () => {
     const kit = getGodotCraftKitFiles();
