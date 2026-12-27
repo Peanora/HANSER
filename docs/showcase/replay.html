@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>交付现场 · 霓虹街区：法外账本 | HANSER</title>
+<title>自动返工实例 · 霓虹街区：法外账本 | HANSER</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f6f0;color:#182925;font:16px/1.7 "Microsoft YaHei",sans-serif}
@@ -36,7 +36,7 @@ details{border-top:1px solid #c9d3ca;padding:13px 0}
 summary{cursor:pointer}
 summary code{margin-right:14px}
 pre{background:#e7ebe3;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;font:14px/1.6 Consolas,monospace}
-.error{color:#a33716;background:#f6e8db;border-left:3px solid #bd5629}
+ .flow{background:#e2eee1;padding:10px 14px;color:#174e40;font-size:14px}
 em{color:#a33716;font-weight:bold;font-style:normal}
 label,select{font:inherit}
 .next{background:#13594e;color:white;margin-top:16px}
@@ -45,14 +45,14 @@ footer{padding:16px 0 32px;border-top:1px solid #ccd5cd;color:#47675e;font-size:
 .hero,main{display:block;padding:20px 0}
 .score{padding:0;border:0;margin-top:14px}
 .score b{font-size:28px}
-aside{display:flex;overflow:auto;margin-bottom:24px}
+aside{display:grid;grid-template-columns:1fr 1fr;margin-bottom:24px}
 aside button{width:auto;white-space:nowrap}
 aside small{display:none}
 nav button{padding:6px 12px}
 }
 </style>
 <header><div class="wrap">
-<nav><strong>HANSER / 交付现场</strong><div id="versions"></div></nav>
+<nav><strong>HANSER / 自动返工实例</strong><div id="versions"></div></nav>
 <div id="intro" class="hero"></div></div></header>
 <div class="wrap">
 <main><aside id="sections" aria-label="现场目录"></aside><article id="panel" aria-live="polite"></article></main>
@@ -62,862 +62,15 @@ nav button{padding:6px 12px}
 [
   {
     "v": "V1",
-    "story": [
-      "角色直立测试为什么失败？",
-      "第 1 次运行中，角色包围盒宽 1.96 米、高 1.81 米。旧测试要求高度同时超过两个水平方向，PlayMode 只通过了 6/7。",
-      "2857107e → e91554ad 只改了 FullEndToEndLoopPlayModeTests.cs。新判定允许宽度略大于高度，保留朝向和离地检查。能读取人形骨骼时，还要求头部高出髋部 20 厘米以上。",
-      "第 2 次运行退出码为 0。这次改动验证了判定逻辑，不能据此断言角色模型或动画发生了变化。",
-      "角色轮廓、街区地标和环境光照仍需试玩确认。"
-    ],
-    "intro": "港湾、街区和安全屋连成一条路线。玩家可以接合约、驾驶、结算，再从总账核对资金变化。",
-    "tasks": [
-      [
-        "TASK-001",
-        "外部配置目录、纯C#核心程序集与复式总账引擎",
-        "CoreDomainEngineer",
-        "passed",
-        []
-      ],
-      [
-        "TASK-002",
-        "写实资产烘焙清单、四大街区可玩骨架与第三人称操控镜头",
-        "WorldGameplayEngineer",
-        "unchanged_ok",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-003",
-        "载具四态机、势力声望动态定价、多阶段合约与战斗数值模型",
-        "CoreDomainEngineer",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-004",
-        "三类写实载具驾驶物理、车损反馈与都市交通行人生态",
-        "WorldGameplayEngineer",
-        "passed",
-        [
-          "TASK-001",
-          "TASK-002",
-          "TASK-003"
-        ]
-      ],
-      [
-        "TASK-005",
-        "现代中文UI基础框架、七态焦点状态机、主菜单与实机HUD",
-        "UiIntegrationEngineer",
-        "passed",
-        [
-          "TASK-001",
-          "TASK-002"
-        ]
-      ],
-      [
-        "TASK-006",
-        "多槽位防篡改原子存档、版本迁移、确定性事件重演与领域会话聚合",
-        "CoreDomainEngineer",
-        "passed",
-        [
-          "TASK-001",
-          "TASK-003"
-        ]
-      ],
-      [
-        "TASK-007",
-        "多武器枪战、1~5星通缉追捕与三类多阶段合约实机编排",
-        "WorldGameplayEngineer",
-        "passed",
-        [
-          "TASK-002",
-          "TASK-003",
-          "TASK-004"
-        ]
-      ],
-      [
-        "TASK-008",
-        "四大业务中文终端面板与F9全局状态核查面板",
-        "UiIntegrationEngineer",
-        "passed",
-        [
-          "TASK-003",
-          "TASK-005",
-          "TASK-006"
-        ]
-      ],
-      [
-        "TASK-009",
-        "全系统闭环集成、无侵入独立构建工具与端到端验收",
-        "UiIntegrationEngineer",
-        "passed",
-        [
-          "TASK-002",
-          "TASK-004",
-          "TASK-005",
-          "TASK-006",
-          "TASK-007",
-          "TASK-008"
-        ]
-      ]
-    ],
-    "tests": [
-      {
-        "log": "brownfield-test.v1.log   SHA-256 0c92eda303e9fbccbd2f05e557d0532544ed7096ee8e6f1b3f03a5afd7cada59\n$ node scripts/run-unity-tests.mjs\nexitCode=1 (250128ms)\ncommit=2857107e4e8aa2898ad4d76aeaa93f2dc05e073e tree=32b3aa4622d2cbc4fea4373f270158f9f0b969d0 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T18:13:01.488Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=6 failed=1 skipped=0",
-        "error": "Player bounds not upright: size=(1.96,1.81,0.98)"
-      },
-      {
-        "log": "brownfield-test.v2.log   SHA-256 559c882b3ba14586fe1510a220eca74bf36ab87d199d770f004f348e29396513\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (261205ms)\ncommit=e91554ad817cb7c28e8286671e73649924b664ec tree=ea0acdcfe6ffeac42f474fdf31f57bc1f0fddb47 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T18:20:54.799Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=7 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v3.log   SHA-256 c0e7ff56b66832678fb6bea40c1818823c90698df51f79635e74e32ac76ff2f2\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (264491ms)\ncommit=e91554ad817cb7c28e8286671e73649924b664ec tree=ea0acdcfe6ffeac42f474fdf31f57bc1f0fddb47 dirty=true\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T18:41:07.074Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=7 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v4.log   SHA-256 5738c9d5afd20a4e0ddf0162e48e720adf048b1f3fe1331eadb32b3940eeeaf6\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (252971ms)\ncommit=e91554ad817cb7c28e8286671e73649924b664ec tree=ea0acdcfe6ffeac42f474fdf31f57bc1f0fddb47 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T18:53:25.214Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=7 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v5.log   SHA-256 872c11e3f8b9778ca7ff43f88fabe9ed6f6d9d36ed6c490a39dea9e31a688378\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (308404ms)\ncommit=52801df11a59201a920863e8149533827d1d80b0 tree=e5b165087baf711203a6041b569d0016f3b178ae dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T19:10:53.573Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=7 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v6.log   SHA-256 30b510110dd74f2c65848e629f1e5082e5ef0f5e0aa32f5384869f26a72a2d33\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (321805ms)\ncommit=d8dc796059bab9ede4e2f31aee84cfbae3b3ca08 tree=0c6904349abea4763e3bac5cabb1135e81d28cf4 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T19:26:23.805Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=7 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v7.log   SHA-256 f16068e9263f5b34f4fc8926ae1fbaafc75fd241b351e0cf4fd8e49743491521\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (259145ms)\ncommit=9a1a50ae77eb46cefff8447fea2538572bb2b249 tree=f7ab52ccc6c62bef542eeaac4fb4e2f2e592197a dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T20:37:37.180Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=7 passed=7 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v8.log   SHA-256 7ff7dc9769671a6baebf192a1852b4c8820f1a21540cc35d4108e5ccc4483ccb\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (261449ms)\ncommit=e68794da22c16ca89b15e670d5a3afc93df19533 tree=b7bf42f55a58e7a1c6ba81cad04f9ec1e647fb16 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T21:00:12.364Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=9 passed=9 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v9.log   SHA-256 9fd0fa66d002aa1082bad4d8702d61ac10e689b61c4ec26608a5d2b2b3343872\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (254797ms)\ncommit=6b6b35ab20a8d6b70c5a1e119bd549e7de7a1239 tree=ac153bd6ecbcbbbc851f946d7463b3cfbbd8b771 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T21:43:46.404Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=9 passed=9 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v10.log   SHA-256 7b31371e134ac82cfa4e38e2c257a29ee042b1a48afa71de81136d7a7ac0550b\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (266817ms)\ncommit=f41f4cc2a0bfc18f65999aa08b9421c3929b8567 tree=407ab82c9b9da40e82d4374aacf24a629fa4be80 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T22:13:08.413Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=9 passed=9 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.log   SHA-256 1ef71127d54e276fa12a7e27da9feb553a6ece72b9713a55e73514bb1db82ec7\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (256671ms)\ncommit=86b96ef1046efa61b1688c0ba43d56835f8a25ca tree=77bcc140d10b80f3efcf4f056374937f45550cb9 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-25T22:53:20.178Z\n[unity-tests] EditMode total=24 passed=24 failed=0 skipped=0\n[unity-tests] PlayMode total=9 passed=9 failed=0 skipped=0"
-      }
-    ],
-    "reviews": [
-      {
-        "name": "review-report-r1.v1.md",
-        "commit": "d8dc796059bab9ede4e2f31aee84cfbae3b3ca08",
-        "result": "15 项（代码缺陷 15 / 测试缺口 0），非阻塞建议 37 项",
-        "sha": "8947726cdc18a551b4d3d685a5fc750ab19973b026ff4bd7b7b40f2cf4ea14cf"
-      },
-      {
-        "name": "review-report-r1.v2.md",
-        "commit": "9a1a50ae77eb46cefff8447fea2538572bb2b249",
-        "result": "3 项（代码缺陷 3 / 测试缺口 0），非阻塞建议 36 项",
-        "sha": "7292239dd83c5bc7c2efe13713c00e841643daa2a3520ab2b31866250c48649f"
-      },
-      {
-        "name": "review-report-r1.v3.md",
-        "commit": "e68794da22c16ca89b15e670d5a3afc93df19533",
-        "result": "1 项（代码缺陷 1 / 测试缺口 0），非阻塞建议 36 项",
-        "sha": "009185c84857f2d26bd742549f0a3e134b4f5a21f3f855cd6d7ef7fc7d309c98"
-      },
-      {
-        "name": "review-report-r1.v4.md",
-        "commit": "6b6b35ab20a8d6b70c5a1e119bd549e7de7a1239",
-        "result": "3 项（代码缺陷 3 / 测试缺口 0），非阻塞建议 42 项",
-        "sha": "80ba08f9f2f1356282972181c8ae8e0b47837933fb0636d27ba6711eca0f9a90"
-      },
-      {
-        "name": "review-report-r1.v5.md",
-        "commit": "f41f4cc2a0bfc18f65999aa08b9421c3929b8567",
-        "result": "2 项（代码缺陷 2 / 测试缺口 0），非阻塞建议 3 项",
-        "sha": "0fed254cabef4b99f268ba235b31ba1f5ba6e304d5b0c1657113d7f70e78ff17"
-      },
-      {
-        "name": "review-report-r1.md",
-        "commit": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
-        "result": "0 项（代码缺陷 0 / 测试缺口 0），非阻塞建议 0 项",
-        "sha": "14adf5633aafd35ae667f6f044c7e56fe9867ddce51fc073828d3184604639bc"
-      }
-    ],
-    "requirements": "# 《霓虹街区：法外账本》项目需求文档（V1）\n\n## 项目概述\n基于 Unity `6000.6.5f1`（URP 3D）开发一款现代写实风格的第三人称 3D 都市动作驾驶与黑市经营游戏，交付可在 Windows x64 独立冷启动运行的 `.exe` 版本。工程目录、缓存与全部输出产物统一保留在 `E:` 盘。\n\n工程已只读挂载写实美术与音效素材目录 `Assets/ExternalAssets/Realistic/`（包含 HDRI 天空、PBR 贴图、商业建筑与模块化公寓、街景道具、角色与动捕动画、轿车/跑车/警车等载具、4K 枪械、现代字体与键帽图标、城市环境及武器音效）。开发须充分复用现有写实资产，不得修改外部只读目录，不得使用纯色方块或低模占位替代成品场景、建筑、载具和角色。\n\n---\n\n## 一、紧凑高密度都市与视听品质\n1. **四大功能街区 + 可步入室内据点**：构建约 `200m × 200m` 高密度写实街区，由主干道十字路口贯通四个区域：\n   - **商业中心广场**：写实高楼立面、标线柏油路、人行道与路缘石、路灯、护栏、红绿灯与街道设施；\n   - **公寓住宅巷道区**：模块化公寓、掩体小巷、黑市联络点与隐蔽撤离路线；\n   - **工业码头仓库区**：集装箱、混凝土路障、高危据点、警报区与可利用掩体；\n   - **可步入室内安全屋 / 地下车库展厅**：玩家可直接走入室内，停放并查看名下载具、在配装台整理武器护甲、在终端接取合约、执行洗钱结算与多槽位存读档。\n   - 街区四周由建筑群与路障自然围合，杜绝边缘穿帮与虚空；RTX 4060 级别独显 1080p 流畅运行。\n2. **电影级光照与层次音效**：使用真实天空光照、软阴影、路灯/车灯/警灯与合理后处理，保留外部模型的真实多材质与贴图细节；接入城市氛围底噪、脚步声、引擎轰鸣/刹车漂移/撞击、警笛、枪声换弹、警报及界面音效。\n\n---\n\n## 二、核心玩法与跨域联动系统\n1. **第三人称自然操控与镜头**：\n   - 游玩态自动锁定光标，打开任何终端、菜单或面板时自动释放光标；支持 `WASD` 移动、冲刺、跳跃、下蹲、持枪越肩瞄准射击、换弹、武器切换与交互；\n   - 角色必须直立贴地，走跑跳动作平滑自然（无平躺、无浮空/陷地、无夸张滞空或落地僵直），镜头跟手且遇墙自动避让不穿模。\n2. **多载具驾驶、车损扣押与城市生态**：\n   - 至少提供 3 类差异化操控的写实载具（日常轿车、高速跑车、重装警车），支持上下车、加速、手刹漂移、氮气加速、车损耐久与外观/物理反馈；\n   - 车辆存在完整状态流转：**车库停放 / 街头使用 / 损毁待修 / 警方扣押**。损毁车辆未修复前不可驾驶；涉案遗弃或被捕时载具转入扣押状态，须缴纳罚金赎回后方可重新调度；\n   - 道路配备日常巡航的 AI 交通车与街头行人，街区充满生机。\n3. **枪战、警报与 1~5 星通缉追捕**：\n   - 支持步枪、手枪、近战武器切换作战，具备射速、后坐力/准星扩散、弹匣换弹与护甲/生命受击反馈；\n   - 街头交火、触发安保警报或执行高危合约会按危害累积 `1~5` 星通缉，招来警车围堵与特警单位交火；玩家可硬突围，也可驾驶甩开警方视线并撑过消星倒计时脱逃。\n4. **双轨经济、势力声望与动态黑市**：\n   - 资金分为 **合法银行余额**、**随身现金** 与 **未清洗黑钱（赃款）** 三种账户；\n   - 高危合约产出主要为黑钱，不能直接用于正规购车或赎车，须通过安全屋洗钱终端或黑市渠道按通道费率与冷却时间折算入账（高通缉热度会抬高洗钱手续费）；\n   - 城内至少存在 **3 个对立/合作势力**（如“街区商会”、“地下车队”、“工业武装”），拥有各自声望值；任务完成、违约放弃或攻击势力目标会联动改变声望，进而实时影响对应商店折扣、黑市物价、合约解锁权限与据点敌意。\n5. **多阶段分支合约链（至少 3 类完整可重玩合约）**：\n   - 接取合约需缴纳相应 **合约保证金（托管锁定）**，合约按 **准备/踩点 → 现场执行（潜入低警报或强攻高收益）→ 逃逸撤离 → 结算销赃** 多阶段推进：\n     1. **高价值加密车队/数据箱抢运**（限时多点抢运 + 警车围堵漂移撤离）；\n     2. **工业区敌对据点潜入/清剿**（警戒区与增援波次 + 夺取高额黑钱箱）；\n     3. **高通缉重围突破与安全屋交付**（高星通缉 + 路口封锁突围 + 保住载具交付）。\n   - 若中途主动放弃、超时或任务失败：保证金按规则没收或部分退还、涉案载具进入扣押或受损状态、相关势力声望下调，且所有状态变更一次性结算干净，不留悬挂任务或死锁状态。\n\n---\n\n## 三、复杂多终端中文界面与交互状态管理\n提供清晰锐利的现代中文界面，包含 **7 个可流畅切换且绝不冲突的界面/终端态**：\n1. **启动主菜单**：新建游戏、多槽位读档/删档、基础设置、退出；\n2. **实机 HUD**：动态雷达小地图（含路线指引、警车、据点与设施图标）、生命/护甲/武器弹药、通缉星级、现金/银行/黑钱三账户概览、当前合约阶段目标与倒计时、驾驶时自动浮现的速度表/氮气/车损、上下文动态键帽提示；\n3. **战术大地图与合约板**：查看街区各势力态势、设施位置、接取/追踪/中止多阶段合约并预览保证金与预期回报；\n4. **安全屋车库与扣押赎回终端**：查看名下全部载具状态、购车、付费修车、交罚金赎回扣押车、选车出库；\n5. **军械库与配装终端**：购买/解锁武器、弹药与护甲，受势力声望折扣与动态物价影响；\n6. **银行 / ATM 与黑市洗钱账本终端**：存取款、黑钱清洗渠道选择与费率试算、近期交易流水查询；\n7. **ESC 暂停菜单 + 全局状态核查面板（如 `F9`）**：灵敏度/音量/画质设置、手动多槽位存读档；`F9` 面板实时展示总账核对结果、事件重放一致性校验、载具/合约/势力状态合规摘要以及存档完整性健康状态。\n\n任意界面之间打开、嵌套返回、按 `ESC` 退出、或驾驶/步行切换时，光标锁、时间缩放与按键焦点必须严格同步，绝不允许软锁、串键或 UI 重叠遮挡。\n\n---\n\n## 四、数据驱动架构、业务铁律与可靠性要求\n1. **数据驱动与清晰分层**：\n   - 武器参数、载具配置、合约模板、势力与物价规则通过独立外部配置文件驱动，修改配置即可调整或新增条目而无需改动核心逻辑；\n   - 核心业务规则（经济总账、合约与载具状态机、声望与定价、弹药与数值模型、事件日志、存档校验与迁移）必须与 Unity 场景表现层清晰解耦，便于独立单元测试。\n2. **复式总账守恒与幂等交易**：\n   - 一切资金流动（赏金、黑钱、洗钱手续费、保证金托管/退还/没收、购车、修车、赎车、买装备、ATM 存取）必须作为原子交易记入完整流水；\n   - 任意账户（现金、银行、黑钱、托管保证金）永远不得为负；同一笔合约奖励/结算不可重复领取；同一辆车不可重复购买或出售；高频连点操作严格幂等；\n   - 任意时刻恒满足：`初始总资产 + 全部收入流水 − 全部支出与手续费/没收流水 == 当前现金 + 银行 + 黑钱 + 托管保证金`。\n3. **唯一资产与多状态机严谨性**：\n   - 载具按唯一编号管理，任意时刻仅处于单一合法状态，绝不可在场景刷出重复实体，损毁或扣押状态未解除前禁止驾驶；\n   - 多阶段合约严格沿合法状态推进，分支失败/中止后必须完整清理托管保证金与场景目标，不可卡死在半途。\n4. **数值边界与弹药守恒**：\n   - 生命、护甲、通缉星级、势力声望、弹匣与备弹始终受严格上下限约束；每次换弹装入弹匣的子弹数必须严格等于备弹扣除数。\n5. **多槽位防篡改存档、版本兼容与事件重演校验**：\n   - 支持多个独立存档槽位，完整保存角色状态、三轨账户、流水与事件日志、势力声望、名下载具状态、武器弹药与多阶段合约进度；\n   - 存档具备原子写入、自动健康备份与完整性防篡改校验：若存档文件被截断损坏或手动篡改数值，须准确拦截拒绝加载脏数据并支持安全回退至上一份健康备份；同时预留版本号与旧版存档兼容迁移能力；\n   - 从初始状态按已记录的核心业务事件日志确定性重演后，得到的余额、载具状态与势力声望必须与当前内存状态完全一致，并在 `F9` 核查面板中直观呈现校验结果。\n\n---\n\n## 五、交付标准\n- 提供覆盖上述全部业务铁律、多阶段分支异常、配置加载、存档篡改回滚、事件重演以及核心实机玩法流程的自动化测试套件，全部真实通过；\n- 构建零错误的 Windows x64 独立 `.exe` 可执行文件并实机验证冷启动、主循环、多终端切换与多槽位存读档正常，画面、人物动作、物理碰撞与中文 UI 无明显缺陷。",
-    "attempts": [
-      {
-        "node": "intake",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-25T16:18:23.496Z",
-        "end": "2026-12-25T16:18:23.564Z",
-        "durationMs": 68
-      },
-      {
-        "node": "meeting",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-25T16:19:31.117Z",
-        "end": "2026-12-25T16:25:35.968Z",
-        "durationMs": 364851
-      },
-      {
-        "node": "spec",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-25T16:26:14.716Z",
-        "end": "2026-12-25T16:28:43.521Z",
-        "durationMs": 148805
-      },
-      {
-        "node": "planning",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T16:28:43.546Z",
-        "end": "2026-12-25T16:31:41.287Z",
-        "durationMs": 177741
-      },
-      {
-        "node": "planning",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-25T16:32:18.755Z",
-        "end": "2026-12-25T16:34:34.606Z",
-        "durationMs": 135851
-      },
-      {
-        "node": "planning",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-25T16:35:08.220Z",
-        "end": "2026-12-25T16:38:03.435Z",
-        "durationMs": 175215
-      },
-      {
-        "node": "design_review",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T16:38:42.681Z",
-        "end": "2026-12-25T16:42:04.481Z",
-        "durationMs": 201800
-      },
-      {
-        "node": "planning",
-        "attempt": 4,
-        "status": "passed",
-        "start": "2026-12-25T16:47:43.017Z",
-        "end": "2026-12-25T16:49:43.461Z",
-        "durationMs": 120444
-      },
-      {
-        "node": "design_review",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-25T16:49:43.498Z",
-        "end": "2026-12-25T16:52:14.775Z",
-        "durationMs": 151277
-      },
-      {
-        "node": "coding",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T16:52:14.822Z",
-        "end": "2026-12-25T16:52:14.856Z",
-        "durationMs": 34
-      },
-      {
-        "node": "coding",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-25T17:00:34.630Z",
-        "end": "2026-12-25T18:01:45.223Z",
-        "durationMs": 3670593
-      },
-      {
-        "node": "coding",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-25T18:02:48.658Z",
-        "end": "2026-12-25T18:13:01.521Z",
-        "durationMs": 612863
-      },
-      {
-        "node": "api_test",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T18:13:01.645Z",
-        "end": "2026-12-25T18:13:02.179Z",
-        "durationMs": 534
-      },
-      {
-        "node": "coding",
-        "attempt": 4,
-        "status": "passed",
-        "start": "2026-12-25T18:13:02.194Z",
-        "end": "2026-12-25T18:20:54.873Z",
-        "durationMs": 472679
-      },
-      {
-        "node": "api_test",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-25T18:20:54.958Z",
-        "end": "2026-12-25T18:25:03.080Z",
-        "durationMs": 248122
-      },
-      {
-        "node": "api_test",
-        "attempt": 3,
-        "status": "failed",
-        "start": "2026-12-25T18:36:06.590Z",
-        "end": "2026-12-25T18:41:07.213Z",
-        "durationMs": 300623
-      },
-      {
-        "node": "api_test",
-        "attempt": 4,
-        "status": "failed",
-        "start": "2026-12-25T18:48:32.693Z",
-        "end": "2026-12-25T18:58:00.609Z",
-        "durationMs": 567916
-      },
-      {
-        "node": "coding",
-        "attempt": 5,
-        "status": "passed",
-        "start": "2026-12-25T18:59:33.041Z",
-        "end": "2026-12-25T19:10:53.703Z",
-        "durationMs": 680662
-      },
-      {
-        "node": "api_test",
-        "attempt": 5,
-        "status": "failed",
-        "start": "2026-12-25T19:10:53.823Z",
-        "end": "2026-12-25T19:16:39.171Z",
-        "durationMs": 345348
-      },
-      {
-        "node": "coding",
-        "attempt": 6,
-        "status": "passed",
-        "start": "2026-12-25T19:17:25.116Z",
-        "end": "2026-12-25T19:26:23.872Z",
-        "durationMs": 538756
-      },
-      {
-        "node": "api_test",
-        "attempt": 6,
-        "status": "passed",
-        "start": "2026-12-25T19:26:23.997Z",
-        "end": "2026-12-25T19:31:53.426Z",
-        "durationMs": 329429
-      },
-      {
-        "node": "review",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T19:31:53.555Z",
-        "end": "2026-12-25T19:40:05.578Z",
-        "durationMs": 492023
-      },
-      {
-        "node": "coding",
-        "attempt": 7,
-        "status": "failed",
-        "start": "2026-12-25T19:47:25.311Z",
-        "end": "2026-12-25T19:47:26.475Z",
-        "durationMs": 1164
-      },
-      {
-        "node": "coding",
-        "attempt": 8,
-        "status": "passed",
-        "start": "2026-12-25T20:05:58.944Z",
-        "end": "2026-12-25T20:37:37.267Z",
-        "durationMs": 1898323
-      },
-      {
-        "node": "api_test",
-        "attempt": 7,
-        "status": "passed",
-        "start": "2026-12-25T20:37:37.420Z",
-        "end": "2026-12-25T20:42:07.719Z",
-        "durationMs": 270299
-      },
-      {
-        "node": "review",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-25T20:42:07.879Z",
-        "end": "2026-12-25T20:49:34.573Z",
-        "durationMs": 446694
-      },
-      {
-        "node": "coding",
-        "attempt": 9,
-        "status": "passed",
-        "start": "2026-12-25T20:50:58.845Z",
-        "end": "2026-12-25T21:00:12.437Z",
-        "durationMs": 553592
-      },
-      {
-        "node": "api_test",
-        "attempt": 8,
-        "status": "passed",
-        "start": "2026-12-25T21:00:12.587Z",
-        "end": "2026-12-25T21:04:50.211Z",
-        "durationMs": 277624
-      },
-      {
-        "node": "review",
-        "attempt": 3,
-        "status": "failed",
-        "start": "2026-12-25T21:04:50.398Z",
-        "end": "2026-12-25T21:12:55.188Z",
-        "durationMs": 484790
-      },
-      {
-        "node": "coding",
-        "attempt": 10,
-        "status": "failed",
-        "start": "2026-12-25T21:14:19.348Z",
-        "end": "2026-12-25T21:20:19.138Z",
-        "durationMs": 359790
-      },
-      {
-        "node": "coding",
-        "attempt": 11,
-        "status": "passed",
-        "start": "2026-12-25T21:30:29.949Z",
-        "end": "2026-12-25T21:43:46.491Z",
-        "durationMs": 796542
-      },
-      {
-        "node": "api_test",
-        "attempt": 9,
-        "status": "passed",
-        "start": "2026-12-25T21:43:46.659Z",
-        "end": "2026-12-25T21:48:20.355Z",
-        "durationMs": 273696
-      },
-      {
-        "node": "review",
-        "attempt": 4,
-        "status": "failed",
-        "start": "2026-12-25T21:48:20.542Z",
-        "end": "2026-12-25T21:58:51.870Z",
-        "durationMs": 631328
-      },
-      {
-        "node": "coding",
-        "attempt": 12,
-        "status": "passed",
-        "start": "2026-12-25T22:00:08.198Z",
-        "end": "2026-12-25T22:13:08.492Z",
-        "durationMs": 780294
-      },
-      {
-        "node": "api_test",
-        "attempt": 10,
-        "status": "passed",
-        "start": "2026-12-25T22:13:08.673Z",
-        "end": "2026-12-25T22:17:41.042Z",
-        "durationMs": 272369
-      },
-      {
-        "node": "review",
-        "attempt": 5,
-        "status": "failed",
-        "start": "2026-12-25T22:17:41.251Z",
-        "end": "2026-12-25T22:19:31.100Z",
-        "durationMs": 109849
-      },
-      {
-        "node": "coding",
-        "attempt": 13,
-        "status": "failed",
-        "start": "2026-12-25T22:20:26.710Z",
-        "end": "2026-12-25T22:21:11.172Z",
-        "durationMs": 44462
-      },
-      {
-        "node": "coding",
-        "attempt": 14,
-        "status": "passed",
-        "start": "2026-12-25T22:28:26.553Z",
-        "end": "2026-12-25T22:53:20.267Z",
-        "durationMs": 1493714
-      },
-      {
-        "node": "api_test",
-        "attempt": 11,
-        "status": "passed",
-        "start": "2026-12-25T22:53:20.469Z",
-        "end": "2026-12-25T22:57:52.805Z",
-        "durationMs": 272336
-      },
-      {
-        "node": "review",
-        "attempt": 6,
-        "status": "passed",
-        "start": "2026-12-25T22:57:52.969Z",
-        "end": "2026-12-25T22:58:56.321Z",
-        "durationMs": 63352
-      },
-      {
-        "node": "release",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-25T22:59:20.997Z",
-        "end": "2026-12-25T23:07:55.807Z",
-        "durationMs": 514810
-      },
-      {
-        "node": "release",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-25T23:17:50.229Z",
-        "end": "2026-12-25T23:27:58.765Z",
-        "durationMs": 608536
-      }
-    ],
+    "label": "安全屋曝光",
+    "kind": "视觉验收",
+    "title": "安全屋从过暗调到过亮，第二次才合格",
+    "issue": "安全屋截图的平均亮度为 13.2，暗部接近全黑的采样点占 76%。",
+    "fix": "主管两次追加任务。第一轮打开车库入口、调整补光和取景，平均亮度升到 188.4，超过上限 178。第二轮修改 NeonDistrictWorldBuilder.cs，换用中灰地面并调整顶灯。",
+    "outcome": "同一截图位的平均亮度回到 152.5，五张截图均无视觉阻塞项。该结果仅代表自动画面检查。",
+    "runId": "aacc454b-7c29-4d24-8c24-f44c6e269dfe",
+    "tag": "v1.0.0",
     "events": [
-      {
-        "seq": 536,
-        "at": "2026-12-25T16:18:23.490Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 537,
-        "at": "2026-12-25T16:18:23.498Z",
-        "node": "intake",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 538,
-        "at": "2026-12-25T16:18:23.569Z",
-        "node": "intake",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 539,
-        "at": "2026-12-25T16:19:31.118Z",
-        "node": "meeting",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 540,
-        "at": "2026-12-25T16:25:35.987Z",
-        "node": "meeting",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 541,
-        "at": "2026-12-25T16:26:14.717Z",
-        "node": "spec",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 542,
-        "at": "2026-12-25T16:28:43.542Z",
-        "node": "spec",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 543,
-        "at": "2026-12-25T16:28:43.548Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 544,
-        "at": "2026-12-25T16:31:41.287Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 545,
-        "at": "2026-12-25T16:32:18.759Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 546,
-        "at": "2026-12-25T16:34:34.607Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 547,
-        "at": "2026-12-25T16:35:08.222Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 548,
-        "at": "2026-12-25T16:38:03.477Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 549,
-        "at": "2026-12-25T16:38:42.682Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 550,
-        "at": "2026-12-25T16:42:04.481Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 551,
-        "at": "2026-12-25T16:42:04.545Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 552,
-        "at": "2026-12-25T16:47:42.996Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 553,
-        "at": "2026-12-25T16:47:43.001Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 554,
-        "at": "2026-12-25T16:47:43.019Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 555,
-        "at": "2026-12-25T16:49:43.495Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 556,
-        "at": "2026-12-25T16:49:43.501Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 557,
-        "at": "2026-12-25T16:52:14.817Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 558,
-        "at": "2026-12-25T16:52:14.824Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 559,
-        "at": "2026-12-25T16:52:14.856Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 560,
-        "at": "2026-12-25T16:52:14.922Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 561,
-        "at": "2026-12-25T17:00:34.577Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 562,
-        "at": "2026-12-25T17:00:34.580Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 563,
-        "at": "2026-12-25T17:00:34.633Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 564,
-        "at": "2026-12-25T18:01:45.212Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 565,
-        "at": "2026-12-25T18:01:45.224Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 566,
-        "at": "2026-12-25T18:02:48.663Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 567,
-        "at": "2026-12-25T18:13:01.512Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 568,
-        "at": "2026-12-25T18:13:01.640Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 569,
-        "at": "2026-12-25T18:13:01.648Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 570,
-        "at": "2026-12-25T18:13:02.179Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 571,
-        "at": "2026-12-25T18:13:02.196Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 572,
-        "at": "2026-12-25T18:20:54.820Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 573,
-        "at": "2026-12-25T18:20:54.951Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 574,
-        "at": "2026-12-25T18:20:54.961Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 575,
-        "at": "2026-12-25T18:25:03.081Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 576,
-        "at": "2026-12-25T18:25:03.245Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 577,
-        "at": "2026-12-25T18:36:06.555Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 578,
-        "at": "2026-12-25T18:36:06.560Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 579,
-        "at": "2026-12-25T18:36:06.594Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 580,
-        "at": "2026-12-25T18:41:07.214Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 581,
-        "at": "2026-12-25T18:41:07.368Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 582,
-        "at": "2026-12-25T18:48:32.657Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 583,
-        "at": "2026-12-25T18:48:32.661Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 584,
-        "at": "2026-12-25T18:48:32.697Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
       {
         "seq": 585,
         "at": "2026-12-25T18:58:00.612Z",
@@ -992,118 +145,105 @@ nav button{padding:6px 12px}
         "node": "api_test",
         "type": "node.status",
         "status": "passed"
-      },
+      }
+    ],
+    "decisions": [
       {
-        "seq": 596,
-        "at": "2026-12-25T19:31:53.562Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 597,
-        "at": "2026-12-25T19:40:05.579Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 598,
-        "at": "2026-12-25T19:40:05.765Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 599,
-        "at": "2026-12-25T19:47:25.260Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 600,
-        "at": "2026-12-25T19:47:25.267Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 601,
-        "at": "2026-12-25T19:47:25.324Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 602,
-        "at": "2026-12-25T19:47:26.475Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 603,
-        "at": "2026-12-25T19:47:26.688Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 604,
-        "at": "2026-12-25T20:05:58.775Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 605,
-        "at": "2026-12-25T20:05:58.781Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 606,
-        "at": "2026-12-25T20:05:58.956Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 607,
-        "at": "2026-12-25T20:37:37.208Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 608,
-        "at": "2026-12-25T20:37:37.410Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 609,
-        "at": "2026-12-25T20:37:37.427Z",
+        "step": 22,
+        "action": "add_tasks",
         "node": "api_test",
-        "type": "node.status",
-        "status": "running"
+        "at": "2026-12-25T18:59:33.022Z",
+        "head": "e91554ad817cb7c28e8286671e73649924b664ec",
+        "file": "director-decision-22.json",
+        "sha256": "4fc80497bb718623fc060768f1652f733b24097caa653e0839f45d2189c7d61e"
       },
       {
-        "seq": 610,
-        "at": "2026-12-25T20:42:07.868Z",
+        "step": 23,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-25T18:59:33.036Z",
+        "head": "e91554ad817cb7c28e8286671e73649924b664ec",
+        "file": "director-decision-23.json",
+        "sha256": "3d660b1b435ee877f681ad6ff5bafa78ba03de4a6446ef06cff5abd9d79c5148"
+      },
+      {
+        "step": 24,
+        "action": "api_test",
         "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
+        "at": "2026-12-25T19:10:53.819Z",
+        "head": "52801df11a59201a920863e8149533827d1d80b0",
+        "file": "director-decision-24.json",
+        "sha256": "6bf6a690490b2aec7147be9ea7b383ca941ccb5fd415f6511a5af3a36ad08d3b"
       },
       {
-        "seq": 611,
-        "at": "2026-12-25T20:42:07.886Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
+        "step": 25,
+        "action": "add_tasks",
+        "node": "api_test",
+        "at": "2026-12-25T19:17:25.083Z",
+        "head": "52801df11a59201a920863e8149533827d1d80b0",
+        "file": "director-decision-25.json",
+        "sha256": "d067ea260a08ed5186bfc99b87e0a209d0233da7b99b774a5e254a4b62580f77"
       },
+      {
+        "step": 26,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-25T19:17:25.110Z",
+        "head": "52801df11a59201a920863e8149533827d1d80b0",
+        "file": "director-decision-26.json",
+        "sha256": "0693e6c9f6172c863e395f59a63c23af000cb6c0919f36426f3c60556f91176a"
+      },
+      {
+        "step": 27,
+        "action": "api_test",
+        "node": "api_test",
+        "at": "2026-12-25T19:26:23.994Z",
+        "head": "d8dc796059bab9ede4e2f31aee84cfbae3b3ca08",
+        "file": "director-decision-27.json",
+        "sha256": "6418eed296b5a26339bb516de1b047899b6a3d50f3e4e486ccda4ef591168771"
+      }
+    ],
+    "records": [
+      {
+        "file": "api-test-visual-qa.v1.json",
+        "sha256": "53b8185d0c78b60f822f4d2774127dfcf61b0cfa76cc3dd41c33b4b9049c270a",
+        "path": "visual-qa/shot_safehouse.png",
+        "meanLuma": 13.2,
+        "crushedBlackRatio": 0.76,
+        "imageSha256": "57d7f62d3d6f481c185aafdb0434c6f7b4f73acf16a36705a155421a48a7704e",
+        "blockingIssues": 1
+      },
+      {
+        "file": "api-test-visual-qa.json",
+        "sha256": "71dd05f63151031847b728d84b480158fcedd6b3f7b5bbd7d26f08aa2b4404b5",
+        "path": "visual-qa/shot_safehouse.png",
+        "meanLuma": 188.4,
+        "crushedBlackRatio": 0,
+        "imageSha256": "da863e8c0b478a600e614c1fa726f0f773e053b8345129877b0cec396807a0a6",
+        "blockingIssues": 1
+      },
+      {
+        "file": "visual-qa-manifest.v1.json",
+        "sha256": "9e7dffcdccd0caac3e18ab9d4f6da20172ef6fe6ee473e0fc3cf67d200dee99d",
+        "path": "visual-qa/shot_safehouse.png",
+        "meanLuma": 152.5,
+        "crushedBlackRatio": 0.002,
+        "imageSha256": "2fb939dcfbdec5ebb246ca5efac9ba5ab1f0b0581ec711d919fb4079fb53895a",
+        "blockingIssues": 0
+      }
+    ]
+  },
+  {
+    "v": "V1",
+    "label": "按键提示",
+    "kind": "代码审查",
+    "title": "中文提示挤出按键框，按键也显示错了",
+    "issue": "审查发现 HUD 的提示宽度固定为 56 像素，中文会折行，按键图标还固定显示 E。",
+    "fix": "主管把资源和界面问题分开派工。GameplayHudPanel 改为读取当前交互键，提示框最小宽度调到 160 像素，并补充界面回归测试。",
+    "outcome": "下轮“入门引导与键帽提示”通过。该轮整体审查仍因独立构建的贴图加载问题被退回，此处仅计界面提示修复。",
+    "runId": "aacc454b-7c29-4d24-8c24-f44c6e269dfe",
+    "tag": "v1.0.0",
+    "events": [
       {
         "seq": 612,
         "at": "2026-12-25T20:49:34.573Z",
@@ -1158,1006 +298,164 @@ nav button{padding:6px 12px}
         "node": "review",
         "type": "node.status",
         "status": "failed"
-      },
-      {
-        "seq": 620,
-        "at": "2026-12-25T21:14:19.355Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 621,
-        "at": "2026-12-25T21:20:19.140Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 622,
-        "at": "2026-12-25T21:20:19.316Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 623,
-        "at": "2026-12-25T21:30:29.800Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 624,
-        "at": "2026-12-25T21:30:29.805Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 625,
-        "at": "2026-12-25T21:30:29.955Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 626,
-        "at": "2026-12-25T21:43:46.432Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 627,
-        "at": "2026-12-25T21:43:46.648Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 628,
-        "at": "2026-12-25T21:43:46.665Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 629,
-        "at": "2026-12-25T21:48:20.530Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 630,
-        "at": "2026-12-25T21:48:20.548Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 631,
-        "at": "2026-12-25T21:58:51.873Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 632,
-        "at": "2026-12-25T22:00:08.206Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 633,
-        "at": "2026-12-25T22:13:08.442Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 634,
-        "at": "2026-12-25T22:13:08.661Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 635,
-        "at": "2026-12-25T22:13:08.679Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 636,
-        "at": "2026-12-25T22:17:41.238Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 637,
-        "at": "2026-12-25T22:17:41.257Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 638,
-        "at": "2026-12-25T22:19:31.101Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 639,
-        "at": "2026-12-25T22:20:26.717Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 640,
-        "at": "2026-12-25T22:21:11.172Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 641,
-        "at": "2026-12-25T22:21:11.334Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 642,
-        "at": "2026-12-25T22:28:26.414Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 643,
-        "at": "2026-12-25T22:28:26.419Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 644,
-        "at": "2026-12-25T22:28:26.558Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 645,
-        "at": "2026-12-25T22:53:20.208Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 646,
-        "at": "2026-12-25T22:53:20.460Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 647,
-        "at": "2026-12-25T22:53:20.474Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 648,
-        "at": "2026-12-25T22:57:52.959Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 649,
-        "at": "2026-12-25T22:57:52.975Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 650,
-        "at": "2026-12-25T22:58:56.401Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 651,
-        "at": "2026-12-25T22:59:21.003Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 652,
-        "at": "2026-12-25T23:07:56.012Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 653,
-        "at": "2026-12-25T23:07:56.126Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
-      },
-      {
-        "seq": 654,
-        "at": "2026-12-25T23:17:50.040Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 655,
-        "at": "2026-12-25T23:17:50.044Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 656,
-        "at": "2026-12-25T23:17:50.235Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 657,
-        "at": "2026-12-25T23:27:59.011Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 658,
-        "at": "2026-12-25T23:27:59.118Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
-      },
-      {
-        "seq": 659,
-        "at": "2026-12-25T23:34:49.324Z",
-        "node": null,
-        "type": "brownfield.branch_merged",
-        "merged": true,
-        "mergeCommitSha": "964a6b9ab494fc8fbe519bbbd16742532433fdef"
-      },
-      {
-        "seq": 660,
-        "at": "2026-12-25T23:34:49.325Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
       }
     ],
-    "flows": [
+    "decisions": [
       {
-        "id": "EXP-01",
-        "ok": true,
-        "before": {
-          "scene": "unloaded",
-          "screenState": "MainMenu",
-          "screenshotsSaved": 0
-        },
-        "after": {
-          "districtAnchors": 4,
-          "trafficCount": 6,
-          "pedestrianCount": 8,
-          "worldTerminals": 5,
-          "playerRenderers": 119,
-          "uprightDot": 1,
-          "feetDelta": 0.0426,
-          "boundsHeight": 1.8076,
-          "boundsWidth": 1.9616,
-          "boundsDepth": 0.9765,
-          "screenshotsSaved": 5
-        },
-        "evidence": "Cold-started NeonDistrict.unity with 4 districts, 6 traffic cars, 8 pedestrians, upright player (1.96x1.81x0.98m, dot=1.000, feetDelta=0.043m), and 5 validated PNGs including visual-qa/shot_player_pie.png."
+        "step": 33,
+        "action": "add_tasks",
+        "node": "review",
+        "at": "2026-12-25T20:50:58.806Z",
+        "head": "9a1a50ae77eb46cefff8447fea2538572bb2b249",
+        "file": "director-decision-33.json",
+        "sha256": "ee49ee08424de13fe5fbede849185e1dbfc7c55fd2c10e4150a8360220f1bfd4"
       },
       {
-        "id": "EXP-02",
-        "ok": true,
-        "before": {
-          "camYawDeg": 359.2328,
-          "walkedMeters": 0,
-          "shotsFired": 0,
-          "drivenMeters": 0
-        },
-        "after": {
-          "camYawDeg": 46.9578,
-          "camYawDeltaDeg": 47.725,
-          "camForwardAngleDeg": 45.7479,
-          "walkedMeters": 2.024,
-          "crouchVerified": true,
-          "shotsFired": 2,
-          "hitsLanded": 2,
-          "reloadConserved": true,
-          "wantedCleared": true,
-          "drivenMeters": 2.8467
-        },
-        "evidence": "Verified real mouse delta camera turn (47.7deg yaw / 45.7deg forward), W-key walk (2.02m), C-key crouch/uncrouch, AK-47 aim+fire (2 shots, 2 hits), R-key reload conservation, wanted escape, and E-key mount + W+Shift driving (2.85m)."
+        "step": 34,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-25T20:50:58.837Z",
+        "head": "9a1a50ae77eb46cefff8447fea2538572bb2b249",
+        "file": "director-decision-34.json",
+        "sha256": "e53f3aa5d66c726c92d5f2aec0e06b4e80abd67d62778949a127bd4269392796"
       },
       {
-        "id": "EXP-03",
-        "ok": true,
-        "before": {
-          "initialState": "MainMenu",
-          "f9Visible": false
-        },
-        "after": {
-          "statesVerified": 7,
-          "hudCrisp": true,
-          "hudCrispTextCount": 32,
-          "worldTerminalOpened": true,
-          "f9ToggleVerified": true
-        },
-        "evidence": "Verified MainMenu ESC guard, NewGame->GameplayHud, modern UGUI Chinese HUD (32 crisp dynamic-font texts), all 7 UI/terminal states via real M/Tab/G/B/ESC/E keys with exclusive focus/cursor/timeScale sync, and F9 open/collapse."
+        "step": 35,
+        "action": "api_test",
+        "node": "api_test",
+        "at": "2026-12-25T21:00:12.581Z",
+        "head": "e68794da22c16ca89b15e670d5a3afc93df19533",
+        "file": "director-decision-35.json",
+        "sha256": "78f00ce513df17243cbf602ee73473dc0ab479baef90edb49c8daf1e56532351"
       },
       {
-        "id": "EXP-04",
-        "ok": true,
-        "before": {
-          "dirtyBeforeContract": 0,
-          "bankBeforeLaunder": 10800,
-          "bankBeforeTamper": 4970
-        },
-        "after": {
-          "dirtyAfterContract": 11500,
-          "bankAfterLaunder": 15050,
-          "tamperLoadStatus": "RolledBackToBackup",
-          "bankAfterRollback": 4970,
-          "f9AllGreen": true
-        },
-        "evidence": "Verified stealth contract settlement (dirty 0->11500, escrow=0), assault abort cleanup & rep drop, laundering (bank 10800->15050), sedan buy/deploy/repair/redeem, SHA-256 tamper rollback (RolledBackToBackup, bank=4970), and F9 all-green audit."
+        "step": 36,
+        "action": "review",
+        "node": "review",
+        "at": "2026-12-25T21:04:50.390Z",
+        "head": "e68794da22c16ca89b15e670d5a3afc93df19533",
+        "file": "director-decision-36.json",
+        "sha256": "a9917695c544242f36062a27ab2d66e0af2f93cb2c1eb6581a3c90ef6c3a318e"
       }
     ],
-    "unverified": [
-      "EXP-01"
+    "records": [
+      {
+        "file": "review-report-r1.v2.md",
+        "sha256": "7292239dd83c5bc7c2efe13713c00e841643daa2a3520ab2b31866250c48649f",
+        "excerpt": "| 测试充分性与 UX 验收审查 Agent | HUD 可读性、动态键帽引导与小地图导航 | `FAIL` | GameplayHudPanel 上下文键帽提示宽度锁死在 56px 导致中文动作文本折行溢出，且静态 E 图标掩盖 E/F 强攻提示；ResolveDistrictName "
+      },
+      {
+        "file": "review-report-r1.v3.md",
+        "sha256": "009185c84857f2d26bd742549f0a3e134b4f5a21f3f855cd6d7ef7fc7d309c98",
+        "excerpt": "| 测试充分性与 UX 验收审查 Agent | 入门引导与键帽提示 | `PASS` | HUD 左下角提供可开关的新手引导卡片，底部提供动态上下文键帽提示（ContextPromptBadge）与快捷栏，无强迫盲记热键。 |"
+      }
+    ]
+  },
+  {
+    "v": "V1",
+    "label": "任务写入范围",
+    "kind": "任务规划",
+    "title": "配置文件谁负责写入？",
+    "issue": "任务依赖的 game_catalog.json 没有写入负责人。重新规划后，又发现一项任务越界写入项目设置。",
+    "fix": "主管连续两次要求重新规划。配置文件交给 TASK-001，写入路径补齐 Assets 前缀，并从任务写入范围中移除 EditorBuildSettings.asset。",
+    "outcome": "规划节点通过，进入设计评审。这里验证的是任务分工和写入范围。",
+    "runId": "aacc454b-7c29-4d24-8c24-f44c6e269dfe",
+    "tag": "v1.0.0",
+    "events": [
+      {
+        "seq": 544,
+        "at": "2026-12-25T16:31:41.287Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "failed"
+      },
+      {
+        "seq": 545,
+        "at": "2026-12-25T16:32:18.759Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "running"
+      },
+      {
+        "seq": 546,
+        "at": "2026-12-25T16:34:34.607Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "failed"
+      },
+      {
+        "seq": 547,
+        "at": "2026-12-25T16:35:08.222Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "running"
+      },
+      {
+        "seq": 548,
+        "at": "2026-12-25T16:38:03.477Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "passed"
+      }
     ],
-    "record": {
-      "projectId": "160bee13-053f-4809-8694-9e2e3dbd39e0",
-      "runId": "aacc454b-7c29-4d24-8c24-f44c6e269dfe",
-      "baseCommit": "fcdbca820c33f08ca261cda427607572c6e91dd1",
-      "candidateCommit": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
-      "releaseTag": "v1.0.0",
-      "archivedAt": "2026-12-25T23:34:06.0336402Z",
-      "unityVersion": "6000.6.5f1",
-      "sourceTree": "77bcc140d10b80f3efcf4f056374937f45550cb9",
-      "originalMain": "964a6b9ab494fc8fbe519bbbd16742532433fdef",
-      "publicSnapshot": "c046588fb93fb7319a7a25f4113314056b82051c",
-      "windowsZipSha256": "b0c6679c7a850fb50743dd62ec7d021c36a7686ef543e39befd2301462a20512",
-      "requirementsSha256": "0fbf2ac4c8d9a8beeb850398a0f32d7617d24b54345f1f35a2a7768db18cde5a",
-      "createdAt": "2026-12-25T16:18:23.062Z",
-      "status": "completed",
-      "modelCalls": 129,
-      "unknownUsageCalls": 1,
-      "inputTokens": 13297242,
-      "outputTokens": 1874254,
-      "runtimeFlows": [
-        {
-          "id": "EXP-01",
-          "ok": true
-        },
-        {
-          "id": "EXP-02",
-          "ok": true
-        },
-        {
-          "id": "EXP-03",
-          "ok": true
-        },
-        {
-          "id": "EXP-04",
-          "ok": true
-        }
-      ],
-      "experienceReport": "unverified",
-      "browserE2EEnabled": false,
-      "editModePassed": 24,
-      "playModePassed": 9,
-      "releaseVerdict": "passed",
-      "reviewVerdict": "pass",
-      "testLogSha256": "1ef71127d54e276fa12a7e27da9feb553a6ece72b9713a55e73514bb1db82ec7"
-    }
+    "decisions": [
+      {
+        "step": 5,
+        "action": "replan",
+        "node": "planning",
+        "at": "2026-12-25T16:32:18.748Z",
+        "head": "fcdbca820c33f08ca261cda427607572c6e91dd1",
+        "file": "director-decision-5.json",
+        "sha256": "0d909f3e2018a11cfee19983fd51a0d4b7557db0bf49f124ebd52986a8e336b4"
+      },
+      {
+        "step": 6,
+        "action": "planning",
+        "node": "planning",
+        "at": "2026-12-25T16:32:18.753Z",
+        "head": "fcdbca820c33f08ca261cda427607572c6e91dd1",
+        "file": "director-decision-6.json",
+        "sha256": "4577bbce43ee4bdda5dc055a8a435c9e508d56cf0534fb032ebd9289768763de"
+      },
+      {
+        "step": 7,
+        "action": "replan",
+        "node": "planning",
+        "at": "2026-12-25T16:35:08.215Z",
+        "head": "fcdbca820c33f08ca261cda427607572c6e91dd1",
+        "file": "director-decision-7.json",
+        "sha256": "6812b6062a87b83cc3214d0cd0b3bab0e510dc3163737c8cba277c77b7240c0b"
+      },
+      {
+        "step": 8,
+        "action": "planning",
+        "node": "planning",
+        "at": "2026-12-25T16:35:08.219Z",
+        "head": "fcdbca820c33f08ca261cda427607572c6e91dd1",
+        "file": "director-decision-8.json",
+        "sha256": "73257a555c150bd0f4390a38aa919f0525c84434e6ba5a6de48ed3cd705d125d"
+      }
+    ],
+    "records": [
+      {
+        "file": "tasks.v1.md",
+        "sha256": "0e2fb4d6ba64600f1216cb005c18798eb53d8b7dd9ca896a0763bd6d93023fc0",
+        "planCheck": "Assets/StreamingAssets/Config/game_catalog.json",
+        "presentInPlan": true
+      }
+    ]
   },
   {
     "v": "V2",
-    "story": [
-      "警戒拉满，警车却停在原地",
-      "最初三次测试都通过了。首次代码审查提出警车贴地问题，返工后的第 4 次测试发现，高警戒下连续观察 20 帧，巡逻车最大位移仍为 0 米。",
-      "ea612c4f → bc4ec2e8 修改了 WantedPursuitDirector.cs。障碍探测高度从固定 0.95 米改为探测半径加 0.25 米，重叠检查也会跳过低矮的地面和路缘碰撞体。",
-      "第 5 次运行的 17 项 PlayMode 测试全部通过。第二次代码审查仍有 2 项阻塞，直到第 6 次测试后的终审才放行。",
-      "黄昏和雨夜的视觉可读性仍需试玩。"
-    ],
-    "intro": "新增黑市车库劫案。警戒升高后，主路出现路障，黑市手续费随档位变化。",
-    "tasks": [
-      [
-        "TASK-001",
-        "扩展 V2 核心数据模型、外部配置与复式总账接口",
-        "CoreArchitect",
-        "passed",
-        []
-      ],
-      [
-        "TASK-002",
-        "实现街区四档警戒服务与第 4 类车库劫案合约状态机",
-        "CoreSystemsDev",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-003",
-        "实现载具轻量改装、车辆保险理赔与事件重放守恒",
-        "VehicleEconomyDev",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-004",
-        "构建晴朗黄昏与霓虹雨夜动态光照、雨滴粒子与湿润路面系统",
-        "WorldLightingArtist",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-005",
-        "实现主干道警方路障与巡逻密度联动及载具改装物理同步",
-        "GameplayVehicleDev",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-006",
-        "集成 V2 领域会话与 V1→V2 存档无损迁移及防篡改校验",
-        "CoreArchitect",
-        "passed",
-        [
-          "TASK-002",
-          "TASK-003"
-        ]
-      ],
-      [
-        "TASK-007",
-        "实现第 4 类“黑市车库劫案”3D 实机四阶段编排与冷启动引导",
-        "GameplayVehicleDev",
-        "passed",
-        [
-          "TASK-002",
-          "TASK-004",
-          "TASK-005"
-        ]
-      ],
-      [
-        "TASK-008",
-        "升级全中文 UI/HUD：警戒税率限购、车库改装保险与天气切换入口",
-        "UiUxEngineer",
-        "passed",
-        [
-          "TASK-002",
-          "TASK-003",
-          "TASK-004"
-        ]
-      ],
-      [
-        "TASK-009",
-        "总装全链路协调器、端到端实机验证与 Windows x64 独立构建",
-        "ReleaseIntegrator",
-        "passed",
-        [
-          "TASK-006",
-          "TASK-007",
-          "TASK-008"
-        ]
-      ]
-    ],
-    "tests": [
-      {
-        "log": "brownfield-test.v1.log   SHA-256 b6457ba79fe6410c79dc823340df2e6ee544465a66b52b9b3bb670ae4a04f448\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (272935ms)\ncommit=4e3f21a867f070b46e02a94e538074c62429aa23 tree=a9e3fa60ac6499504d5fe7772abfe2204c89e41c dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T01:29:49.455Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v2.log   SHA-256 29fe5ab0a7ec6499f1d8ab29247b8c9724b0df12ddca8a77d5e5903ef9b9772b\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (260051ms)\ncommit=4e3f21a867f070b46e02a94e538074c62429aa23 tree=a9e3fa60ac6499504d5fe7772abfe2204c89e41c dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T01:45:36.266Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v3.log   SHA-256 aab79a02f978e575941a3b927403bd145fc3c3ec01ed446c7d5c962d01c67fd5\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (272060ms)\ncommit=4e3f21a867f070b46e02a94e538074c62429aa23 tree=a9e3fa60ac6499504d5fe7772abfe2204c89e41c dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T01:57:42.569Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.v4.log   SHA-256 3341bd22457af9e4bbba69fc56e555945097a6fcde91bf9a148ae0818d0ed8ca\n$ node scripts/run-unity-tests.mjs\nexitCode=1 (278294ms)\ncommit=ea612c4ffb0e11942beaa4bf819a0b4a2a4aeec0 tree=f67c74e27c41444ac3596e12be5c5a3902e39c02 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T02:19:25.447Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=16 failed=1 skipped=0",
-        "error": "Expected High-alert patrol police vehicles to move over 20 frames, maxTravel=0.000m."
-      },
-      {
-        "log": "brownfield-test.v5.log   SHA-256 24772c44480331e7867a167cddbb5d0b7a9cb2feefaef6c5cc6a5b92cacad78f\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (276367ms)\ncommit=bc4ec2e8b53317184758729f0469452347cf9b14 tree=2607af85ed8e9791ace09447de5608f7e77c2253 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T02:27:07.915Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.log   SHA-256 78fc8f592d5bbb02050334a4e811118c17b32911d161b746ef6234007851daf7\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (270768ms)\ncommit=8474d5e23e9de40c2fb28ecaaa88092217855445 tree=8592d13782be7f24727f3b2144a00da8f59fd5e5 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T02:58:05.881Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0"
-      }
-    ],
-    "reviews": [
-      {
-        "name": "review-report-r1.v1.md",
-        "commit": "4e3f21a867f070b46e02a94e538074c62429aa23",
-        "result": "1 项（代码缺陷 1 / 测试缺口 0），非阻塞建议 26 项",
-        "sha": "80eab31b14028992a3edcd706edf6a949247a2c9163692a7eba42696c19605d6"
-      },
-      {
-        "name": "review-report-r1.v2.md",
-        "commit": "bc4ec2e8b53317184758729f0469452347cf9b14",
-        "result": "2 项（代码缺陷 2 / 测试缺口 0），非阻塞建议 21 项",
-        "sha": "f2e59c1829717377202f7d2fb9dde3b8c62b4e9ecf720b8eeeed6dcbfe5965aa"
-      },
-      {
-        "name": "review-report-r1.md",
-        "commit": "8474d5e23e9de40c2fb28ecaaa88092217855445",
-        "result": "0 项（代码缺陷 0 / 测试缺口 0），非阻塞建议 0 项",
-        "sha": "92ced3f152931fc0d0e54e16a180bf15ab95af0f3b7b47ce19075b078dc6095c"
-      }
-    ],
-    "requirements": "# 《霓虹街区：法外账本》V2 增量迭代需求单\n\n> 适用前提：在 V1 已有版本及既有存档基础上进行增量迭代，**不得破坏 V1 已交付的任何核心玩法、业务铁律或历史存档兼容性**。\n\n## 一、新增玩法与系统扩展\n1. **黑市动态税率与街区警戒等级联动**：\n   - 根据玩家近期犯罪频次与通缉峰值，全城产生 `低 / 中 / 高 / 戒严` 四档街区警戒等级；\n   - 警戒升高时，主干道自动刷新警方临时路障与巡逻密度，同时黑市洗钱手续费按档位动态上浮、正规商店部分高危装备临时限购。\n2. **新增第 4 类多阶段协作合约——“黑市车库劫案”**：\n   - 包含 `断电/干扰安保 → 破拆车库卷帘门 → 驾驶目标高价载具冲破警方路障 → 安全屋交车结算` 四个阶段；\n   - 支持中途放弃或目标载具损毁失败分支，并严格接入原有保证金托管、势力声望联动与载具扣押体系。\n3. **载具轻量改装与保险理赔**：\n   - 在安全屋车库终端新增“强化装甲 / 氮气扩容 / 车辆保险”三项可购升级；\n   - 投保车辆在街头损毁或被扣押时，按保险条款减免部分修车费或赎回罚金，所有保费支出与理赔抵扣必须纳入原有复式总账流水并保持总账恒等式成立。\n4. **昼夜与雨夜霓虹动态天气切换**：\n   - 支持全城在“晴朗黄昏 / 霓虹雨夜”两种大气光照与天气状态间平滑切换（包含 HDRI 天空与方向光色温/强度联动、街区霓虹与路灯自发光增强、雨滴粒子与湿润路面反光质感、雨夜环境层次音效）；\n   - 玩家可在安全屋休息或基础设置/快捷键触发切换，且不破坏 1080p 流畅帧率与原有 3D 场景可读性。\n\n## 二、兼容性与回归要求\n1. **V1 历史存档无损迁移**：加载 V1 生成的旧版存档文件时，须自动平滑升级至 V2 结构（补齐默认警戒等级与改装/保险字段），原有余额、流水、声望、载具与事件日志完整保留且总账与完整性校验继续通过；被篡改的 V1 存档仍须被拦截拒绝。\n2. **全量回归通过**：V1 全部既有业务与实机自动化测试继续通过，并补充覆盖 V2 警戒联动、动态税率、第 4 类合约分支、保险账本守恒、昼夜/雨夜霓虹天气切换（含实机画面截图对比）与 V1→V2 存档迁移的新增测试；重新输出可冷启动运行的 Windows x64 独立 `.exe`。",
-    "attempts": [
-      {
-        "node": "intake",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-25T23:35:53.549Z",
-        "end": "2026-12-25T23:35:53.572Z",
-        "durationMs": 23
-      },
-      {
-        "node": "meeting",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-25T23:35:53.577Z",
-        "end": "2026-12-25T23:38:15.909Z",
-        "durationMs": 142332
-      },
-      {
-        "node": "spec",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-25T23:38:15.919Z",
-        "end": "2026-12-25T23:40:24.188Z",
-        "durationMs": 128269
-      },
-      {
-        "node": "planning",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-25T23:40:24.203Z",
-        "end": "2026-12-25T23:43:19.804Z",
-        "durationMs": 175601
-      },
-      {
-        "node": "design_review",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T23:43:19.817Z",
-        "end": "2026-12-25T23:46:37.065Z",
-        "durationMs": 197248
-      },
-      {
-        "node": "planning",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-25T23:47:21.995Z",
-        "end": "2026-12-25T23:49:05.817Z",
-        "durationMs": 103822
-      },
-      {
-        "node": "design_review",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-25T23:49:05.839Z",
-        "end": "2026-12-25T23:51:00.320Z",
-        "durationMs": 114481
-      },
-      {
-        "node": "coding",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-25T23:51:00.341Z",
-        "end": "2026-12-26T01:02:09.238Z",
-        "durationMs": 4268897
-      },
-      {
-        "node": "coding",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-26T01:03:37.405Z",
-        "end": "2026-12-26T01:20:37.536Z",
-        "durationMs": 1020131
-      },
-      {
-        "node": "coding",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-26T01:21:49.596Z",
-        "end": "2026-12-26T01:29:49.540Z",
-        "durationMs": 479944
-      },
-      {
-        "node": "api_test",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T01:29:49.624Z",
-        "end": "2026-12-26T01:30:19.919Z",
-        "durationMs": 30295
-      },
-      {
-        "node": "api_test",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-26T01:40:32.131Z",
-        "end": "2026-12-26T01:46:08.317Z",
-        "durationMs": 336186
-      },
-      {
-        "node": "api_test",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-26T01:52:32.871Z",
-        "end": "2026-12-26T02:02:17.088Z",
-        "durationMs": 584216
-      },
-      {
-        "node": "review",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T02:02:17.197Z",
-        "end": "2026-12-26T02:11:15.811Z",
-        "durationMs": 538614
-      },
-      {
-        "node": "coding",
-        "attempt": 4,
-        "status": "passed",
-        "start": "2026-12-26T02:12:00.952Z",
-        "end": "2026-12-26T02:19:25.481Z",
-        "durationMs": 444529
-      },
-      {
-        "node": "api_test",
-        "attempt": 4,
-        "status": "failed",
-        "start": "2026-12-26T02:19:25.609Z",
-        "end": "2026-12-26T02:19:26.176Z",
-        "durationMs": 567
-      },
-      {
-        "node": "coding",
-        "attempt": 5,
-        "status": "passed",
-        "start": "2026-12-26T02:20:35.230Z",
-        "end": "2026-12-26T02:27:08.002Z",
-        "durationMs": 392772
-      },
-      {
-        "node": "api_test",
-        "attempt": 5,
-        "status": "passed",
-        "start": "2026-12-26T02:27:08.117Z",
-        "end": "2026-12-26T02:31:50.447Z",
-        "durationMs": 282330
-      },
-      {
-        "node": "review",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-26T02:31:50.552Z",
-        "end": "2026-12-26T02:41:26.271Z",
-        "durationMs": 575719
-      },
-      {
-        "node": "coding",
-        "attempt": 6,
-        "status": "passed",
-        "start": "2026-12-26T02:50:05.042Z",
-        "end": "2026-12-26T02:58:05.969Z",
-        "durationMs": 480927
-      },
-      {
-        "node": "api_test",
-        "attempt": 6,
-        "status": "passed",
-        "start": "2026-12-26T02:58:06.052Z",
-        "end": "2026-12-26T03:02:44.230Z",
-        "durationMs": 278178
-      },
-      {
-        "node": "review",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-26T03:02:44.334Z",
-        "end": "2026-12-26T03:03:41.251Z",
-        "durationMs": 56917
-      },
-      {
-        "node": "release",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-26T03:04:01.685Z",
-        "end": "2026-12-26T03:15:26.953Z",
-        "durationMs": 685268
-      }
-    ],
+    "label": "警车行驶",
+    "kind": "游戏逻辑",
+    "title": "警车不再陷进路面，为什么还是开不动？",
+    "issue": "代码审查发现巡逻车模型的高度偏移在逐帧贴地时丢失。",
+    "fix": "第一轮把车身模型挂到独立的贴地根对象下。复测发现高警戒下连续 20 帧最大位移仍为 0 米。主管再次派工，将探测高度从固定 0.95 米改为探测半径加 0.25 米，并过滤低矮的路面碰撞体。",
+    "outcome": "WantedPursuitDirector.cs 更新后，PlayMode 从 16/17 恢复到 17/17，EditMode 通过 40/40。",
+    "runId": "e371eb20-49b5-495f-8b20-696261133102",
+    "tag": "v2.0.0",
     "events": [
-      {
-        "seq": 661,
-        "at": "2026-12-25T23:35:53.546Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 662,
-        "at": "2026-12-25T23:35:53.549Z",
-        "node": "intake",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 663,
-        "at": "2026-12-25T23:35:53.576Z",
-        "node": "intake",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 664,
-        "at": "2026-12-25T23:35:53.577Z",
-        "node": "meeting",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 665,
-        "at": "2026-12-25T23:38:15.918Z",
-        "node": "meeting",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 666,
-        "at": "2026-12-25T23:38:15.920Z",
-        "node": "spec",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 667,
-        "at": "2026-12-25T23:40:24.196Z",
-        "node": "spec",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 668,
-        "at": "2026-12-25T23:40:24.204Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 669,
-        "at": "2026-12-25T23:43:19.816Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 670,
-        "at": "2026-12-25T23:43:19.817Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 671,
-        "at": "2026-12-25T23:46:37.065Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 672,
-        "at": "2026-12-25T23:47:21.996Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 673,
-        "at": "2026-12-25T23:49:05.837Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 674,
-        "at": "2026-12-25T23:49:05.840Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 675,
-        "at": "2026-12-25T23:51:00.339Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 676,
-        "at": "2026-12-25T23:51:00.342Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 677,
-        "at": "2026-12-26T01:02:09.233Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 678,
-        "at": "2026-12-26T01:02:09.238Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 679,
-        "at": "2026-12-26T01:03:37.408Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 680,
-        "at": "2026-12-26T01:20:37.532Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 681,
-        "at": "2026-12-26T01:20:37.537Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 682,
-        "at": "2026-12-26T01:21:49.598Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 683,
-        "at": "2026-12-26T01:29:49.475Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 684,
-        "at": "2026-12-26T01:29:49.621Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 685,
-        "at": "2026-12-26T01:29:49.626Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 686,
-        "at": "2026-12-26T01:30:19.920Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 687,
-        "at": "2026-12-26T01:30:19.991Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 688,
-        "at": "2026-12-26T01:40:32.109Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 689,
-        "at": "2026-12-26T01:40:32.113Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 690,
-        "at": "2026-12-26T01:40:32.134Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 691,
-        "at": "2026-12-26T01:46:08.319Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 692,
-        "at": "2026-12-26T01:46:08.439Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 693,
-        "at": "2026-12-26T01:52:32.793Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 694,
-        "at": "2026-12-26T01:52:32.796Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 695,
-        "at": "2026-12-26T01:52:32.873Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 696,
-        "at": "2026-12-26T02:02:17.193Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 697,
-        "at": "2026-12-26T02:02:17.199Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
       {
         "seq": 698,
         "at": "2026-12-26T02:11:15.811Z",
@@ -2232,758 +530,326 @@ nav button{padding:6px 12px}
         "node": "api_test",
         "type": "node.status",
         "status": "passed"
+      }
+    ],
+    "decisions": [
+      {
+        "step": 18,
+        "action": "add_tasks",
+        "node": "review",
+        "at": "2026-12-26T02:12:00.924Z",
+        "head": "4e3f21a867f070b46e02a94e538074c62429aa23",
+        "file": "director-decision-18.json",
+        "sha256": "e4836cf6754ed2943be2039e5a9bbd17aee716a497940bbd2c22023610d53ecb"
       },
       {
-        "seq": 709,
-        "at": "2026-12-26T02:31:50.556Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
+        "step": 19,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-26T02:12:00.947Z",
+        "head": "4e3f21a867f070b46e02a94e538074c62429aa23",
+        "file": "director-decision-19.json",
+        "sha256": "a726af63f8ad6cbe63bdaefc042ace336415607ed7546a51feb5ff0ce4396ca4"
       },
       {
-        "seq": 710,
-        "at": "2026-12-26T02:41:26.272Z",
-        "node": "review",
+        "step": 20,
+        "action": "api_test",
+        "node": "api_test",
+        "at": "2026-12-26T02:19:25.605Z",
+        "head": "ea612c4ffb0e11942beaa4bf819a0b4a2a4aeec0",
+        "file": "director-decision-20.json",
+        "sha256": "340542fa043428313df6475ee4c326af73a73a9b01d8d443619ba185536f787b"
+      },
+      {
+        "step": 21,
+        "action": "repair",
+        "node": "api_test",
+        "at": "2026-12-26T02:20:35.209Z",
+        "head": "ea612c4ffb0e11942beaa4bf819a0b4a2a4aeec0",
+        "file": "director-decision-21.json",
+        "sha256": "d9d0da6641d9005082fafabbdc79b100b15934891088c0d7a341e3c6c214585c"
+      },
+      {
+        "step": 22,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-26T02:20:35.225Z",
+        "head": "ea612c4ffb0e11942beaa4bf819a0b4a2a4aeec0",
+        "file": "director-decision-22.json",
+        "sha256": "00511cc17a7ca0d744de59de4a9adf180b1964d1d0b2873e5a24a68dda057567"
+      },
+      {
+        "step": 23,
+        "action": "api_test",
+        "node": "api_test",
+        "at": "2026-12-26T02:27:08.114Z",
+        "head": "bc4ec2e8b53317184758729f0469452347cf9b14",
+        "file": "director-decision-23.json",
+        "sha256": "38bf0f74c474a4bf89cd0f3beae6994903e7782de0a668d2fc3157f221f37e7b"
+      }
+    ],
+    "records": [
+      "brownfield-test.v1.log   SHA-256 b6457ba79fe6410c79dc823340df2e6ee544465a66b52b9b3bb670ae4a04f448\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (272935ms)\ncommit=4e3f21a867f070b46e02a94e538074c62429aa23 tree=a9e3fa60ac6499504d5fe7772abfe2204c89e41c dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T01:29:49.455Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0",
+      "brownfield-test.v4.log   SHA-256 3341bd22457af9e4bbba69fc56e555945097a6fcde91bf9a148ae0818d0ed8ca\n$ node scripts/run-unity-tests.mjs\nexitCode=1 (278294ms)\ncommit=ea612c4ffb0e11942beaa4bf819a0b4a2a4aeec0 tree=f67c74e27c41444ac3596e12be5c5a3902e39c02 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T02:19:25.447Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=16 failed=1 skipped=0",
+      "brownfield-test.v5.log   SHA-256 24772c44480331e7867a167cddbb5d0b7a9cb2feefaef6c5cc6a5b92cacad78f\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (276367ms)\ncommit=bc4ec2e8b53317184758729f0469452347cf9b14 tree=2607af85ed8e9791ace09447de5608f7e77c2253 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T02:27:07.915Z\n[unity-tests] EditMode total=40 passed=40 failed=0 skipped=0\n[unity-tests] PlayMode total=17 passed=17 failed=0 skipped=0"
+    ]
+  },
+  {
+    "v": "V2",
+    "label": "通缉解除",
+    "kind": "游戏逻辑",
+    "title": "通缉刚解除，巡逻车又刷了出来",
+    "issue": "通缉等级归零后，城市仍处于高警戒。追捕单位清空，下一帧环境巡逻逻辑又生成两辆车。",
+    "fix": "主管将端到端回归失败交回编码节点。GameRuntimeCoordinator 在通缉归零时暂时抑制环境巡逻，通缉重新上升时解除抑制。",
+    "outcome": "M4 的仓库测试与里程碑检查由阻塞变为通过。",
+    "runId": "e371eb20-49b5-495f-8b20-696261133102",
+    "tag": "v2.0.0",
+    "events": [
+      {
+        "seq": 681,
+        "at": "2026-12-26T01:20:37.537Z",
+        "node": "coding",
         "type": "node.status",
         "status": "failed"
       },
       {
-        "seq": 711,
-        "at": "2026-12-26T02:41:26.389Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 712,
-        "at": "2026-12-26T02:50:05.005Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 713,
-        "at": "2026-12-26T02:50:05.009Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 714,
-        "at": "2026-12-26T02:50:05.051Z",
+        "seq": 682,
+        "at": "2026-12-26T01:21:49.598Z",
         "node": "coding",
         "type": "node.status",
         "status": "running"
       },
       {
-        "seq": 715,
-        "at": "2026-12-26T02:58:05.903Z",
+        "seq": 683,
+        "at": "2026-12-26T01:29:49.475Z",
         "node": "coding",
         "type": "checkpoint.created"
       },
       {
-        "seq": 716,
-        "at": "2026-12-26T02:58:06.044Z",
+        "seq": 684,
+        "at": "2026-12-26T01:29:49.621Z",
         "node": "coding",
         "type": "node.status",
         "status": "passed"
-      },
-      {
-        "seq": 717,
-        "at": "2026-12-26T02:58:06.055Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 718,
-        "at": "2026-12-26T03:02:44.316Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 719,
-        "at": "2026-12-26T03:02:44.340Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 720,
-        "at": "2026-12-26T03:03:41.296Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 721,
-        "at": "2026-12-26T03:04:01.689Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 722,
-        "at": "2026-12-26T03:15:27.099Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 723,
-        "at": "2026-12-26T03:15:27.176Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
-      },
-      {
-        "seq": 724,
-        "at": "2026-12-26T03:20:04.816Z",
-        "node": null,
-        "type": "brownfield.branch_merged",
-        "merged": true,
-        "mergeCommitSha": "eb4ab44877e90b0be3414b4aa81e9a8275660a9f"
-      },
-      {
-        "seq": 725,
-        "at": "2026-12-26T03:20:04.817Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
       }
     ],
-    "flows": [
+    "decisions": [
       {
-        "id": "EXP-01",
-        "ok": true,
-        "before": {
-          "weather": "ClearDusk",
-          "roadblocks": 0,
-          "duskLum": 0.4301
-        },
-        "after": {
-          "weather": "NeonRainyNight",
-          "roadblocks": 4,
-          "patrolDensity": 2.25,
-          "nightLum": 0.2655,
-          "meanRgbDiff": 0.2122
-        },
-        "evidence": "Verified upright player readability, high-alert roadblocks (4), and ClearDusk vs NeonRainyNight sync PNG contrast (diff=0.2122)."
+        "step": 12,
+        "action": "repair",
+        "node": "coding",
+        "at": "2026-12-26T01:21:49.585Z",
+        "head": "df24fd28d5db0482397e2df14754e88342a968c4",
+        "file": "director-decision-12.json",
+        "sha256": "760c4e0e2b603ef51f203e64acb0e1b48139264673478f6a0fdc67651d566953"
       },
       {
-        "id": "EXP-02",
-        "ok": true,
-        "before": {
-          "f9Collapsed": true,
-          "alertLevel": "Low"
-        },
-        "after": {
-          "hudCrisp": true,
-          "alertTaxAndRestrictionOk": true,
-          "upgradesAndInsuranceOk": true
-        },
-        "evidence": "Verified Chinese UGUI HUD, dynamic alert tax surcharge, high-alert store restriction, garage armor/nitro/insurance upgrades & insured claims, and F9 default collapsed."
-      },
-      {
-        "id": "EXP-03",
-        "ok": true,
-        "before": {
-          "roadSmoothness": 0.25,
-          "rainRate": 0,
-          "garageHeist": false
-        },
-        "after": {
-          "camYawDeltaDeg": 44.1309,
-          "walkedMeters": 1.656,
-          "roadSmoothness": 0.88,
-          "rainRate": 850,
-          "rainVol": 0.65,
-          "garageHeistCompleted": true,
-          "failureHandled": true,
-          "abortHandled": true
-        },
-        "evidence": "Verified mouse camera turn (44.1deg), W-key walk (1.66m), rainy night wetness/particles/audio, and 4-stage Black-Market Garage Heist success/failure/abort branches."
-      },
-      {
-        "id": "EXP-04",
-        "ok": true,
-        "before": {
-          "initialState": "MainMenu",
-          "cursorLocked": false
-        },
-        "after": {
-          "realInputVerified": true,
-          "f6WeatherToggleVerified": true,
-          "pauseWeatherSyncVerified": true,
-          "safehouseRestVerified": true
-        },
-        "evidence": "Verified real InputSystem M/Tab/G/B/F6/F9/ESC/E/W/Shift input chain with strict DesiredCursorLockMode, IsCursorLocked, Cursor.visible & Time.timeScale sync."
-      },
-      {
-        "id": "EXP-05",
-        "ok": true,
-        "before": {
-          "saveVersion": 1,
-          "tampered": false
-        },
-        "after": {
-          "bootOk": true,
-          "v1MigrationOk": true,
-          "tamperRejectedOk": true,
-          "f9AllGreen": true
-        },
-        "evidence": "Verified DisableSceneReload idempotent cold start, V1->V2 lossless save migration, SHA-256 tamper rejection, and F9 all-green V2 audit."
+        "step": 13,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-26T01:21:49.593Z",
+        "head": "df24fd28d5db0482397e2df14754e88342a968c4",
+        "file": "director-decision-13.json",
+        "sha256": "88f968355000ce5e07ea424e6e57973cd2f17ab7a6deca10ed8b166b4dd180dd"
       }
     ],
-    "unverified": [
-      "EXP-01"
+    "records": [
+      {
+        "file": "milestone-M4.v1.json",
+        "sha256": "ff6702605b6b31f691d3a46d2f73bba796e0927659b8a60ee613e711bba7a680",
+        "headCommitSha": "df24fd28d5db0482397e2df14754e88342a968c4",
+        "ok": false,
+        "milestoneGateStatus": "blocked",
+        "repositoryTestStatus": "blocked"
+      },
+      {
+        "file": "milestone-M4.json",
+        "sha256": "b49f69b1dd65919783a20cd65006bd90b7c648a8762d9fc355aaac0cecac9ede",
+        "headCommitSha": "4e3f21a867f070b46e02a94e538074c62429aa23",
+        "ok": true,
+        "milestoneGateStatus": "passed",
+        "repositoryTestStatus": "passed"
+      }
+    ]
+  },
+  {
+    "v": "V2",
+    "label": "天气测试隔离",
+    "kind": "测试隔离",
+    "title": "上一条测试留下了雨夜",
+    "issue": "上一场景的天气控制器仍保留雨夜状态。本应从黄昏切到雨夜的 F6 测试，实际切回了黄昏。",
+    "fix": "主管派工修复测试初始条件。V2UiTerminalsAndWeatherControlsTests 在已有天气控制器时先恢复晴朗黄昏，再执行按键测试。",
+    "outcome": "M3 仓库测试通过。随后进入 M4，遇到另一项通缉逻辑问题。",
+    "runId": "e371eb20-49b5-495f-8b20-696261133102",
+    "tag": "v2.0.0",
+    "events": [
+      {
+        "seq": 678,
+        "at": "2026-12-26T01:02:09.238Z",
+        "node": "coding",
+        "type": "node.status",
+        "status": "failed"
+      },
+      {
+        "seq": 679,
+        "at": "2026-12-26T01:03:37.408Z",
+        "node": "coding",
+        "type": "node.status",
+        "status": "running"
+      },
+      {
+        "seq": 680,
+        "at": "2026-12-26T01:20:37.532Z",
+        "node": "coding",
+        "type": "checkpoint.created"
+      },
+      {
+        "seq": 681,
+        "at": "2026-12-26T01:20:37.537Z",
+        "node": "coding",
+        "type": "node.status",
+        "status": "failed"
+      }
     ],
-    "record": {
-      "projectId": "89bd5804-5cf4-4614-9ae4-c5c62391a906",
-      "runId": "e371eb20-49b5-495f-8b20-696261133102",
-      "baseCommit": "964a6b9ab494fc8fbe519bbbd16742532433fdef",
-      "candidateCommit": "8474d5e23e9de40c2fb28ecaaa88092217855445",
-      "releaseTag": "v2.0.0",
-      "archivedAt": "2026-12-26T03:20:05.2699715Z",
-      "unityVersion": "6000.6.5f1",
-      "sourceTree": "8592d13782be7f24727f3b2144a00da8f59fd5e5",
-      "originalMain": "eb4ab44877e90b0be3414b4aa81e9a8275660a9f",
-      "publicSnapshot": "b9f56baebefa73ab201bde5c539395eda186dc83",
-      "windowsZipSha256": "7ed7d8775080cf5b4a9401249dfec2ff0631cc936651850d9f2d841d6776aedf",
-      "requirementsSha256": "530839fabee461400fb0b5421337dead9622c14ec39017feb5b35ec062faec0c",
-      "createdAt": "2026-12-25T23:35:53.287Z",
-      "status": "completed",
-      "modelCalls": 68,
-      "unknownUsageCalls": 0,
-      "inputTokens": 7687324,
-      "outputTokens": 872126,
-      "runtimeFlows": [
-        {
-          "id": "EXP-01",
-          "ok": true
-        },
-        {
-          "id": "EXP-02",
-          "ok": true
-        },
-        {
-          "id": "EXP-03",
-          "ok": true
-        },
-        {
-          "id": "EXP-04",
-          "ok": true
-        },
-        {
-          "id": "EXP-05",
-          "ok": true
-        }
-      ],
-      "experienceReport": "unverified",
-      "browserE2EEnabled": false,
-      "editModePassed": 40,
-      "playModePassed": 17,
-      "releaseVerdict": "passed",
-      "reviewVerdict": "pass",
-      "testLogSha256": "78fc8f592d5bbb02050334a4e811118c17b32911d161b746ef6234007851daf7"
-    }
+    "decisions": [
+      {
+        "step": 10,
+        "action": "repair",
+        "node": "coding",
+        "at": "2026-12-26T01:03:37.395Z",
+        "head": "cf884395769734f8400dbbda9bccc0eb537a84f8",
+        "file": "director-decision-10.json",
+        "sha256": "f306b65424174dcb899a6c295b91e5e1833ee1378fe3aa424c1e574f4ac3e6b6"
+      },
+      {
+        "step": 11,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-26T01:03:37.402Z",
+        "head": "cf884395769734f8400dbbda9bccc0eb537a84f8",
+        "file": "director-decision-11.json",
+        "sha256": "a6623def3dd49b8801a8feb450cb829395147021ac60ba8afcc56a11477629d6"
+      }
+    ],
+    "records": [
+      {
+        "file": "milestone-M3.v1.json",
+        "sha256": "f6155c8e251f7f7b4b74e8775fcf21807d7106b093f1c9dbac54efdfb8e1a9e2",
+        "headCommitSha": "cf884395769734f8400dbbda9bccc0eb537a84f8",
+        "ok": false,
+        "milestoneGateStatus": "blocked",
+        "repositoryTestStatus": "blocked"
+      },
+      {
+        "file": "milestone-M3.json",
+        "sha256": "37a985e2059e910f077bad73ecd0b7d335cd5dd8d92670b3ab6a2fe581aaf86d",
+        "headCommitSha": "627d9b1ad00ea1580676359d20cf5d2e69f7157a",
+        "ok": true,
+        "milestoneGateStatus": "passed",
+        "repositoryTestStatus": "passed"
+      }
+    ]
+  },
+  {
+    "v": "V2",
+    "label": "设计复审",
+    "kind": "设计评审",
+    "title": "编码前发现两处任务缺口",
+    "issue": "World 程序集缺少 Core 引用及对应写入权限，烘焙任务也没有获准更新资源目录文件。",
+    "fix": "主管把设计退回规划节点，调整 TASK-004 和 TASK-009，分别补齐程序集引用的修改范围和 RealisticAssetCatalog.asset 写入范围。",
+    "outcome": "设计复审确认 DRF-01、DRF-02 均已解决，结论由 revise 变为 pass。",
+    "runId": "e371eb20-49b5-495f-8b20-696261133102",
+    "tag": "v2.0.0",
+    "events": [
+      {
+        "seq": 671,
+        "at": "2026-12-25T23:46:37.065Z",
+        "node": "design_review",
+        "type": "node.status",
+        "status": "failed"
+      },
+      {
+        "seq": 672,
+        "at": "2026-12-25T23:47:21.996Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "running"
+      },
+      {
+        "seq": 673,
+        "at": "2026-12-25T23:49:05.837Z",
+        "node": "planning",
+        "type": "node.status",
+        "status": "passed"
+      },
+      {
+        "seq": 674,
+        "at": "2026-12-25T23:49:05.840Z",
+        "node": "design_review",
+        "type": "node.status",
+        "status": "running"
+      },
+      {
+        "seq": 675,
+        "at": "2026-12-25T23:51:00.339Z",
+        "node": "design_review",
+        "type": "node.status",
+        "status": "passed"
+      }
+    ],
+    "decisions": [
+      {
+        "step": 6,
+        "action": "replan",
+        "node": "design_review",
+        "at": "2026-12-25T23:47:21.991Z",
+        "head": "964a6b9ab494fc8fbe519bbbd16742532433fdef",
+        "file": "director-decision-6.json",
+        "sha256": "8f971c4d4fe99663d6fc1bd176e214e2fe7573349f976fbb2773194fde9b8b9b"
+      },
+      {
+        "step": 7,
+        "action": "planning",
+        "node": "planning",
+        "at": "2026-12-25T23:47:21.995Z",
+        "head": "964a6b9ab494fc8fbe519bbbd16742532433fdef",
+        "file": "director-decision-7.json",
+        "sha256": "6b9edb3279bc88a284435a7790e7a1f6847c21061aef493053dca499ce57f5f7"
+      },
+      {
+        "step": 8,
+        "action": "design_review",
+        "node": "design_review",
+        "at": "2026-12-25T23:49:05.838Z",
+        "head": "964a6b9ab494fc8fbe519bbbd16742532433fdef",
+        "file": "director-decision-8.json",
+        "sha256": "7fbb343e40ed60bf01b8c3df3178233279007e6235d1e66b630bb1ba71d375b2"
+      }
+    ],
+    "records": [
+      {
+        "file": "design-review-report.v1.md",
+        "sha256": "25ed422b89759d5e72ec33fd14a402d95c48965001af027be7675a949a6be062",
+        "excerpt": "- **评审结论**：`revise`（通过 3 / 警示 0 / 失败 2 / 延后 1）"
+      },
+      {
+        "file": "design-review-report.md",
+        "sha256": "8436d62d1f8df16ddc3fe8019e282d5b86093f93c219899cb68fa826779b0149",
+        "excerpt": "- **评审结论**：`pass`（通过 5 / 警示 0 / 失败 0 / 延后 1）"
+      }
+    ]
   },
   {
     "v": "V2.1",
-    "story": [
-      "同一份测试，两次卡在编译",
-      "VisualDistrictRuntimeTests.cs 第一次调用了已停用的 GetInstanceID()，触发 CS0619。第二次编译又因找不到 Newtonsoft 命名空间触发 CS0246。两次都没有有效的用例通过数。",
-      "fecf2f0b → de6a2596 → 89a741d9，测试改用 GetEntityId() 获取对象标识，并用 Unity 自带的 JsonUtility 读写证据。",
-      "第 3 次运行通过，代码审查仍指出 3 项代码缺陷和 6 项测试缺口。随后调整启动和场景逻辑，补测烘焙场景复用、上下车与天气切换，第 4 次运行及终审通过。",
-      "光照天气、街区密度和独立运行体验仍需复核。"
-    ],
-    "intro": "补齐沿街建筑和远处天际线，调整雨夜反射与黄昏光照。可用 F6 在同一地点切换天气。",
-    "tasks": [
-      [
-        "TASK-001",
-        "建立可玩场景渲染基础、共享接口及写实资产准入条件",
-        "Unity URP 渲染与天气工程师",
-        "passed",
-        []
-      ],
-      [
-        "TASK-002",
-        "沿用天气过渡链实现双天气调色、HDRI 与反射刷新",
-        "Unity URP 渲染与天气工程师",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-003",
-        "升级四区沿街密度、四向天际线、道路细节及重资产优化",
-        "Unity 城市场景与布景工程师",
-        "passed",
-        [
-          "TASK-001"
-        ]
-      ],
-      [
-        "TASK-004",
-        "统一烘焙与启动复用，补齐生产场景输入回归及 Windows 交付",
-        "Unity URP 渲染与天气工程师",
-        "passed",
-        [
-          "TASK-001",
-          "TASK-002",
-          "TASK-003"
-        ]
-      ]
-    ],
-    "tests": [
-      {
-        "log": "brownfield-test.v1.log   SHA-256 5414c5ce158da6c46182d5e0f505847390af0901f2b1ae9ecbdcf4cfec1a27df\n$ node scripts/run-unity-tests.mjs\nexitCode=1 (80267ms)\ncommit=fecf2f0b61dacd409429d3601e6d696f85c7ef2a tree=5f99d65541a82a6cc5ffc2795c7798beb449a081 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T06:12:24.825Z",
-        "error": "Assets\\Tests\\PlayMode\\NeonDistrictVisualRuntimeTests\\VisualDistrictRuntimeTests.cs(61,66): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'"
-      },
-      {
-        "log": "brownfield-test.v2.log   SHA-256 2573be4f944ad901dc84cabe43337619ff05e28bae8c154db7f9e2579ffa5bf8\n$ node scripts/run-unity-tests.mjs\nexitCode=1 (39696ms)\ncommit=de6a2596b6ffa0824d05c8700505e2801a4f42a0 tree=dc8ef0b7fe553fa6b45a5d7fa00d5c89bbb2fe30 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T06:23:41.878Z",
-        "error": "Assets\\Tests\\PlayMode\\NeonDistrictVisualRuntimeTests\\VisualDistrictRuntimeTests.cs(10,7): error CS0246: The type or namespace name 'Newtonsoft' could not be found (are you missing a using directive or an assembly reference?)"
-      },
-      {
-        "log": "brownfield-test.v3.log   SHA-256 8a609528bf088aa59503e9ee9aaa6c691f36aba73887241feffff4ef78ab1dc9\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (302677ms)\ncommit=89a741d9139a804fb20eecbfbe30e76cf0afb9fe tree=12d8181a39295f3c4ead88c1e907d9e02f9f5e08 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T06:30:47.231Z\n[unity-tests] EditMode total=51 passed=51 failed=0 skipped=0\n[unity-tests] PlayMode total=18 passed=18 failed=0 skipped=0"
-      },
-      {
-        "log": "brownfield-test.log   SHA-256 056c6b003753abbdd50886da6e63b89e5f476308463db2e52515b57ab752792a\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (402279ms)\ncommit=e8b52dd8739bf5c01d1493fe872da8532231d34e tree=41944b5746a00c1df1fc56251dbe179d9e5495b3 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T07:00:02.659Z\n[unity-tests] EditMode total=51 passed=51 failed=0 skipped=0\n[unity-tests] PlayMode total=18 passed=18 failed=0 skipped=0"
-      }
-    ],
-    "reviews": [
-      {
-        "name": "review-report-r1.v1.md",
-        "commit": "89a741d9139a804fb20eecbfbe30e76cf0afb9fe",
-        "result": "9 项（代码缺陷 3 / 测试缺口 6），非阻塞建议 3 项",
-        "sha": "b7a8800a9c80610f8906f56d6e45bc873be8f8ff73d0239a1ceaee164613dfde"
-      },
-      {
-        "name": "review-report-r1.md",
-        "commit": "e8b52dd8739bf5c01d1493fe872da8532231d34e",
-        "result": "0 项（代码缺陷 0 / 测试缺口 0），非阻塞建议 3 项",
-        "sha": "66aa4d7343151913246d0e4e990e5c9141622710956bce4e819928353241174f"
-      }
-    ],
-    "requirements": "# 《霓虹街区：法外账本》V2.1 画质与街区饱满度专项打磨需求单\n\n> 适用前提：在 V2（`v2.0.0`）既有版本上仅做**画面光影质感与街区场景密度专项升级**，**严禁破坏或改动 V1/V2 既有的任何核心玩法、复式总账、合约、载具操控、通缉、7 态中文 UI 或历史存档兼容逻辑**，既有 EditMode 与 PlayMode 测试必须继续 100% 通过。\n\n## 一、URP 电影级渲染与光影后期升级\n1. **抗锯齿与阴影精度升级**：\n   - 更新 URP 管线资产 `Assets/Settings/PC_RPAsset.asset`：开启 `MSAA 4x`（`m_MSAA: 4`）、启用 HDR、将阴影距离 `m_ShadowDistance` 提升至 `120m`（配合软阴影与 4 级阴影级联），消除屋顶边缘、窗格与路灯杆的明显锯齿和远景失影。\n2. **相机后处理与全局 Volume 调色**：\n   - 在运行时与烘焙场景中确保主相机开启 `UniversalAdditionalCameraData.renderPostProcessing = true`、`allowHDR = true`；\n   - 搭建并配置全局 `Volume`（电影级 `Tonemapping` ACES 模式 + 适度 HDR `Bloom` 使霓虹灯牌、路灯灯头、车灯与雨夜反射产生柔和自然光晕而非廉价刺眼过曝 + 轻微 `Vignette` 暗角与 `ColorAdjustments` 增强明暗层次与电影感）；\n   - 将晴朗黄昏与霓虹雨夜两种天气的 `Bloom` 强度、色温滤镜、雾效浓度与 `DynamicWeatherLightingController` 联动平滑切换。\n3. **写实环境光（IBL）与反射探针**：\n   - 将环境光从平光 `AmbientMode.Trilight` 升级为基于 HDRI 天空盒的 `AmbientMode.Skybox`（切换天空盒时调用 `DynamicGI.UpdateEnvironment()`），并在主十字路口、商业广场及工业区布置 `ReflectionProbe`，让车身金属漆、玻璃幕墙和雨夜湿润沥青路面反射真实街景与霓虹色调。\n\n## 二、高密度都市街区布景与天际线封口（彻底消除空旷感）\n1. **沿街建筑密度翻倍（40+ 栋紧凑街区）**：\n   - 收紧主干道两侧沿街建筑退线与楼间距（商业区、住宅区、工业区、安全屋周边沿街立面紧贴人行道布置，将建筑总量从当前 ~16 栋加密至 **40 栋以上**，形成真实连贯的都市峡谷街道感，避免 30 米级大片空地，同时确保建筑之间和载具车道无穿模、无阻挡主路通行与安全屋入口）。\n2. **四条主路尽头高楼天际线封口**：\n   - 在东南西北四条主干道尽头路障后方及街区外缘布置错落高层写实楼群，彻底遮挡直接望穿到空白地平线/水面的视觉漏空。\n3. **街道生活细节与路面层次丰富化**：\n   - 十字路口与主干道增补**人行横道斑马线、停止线、双黄中心线**，消除大面积纯平沥青单调感；\n   - 沿主干道与四大街区加密布置**成排竖直路灯（间距更紧凑、灯头带真实自发光与柔光晕）、商业霓虹灯箱/招牌、沿街停放的静态车辆、消防栓、垃圾桶、配电箱、混凝土护栏、围栏及工业码头集装箱/军用箱堆场**（沿街道具总数显著充实且全部精确接地、无穿模或阻塞车道）。\n   - 保持安全屋车库内部原有清晰构图、敞开入口与均衡曝光（避免重新过曝或死黑）。\n\n## 三、烘焙、实机对比验收与独立包交付\n1. 调用 `RealisticAssetCatalogBaker.BakeCatalogAndScene` 重新烘焙并保存 `Assets/Scenes/NeonDistrict.unity`（严禁修改 `ProjectSettings/`、`Packages/` 或 `Assets/ExternalAssets/`），保持 `RealisticAssetCatalog.asset` 中全部 14 个动画剪辑及模板材质引用完整非空。\n2. 既有 V1/V2 全部 EditMode 与 PlayMode 测试 100% 回归通过，补充校验后处理 `Volume`（ACES + Bloom）、`ReflectionProbe`、沿街高密度建筑与路灯竖直接地的新增断言，并更新 `visual-qa/` 实机截图（含晴朗黄昏、霓虹雨夜、雨夜路障与第三人称街区视角），确保画面饱满、层次分明、无锯齿无穿模。\n3. 重新构建并验证可冷启动运行的 Windows x64 独立 `.exe`（包含更新后的 `Assets/Scenes/NeonDistrict.unity`）。",
-    "attempts": [
-      {
-        "node": "intake",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-26T03:44:03.762Z",
-        "end": "2026-12-26T03:44:03.788Z",
-        "durationMs": 26
-      },
-      {
-        "node": "meeting",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-26T03:44:03.792Z",
-        "end": "2026-12-26T03:46:49.616Z",
-        "durationMs": 165824
-      },
-      {
-        "node": "spec",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-26T03:46:49.638Z",
-        "end": "2026-12-26T03:50:06.191Z",
-        "durationMs": 196553
-      },
-      {
-        "node": "planning",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T03:50:06.209Z",
-        "end": "2026-12-26T03:53:35.681Z",
-        "durationMs": 209472
-      },
-      {
-        "node": "planning",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-26T03:53:55.059Z",
-        "end": "2026-12-26T03:56:27.747Z",
-        "durationMs": 152688
-      },
-      {
-        "node": "design_review",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T03:56:27.780Z",
-        "end": "2026-12-26T03:59:08.905Z",
-        "durationMs": 161125
-      },
-      {
-        "node": "planning",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-26T03:59:29.178Z",
-        "end": "2026-12-26T04:03:55.409Z",
-        "durationMs": 266231
-      },
-      {
-        "node": "design_review",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-26T04:03:55.432Z",
-        "end": "2026-12-26T04:06:23.563Z",
-        "durationMs": 148131
-      },
-      {
-        "node": "design_review",
-        "attempt": 3,
-        "status": "failed",
-        "start": "2026-12-26T04:06:23.644Z",
-        "end": "2026-12-26T04:08:45.535Z",
-        "durationMs": 141891
-      },
-      {
-        "node": "design_review",
-        "attempt": 4,
-        "status": "passed",
-        "start": "2026-12-26T04:16:07.488Z",
-        "end": "2026-12-26T04:18:47.192Z",
-        "durationMs": 159704
-      },
-      {
-        "node": "coding",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T04:18:47.221Z",
-        "end": "2026-12-26T04:53:24.703Z",
-        "durationMs": 2077482
-      },
-      {
-        "node": "coding",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-26T04:53:39.088Z",
-        "end": "2026-12-26T05:13:36.158Z",
-        "durationMs": 1197070
-      },
-      {
-        "node": "coding",
-        "attempt": 3,
-        "status": "failed",
-        "start": "2026-12-26T05:13:56.489Z",
-        "end": "2026-12-26T05:22:57.121Z",
-        "durationMs": 540632
-      },
-      {
-        "node": "coding",
-        "attempt": 4,
-        "status": "failed",
-        "start": "2026-12-26T05:28:03.747Z",
-        "end": "2026-12-26T05:37:01.539Z",
-        "durationMs": 537792
-      },
-      {
-        "node": "coding",
-        "attempt": 5,
-        "status": "failed",
-        "start": "2026-12-26T05:37:15.781Z",
-        "end": "2026-12-26T05:45:51.906Z",
-        "durationMs": 516125
-      },
-      {
-        "node": "coding",
-        "attempt": 6,
-        "status": "failed",
-        "start": "2026-12-26T05:46:06.861Z",
-        "end": "2026-12-26T05:52:32.412Z",
-        "durationMs": 385551
-      },
-      {
-        "node": "coding",
-        "attempt": 7,
-        "status": "failed",
-        "start": "2026-12-26T05:57:18.181Z",
-        "end": "2026-12-26T06:06:13.872Z",
-        "durationMs": 535691
-      },
-      {
-        "node": "coding",
-        "attempt": 8,
-        "status": "passed",
-        "start": "2026-12-26T06:06:29.751Z",
-        "end": "2026-12-26T06:12:24.879Z",
-        "durationMs": 355128
-      },
-      {
-        "node": "api_test",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T06:12:36.717Z",
-        "end": "2026-12-26T06:12:37.523Z",
-        "durationMs": 806
-      },
-      {
-        "node": "coding",
-        "attempt": 9,
-        "status": "failed",
-        "start": "2026-12-26T06:12:37.552Z",
-        "end": "2026-12-26T06:19:51.390Z",
-        "durationMs": 433838
-      },
-      {
-        "node": "coding",
-        "attempt": 10,
-        "status": "passed",
-        "start": "2026-12-26T06:22:01.047Z",
-        "end": "2026-12-26T06:23:41.913Z",
-        "durationMs": 100866
-      },
-      {
-        "node": "api_test",
-        "attempt": 2,
-        "status": "failed",
-        "start": "2026-12-26T06:23:41.980Z",
-        "end": "2026-12-26T06:23:42.535Z",
-        "durationMs": 555
-      },
-      {
-        "node": "coding",
-        "attempt": 11,
-        "status": "passed",
-        "start": "2026-12-26T06:23:42.550Z",
-        "end": "2026-12-26T06:30:47.336Z",
-        "durationMs": 424786
-      },
-      {
-        "node": "api_test",
-        "attempt": 3,
-        "status": "passed",
-        "start": "2026-12-26T06:30:47.436Z",
-        "end": "2026-12-26T06:35:56.793Z",
-        "durationMs": 309357
-      },
-      {
-        "node": "review",
-        "attempt": 1,
-        "status": "failed",
-        "start": "2026-12-26T06:36:10.869Z",
-        "end": "2026-12-26T06:37:45.464Z",
-        "durationMs": 94595
-      },
-      {
-        "node": "coding",
-        "attempt": 12,
-        "status": "passed",
-        "start": "2026-12-26T06:47:52.501Z",
-        "end": "2026-12-26T07:00:02.864Z",
-        "durationMs": 730363
-      },
-      {
-        "node": "api_test",
-        "attempt": 4,
-        "status": "passed",
-        "start": "2026-12-26T07:00:03.025Z",
-        "end": "2026-12-26T07:06:38.234Z",
-        "durationMs": 395209
-      },
-      {
-        "node": "review",
-        "attempt": 2,
-        "status": "passed",
-        "start": "2026-12-26T07:06:52.467Z",
-        "end": "2026-12-26T07:07:28.515Z",
-        "durationMs": 36047
-      },
-      {
-        "node": "release",
-        "attempt": 1,
-        "status": "passed",
-        "start": "2026-12-26T07:07:38.917Z",
-        "end": "2026-12-26T07:25:18.402Z",
-        "durationMs": 1059485
-      }
-    ],
+    "label": "天空盒材质",
+    "kind": "渲染与测试",
+    "title": "雨夜天空盒用错了着色器",
+    "issue": "雨夜材质实际绑定 Hidden/BlitToDepth。测试读取它没有的 _Exposure 属性时触发 Unity 错误。",
+    "fix": "主管派工检查材质绑定。修改天气控制器与两套天空盒材质，并在测试中明确检查 Skybox/Panoramic、曝光属性和主纹理。",
+    "outcome": "M2 的仓库测试和里程碑检查通过。紧接着的 M3 场景问题另计。",
+    "runId": "340d76bf-8686-42c3-ab2e-e202bc9b32b4",
+    "tag": "v2.1.0",
     "events": [
-      {
-        "seq": 726,
-        "at": "2026-12-26T03:44:03.760Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 727,
-        "at": "2026-12-26T03:44:03.763Z",
-        "node": "intake",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 728,
-        "at": "2026-12-26T03:44:03.791Z",
-        "node": "intake",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 729,
-        "at": "2026-12-26T03:44:03.792Z",
-        "node": "meeting",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 730,
-        "at": "2026-12-26T03:46:49.636Z",
-        "node": "meeting",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 731,
-        "at": "2026-12-26T03:46:49.639Z",
-        "node": "spec",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 732,
-        "at": "2026-12-26T03:50:06.207Z",
-        "node": "spec",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 733,
-        "at": "2026-12-26T03:50:06.209Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 734,
-        "at": "2026-12-26T03:53:35.681Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 735,
-        "at": "2026-12-26T03:53:55.061Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 736,
-        "at": "2026-12-26T03:56:27.777Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 737,
-        "at": "2026-12-26T03:56:27.781Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 738,
-        "at": "2026-12-26T03:59:08.905Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 739,
-        "at": "2026-12-26T03:59:29.179Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 740,
-        "at": "2026-12-26T04:03:55.430Z",
-        "node": "planning",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 741,
-        "at": "2026-12-26T04:03:55.434Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 742,
-        "at": "2026-12-26T04:06:23.563Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 743,
-        "at": "2026-12-26T04:06:23.645Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 744,
-        "at": "2026-12-26T04:08:45.535Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 745,
-        "at": "2026-12-26T04:08:45.598Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 746,
-        "at": "2026-12-26T04:16:07.446Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 747,
-        "at": "2026-12-26T04:16:07.449Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 748,
-        "at": "2026-12-26T04:16:07.490Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 749,
-        "at": "2026-12-26T04:18:47.219Z",
-        "node": "design_review",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 750,
-        "at": "2026-12-26T04:18:47.223Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 751,
-        "at": "2026-12-26T04:53:24.697Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
       {
         "seq": 752,
         "at": "2026-12-26T04:53:24.704Z",
@@ -3010,251 +876,58 @@ nav button{padding:6px 12px}
         "node": "coding",
         "type": "node.status",
         "status": "failed"
-      },
+      }
+    ],
+    "decisions": [
       {
-        "seq": 756,
-        "at": "2026-12-26T05:13:56.494Z",
+        "step": 14,
+        "action": "repair",
         "node": "coding",
-        "type": "node.status",
-        "status": "running"
+        "at": "2026-12-26T04:53:39.069Z",
+        "head": "014d2229769e692af1b635f98db0ed300e5078f8",
+        "file": "director-decision-14.json",
+        "sha256": "ea28416beee0e0203b2c6818167d3daef9a16d9eee25264637921855deb310b2"
       },
       {
-        "seq": 757,
-        "at": "2026-12-26T05:22:57.118Z",
+        "step": 15,
+        "action": "coding",
         "node": "coding",
-        "type": "checkpoint.created"
+        "at": "2026-12-26T04:53:39.084Z",
+        "head": "014d2229769e692af1b635f98db0ed300e5078f8",
+        "file": "director-decision-15.json",
+        "sha256": "7d7ae1756776f23f4bc15b592d775efbf29e0040e0a6f5dd90244d0adfcdbbb4"
+      }
+    ],
+    "records": [
+      {
+        "file": "milestone-M2.v1.json",
+        "sha256": "4509a6a23dab7ad70bc946fc2773abfe76e521897298150db541cee05a3c9771",
+        "headCommitSha": "014d2229769e692af1b635f98db0ed300e5078f8",
+        "ok": false,
+        "milestoneGateStatus": "blocked",
+        "repositoryTestStatus": "blocked"
       },
       {
-        "seq": 758,
-        "at": "2026-12-26T05:22:57.121Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 759,
-        "at": "2026-12-26T05:22:57.266Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 760,
-        "at": "2026-12-26T05:28:03.716Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 761,
-        "at": "2026-12-26T05:28:03.721Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 762,
-        "at": "2026-12-26T05:28:03.752Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 763,
-        "at": "2026-12-26T05:37:01.535Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 764,
-        "at": "2026-12-26T05:37:01.539Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 765,
-        "at": "2026-12-26T05:37:15.784Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 766,
-        "at": "2026-12-26T05:45:51.903Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 767,
-        "at": "2026-12-26T05:45:51.906Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 768,
-        "at": "2026-12-26T05:46:06.865Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 769,
-        "at": "2026-12-26T05:52:32.404Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 770,
-        "at": "2026-12-26T05:52:32.413Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 771,
-        "at": "2026-12-26T05:52:32.602Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 772,
-        "at": "2026-12-26T05:57:18.160Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 773,
-        "at": "2026-12-26T05:57:18.164Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 774,
-        "at": "2026-12-26T05:57:18.184Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 775,
-        "at": "2026-12-26T06:06:13.858Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 776,
-        "at": "2026-12-26T06:06:13.873Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 777,
-        "at": "2026-12-26T06:06:29.758Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 778,
-        "at": "2026-12-26T06:12:24.867Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 779,
-        "at": "2026-12-26T06:12:24.944Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 780,
-        "at": "2026-12-26T06:12:36.723Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 781,
-        "at": "2026-12-26T06:12:37.523Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 782,
-        "at": "2026-12-26T06:12:37.557Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 783,
-        "at": "2026-12-26T06:19:51.381Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 784,
-        "at": "2026-12-26T06:19:51.390Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "failed"
-      },
-      {
-        "seq": 785,
-        "at": "2026-12-26T06:19:51.570Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 786,
-        "at": "2026-12-26T06:22:01.017Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 787,
-        "at": "2026-12-26T06:22:01.021Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 788,
-        "at": "2026-12-26T06:22:01.052Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 789,
-        "at": "2026-12-26T06:23:41.905Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 790,
-        "at": "2026-12-26T06:23:41.975Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 791,
-        "at": "2026-12-26T06:23:41.984Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
+        "file": "milestone-M2.json",
+        "sha256": "79ed019b2a56eafb4e00b8a801227ec3f273a510e8e6545a1edadf961447bd8d",
+        "headCommitSha": "458406ab354e9cc9ab3fb6e7b57f327833db5a76",
+        "ok": true,
+        "milestoneGateStatus": "passed",
+        "repositoryTestStatus": "passed"
+      }
+    ]
+  },
+  {
+    "v": "V2.1",
+    "label": "测试编译",
+    "kind": "测试代码",
+    "title": "测试程序集找不到 Newtonsoft",
+    "issue": "VisualDistrictRuntimeTests.cs 引用了当前程序集无法解析的 Newtonsoft 命名空间，编译报 CS0246。",
+    "fix": "主管把编译阻塞退回编码节点。测试移除 Newtonsoft 引用，改用 Unity 自带的 JsonUtility 读写运行记录。",
+    "outcome": "编译恢复，EditMode 通过 51/51，PlayMode 通过 18/18。",
+    "runId": "340d76bf-8686-42c3-ab2e-e202bc9b32b4",
+    "tag": "v2.1.0",
+    "events": [
       {
         "seq": 792,
         "at": "2026-12-26T06:23:42.535Z",
@@ -3295,299 +968,109 @@ nav button{padding:6px 12px}
         "node": "api_test",
         "type": "node.status",
         "status": "passed"
+      }
+    ],
+    "decisions": [
+      {
+        "step": 31,
+        "action": "repair",
+        "node": "api_test",
+        "at": "2026-12-26T06:23:42.537Z",
+        "head": "de6a2596b6ffa0824d05c8700505e2801a4f42a0",
+        "file": "director-decision-31.json",
+        "sha256": "b9c16eea91e379a846b43973a77e98d9d4a12093040ddc92d79ceb90d44cbd0f"
       },
       {
-        "seq": 798,
-        "at": "2026-12-26T06:36:10.872Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
+        "step": 32,
+        "action": "coding",
+        "node": "coding",
+        "at": "2026-12-26T06:23:42.546Z",
+        "head": "de6a2596b6ffa0824d05c8700505e2801a4f42a0",
+        "file": "director-decision-32.json",
+        "sha256": "df2da9bef9d279b1d19e21639da78b854cb48ebdbce5d8ab0df9906b8a759279"
       },
       {
-        "seq": 799,
-        "at": "2026-12-26T06:37:45.465Z",
-        "node": "review",
+        "step": 33,
+        "action": "api_test",
+        "node": "api_test",
+        "at": "2026-12-26T06:30:47.434Z",
+        "head": "89a741d9139a804fb20eecbfbe30e76cf0afb9fe",
+        "file": "director-decision-33.json",
+        "sha256": "15eaf0cfa57d898555f818c6dbfd5e3b62c56ade60b520648649d7fb5c052947"
+      }
+    ],
+    "records": [
+      "brownfield-test.v2.log   SHA-256 2573be4f944ad901dc84cabe43337619ff05e28bae8c154db7f9e2579ffa5bf8\n$ node scripts/run-unity-tests.mjs\nexitCode=1 (39696ms)\ncommit=de6a2596b6ffa0824d05c8700505e2801a4f42a0 tree=dc8ef0b7fe553fa6b45a5d7fa00d5c89bbb2fe30 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T06:23:41.878Z",
+      "brownfield-test.v3.log   SHA-256 8a609528bf088aa59503e9ee9aaa6c691f36aba73887241feffff4ef78ab1dc9\n$ node scripts/run-unity-tests.mjs\nexitCode=0 (302677ms)\ncommit=89a741d9139a804fb20eecbfbe30e76cf0afb9fe tree=12d8181a39295f3c4ead88c1e907d9e02f9f5e08 dirty=false\nenv=win32/x64/v22.21.0 executedAt=2026-12-26T06:30:47.231Z\n[unity-tests] EditMode total=51 passed=51 failed=0 skipped=0\n[unity-tests] PlayMode total=18 passed=18 failed=0 skipped=0"
+    ]
+  },
+  {
+    "v": "V2.1",
+    "label": "资源依赖",
+    "kind": "任务规划",
+    "title": "未创建的资源阻塞了第一项任务",
+    "issue": "TASK-001 把 NeonDistrictVisualProfile.asset 列为前置依赖，但没有任务负责生成这个文件。",
+    "fix": "主管要求调整资源方案，修订后的计划不再依赖该文件。",
+    "outcome": "规划检查通过。后续设计评审单独进行。",
+    "runId": "340d76bf-8686-42c3-ab2e-e202bc9b32b4",
+    "tag": "v2.1.0",
+    "events": [
+      {
+        "seq": 734,
+        "at": "2026-12-26T03:53:35.681Z",
+        "node": "planning",
         "type": "node.status",
         "status": "failed"
       },
       {
-        "seq": 800,
-        "at": "2026-12-26T06:38:14.825Z",
-        "node": null,
-        "type": "run.status",
-        "status": "failed"
-      },
-      {
-        "seq": 801,
-        "at": "2026-12-26T06:47:52.332Z",
-        "node": "coding",
-        "type": "node.status",
-        "status": "pending"
-      },
-      {
-        "seq": 802,
-        "at": "2026-12-26T06:47:52.339Z",
-        "node": null,
-        "type": "run.status",
-        "status": "running"
-      },
-      {
-        "seq": 803,
-        "at": "2026-12-26T06:47:52.511Z",
-        "node": "coding",
+        "seq": 735,
+        "at": "2026-12-26T03:53:55.061Z",
+        "node": "planning",
         "type": "node.status",
         "status": "running"
       },
       {
-        "seq": 804,
-        "at": "2026-12-26T07:00:02.712Z",
-        "node": "coding",
-        "type": "checkpoint.created"
-      },
-      {
-        "seq": 805,
-        "at": "2026-12-26T07:00:03.012Z",
-        "node": "coding",
+        "seq": 736,
+        "at": "2026-12-26T03:56:27.777Z",
+        "node": "planning",
         "type": "node.status",
         "status": "passed"
-      },
-      {
-        "seq": 806,
-        "at": "2026-12-26T07:00:03.032Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 807,
-        "at": "2026-12-26T07:06:38.400Z",
-        "node": "api_test",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 808,
-        "at": "2026-12-26T07:06:52.475Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 809,
-        "at": "2026-12-26T07:07:28.632Z",
-        "node": "review",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 810,
-        "at": "2026-12-26T07:07:38.928Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "running"
-      },
-      {
-        "seq": 811,
-        "at": "2026-12-26T07:25:18.615Z",
-        "node": "release",
-        "type": "node.status",
-        "status": "passed"
-      },
-      {
-        "seq": 812,
-        "at": "2026-12-26T07:25:18.722Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
-      },
-      {
-        "seq": 813,
-        "at": "2026-12-26T07:27:08.251Z",
-        "node": null,
-        "type": "brownfield.branch_merged",
-        "merged": true,
-        "mergeCommitSha": "8a403144166a7db57af76aad195a97f4a6c5bcbc"
-      },
-      {
-        "seq": 814,
-        "at": "2026-12-26T07:27:08.252Z",
-        "node": "release",
-        "type": "run.status",
-        "status": "completed"
       }
     ],
-    "flows": [
+    "decisions": [
       {
-        "id": "EXP-01",
-        "ok": true,
-        "before": {
-          "weather": "ClearDusk",
-          "roadblocks": 0,
-          "duskLum": 0.2278
-        },
-        "after": {
-          "weather": "NeonRainyNight",
-          "roadblocks": 4,
-          "patrolDensity": 2.25,
-          "nightLum": 0.0977,
-          "meanRgbDiff": 0.1633
-        },
-        "evidence": "Verified upright player readability, high-alert roadblocks (4), and ClearDusk vs NeonRainyNight sync PNG contrast (diff=0.1633)."
+        "step": 5,
+        "action": "replan",
+        "node": "planning",
+        "at": "2026-12-26T03:53:55.056Z",
+        "head": "eb4ab44877e90b0be3414b4aa81e9a8275660a9f",
+        "file": "director-decision-5.json",
+        "sha256": "2cc3d8d0e3247da90e861cab153b7b11317ba0384f2b96e75bef3a84f426b5cb"
       },
       {
-        "id": "EXP-02",
-        "ok": true,
-        "before": {
-          "f9Collapsed": true,
-          "alertLevel": "Low"
-        },
-        "after": {
-          "hudCrisp": true,
-          "alertTaxAndRestrictionOk": true,
-          "upgradesAndInsuranceOk": true
-        },
-        "evidence": "Verified Chinese UGUI HUD, dynamic alert tax surcharge, high-alert store restriction, garage armor/nitro/insurance upgrades & insured claims, and F9 default collapsed."
-      },
-      {
-        "id": "EXP-03",
-        "ok": true,
-        "before": {
-          "roadSmoothness": 0.25,
-          "rainRate": 0,
-          "garageHeist": false
-        },
-        "after": {
-          "camYawDeltaDeg": 44.2965,
-          "walkedMeters": 1.656,
-          "roadSmoothness": 0.88,
-          "rainRate": 850,
-          "rainVol": 0.65,
-          "garageHeistCompleted": true,
-          "failureHandled": true,
-          "abortHandled": true
-        },
-        "evidence": "Verified mouse camera turn (44.3deg), W-key walk (1.66m), rainy night wetness/particles/audio, and 4-stage Black-Market Garage Heist success/failure/abort branches."
-      },
-      {
-        "id": "EXP-04",
-        "ok": true,
-        "before": {
-          "initialState": "MainMenu",
-          "cursorLocked": false
-        },
-        "after": {
-          "realInputVerified": true,
-          "f6WeatherToggleVerified": true,
-          "pauseWeatherSyncVerified": true,
-          "safehouseRestVerified": true
-        },
-        "evidence": "Verified real InputSystem M/Tab/G/B/F6/F9/ESC/E/W/Shift input chain with strict DesiredCursorLockMode, IsCursorLocked, Cursor.visible & Time.timeScale sync."
-      },
-      {
-        "id": "EXP-05",
-        "ok": true,
-        "before": {
-          "saveVersion": 1,
-          "tampered": false
-        },
-        "after": {
-          "bootOk": true,
-          "v1MigrationOk": true,
-          "tamperRejectedOk": true,
-          "f9AllGreen": true
-        },
-        "evidence": "Verified DisableSceneReload idempotent cold start, V1->V2 lossless save migration, SHA-256 tamper rejection, and F9 all-green V2 audit."
-      },
-      {
-        "id": "EXP-06",
-        "evidence": "PlayMode verified baked world reuse, New Game click, garage round trip, E mount and W/A/D driving, W movement, mouse camera rotation and F6 weather transition with HDRI switching.",
-        "ok": true,
-        "before": {
-          "scene": "Assets/Scenes/NeonDistrict.unity",
-          "worldId": "36058:7424",
-          "weather": "ClearDusk",
-          "blend": 0
-        },
-        "after": {
-          "scene": "Assets/Scenes/NeonDistrict.unity",
-          "worldId": "36058:7424",
-          "weather": "NeonRainyNight",
-          "blend": 1,
-          "buildings": 89,
-          "toggles": 1,
-          "forward": true,
-          "f6": true,
-          "meters": 1.6559991836547852,
-          "mouseX": 220,
-          "turnDegrees": 35.20121383666992
-        }
+        "step": 6,
+        "action": "planning",
+        "node": "planning",
+        "at": "2026-12-26T03:53:55.059Z",
+        "head": "eb4ab44877e90b0be3414b4aa81e9a8275660a9f",
+        "file": "director-decision-6.json",
+        "sha256": "40b81e86eab64a412fc685e59b8b28e3c11e47ab233cb19e31f349e3be899507"
       }
     ],
-    "unverified": [
-      "EXP-02",
-      "EXP-03",
-      "EXP-06"
-    ],
-    "record": {
-      "projectId": "0c94ea83-b47b-4247-bce3-d37cbbc7970c",
-      "runId": "340d76bf-8686-42c3-ab2e-e202bc9b32b4",
-      "baseCommit": "eb4ab44877e90b0be3414b4aa81e9a8275660a9f",
-      "candidateCommit": "e8b52dd8739bf5c01d1493fe872da8532231d34e",
-      "releaseTag": "v2.1.0",
-      "archivedAt": "2026-12-26T07:27:08.6018730Z",
-      "unityVersion": "6000.6.5f1",
-      "sourceTree": "41944b5746a00c1df1fc56251dbe179d9e5495b3",
-      "originalMain": "8a403144166a7db57af76aad195a97f4a6c5bcbc",
-      "publicSnapshot": "d584632b5833584d27f123511ebd36345d8ec0b9",
-      "windowsZipSha256": "7d903738373eda962bc5e170a10059d47797df6a1cb84a5b017e8194f3c4d042",
-      "requirementsSha256": "b754f23bb0e0591f59404a6b2f3c495854b4b3e3ff95388696a9afb12bd6d4d6",
-      "createdAt": "2026-12-26T03:44:03.482Z",
-      "status": "completed",
-      "modelCalls": 66,
-      "unknownUsageCalls": 0,
-      "inputTokens": 10066968,
-      "outputTokens": 166676,
-      "runtimeFlows": [
-        {
-          "id": "EXP-01",
-          "ok": true
-        },
-        {
-          "id": "EXP-02",
-          "ok": true
-        },
-        {
-          "id": "EXP-03",
-          "ok": true
-        },
-        {
-          "id": "EXP-04",
-          "ok": true
-        },
-        {
-          "id": "EXP-05",
-          "ok": true
-        },
-        {
-          "id": "EXP-06",
-          "ok": true
-        }
-      ],
-      "experienceReport": "unverified",
-      "browserE2EEnabled": false,
-      "editModePassed": 51,
-      "playModePassed": 18,
-      "releaseVerdict": "passed",
-      "reviewVerdict": "pass",
-      "testLogSha256": "056c6b003753abbdd50886da6e63b89e5f476308463db2e52515b57ab752792a"
-    }
+    "records": [
+      {
+        "file": "tasks.v1.md",
+        "sha256": "76a97306c28a6e5b24915b1a8d7683643734917f1bc5e7744ba818eceb95657b",
+        "planCheck": "NeonDistrictVisualProfile.asset",
+        "presentInPlan": false
+      }
+    ]
   }
 ]
 </script>
 <script>
 const byId=id=>document.getElementById(id)
 const data=JSON.parse(byId('archive').textContent)
-const names=['发布与体验','需求与分工','候选测试','代码审查','运行时间线','返工现场']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const pre=s=>'<pre>'+esc(typeof s==='string'?s:JSON.stringify(s,null,2))+'</pre>'
 const stamp=s=>new Date(Date.parse(s)+28800000).toISOString().slice(5,19).replace('T',' ')
@@ -3601,47 +1084,42 @@ function buttons(id,labels,current,click){
     return b
   }))
 }
-function view(index,step){
-  const {v,intro,story,tasks,tests,reviews,requirements,events,attempts,flows,unverified,record:r}=data[index]
-  history.replaceState(null,'','#'+v+'/'+(step+1))
-  buttons('versions',data.map(x=>x.v),index,i=>view(i,step))
-  buttons('sections',names.map((x,i)=>'<small>0'+(i+1)+'</small>'+x),step,i=>view(index,i))
-  byId('sections').scrollLeft=byId('sections').children[step].offsetLeft-byId('sections').offsetLeft
-  byId('source').href='https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/'+encodeURIComponent(r.releaseTag)
-  byId('intro').innerHTML=`<div><small>${v}　/　${stamp(events[0].at)} — ${stamp(events.at(-1).at)}</small>
-    <h1>霓虹街区：法外账本</h1><p>${esc(intro)}</p></div>
-    <div class="score"><b>${r.editModePassed+r.playModePassed}</b> 项终版测试通过
-    <p>${tests.length} 次测试运行　/　${reviews.length} 次代码审查</p></div>`
-  const pages=[
-    ()=>`<h2>${r.releaseTag} · 发布与体验</h2><p>EditMode 通过 ${r.editModePassed} 项，PlayMode 通过 ${r.playModePassed} 项。运行时流程通过 ${flows.filter(f=>f.ok).length}/${flows.length}。</p>
-      <p><em>独立体验报告仍为 unverified</em>　${unverified.join('、')}。 ${story[4]}</p>
-      <p>模型调用 ${r.modelCalls} 次，其中 ${r.unknownUsageCalls} 次用量未知。</p>`+
-      detail('运行编号、源码树与 Windows 包哈希',pre(r))+
-      flows.map(f=>detail(esc(f.id)+'　运行时前后状态',pre(f))).join(''),
-    ()=>'<h2>初始计划 · '+tasks.length+' 项任务</h2>'+detail('展开需求原文',pre(requirements))+
-      '<p>展开查看角色、依赖与归档状态。后续返工单另计。</p>'+
-      tasks.map(([id,title,role,status,deps])=>detail('<code>'+esc(id)+'</code>'+esc(title),
-      '<p>'+esc(role)+' · '+esc(status)+'</p>前置任务　'+esc(deps.join('、')||'无'))).join(''),
-    ()=>'<h2>候选测试 · '+tests.length+' 次运行</h2><p>同一提交可能重复运行。以下按归档顺序列出，展开可查时间、退出码和日志摘要。</p>'+
-      tests.map(({log,error},i)=>{
-        const result=[...log.matchAll(/(EditMode|PlayMode) total=(\d+) passed=(\d+)/g)].map(m=>m[1]+' '+m[3]+'/'+m[2]).join('　')
-        return detail('<code>#'+(i+1)+'　'+log.match(/commit=(\w{8})/)[1]+'</code>'+
-          (log.includes('exitCode=0')?'通过':'<em>失败</em>')+'　'+(result||'编译中断'),pre(log)+(error?pre(error):''))
-      }).join(''),
-    ()=>'<h2>代码审查 · '+reviews.length+' 轮</h2><p>每轮统计当时仍开放的阻塞项。新发现的问题也会计入，轮次之间不累加。</p>'+
-      reviews.map(({name,commit,result,sha},i)=>detail('<code>#'+(i+1)+'　'+commit.slice(0,8)+'</code>'+
-        (result.startsWith('0 ')?'放行':'<em>退回</em>')+'　阻塞 '+parseInt(result)+' 项',esc(result)+pre(name+'\nSHA-256 '+sha+'\ncommit '+commit))).join(''),
-    ()=>'<h2>运行时间线</h2><p>同一运行编号下有失败和恢复记录，事件未标明恢复的触发者。归档包含 '+attempts.length+' 次节点尝试、'+events.length+' 条审计事件。展开查看节点起止时间和耗时。</p>'+
-      detail('全部审计事件 · 原始序号',pre(events.map(e=>[e.seq,stamp(e.at),e.node,e.type,e.status].join('  ')).join('\n')))+
-      attempts.map(a=>detail('<time>'+stamp(a.start)+'</time>　'+esc(a.node)+'　'+(a.status==='failed'?'<em>failed</em>':esc(a.status)),pre(a))).join(''),
-    ()=>`<small>06　/　${v}　返工现场</small><h2>${story[0]}</h2><p>${story[1]}</p>
-      ${tests.filter(t=>t.error).map(t=>'<pre class="error">'+esc(t.error)+'</pre>').join('')}
-      <b>改动位置</b><p>${story[2]}</p><b>复测结果</b><p>${story[3]}</p>`
-  ]
-  byId('panel').innerHTML=pages[step]()+'<button class="next">下一节　'+names[(step+1)%names.length]+' →</button>'
-  byId('panel').querySelector('button').onclick=()=>{view(index,(step+1)%names.length);window.scrollTo(0,0);byId('sections').children[(step+1)%names.length].focus({preventScroll:true})}
+const versions=[...new Set(data.map(x=>x.v))]
+const actions={repair:'定向修复',replan:'重新规划',add_tasks:'追加任务',coding:'交回编码',planning:'修订计划',api_test:'执行验证',review:'代码复审',design_review:'设计复审'}
+function view(v,index){
+  const cases=data.filter(x=>x.v===v)
+  const {title,kind,issue,fix,outcome,tag,events,decisions,records,runId}=cases[index]
+  history.replaceState(null,'','#'+v+'/'+(index+1))
+  buttons('versions',versions,versions.indexOf(v),i=>view(versions[i],0))
+  buttons('sections',cases.map((x,i)=>'<small>0'+(i+1)+'</small>'+esc(x.label)),index,i=>view(v,i))
+  const menu=byId('sections')
+  menu.scrollLeft=menu.children[index].offsetLeft-menu.offsetLeft
+  byId('source').href='https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/'+encodeURIComponent(tag)
+  byId('intro').innerHTML=`<div><small>交付归档　/　3 个版本　·　10 个实例</small>
+    <h1>霓虹街区：法外账本</h1><p>从主管派工到复验，按问题查看实际处理过程。</p></div>
+    <div class="score"><b>${v}</b><p>本版收录 ${cases.length} 个实例</p></div>`
+  const flow=decisions.map(d=>actions[d.action]).join(' → ')
+  const next=data[(data.indexOf(cases[index])+1)%data.length]
+  const audit=events.map(x=>[x.seq,stamp(x.at),x.node,x.status||x.type].join('  ')).join('\n')
+  const proof=records.map((x,i)=>'<b>'+esc(x.file||'候选测试 '+(i+1))+'</b>'+pre(x)).join('')
+  byId('panel').innerHTML=`<small>${esc(kind)}　/　${stamp(events[0].at)} — ${stamp(events.at(-1).at)}</small>
+    <h2>${esc(title)}</h2><p>${esc(issue)}</p>
+    <b>主管如何处理</b><p>${esc(fix)}</p><p class="flow">${flow}</p>
+    <b>复验结果</b><p>${esc(outcome)}</p>`+
+    detail('主管决策　#'+decisions[0].step+' – #'+decisions.at(-1).step,decisions.map(d=>pre(d)).join(''))+
+    detail('复验依据　·　'+records.length+' 份摘录',proof)+
+    detail('审计事件　#'+events[0].seq+' – #'+events.at(-1).seq,'运行编号　'+esc(runId)+pre(audit))+
+    '<small>结论仅覆盖本段，完整版本可能包含中断与恢复。</small><br>'+
+    '<button class="next">下一个　'+next.v+' · '+esc(next.label)+' →</button>'
+  byId('panel').querySelector('button').onclick=()=>{
+    view(next.v,data.filter(x=>x.v===next.v).indexOf(next))
+    window.scrollTo(0,0)
+    menu.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  }
 }
 const [version,section]=location.hash.slice(1).split('/')
-view(Math.max(0,data.findIndex(x=>x.v===version)),Number.isInteger(+section)&&section>=1&&section<=names.length?section-1:0)
+const selected=versions.includes(version)?version:versions[0]
+const available=data.filter(x=>x.v===selected)
+view(selected,Number.isInteger(+section)&&available[section-1]?section-1:0)
 </script>
 </html>

@@ -1,61 +1,123 @@
-# 交付现场 · 霓虹街区：法外账本
+# 自动返工实例 · 霓虹街区：法外账本
 
-[案例首页](README.md) · [离线交互回放](replay.html)
+[案例首页](README.md) · [离线回放](replay.html)（从 GitHub 下载 HTML 文件后在浏览器打开） · [V1](#v1) · [V2](#v2) · [V2.1](#v21)
 
-在 GitHub 打开 HTML 文件后，点击 **Download raw file**，用浏览器打开下载的文件即可。回放内置三版的需求、任务依赖、逐次测试、代码审查、运行时间线和发布记录。仅访问游戏源码需要联网。
+三版归档中选出 **10 个有主管决策和复验记录的实例**。其中 7 个涉及代码、测试或画面，3 个涉及规划和设计。共对应 13 次主管返工决策，同一问题连续派工只计一次。每段从发现问题到复验，审计中均未出现运行中断再恢复。结论限定在对应任务或检查项，不能推断整版全程无人干预。
 
-## 交付结果
-
-| 版本 | 交付内容 | 终版 Unity 测试 | 运行时流程 |
-| --- | --- | --- | --- |
-| [V1](V1/README.md) | 合约、驾驶与总账结算 | [33/33](V1/evidence/brownfield-test.log.txt) | [4/4](V1/evidence/runtime-proof.json) |
-| [V2](V2/README.md) | 警戒、路障与黑市交易 | [57/57](V2/evidence/brownfield-test.log.txt) | [5/5](V2/evidence/runtime-proof.json) |
-| [V2.1](V2.1/README.md) | 街区密度与天气切换 | [69/69](V2.1/evidence/brownfield-test.log.txt) | [6/6](V2.1/evidence/runtime-proof.json) |
-
-每版对应一个运行编号，期间有失败、恢复和复测。下文按版本各选一个问题，展示如何定位并验证改动。候选测试次数包含同一提交的重复测试，不能用于推算人工重启次数。
+建议先看 V1 的安全屋曝光和 V2 的警车行驶。两次都是第一轮改动暴露了新问题，主管依据复测结果再次派工。
 
 ## V1
 
-**角色直立测试为什么失败？**
+### 安全屋从过暗调到过亮，第二次才合格
 
-第 1 次运行中，角色包围盒宽 1.96 米、高 1.81 米。旧测试要求高度同时超过两个水平方向，PlayMode 只通过了 6/7。
+**视觉验收**　安全屋截图的平均亮度为 13.2，暗部接近全黑的采样点占 76%。
 
-2857107e → e91554ad 只改了 FullEndToEndLoopPlayModeTests.cs。新判定允许宽度略大于高度，保留朝向和离地检查。能读取人形骨骼时，还要求头部高出髋部 20 厘米以上。
+主管两次追加任务。第一轮打开车库入口、调整补光和取景，平均亮度升到 188.4，超过上限 178。第二轮修改 NeonDistrictWorldBuilder.cs，换用中灰地面并调整顶灯。
 
-第 2 次运行退出码为 0。这次改动验证了判定逻辑，不能据此断言角色模型或动画发生了变化。
+**复验**　同一截图位的平均亮度回到 152.5，五张截图均无视觉阻塞项。该结果仅代表自动画面检查。
 
-共运行 11 次候选测试，历次代码审查的开放阻塞数为 15 → 3 → 1 → 3 → 2 → 0。终版 EditMode 通过 24 项，PlayMode 通过 9 项。独立体验报告将 EXP-01 标为 `unverified`。角色轮廓、街区地标和环境光照仍需试玩确认。
+主管决策 `#22 add_tasks`、`#25 add_tasks` · [审计 585–595](V1/evidence/audit.json) · `e91554ad` → `52801df1` → `d8dc7960`
 
-[任务分工](V1/README.md) · [候选测试](V1/evidence/candidate-tests.txt) · [审计事件](V1/evidence/audit.json) · [终审报告](V1/evidence/review-report-r1.md) · [体验报告](V1/evidence/release-unity-experience.json)
+### 中文提示挤出按键框，按键也显示错了
+
+**代码审查**　审查发现 HUD 的提示宽度固定为 56 像素，中文会折行，按键图标还固定显示 E。
+
+主管把资源和界面问题分开派工。GameplayHudPanel 改为读取当前交互键，提示框最小宽度调到 160 像素，并补充界面回归测试。
+
+**复验**　下轮“入门引导与键帽提示”通过。该轮整体审查仍因独立构建的贴图加载问题被退回，此处仅计界面提示修复。
+
+主管决策 `#33 add_tasks` · [审计 612–619](V1/evidence/audit.json) · `9a1a50ae` → `e68794da`
+
+### 配置文件谁负责写入？
+
+**任务规划**　任务依赖的 game_catalog.json 没有写入负责人。重新规划后，又发现一项任务越界写入项目设置。
+
+主管连续两次要求重新规划。配置文件交给 TASK-001，写入路径补齐 Assets 前缀，并从任务写入范围中移除 EditorBuildSettings.asset。
+
+**复验**　规划节点通过，进入设计评审。这里验证的是任务分工和写入范围。
+
+主管决策 `#5 replan`、`#7 replan` · [审计 544–548](V1/evidence/audit.json)
+
+[本版任务与归档](V1/README.md) · [候选测试日志](V1/evidence/candidate-tests.txt)
 
 ## V2
 
-**警戒拉满，警车却停在原地**
+### 警车不再陷进路面，为什么还是开不动？
 
-最初三次测试都通过了。首次代码审查提出警车贴地问题，返工后的第 4 次测试发现，高警戒下连续观察 20 帧，巡逻车最大位移仍为 0 米。
+**游戏逻辑**　代码审查发现巡逻车模型的高度偏移在逐帧贴地时丢失。
 
-ea612c4f → bc4ec2e8 修改了 WantedPursuitDirector.cs。障碍探测高度从固定 0.95 米改为探测半径加 0.25 米，重叠检查也会跳过低矮的地面和路缘碰撞体。
+第一轮把车身模型挂到独立的贴地根对象下。复测发现高警戒下连续 20 帧最大位移仍为 0 米。主管再次派工，将探测高度从固定 0.95 米改为探测半径加 0.25 米，并过滤低矮的路面碰撞体。
 
-第 5 次运行的 17 项 PlayMode 测试全部通过。第二次代码审查仍有 2 项阻塞，直到第 6 次测试后的终审才放行。
+**复验**　WantedPursuitDirector.cs 更新后，PlayMode 从 16/17 恢复到 17/17，EditMode 通过 40/40。
 
-共运行 6 次候选测试，历次代码审查的开放阻塞数为 1 → 2 → 0。终版 EditMode 通过 40 项，PlayMode 通过 17 项。独立体验报告将 EXP-01 标为 `unverified`。黄昏和雨夜的视觉可读性仍需试玩。
+主管决策 `#18 add_tasks`、`#21 repair` · [审计 698–708](V2/evidence/audit.json) · `4e3f21a8` → `ea612c4f` → `bc4ec2e8`
 
-[任务分工](V2/README.md) · [候选测试](V2/evidence/candidate-tests.txt) · [审计事件](V2/evidence/audit.json) · [终审报告](V2/evidence/review-report-r1.md) · [体验报告](V2/evidence/release-unity-experience.json)
+### 通缉刚解除，巡逻车又刷了出来
+
+**游戏逻辑**　通缉等级归零后，城市仍处于高警戒。追捕单位清空，下一帧环境巡逻逻辑又生成两辆车。
+
+主管将端到端回归失败交回编码节点。GameRuntimeCoordinator 在通缉归零时暂时抑制环境巡逻，通缉重新上升时解除抑制。
+
+**复验**　M4 的仓库测试与里程碑检查由阻塞变为通过。
+
+主管决策 `#12 repair` · [审计 681–684](V2/evidence/audit.json) · `df24fd28` → `4e3f21a8`
+
+### 上一条测试留下了雨夜
+
+**测试隔离**　上一场景的天气控制器仍保留雨夜状态。本应从黄昏切到雨夜的 F6 测试，实际切回了黄昏。
+
+主管派工修复测试初始条件。V2UiTerminalsAndWeatherControlsTests 在已有天气控制器时先恢复晴朗黄昏，再执行按键测试。
+
+**复验**　M3 仓库测试通过。随后进入 M4，遇到另一项通缉逻辑问题。
+
+主管决策 `#10 repair` · [审计 678–681](V2/evidence/audit.json) · `cf884395` → `627d9b1a`
+
+### 编码前发现两处任务缺口
+
+**设计评审**　World 程序集缺少 Core 引用及对应写入权限，烘焙任务也没有获准更新资源目录文件。
+
+主管把设计退回规划节点，调整 TASK-004 和 TASK-009，分别补齐程序集引用的修改范围和 RealisticAssetCatalog.asset 写入范围。
+
+**复验**　设计复审确认 DRF-01、DRF-02 均已解决，结论由 revise 变为 pass。
+
+主管决策 `#6 replan` · [审计 671–675](V2/evidence/audit.json)
+
+[本版任务与归档](V2/README.md) · [候选测试日志](V2/evidence/candidate-tests.txt)
 
 ## V2.1
 
-**同一份测试，两次卡在编译**
+### 雨夜天空盒用错了着色器
 
-VisualDistrictRuntimeTests.cs 第一次调用了已停用的 GetInstanceID()，触发 CS0619。第二次编译又因找不到 Newtonsoft 命名空间触发 CS0246。两次都没有有效的用例通过数。
+**渲染与测试**　雨夜材质实际绑定 Hidden/BlitToDepth。测试读取它没有的 _Exposure 属性时触发 Unity 错误。
 
-fecf2f0b → de6a2596 → 89a741d9，测试改用 GetEntityId() 获取对象标识，并用 Unity 自带的 JsonUtility 读写证据。
+主管派工检查材质绑定。修改天气控制器与两套天空盒材质，并在测试中明确检查 Skybox/Panoramic、曝光属性和主纹理。
 
-第 3 次运行通过，代码审查仍指出 3 项代码缺陷和 6 项测试缺口。随后调整启动和场景逻辑，补测烘焙场景复用、上下车与天气切换，第 4 次运行及终审通过。
+**复验**　M2 的仓库测试和里程碑检查通过。紧接着的 M3 场景问题另计。
 
-共运行 4 次候选测试，历次代码审查的开放阻塞数为 9 → 0。终版 EditMode 通过 51 项，PlayMode 通过 18 项。独立体验报告将 EXP-02、EXP-03、EXP-06 标为 `unverified`。光照天气、街区密度和独立运行体验仍需复核。
+主管决策 `#14 repair` · [审计 752–755](V2.1/evidence/audit.json) · `014d2229` → `458406ab`
 
-[任务分工](V2.1/README.md) · [候选测试](V2.1/evidence/candidate-tests.txt) · [审计事件](V2.1/evidence/audit.json) · [终审报告](V2.1/evidence/review-report-r1.md) · [体验报告](V2.1/evidence/release-unity-experience.json)
+### 测试程序集找不到 Newtonsoft
 
-## 记录范围
+**测试代码**　VisualDistrictRuntimeTests.cs 引用了当前程序集无法解析的 Newtonsoft 命名空间，编译报 CS0246。
 
-以上为历史运行摘录。同一提交可能多次测试，测试次数按日志份数统计。短提交号指向当时的集成仓库，公开源码按各版标签查看。报错摘自对应候选日志，改动说明依据相邻候选的源码差异。回放保留各轮审查报告的文件名和 SHA-256，仓库仅附终审全文。
+主管把编译阻塞退回编码节点。测试移除 Newtonsoft 引用，改用 Unity 自带的 JsonUtility 读写运行记录。
+
+**复验**　编译恢复，EditMode 通过 51/51，PlayMode 通过 18/18。
+
+主管决策 `#31 repair` · [审计 792–797](V2.1/evidence/audit.json) · `de6a2596` → `89a741d9`
+
+### 未创建的资源阻塞了第一项任务
+
+**任务规划**　TASK-001 把 NeonDistrictVisualProfile.asset 列为前置依赖，但没有任务负责生成这个文件。
+
+主管要求调整资源方案，修订后的计划不再依赖该文件。
+
+**复验**　规划检查通过。后续设计评审单独进行。
+
+主管决策 `#5 replan` · [审计 734–736](V2.1/evidence/audit.json)
+
+[本版任务与归档](V2.1/README.md) · [候选测试日志](V2.1/evidence/candidate-tests.txt)
+
+## 如何核对
+
+在离线回放选择版本和问题，展开主管决策、复验依据和审计事件。决策编号来自各次运行的 [director-decision 文件](../../lib/agentic/workflow/director.mjs#L140-L148)，与审计事件序号分别计数。回放摘录了对应决策和阶段报告的字段及文件哈希，未公开完整内部工单。短提交号指向集成仓库。各里程碑按自身报告判定，后续阶段可能另有问题。
