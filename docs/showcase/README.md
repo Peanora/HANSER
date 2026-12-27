@@ -1,6 +1,6 @@
 # 霓虹街区：法外账本
 
-**[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [四个版本](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tags) · [版本差异](https://github.com/Peanora/Neon-District-Outlaw-Ledger/compare/v1.0.0...v2.2.0)
+**[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [交付现场](REPLAY.md) · [四个版本](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tags) · [版本差异](https://github.com/Peanora/Neon-District-Outlaw-Ledger/compare/v1.0.0...v2.2.0)
 
 从港湾步行到街口，接下一份合约，开车穿过雨夜，再打开总账核对收支。这款第三人称都市游戏展示了 HANSER 如何在同一份 Unity 工程上连续交付四个版本。
 

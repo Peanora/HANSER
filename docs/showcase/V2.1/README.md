@@ -1,6 +1,6 @@
 # V2.1 · 做密街区，区分昼夜
 
-[案例首页](../README.md) · [需求原文](requirements.md) · [源码快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.1.0) · [运行记录摘录](record.json) · **[测试与发布记录](evidence/README.md)**
+[案例首页](../README.md) · [本版返工现场](../REPLAY.md#v21) · [需求原文](requirements.md) · [源码快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.1.0) · [运行记录摘录](record.json) · **[测试与发布记录](evidence/README.md)**
 
 补齐沿街建筑和远处天际线，调整雨夜反射与黄昏光照。可用 F6 在同一地点切换天气。
 

@@ -15,12 +15,6 @@
   <a href="#api-服务"><img src="https://img.shields.io/badge/API-20-E97722?style=flat-square" alt="20 个 API 预设" /></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/Peanora/HANSER/actions/workflows/quality.yml"><img src="https://img.shields.io/github/actions/workflow/status/Peanora/HANSER/quality.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="main CI" /></a>
-  <a href="https://github.com/Peanora/HANSER/stargazers"><img src="https://img.shields.io/github/stars/Peanora/HANSER?style=flat-square" alt="GitHub Stars" /></a>
-  <a href="https://github.com/Peanora/HANSER/commits/main/"><img src="https://img.shields.io/github/last-commit/Peanora/HANSER/main?style=flat-square" alt="最近提交" /></a>
-</p>
-
 <p align="center"><strong>在本机组织多 Agent 开发，从一句需求到可复验的交付。</strong></p>
 
 <p align="center">
@@ -88,11 +82,11 @@ npm run desktop
 
 ## 送审与验收
 
-**《霓虹街区：法外账本》**　[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger) · [四版对照](docs/showcase/README.md) · [送审核对表](docs/showcase/REVIEW.md) · [V2.2 原始测试日志](docs/showcase/V2.2/evidence/brownfield-test.log.txt) · [验收记录](docs/showcase/V2.2/evidence/README.md)
+**《霓虹街区：法外账本》**　[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger) · [交付现场](docs/showcase/REPLAY.md) · [四版对照](docs/showcase/README.md) · [送审核对表](docs/showcase/REVIEW.md) · [V2.2 原始测试日志](docs/showcase/V2.2/evidence/brownfield-test.log.txt) · [验收记录](docs/showcase/V2.2/evidence/README.md)
 
 **辅助材料**　[工程笔记](docs/engineering/HANSER-工程笔记.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
 
-**HANSER**　[验收复现](docs/ACCEPTANCE.md) · [集成测试报告](docs/team/integration-test-report.md) · [分工与验收](docs/team/team_division_plan.md) · [自动化检查](https://github.com/Peanora/HANSER/actions/workflows/quality.yml)
+**HANSER**　[验收复现](docs/ACCEPTANCE.md) · [集成测试报告](docs/team/integration-test-report.md) · [分工与验收](docs/team/team_division_plan.md)
 
 ## 开发文档
 

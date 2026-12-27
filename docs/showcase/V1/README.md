@@ -1,6 +1,6 @@
 # V1 · 从 Unity 工程起步
 
-[案例首页](../README.md) · [需求原文](requirements.md) · [源码快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v1.0.0) · [运行记录摘录](record.json) · **[测试与发布记录](evidence/README.md)**
+[案例首页](../README.md) · [本版返工现场](../REPLAY.md#v1) · [需求原文](requirements.md) · [源码快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v1.0.0) · [运行记录摘录](record.json) · **[测试与发布记录](evidence/README.md)**
 
 港湾、街区和安全屋连成一条路线。玩家可以接合约、驾驶、结算，再从总账核对资金变化。
 
