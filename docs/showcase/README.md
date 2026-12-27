@@ -1,14 +1,14 @@
 # 霓虹街区：法外账本
 
-**[下载 V2.2 Windows 试玩包](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/Windows.zip)** · [游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger) · [版本差异](https://github.com/Peanora/Neon-District-Outlaw-Ledger/compare/v1.0.0...v2.2.0) · [发布与校验](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/tag/v2.2.0)
+**[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [四个版本](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tags) · [版本差异](https://github.com/Peanora/Neon-District-Outlaw-Ledger/compare/v1.0.0...v2.2.0)
 
 从港湾步行到街口，接下一份合约，开车穿过雨夜，再打开总账核对收支。这款第三人称都市游戏展示了 HANSER 如何在同一份 Unity 工程上连续交付四个版本。
 
 ![V2.2 雨夜驾驶](V2.2/scene.png)
 
-## 三分钟试玩
+## 核心玩法
 
-完整解压 Windows.zip，双击 Game.exe。选择新游戏并关闭引导，用 WASD 移动，鼠标环顾街区。
+新游戏引导结束后，玩家可以用 WASD 移动，用鼠标环顾街区。
 
 | 操作 | 可以观察什么 |
 | --- | --- |
@@ -45,4 +45,4 @@
 
 V2.2 发布清单记录 EditMode 70/70、PlayMode 34/34、MCP 3/3。运行时报告的 6 条检查覆盖驾驶、天气等行为。独立体验报告仍将中文菜单、引导和输入焦点切换列为待核验，建议按上面的操作实际试玩。平台独立 E2E 节点未记为通过。
 
-本页按交付版本整理，记录摘录仅包含节点状态、时间、用量与版本标识。四份公开源码快照均与原候选提交的文件树一致。外部美术和音效源文件单独挂载，试玩包已包含运行所需资源。
+本页按交付版本整理，记录摘录仅包含节点状态、时间、用量与版本标识。四份公开源码快照均与原候选提交的文件树一致。外部美术和音效源文件单独挂载，公开仓库仅提供源码与案例材料。
