@@ -438,7 +438,7 @@ function App({
   }, [ctx.health, error]);
 
   useEffect(() =>
-    window.taskflow.listen((ev) => {
+    window.hanser.listen((ev) => {
       if (ev.delta && ev.projectId === pid) setStream((s) => s + ev.delta);
       if (ev.refresh) void refresh().catch((e) => setError(reason(e)));
       if (ev.closing) {
@@ -453,7 +453,7 @@ function App({
           projects.some((p) => p.id !== pid && p.latestRunStatus === 'running')
         )
           setExit(true);
-        else void window.taskflow.close();
+        else void window.hanser.close();
       }
     }),
   );
@@ -1861,7 +1861,7 @@ function App({
             <p>退出将关闭本机控制器和运行中的 CLI 会话。</p>
             <div className="end">
               <button onClick={() => setExit(false)}>返回</button>
-              <button className="primary" onClick={() => void window.taskflow.close()}>
+              <button className="primary" onClick={() => void window.hanser.close()}>
                 退出
               </button>
             </div>
@@ -1882,7 +1882,7 @@ function Root({ prefs }: { prefs: Preferences }) {
 }
 
 const root = createRoot(document.getElementById('root')!);
-if (window.taskflow) {
+if (window.hanser) {
   desktop<Preferences>('prefs')
     .then((prefs) => {
       if (prefs.theme === 'dark') document.documentElement.dataset.theme = 'dark';
@@ -1893,7 +1893,7 @@ if (window.taskflow) {
 } else {
   root.render(
     <p>
-      请使用 Taskflow Desktop 打开此页面。<a href="/">浏览器工作台</a>
+      请使用 HANSER Desktop 打开此页面。<a href="/">浏览器工作台</a>
     </p>,
   );
 }

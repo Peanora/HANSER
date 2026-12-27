@@ -30,28 +30,28 @@ async function createUnityFixture(t) {
   git(repoDir, 'init', '-b', 'main');
   git(repoDir, 'config', 'user.name', 'QA');
   git(repoDir, 'config', 'user.email', 'qa@local.invalid');
-  await mkdir(path.join(repoDir, '.taskflow'), { recursive: true });
+  await mkdir(path.join(repoDir, '.hanser'), { recursive: true });
   await mkdir(path.join(repoDir, 'Assets', 'Scripts'), { recursive: true });
   await mkdir(path.join(repoDir, 'scripts'), { recursive: true });
   await writeFile(path.join(repoDir, 'scripts', 'verify.mjs'), [
     'import { execFileSync } from "node:child_process";',
     'import { mkdirSync, writeFileSync } from "node:fs";',
-    'const commitSha = process.env.TASKFLOW_CANDIDATE_COMMIT || execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();',
-    'const executionId = process.env.TASKFLOW_EXECUTION_ID || "exec-script";',
+    'const commitSha = process.env.HANSER_CANDIDATE_COMMIT || execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();',
+    'const executionId = process.env.HANSER_EXECUTION_ID || "exec-script";',
     'mkdirSync("visual-qa", { recursive: true });',
     'writeFileSync("visual-qa/runtime-proof.json", JSON.stringify({',
     '  schemaVersion: 1, runtime: "unity", target: "windows", commitSha, executionId,',
     '  flows: [{ id: "EXP-01", ok: true, after: { ready: 1 } }],',
     '  blockingIssues: ["缺少成功的 Windows x64 构建", "缺少本次构建的冷启动证据"], ok: false,',
     '}, null, 2));',
-    'console.log(`Unity.exe -batchmode -nographics TASKFLOW_EXECUTION_ID=${executionId} PlayMode PASS`);',
+    'console.log(`Unity.exe -batchmode -nographics HANSER_EXECUTION_ID=${executionId} PlayMode PASS`);',
   ].join('\n') + '\n');
   await writeFile(path.join(repoDir, 'package.json'), JSON.stringify({
     name: 'unity-defer-fixture',
     version: '1.0.0',
     scripts: { test: 'node scripts/verify.mjs' },
   }, null, 2));
-  await writeFile(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+  await writeFile(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
     archetype: 'unity-game',
     runtimeProof: {
       required: true,
@@ -350,7 +350,7 @@ test('release failure routing distinguishes candidate faults from host faults an
 
   await executeBrownfieldNode('api_test', {}, ctx);
   // Seed prior passing testResult stdout with harness tokens to prove release candidate faults aren't misclassified as platform_harness_gap
-  bf.testResult.stdout = 'Unity.exe -batchmode -nographics TASKFLOW_EXECUTION_ID=exec-host PlayMode PASS';
+  bf.testResult.stdout = 'Unity.exe -batchmode -nographics HANSER_EXECUTION_ID=exec-host PlayMode PASS';
   await executeBrownfieldNode('review', {}, ctx);
 
   // A) Host failure in release: does NOT route to coding, keeps bf.ok === true, and retryNode(release) succeeds after host recovers!
@@ -377,7 +377,7 @@ test('release failure routing distinguishes candidate faults from host faults an
   assert.equal(buildCalls.length, 1);
   assert.equal(retried.brownfieldState.brownfield.windowsReceipt.executionId, 'exec-host');
 
-  // B) Candidate defect in release: routes release -> coding even with -nographics/TASKFLOW_EXECUTION_ID in prior testResult stdout
+  // B) Candidate defect in release: routes release -> coding even with -nographics/HANSER_EXECUTION_ID in prior testResult stdout
   const candidateErr = windowsFault(new Error('Player runtime exception: NullReferenceException in Main.cs'), 'player_runtime_exception');
   assert.equal(candidateErr.faultOwner, 'candidate');
   const candPlan = await resolveAutoReworkPlan(ctx, 'release', [['coding', 'api_test', 'review', 'release']], candidateErr, { postCoding: 0 }, { preCoding: 1, postCoding: 3 });
@@ -581,7 +581,7 @@ async function runReleaseReworkLoop(t, { dispatchPolicy, errorCode }) {
         actualExecuted: true,
         command: 'npm test',
         durationMs: 10,
-        stdout: `Unity.exe -batchmode -nographics TASKFLOW_EXECUTION_ID=${execId} PlayMode PASS`,
+        stdout: `Unity.exe -batchmode -nographics HANSER_EXECUTION_ID=${execId} PlayMode PASS`,
         stderr: '',
         executionId: execId,
       };

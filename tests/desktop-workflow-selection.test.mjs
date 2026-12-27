@@ -8,7 +8,7 @@ const registry = {
   view: () => [codex, { id: 'terminal', role: false, configured: true }],
   resolve(id, { model, reasoningEffort } = {}) {
     assert.equal(id, codex.id);
-    return { baseUrl: 'https://codex.taskflow.invalid', model, reasoningEffort, cliKey: 'codex' };
+    return { baseUrl: 'https://codex.hanser.invalid', model, reasoningEffort, cliKey: 'codex' };
   },
   requireLaunch: () => ({ key: 'codex', command: 'codex.exe', prefix: [] }),
 };

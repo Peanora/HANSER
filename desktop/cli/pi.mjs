@@ -31,7 +31,7 @@ async function resolveSessionFile({ cwd, native, persistThread, resumeConversati
   }
   const baseDir = sessionStoreDir && isSafeExternalSessionPath(sessionStoreDir, cwd)
     ? path.resolve(sessionStoreDir)
-    : path.join(os.tmpdir(), 'taskflow-pi-sessions');
+    : path.join(os.tmpdir(), 'hanser-pi-sessions');
   await mkdir(baseDir, { recursive: true });
   return path.join(baseDir, `pi-seat-${randomUUID().slice(0, 12)}.jsonl`);
 }
@@ -63,9 +63,9 @@ function piArguments({ model, reasoningEffort, native, readOnly, sessionFile }) 
 function piProcessEnv(cwd, env, native) {
   const next = { ...env };
   if (native) {
-    next.TEMP = path.join(cwd, '.taskflow-tmp');
-    next.TMP = path.join(cwd, '.taskflow-tmp');
-    next.TMPDIR = path.join(cwd, '.taskflow-tmp');
+    next.TEMP = path.join(cwd, '.hanser-tmp');
+    next.TMP = path.join(cwd, '.hanser-tmp');
+    next.TMPDIR = path.join(cwd, '.hanser-tmp');
   }
   return next;
 }

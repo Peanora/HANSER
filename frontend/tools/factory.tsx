@@ -7,7 +7,7 @@ import { ToolMessages, ToolShell, workbenchUrl } from './shell';
 type FactoryStatus = { available?: boolean; state?: string; version?: string; url?: string; message?: string };
 type Handoff = { available?: boolean; specRevision?: string; runId?: string; title?: string };
 type HandoffResult = {
-  taskflowRunId: string;
+  hanserRunId: string;
   specRevision: string;
   submittedAt: string;
   state: 'linked' | 'unknown' | 'submitted';
@@ -82,8 +82,8 @@ export function FactoryPage() {
   const transitioning = lifecycle === 'starting' || lifecycle === 'stopping';
   const state = url ? 'running' : (transitioning || lifecycle === 'failed') ? lifecycle
     : missingBinary ? 'unavailable' : lifecycle ?? (factory ? 'stopped' : 'loading');
-  const runId = selectedRun || handoff?.runId || context.result?.taskflowRunId;
-  const result = context.result?.taskflowRunId === runId ? context.result : null;
+  const runId = selectedRun || handoff?.runId || context.result?.hanserRunId;
+  const result = context.result?.hanserRunId === runId ? context.result : null;
   const linkedRun = result ? (result.available ? nativeRunId(result.nativeRunId) : '') : createdRun?.url === url ? createdRun.id : '';
   const returnHref = project?.id === projectId ? workbenchUrl(projectId, runId) : '/';
   const revision = handoff?.available && runId ? handoff.specRevision : undefined;
@@ -193,7 +193,7 @@ export function FactoryPage() {
     factory?.message || (url ? '原生工作台负责管理 CLI、执行记录和交互会话。'
       : missingBinary ? `尚未找到 Factory v${factory?.version ?? '1.0.5'}。`
         : 'Factory 使用本机配置的编码 CLI 来规划任务、执行命令和审阅变更。');
-  const handoffMessage = !revision ? '项目规格在 Taskflow 确认后，即可交给 Factory 规划。'
+  const handoffMessage = !revision ? '项目规格在 HANSER 确认后，即可交给 Factory 规划。'
     : url ? 'Factory 将按以下规格版本规划。' : '启动本地 Factory 后即可提交这版规格。';
 
   return (
@@ -204,7 +204,7 @@ export function FactoryPage() {
           <header className={`factory-heading${mcpView ? ' factory-heading-sub' : ''}`}>
             <div className="factory-context">
               {mcpView ? <h2>外部 Factory 桥接（选配）</h2> : <h1>Factory 工作流</h1>}
-              <p id="factory-project">{project?.name || (projectId ? 'Taskflow 项目' : '请先在项目工作台选择一个项目。')}</p>
+              <p id="factory-project">{project?.name || (projectId ? 'HANSER 项目' : '请先在项目工作台选择一个项目。')}</p>
             </div>
             <div className="factory-session">
               <div className="factory-status" id="factory-status" data-state={state}>
@@ -241,7 +241,7 @@ export function FactoryPage() {
           <section className="factory-runtime" aria-labelledby="factory-runtime-heading">
             <h2 id="factory-runtime-heading">本地运行环境</h2>
             <p id="factory-runtime-message">{runtimeMessage}</p>
-            {missingBinary && <p className="factory-install-note">在 Taskflow 项目目录运行 <code>npm run factory:install</code>，然后刷新状态。</p>}
+            {missingBinary && <p className="factory-install-note">在 HANSER 项目目录运行 <code>npm run factory:install</code>，然后刷新状态。</p>}
             <form id="factory-start-form" hidden={Boolean(url)} onSubmit={start}>
               <label className="tools-field" htmlFor="factory-repository">
                 <span>Git 仓库绝对路径 <small>选填</small></span>

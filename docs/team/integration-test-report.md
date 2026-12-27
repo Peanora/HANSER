@@ -1,7 +1,7 @@
-# Taskflow 平台集成测试报告（模块 A）
+# HANSER 平台集成测试报告（模块 A）
 
 > 对应课件：第 10 讲《集成与交付》
-> 报告对象：**Taskflow 平台自身**的 6 模块三明治增量集成过程（非单次生成应用的业务报告）
+> 报告对象：**HANSER 平台自身**的 6 模块三明治增量集成过程（非单次生成应用的业务报告）
 > 实测基线：`main`（`5cc0b7c`，已全部合入 F、A、B、C、D 与 E 的 PR #45–#50 及 D 收尾 PR #48）
 > 报告日期：2026-12-10
 > 负责角色：角色 A（编排核心重构与集成）
@@ -62,7 +62,7 @@
 | 分类 | 数量 | 用例列表 | 跳过原因 |
 | --- | --- | --- | --- |
 | macOS Seatbelt 隔离预检 | 1 | `real macOS Seatbelt preflight proves all 4 isolation invariants` | 当前验证机为 Windows，Seatbelt 仅适用于 macOS |
-| Windows MXC 真实沙盒与运行时 | 11 | `real web runtime ...`（10 项：HTTP 代理与重启持久化、未请求输出拒绝、宿主源码变更失效、队列上限与超时强杀、外部取消与总截止时间、启动期取消收敛、重复响应拦截、响应与日志流分离、停止清理孤儿心跳、多预览 Cookie 隔离）+ `real Windows MXC preserves stdin, rejects writes, and stops its sandboxed process`（1 项） | 需在具备本机 MXC 执行器的环境中显式开启 `TASKFLOW_TEST_REAL_SANDBOX=1` 执行 |
+| Windows MXC 真实沙盒与运行时 | 11 | `real web runtime ...`（10 项：HTTP 代理与重启持久化、未请求输出拒绝、宿主源码变更失效、队列上限与超时强杀、外部取消与总截止时间、启动期取消收敛、重复响应拦截、响应与日志流分离、停止清理孤儿心跳、多预览 Cookie 隔离）+ `real Windows MXC preserves stdin, rejects writes, and stops its sandboxed process`（1 项） | 需在具备本机 MXC 执行器的环境中显式开启 `HANSER_TEST_REAL_SANDBOX=1` 执行 |
 
 ---
 

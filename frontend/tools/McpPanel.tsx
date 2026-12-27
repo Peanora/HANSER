@@ -826,7 +826,7 @@ function McpChatQuickConnect({
       <div className="mcp-card-head">
         <div>
           <h2><Sparkles size={15} className="mcp-h2-ico" /> 一句话对话接入 MCP</h2>
-          <p>直接描述要接的工具（如「帮我接本机 Unity MCP，项目在 E:\GameDev\TaskflowFighter3D」）或粘贴 URL / npx 命令，先预览确认再加密接入</p>
+          <p>直接描述要接的工具（如「帮我接本机 Unity MCP，项目在 E:\GameDev\HANSERFighter3D」）或粘贴 URL / npx 命令，先预览确认再加密接入</p>
         </div>
       </div>
       <form className="mcp-nl-form" onSubmit={e => void handleParse(e)}>
@@ -836,7 +836,7 @@ function McpChatQuickConnect({
           value={prompt}
           disabled={disabled || parsing || confirming}
           onChange={e => setPrompt(e.target.value)}
-          placeholder="例如：帮我接上本机 Unity MCP，项目在 E:\GameDev\TaskflowFighter3D"
+          placeholder="例如：帮我接上本机 Unity MCP，项目在 E:\GameDev\HANSERFighter3D"
         />
         <button type="submit" className="mcp-btn mcp-btn-primary" disabled={disabled || parsing || confirming || !prompt.trim()}>
           {parsing ? <Loader2 size={13} className="mcp-spin" /> : <Sparkles size={13} />} 解析配置
@@ -844,7 +844,7 @@ function McpChatQuickConnect({
       </form>
       <div className="mcp-nl-examples">
         <span>快捷示例：</span>
-        <button type="button" className="mcp-nl-chip" onClick={() => setPrompt('帮我接上本机 Unity MCP，项目在 E:\\GameDev\\TaskflowFighter3D')}>本机 Unity MCP</button>
+        <button type="button" className="mcp-nl-chip" onClick={() => setPrompt('帮我接上本机 Unity MCP，项目在 E:\\GameDev\\HANSERFighter3D')}>本机 Unity MCP</button>
         <button type="button" className="mcp-nl-chip" onClick={() => setPrompt('帮我接 Playwright MCP')}>Playwright 浏览器</button>
         <button type="button" className="mcp-nl-chip" onClick={() => setPrompt('帮我接 Context7 文档 MCP')}>Context7 文档</button>
       </div>
@@ -874,7 +874,7 @@ function McpChatQuickConnect({
             {parsed.syncRepoPath && (parsed.suggestedManifestVerifiers?.length ?? 0) > 0 && (
               <label className="mcp-nl-checkbox">
                 <input type="checkbox" checked={syncManifest} onChange={e => setSyncManifest(e.target.checked)} />
-                同步写入 <code>{parsed.syncRepoPath}\.taskflow\project.json</code> 的 Unity MCP 验收器（{parsed.suggestedManifestVerifiers!.length} 项）
+                同步写入 <code>{parsed.syncRepoPath}\.hanser\project.json</code> 的 Unity MCP 验收器（{parsed.suggestedManifestVerifiers!.length} 项）
               </label>
             )}
           </div>

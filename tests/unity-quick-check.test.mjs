@@ -45,12 +45,12 @@ test('Unity results require completed nonempty passing run and preserve failed c
 
 test('frozen runner executes only after successful precheck and always unfiltered for independent checks',async t=>{
   const env = process.env;
-  process.env = {...env,TASKFLOW_UNITY_TEST_FILTER:'Injected',TASKFLOW_UNITY_TEST_PLATFORM:'EditMode'};
+  process.env = {...env,HANSER_UNITY_TEST_FILTER:'Injected',HANSER_UNITY_TEST_PLATFORM:'EditMode'};
   t.after(()=>{ process.env=env; });
   const cwd=await mkdtemp(path.join(os.tmpdir(),'tf-fast-'));
   t.after(()=>rm(cwd,{recursive:true,force:true}));
   const file=path.join(cwd,'run-unity-tests.mjs');
-  const source="console.log(process.env.TASKFLOW_UNITY_TEST_FILTER || process.env.TASKFLOW_UNITY_TEST_PLATFORM || 'full')";
+  const source="console.log(process.env.HANSER_UNITY_TEST_FILTER || process.env.HANSER_UNITY_TEST_PLATFORM || 'full')";
   await writeFile(file,source);
   let calls=0;
   const opts={runSource:'coding',priorFailureText,skipFastUnityCompile:true,runFilteredTest:async ({platform,testFilter})=>{
@@ -107,7 +107,7 @@ test('standalone runner passes only the requested platform/filter and defaults t
   `;
   const run=(filter,platform)=>spawnSync(process.execPath,['--input-type=module','-e',script],{
     cwd,encoding:'utf8',env:{...process.env,UNITY_EDITOR_PATH:process.execPath,
-      TASKFLOW_UNITY_TEST_FILTER:filter,TASKFLOW_UNITY_TEST_PLATFORM:platform},
+      HANSER_UNITY_TEST_FILTER:filter,HANSER_UNITY_TEST_PLATFORM:platform},
   });
   const full=run();
   assert.equal(full.status,0,full.stderr);
@@ -155,7 +155,7 @@ test('runner failure stays red while a fresh assertion warms the next isolated r
   const root=await mkdtemp(path.join(os.tmpdir(),'tf-red-'));
   const cwd=path.join(root,'project');
   const env=process.env;
-  process.env={...env,TASKFLOW_UNITY_CACHE_ROOT:path.join(root,'cache')};
+  process.env={...env,HANSER_UNITY_CACHE_ROOT:path.join(root,'cache')};
   t.after(async()=>{ process.env=env; await rm(root,{recursive:true,force:true,maxRetries:4}); });
   for (const name of ['ProjectSettings','Packages']) await mkdir(path.join(cwd,name),{recursive:true});
   await writeFile(path.join(cwd,'ProjectSettings/ProjectVersion.txt'),'m_EditorVersion: 6000.6.5f1');
@@ -164,10 +164,10 @@ test('runner failure stays red while a fresh assertion warms the next isolated r
   await writeFile(file,[
     "import {mkdirSync,writeFileSync,existsSync} from 'node:fs';",
     "if (existsSync('Library/DataStore/blob')) console.log('warm');",
-    "mkdirSync('Logs/taskflow-verify',{recursive:true});",
+    "mkdirSync('Logs/hanser-verify',{recursive:true});",
     "mkdirSync('Library/DataStore',{recursive:true});",
     "for(const name of ['ArtifactDB','SourceAssetDB','DataStore/blob']) writeFileSync('Library/'+name,'ok');",
-    "writeFileSync('Logs/taskflow-verify/editmode-results-'+Date.now()+'-'+process.pid+'.xml',",
+    "writeFileSync('Logs/hanser-verify/editmode-results-'+Date.now()+'-'+process.pid+'.xml',",
     "'<test-run result=\"Failed\" total=\"1\" failed=\"1\" passed=\"0\"><test-case result=\"Failed\" fullname=\"Demo.Bad\"><failure><message>bad</message></failure></test-case></test-run>');",
     "console.log('[unity-tests] EditMode total=1 failed=1');",
     "console.error('- FAIL Demo.Bad: bad');",

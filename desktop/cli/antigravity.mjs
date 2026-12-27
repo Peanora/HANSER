@@ -204,9 +204,9 @@ function eventStream({ native, readOnly = false, onChunk, onEvent }) {
 function nativeProcessEnv(cwd, env) {
   const next = {
     ...env,
-    TEMP: path.join(cwd, '.taskflow-tmp'),
-    TMP: path.join(cwd, '.taskflow-tmp'),
-    TMPDIR: path.join(cwd, '.taskflow-tmp'),
+    TEMP: path.join(cwd, '.hanser-tmp'),
+    TMP: path.join(cwd, '.hanser-tmp'),
+    TMPDIR: path.join(cwd, '.hanser-tmp'),
   };
   if (process.platform === 'win32') {
     next.PATH += ';' + [path.join(next.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0'),
@@ -283,7 +283,7 @@ export async function runAntigravity({
   launch, cwd, env, model, reasoningEffort, prompt, signal, native = false, readOnly = false,
   resumeConversationId = null, readOnlyExternalDirs = [],
   timeoutMs = native
-    ? (readOnly ? 15 * 60 * 1000 : Math.max(15 * 60 * 1000, Math.min(45 * 60 * 1000, Number(process.env.TASKFLOW_NATIVE_CODER_TIMEOUT_MS) || 30 * 60 * 1000)))
+    ? (readOnly ? 15 * 60 * 1000 : Math.max(15 * 60 * 1000, Math.min(45 * 60 * 1000, Number(process.env.HANSER_NATIVE_CODER_TIMEOUT_MS) || 30 * 60 * 1000)))
     : 10 * 60 * 1000,
   onChunk, onEvent, onUsage, run = runProcess,
 }) {

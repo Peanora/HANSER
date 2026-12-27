@@ -45,7 +45,7 @@ function makeAcceptance(blocker, { scriptHash = 'script-v1', passed = 4, failMsg
 
 test('R4: blocker history survives save/restart and rewind, and unrelated new passes do not clear stall', async () => {
   const fixture = buildR4RecoveryOscillationFixture();
-  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'taskflow-r4-'));
+  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'hanser-r4-'));
   let restored = null;
   try {
     const accA = makeAcceptance(fixture.blockerA, { passed: 4 });

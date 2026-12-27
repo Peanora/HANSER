@@ -7,8 +7,8 @@ const execFileAsync = promisify(execFile);
 
 export async function initGitRepo(dir) {
   await execFileAsync('git', ['init'], { cwd: dir });
-  await execFileAsync('git', ['config', 'user.email', 'bench@taskflow.local'], { cwd: dir });
-  await execFileAsync('git', ['config', 'user.name', 'Taskflow Bench'], { cwd: dir });
+  await execFileAsync('git', ['config', 'user.email', 'bench@hanser.local'], { cwd: dir });
+  await execFileAsync('git', ['config', 'user.name', 'HANSER Bench'], { cwd: dir });
   await execFileAsync('git', ['add', '-A'], { cwd: dir });
   await execFileAsync('git', ['commit', '-m', 'chore: initial baseline'], { cwd: dir });
   const { stdout } = await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: dir });
@@ -100,7 +100,7 @@ export async function scaffoldBenchC(dir) {
     'version = "0.1.0"',
     'requires-python = ">=3.11"',
   ].join('\n') + '\n', 'utf8');
-  await writeFile(path.join(dir, '.taskflow', 'project.json').replace(/\\.taskflow.*/u, 'README.md'),
+  await writeFile(path.join(dir, '.hanser', 'project.json').replace(/\\.hanser.*/u, 'README.md'),
     '# csvclean\nPython 3 standard-library CSV inspection, filtering, and numeric stats CLI.\n', 'utf8');
   await writeFile(path.join(dir, 'src', '__init__.py'), '', 'utf8');
   await writeFile(path.join(dir, 'src', 'csvclean.py'), [

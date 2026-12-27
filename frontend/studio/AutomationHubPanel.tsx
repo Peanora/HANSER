@@ -309,7 +309,7 @@ export function AutomationHubPanel({
         <section className="cb-card">
           <strong>GitHub Webhook 与自动化触发台账（{hub?.intents?.length ?? 0}）</strong>
           <p className="cb-card-detail">
-            入口：<code>POST /api/projects/{projectId}/automation/webhooks/github</code>（原始字节流 HMAC-SHA256 验签 + <code>&lt;!-- taskflow-bot --&gt;</code> 防环）。
+            入口：<code>POST /api/projects/{projectId}/automation/webhooks/github</code>（原始字节流 HMAC-SHA256 验签 + <code>&lt;!-- hanser-bot --&gt;</code> 防环）。
           </p>
           {(hub?.intents ?? []).length === 0 ? (
             <p className="cb-card-detail">尚未收到外部 Webhook 触发记录。</p>

@@ -41,5 +41,5 @@
 
 - [integration-plan.md](integration-plan.md)（集成策略与阶段门禁）
 - [integration-log.md](integration-log.md)（阶段 1–6 逐提交合并与回归台账）
-- [integration-test-report.md](integration-test-report.md)（Taskflow 平台集成测试报告）
+- [integration-test-report.md](integration-test-report.md)（HANSER 平台集成测试报告）
 - [a-acceptance-check.md](a-acceptance-check.md)（本核对表存档）

@@ -41,7 +41,7 @@ test('Unity template gives graphics to PlayMode only and passes the verification
   assert.match(source,/env:process\.env/u);
   assert.match(source,/run\('EditMode'\);\s*run\('PlayMode'\)/u);
   const host=readFileSync(new URL('../lib/agentic/brownfield.mjs',import.meta.url),'utf8');
-  for (const name of ['TASKFLOW_CANDIDATE_COMMIT','TASKFLOW_EXECUTION_ID'])
+  for (const name of ['HANSER_CANDIDATE_COMMIT','HANSER_EXECUTION_ID'])
     assert.ok(host.split(name).length>=3);
 });
 
@@ -95,7 +95,7 @@ test('coding precheck reports every missing field, path and flow together',async
 
 test('director and diagnosis cannot override repeated hardware or candidate failures',()=>{
   for (const errorMessage of ['scripts/run-unity-tests.mjs','-nographics','no graphics device',
-    'missing TASKFLOW_EXECUTION_ID','circular build before delivery']) {
+    'missing HANSER_EXECUTION_ID','circular build before delivery']) {
     const attribution=classifyFailureAttribution({errorMessage});
     assert.equal(attribution,'platform_harness_gap');
     assert.equal(evaluateReworkCircuitBreaker({sameFailureCount:2,attribution,directorDecided:true,

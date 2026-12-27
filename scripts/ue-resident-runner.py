@@ -15,11 +15,11 @@ from pathlib import Path, PureWindowsPath
 
 import unreal
 
-TOKEN = os.environ.pop("TASKFLOW_UE_DAEMON_TOKEN")
+TOKEN = os.environ.pop("HANSER_UE_DAEMON_TOKEN")
 if not TOKEN:
     raise RuntimeError("Missing daemon credentials")
-BUILD = os.environ.get("TASKFLOW_UE_BUILD_ID")
-IDLE = float(os.environ.get("TASKFLOW_UE_IDLE_TIMEOUT_SEC", "600"))
+BUILD = os.environ.get("HANSER_UE_BUILD_ID")
+IDLE = float(os.environ.get("HANSER_UE_IDLE_TIMEOUT_SEC", "600"))
 START = last = time.monotonic()
 pending = queue.Queue(maxsize=16)
 cache = OrderedDict()

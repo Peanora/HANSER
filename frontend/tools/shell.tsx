@@ -31,9 +31,9 @@ export function ToolShell({ id, skipLabel, returnLabel, returnHref = '/', showSe
       <a className="tools-skip" href={`#${id}`}>{skipLabel}</a>
       <header className="tools-header">
         <div className="tools-header-inner">
-          <a className="tools-brand" href="/" aria-label="Taskflow 工作台首页">
+          <a className="tools-brand" href="/" aria-label="HANSER 工作台首页">
             <span className="tools-brand-dot" aria-hidden="true"><Workflow size={15} /></span>
-            <strong>Taskflow</strong>
+            <strong>HANSER</strong>
             {showSettingsNav && <span className="tools-brand-tag">配置中心</span>}
           </a>
           {showSettingsNav && (

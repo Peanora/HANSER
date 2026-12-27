@@ -11,7 +11,7 @@ import { zipEntries } from '../lib/agentic/workspace/office.mjs';
 
 // Always generate the input locally. Never use an actual project as the
 // fixture for an automatic click on the model consent button.
-const root = await mkdtemp(path.join(tmpdir(), 'taskflow-roles-'));
+const root = await mkdtemp(path.join(tmpdir(), 'hanser-roles-'));
 const folder = path.join(root, '工坊记录');
 const output = path.join(root, 'export.zip');
 const model = 'fixture-' + randomUUID().slice(0, 12);
@@ -90,8 +90,8 @@ const fixture = createServer(async (req, res) => {
 async function openDesktop(exe) {
   const env = {
     ...process.env,
-    TASKFLOW_DESKTOP_HOME: path.join(root, 'prefs'),
-    TASKFLOW_NODE: process.execPath,
+    HANSER_DESKTOP_HOME: path.join(root, 'prefs'),
+    HANSER_NODE: process.execPath,
     LLM_BASE_URL: 'http://127.0.0.1:' + fixture.address().port + '/v1',
     LLM_MODEL: model,
     LLM_API_KEY: token,

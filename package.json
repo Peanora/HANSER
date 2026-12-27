@@ -1,5 +1,5 @@
 {
-  "name": "taskflow-requirements-workbench",
+  "name": "hanser-requirements-workbench",
   "version": "0.3.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,7 @@
     "node": ">=22.21.0"
   },
   "scripts": {
+    "demo": "node scripts/demo.mjs",
     "desktop": "npm run ui:build && electron desktop/main.mjs",
     "desktop:test": "npm run ui:build && node desktop/smoke.mjs",
     "desktop:test:assistant": "npm run ui:build && node desktop/agent-smoke.mjs",

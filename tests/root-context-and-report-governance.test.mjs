@@ -632,7 +632,7 @@ test('P0: Brownfield release node projects complete 1+3 appendices, RELEASE-RECE
     projectId: project.id,
     executionMode: 'brownfield',
     status: 'running',
-    gitBranch: 'taskflow/bf-run-1',
+    gitBranch: 'hanser/bf-run-1',
     worktreePath: dir,
     baseCommitSha: '0'.repeat(40),
     brownfieldState: {
@@ -657,7 +657,7 @@ test('P0: Brownfield release node projects complete 1+3 appendices, RELEASE-RECE
       worktreePath: dir,
       baseCommitSha: '0'.repeat(40),
       headCommitSha: commitSha,
-      branchName: 'taskflow/bf-run-1',
+      branchName: 'hanser/bf-run-1',
       diff: { changedFiles: ['src/auth.mjs'], statSummary: '1 file changed', patch: '+ok' },
       testResult,
     },

@@ -420,7 +420,7 @@ test('design_review revision passes previous plan and generous token budget to P
   assert.match(drRecheckMsgs[1].content, /priorBlockingFindings/u);
 
   // Integration check: designReviewNode Round 1 -> PM revise -> Round 2 recheck
-  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'taskflow-dr-recheck-'));
+  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'hanser-dr-recheck-'));
   const observed = { pmReviseCalls: [], drGateCalls: [] };
   let drRound = 0;
   const ctx = await createDeliveryContext({

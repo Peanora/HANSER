@@ -101,7 +101,7 @@ function countVerifiedMatrixRows(fixture, httpSuite) {
 
 test('R6: health 200 with all business endpoints 404 yields 0/3 business verified across all 4 API stacks', async () => {
   const fixture = buildR6MultiStackHealthVsBusinessFixture();
-  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'taskflow-r6-'));
+  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'hanser-r6-'));
   try {
     for (const appProfile of fixture.stacks) {
       const stackProfile = resolveProjectProfile(appProfile);
@@ -150,7 +150,7 @@ test('R6: fake 200/201 without persistence fails readback; health 503 reports un
   const fixture = buildR6MultiStackHealthVsBusinessFixture();
   const stackProfile = resolveProjectProfile(fixture.stacks[0]);
   const files = minimalFilesForStack(stackProfile.stackId);
-  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'taskflow-r6-modes-'));
+  const rootDir = await mkdtemp(path.join(os.tmpdir(), 'hanser-r6-modes-'));
   try {
     // Fake 201/200 that never persists data -> readback fails
     const fakePersist = await runMultiStackAcceptance({

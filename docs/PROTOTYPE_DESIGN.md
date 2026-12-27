@@ -4,7 +4,7 @@
 
 [分阶段工作流](STAGE_COORDINATION.md)按业务目标组织会话任务。一个工程节点可以有多个开发阶段，多个工程按前件和凭据逐项批准。[会话控制器](../lib/agentic/assistant/development.mjs)核对工程输入与交付，[阶段调度器](../lib/agentic/workflow/stage-coordinator.mjs)持有阶段、执行权和版本指针。模型与工具只接收独立工作副本。
 
-运行记录里的 `coordination` 是展示用的状态摘要。恢复依据是私有检查点、调用台账和可核对的 Git 提交。受管工程的分支与 Taskflow 平台仓库分离。当前版已用固定模型回执离线验证。
+运行记录里的 `coordination` 是展示用的状态摘要。恢复依据是私有检查点、调用台账和可核对的 Git 提交。受管工程的分支与 HANSER 平台仓库分离。当前版已用固定模型回执离线验证。
 
 - [分期与并发估计](../lib/agentic/workflow/stage-capacity.mjs)和实际派发共用冲突与优先级规则。调度器按事件持久化在途人数和验收交叠，已通过阶段才能更新稳定版。
 - [测试计划补全](../lib/agentic/review/coverage-repair.mjs)只追加能匹配具体缺口的行。设计评审对最终计划重新执行覆盖检查、通道检查和独立 QA 投票。
@@ -36,7 +36,7 @@
 
 [CLI 目录](../desktop/cli/catalog.mjs)识别本机程序并提供不含路径的状态。主进程确认目录后，[终端会话](../desktop/cli/sessions.mjs)按项目管理伪终端和短期回看缓存。[角色适配器](../desktop/cli/model.mjs)单独通过标准输入传送请求，解析完整回执并按本轮工具列表校验。原有工作流负责执行工具和验收。
 
-桌面端[执行选择](../frontend/desktop/WorkflowControls.tsx)通过[运行路由](../lib/server/routes-agentic.mjs)绑定到单次运行。[模型解析](../desktop/cli/workflow.mjs)按角色读取快照，既有 API 与托管 CLI 沿用原编排。选中原生 Agent 后，[编码适配器](../desktop/cli/native-coder.mjs)按所选提供方启动 [Codex App Server](../desktop/cli/app-server.mjs) 或 [Antigravity CLI](../desktop/cli/antigravity.mjs)，在[工作区副本](../desktop/cli/native-workspace.mjs)内使用原生工具。只有通过范围、格式和冲突检查的文件变更可进入候选项目。测试、独立评审、人工审批和交付仍由 Taskflow 负责。
+桌面端[执行选择](../frontend/desktop/WorkflowControls.tsx)通过[运行路由](../lib/server/routes-agentic.mjs)绑定到单次运行。[模型解析](../desktop/cli/workflow.mjs)按角色读取快照，既有 API 与托管 CLI 沿用原编排。选中原生 Agent 后，[编码适配器](../desktop/cli/native-coder.mjs)按所选提供方启动 [Codex App Server](../desktop/cli/app-server.mjs) 或 [Antigravity CLI](../desktop/cli/antigravity.mjs)，在[工作区副本](../desktop/cli/native-workspace.mjs)内使用原生工具。只有通过范围、格式和冲突检查的文件变更可进入候选项目。测试、独立评审、人工审批和交付仍由 HANSER 负责。
 
 [交付编排](../lib/agentic/delivery.mjs) 调用[模型适配](../lib/agentic/llm.mjs)、[编码](../lib/agentic/coder.mjs)和[验收](../lib/agentic/acceptance.mjs)。项目记录的存储和索引分别位于 [store.mjs](../lib/core/store.mjs) 与 [sqlite-store.mjs](../lib/core/sqlite-store.mjs)。
 
@@ -61,4 +61,4 @@ HTTP 与 SQLite 验收使用平台的 Node 测试进程。[浏览器用例编排
 - [节点详情](../frontend/studio/NodeInspector.tsx)区分上游交接与实际模型请求。近期摘要放在运行记录，较早的摘要进一步压缩。[本机调用记录](../lib/agentic/delivery/prompt-archive.mjs)按运行保存压缩后的脱敏文本，读取时校验指纹。完整记录可能仍含需求内容，不应将数据目录上传或对外共享。
 - [发布检查](../lib/agentic/delivery/release-policy.mjs)汇总单元、HTTP、桌面端到端、干净目录复验、核心需求与审查结果。历史包复验（[archive.mjs](../lib/agentic/delivery/archive.mjs)）仅接受受信任外壳变体（[web-shell-variants.mjs](../lib/runtime/web-shell-variants.mjs)：`canonical-lf`、`legacy-crlf`、`legacy-windows-sandbox-lf`）与匹配的原生夹具（含 `PREVIOUS_POLICY_HASH` 下未修改 v6 夹具），始终使用宿主夹具执行；冷启动跳过或解压复验失败均撤销交付资格。零模型复验会同步报告、运行记录及归档校验值。
 
-版本演进和已替换设计见[历史设计说明](archive/PROTOTYPE-before-sprint.md)。
+版本演进和已替换设计见[历史设计说明](https://github.com/Peanora/HANSER/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/PROTOTYPE-before-sprint.md)。

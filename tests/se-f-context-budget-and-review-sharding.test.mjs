@@ -748,7 +748,7 @@ function setInputCapForTest(t, value) {
   t.after(() => set(previous));
 }
 
-test('F-8: default scaling is capped at 12M for both coding and verification', async t => {
+test('F-8: default input token budget is unlimited for large coding and verification runs', async t => {
   setInputCapForTest(t, undefined);
   const rootDir = await makeTempDir(t);
   const makeContext = async () => {
@@ -760,18 +760,16 @@ test('F-8: default scaling is capped at 12M for both coding and verification', a
     return ctx;
   };
   const coding = await makeContext();
-  assert.equal(coding.limits.maxTotalInputTokens, 2_000_000);
-  allocateCodingBudget(coding, 20);
-  assert.equal(coding.limits.maxTotalInputTokens, 9_600_000);
-  allocateCodingBudget(coding, 40);
-  assert.equal(coding.limits.maxTotalInputTokens, 12_000_000);
+  assert.equal(coding.limits.maxTotalInputTokens, Infinity);
+  allocateCodingBudget(coding, 400);
+  assert.equal(coding.limits.maxTotalInputTokens, Infinity);
   const verification = await makeContext();
-  verification.specResult = { spec: { sliceOutline: { journeys: Array.from({ length: 40 }, (_, i) => ({ id: 'J-' + i })) } } };
+  verification.specResult = { spec: { sliceOutline: { journeys: Array.from({ length: 400 }, (_, i) => ({ id: 'J-' + i })) } } };
   allocateVerificationBudget(verification);
-  assert.equal(verification.limits.maxTotalInputTokens, 12_000_000);
+  assert.equal(verification.limits.maxTotalInputTokens, Infinity);
 });
 
-test('F-8: preserves baseline 2M maxTotalInputTokens and dynamic task/E2E expansion up to configured 6M', async t => {
+test('F-8: honors explicit AGENTIC_MAX_TOTAL_INPUT_TOKENS cap and explicit user budget overrides', async t => {
   setInputCapForTest(t, 6_000_000);
   const rootDir = await makeTempDir(t);
   const ctx = await createDeliveryContext({
@@ -782,8 +780,7 @@ test('F-8: preserves baseline 2M maxTotalInputTokens and dynamic task/E2E expans
   });
   t.after(() => cleanupDeliveryContext(ctx));
 
-  assert.equal(AGENTIC_BUDGET.maxTotalInputTokens, 2_000_000);
-  assert.equal(ctx.limits.maxTotalInputTokens, 2_000_000);
+  assert.equal(AGENTIC_BUDGET.maxTotalInputTokens, Infinity);
 
   allocateCodingBudget(ctx, 5);
   assert.equal(ctx.limits.maxTotalInputTokens, 3_600_000);

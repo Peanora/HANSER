@@ -46,7 +46,7 @@ for(const store of ['Artifacts','DataStore']) test(store+' survives clean assert
 
 test('native copy resolves repo and snapshot package references without restoring script outputs',async t=>{
   const {root,put,repoPath,worktreePath,cacheRoot,start}=await fixture(t);
-  await put('repo/.taskflow/project.json','{"externalAssets":[]}');
+  await put('repo/.hanser/project.json','{"externalAssets":[]}');
   await put('editor/Data/DotNetSdk/sdk/8/Roslyn/bincore/csc.dll');
   await put('editor/Data/Managed/UnityEngine/UnityEngine.CoreModule.dll');
   await put('copy/Assets/Scripts/Game.asmdef','{"name":"Game"}');
@@ -87,7 +87,7 @@ import {withPersistentVerifyStage} from '../lib/runtime/incremental-verify-stage
 test('only matching fresh completed failed XML with a normal test exit qualifies',async t=>{
   const {repoPath,put}=await fixture(t);
   const now=Date.now(),pid=process.pid;
-  const file='repo/Logs/taskflow-verify/playmode-results-'+now+'-'+pid+'.xml';
+  const file='repo/Logs/hanser-verify/playmode-results-'+now+'-'+pid+'.xml';
   const xml='<test-run result="Failed" total="1" failed="1" passed="0"><test-case fullname="A.B" result="Failed"><failure><message>expected</message></failure></test-case></test-run>';
   await put(file,xml);
   const check=(extra={})=>cleanUnityAssertion(pid,now,repoPath,{code:1,stderr:'Error: PlayMode 未全部通过，退出码 2',...extra});

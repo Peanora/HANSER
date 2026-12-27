@@ -15,6 +15,7 @@ import {
   enforceMilestoneCompletion,
   hasCompletedAllMilestones,
   nextUnfinishedMilestone,
+  resolveMilestoneInitialHead,
   resolvePendingMilestone,
   shouldRunMilestoneTeam,
 } from '../lib/agentic/workflow/brownfield-nodes.mjs';
@@ -232,11 +233,13 @@ test('resolvePendingMilestone returns null on fresh round-1 coding without brown
 
   const resumedState = {
     ...freshState,
-    brownfield: { headCommitSha: 'abcdef123456' },
+    brownfield: { headCommitSha: 'a'.repeat(40) },
     milestones: [{ milestoneId: 'M1', ok: true, milestoneGateStatus: 'passed' }],
   };
   assert.equal(resolvePendingMilestone(resumedState), 'M2');
   assert.equal(resumedState.blockedMilestone, 'M2');
+  assert.equal(resolveMilestoneInitialHead(resumedState, null, { worktreePath: '/tmp/wt' }, null), 'a'.repeat(40));
+  assert.equal(resolveMilestoneInitialHead(freshState, null, null, 'b'.repeat(40)), 'b'.repeat(40));
 });
 
 test('post-review coding retry derives feedback from blockingCodeDefects and does not restart completed milestones', () => {

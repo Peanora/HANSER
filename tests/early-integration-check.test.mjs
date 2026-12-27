@@ -69,7 +69,7 @@ test('Card 08 / R5: early integration gate blocks overbooking, wrong deduction, 
 });
 
 test('Verify-before-commit prevents committing a failed merged parallel batch and records conflict backoff', async () => {
-  const rawRoot = await mkdtemp(path.join(os.tmpdir(), 'taskflow-vbc-'));
+  const rawRoot = await mkdtemp(path.join(os.tmpdir(), 'hanser-vbc-'));
   const rootDir = await realpath(rawRoot);
   const workspace = path.join(rootDir, 'ws');
   try {

@@ -11,8 +11,10 @@ test('stack selection and script guards',()=>{
     assert.equal(detectSupplementStack({changedFiles:[file],existingPaths:['Tests.csproj','Lib.csproj']}),expected);
   assert.equal(detectSupplementStack({changedFiles:['a.cs'],existingPaths:['LibTests.csproj']}),null);
   for (const [stack,code] of [['python','import subprocess'],['python','import requests'],['node','node:child_process'],['dotnet','Process.Start()'],
-    ['node','import { x } from "../src/app.mjs"'],['node','https://localhost.example'],['node','http://127.0.0.1.evil/x'],['node','http://evil'],['node','../../secret'],['python','.env'],['node','中'.repeat(9000)]])
+    ['node','import { x } from "../src/app.mjs"'],['node','https://localhost.example'],['node','http://127.0.0.1.evil/x'],['node','http://evil'],['node','../../secret'],['python','.env']])
     assert.throws(()=>validateSupplementScript(stack,code));
+  assert.throws(()=>validateSupplementScript('node','中'.repeat(9000),{maxBytes:24576}));
+  validateSupplementScript('node','中'.repeat(9000));
   validateSupplementScript('node','fetch(`http://127.0.0.1:${srv.server.address().port}/api`)');
   validateSupplementScript('node','const base = "http://127.0.0.1:" + port;');
   validateSupplementScript('python','def test_invalid_requests():\n    requests = [-1, 0]\n    assert len(requests) == 2\n');
@@ -41,7 +43,7 @@ test('isolated pytest snapshots reject vacuous and failed candidates',async t=>{
   const run=exitCode=>async ({cwd,args,env})=>{
     dirs.add(cwd);
     assert.equal(env.PYTHONDONTWRITEBYTECODE,'1');
-    assert.deepEqual(args,['-m','pytest','-q','_taskflow_supplement_test.py']);
+    assert.deepEqual(args,['-m','pytest','-q','_hanser_supplement_test.py']);
     assert.equal(await readFile(path.join(cwd,args.at(-1)),'utf8'),'assert True');
     return {exitCode,stderr:'bad output'};
   };
@@ -61,7 +63,7 @@ test('dotnet harness references the non-test project and preserves target framew
   let calls=0;
   await runSupplementTest(ctx,async ({command,args,cwd})=>{
     assert.equal(command,'dotnet');
-    assert.deepEqual(args,['run','--project','_taskflow_verify/_TaskflowVerify.csproj','--nologo']);
+    assert.deepEqual(args,['run','--project','_hanser_verify/_HANSERVerify.csproj','--nologo']);
     const xml=await readFile(path.join(cwd,args[2]),'utf8');
     assert.ok(xml.includes('../Rules.csproj'));
     assert.ok(xml.includes('net9.0'));

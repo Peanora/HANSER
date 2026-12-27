@@ -116,9 +116,9 @@ test('P0-1: browser health probe stays L2, non-browser repo e2e stays L2, MCP is
         name: '[REQ-001] 填写并点击新增条目',
         path: '/',
         actions: [
-          { type: 'fill', selector: '#item-name', value: 'Taskflow-Widget' },
+          { type: 'fill', selector: '#item-name', value: 'HANSER-Widget' },
           { type: 'click', selector: '#add-item' },
-          { type: 'assertText', text: 'Taskflow-Widget' },
+          { type: 'assertText', text: 'HANSER-Widget' },
         ],
       }],
     });
@@ -141,8 +141,8 @@ test('P0-2: brownfield wires real contract-freeze gate, worker-supervisor blocki
     git(repoDir, ['init', '-b', 'main']);
     git(repoDir, ['config', 'user.name', 'P0 Wiring']);
     git(repoDir, ['config', 'user.email', 'p0@local.invalid']);
-    await mkdir(path.join(repoDir, '.taskflow'), { recursive: true });
-    await writeFile(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+    await mkdir(path.join(repoDir, '.hanser'), { recursive: true });
+    await writeFile(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
       version: 1,
       name: 'p0-wiring-repo',
       archetype: 'generic-repo',
@@ -182,7 +182,7 @@ test('P0-2: brownfield wires real contract-freeze gate, worker-supervisor blocki
     // 2. Fix contract file -> now verify worker-supervisor actively blocks TODO placeholder submission!
     await mkdir(path.join(repoDir, 'shared'), { recursive: true });
     await writeFile(path.join(repoDir, 'shared', 'contract.json'), JSON.stringify({ version: 1, val: 2 }));
-    await writeFile(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+    await writeFile(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
       version: 1,
       name: 'p0-wiring-repo',
       archetype: 'generic-repo',

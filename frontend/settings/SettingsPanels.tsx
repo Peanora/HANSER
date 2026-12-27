@@ -52,9 +52,9 @@ export function SettingsNavigation({ view }: { view: SettingsView }) {
   return (
     <header className="settings-header">
       <div className="settings-header-inner">
-        <a className="settings-brand" href="/" aria-label="Taskflow 工作台首页">
+        <a className="settings-brand" href="/" aria-label="HANSER 工作台首页">
           <span className="settings-brand-dot" aria-hidden="true"><Workflow size={15} /></span>
-          <strong>Taskflow</strong>
+          <strong>HANSER</strong>
           <span className="settings-brand-tag">配置中心</span>
         </a>
         <nav className="settings-navigation" aria-label="设置导航">
@@ -235,7 +235,7 @@ export function RolesPanel({ snapshot, roles, dirty, busy, saving, onChange, onA
       <fieldset id="agent-settings-fields" className="settings-fields" disabled={busy}>
         <legend className="settings-visually-hidden">选择各 Agent 调用的 API 服务</legend>
         {options && <p className="settings-paper-sub" style={{ padding: '12px 20px' }}>
-          {active.length ? '可将本机 CLI 分配给各角色，项目主管使用需求分析角色。工具请求由 Taskflow 核对后执行。' : '暂无可绑定的本机 CLI，请在桌面端「本机 CLI」面板重新检测。'}
+          {active.length ? '可将本机 CLI 分配给各角色，项目主管使用需求分析角色。工具请求由 HANSER 核对后执行。' : '暂无可绑定的本机 CLI，请在桌面端「本机 CLI」面板重新检测。'}
         </p>}
         {!options && snapshot.codex && <p className="settings-paper-sub">
           本机 Codex 可用于需求分析和项目主管的纯文本咨询。编码等需要工具调用的步骤请配置兼容的 API 服务。

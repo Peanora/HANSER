@@ -126,7 +126,7 @@ test('official MCP pauses on a broken locator, repairs just that spec, then nati
   const rootDir = await mkdtemp(path.join(os.tmpdir(), 'pw-native-test-'));
   t.after(() => rm(rootDir, { recursive: true, force: true }));
   const hits = [], calls = [], tracer = createPipelineTracer();
-  const sandbox = process.env.TASKFLOW_TEST_REAL_SANDBOX === '1';
+  const sandbox = process.env.HANSER_TEST_REAL_SANDBOX === '1';
   const startRuntime = sandbox ? startWebRuntime : fixtureRuntime(hits);
   const requirements = 'Show Press me. Clicking it should change the button label to 123.';
   const result = await runAgenticAcceptance({ rootDir, candidateCommit, candidateFiles: files, requirements, llm: model(calls),
@@ -295,7 +295,7 @@ test('Playwright roles can read completed steps without resetting a page or repe
     assert.doesNotMatch(messages[0].content, /mark this test as test\.fixme/iu);
     if (previous === 'test_list') {
       assert.match(last.content, /Button changes/u);
-      assert.doesNotMatch(last.content, /Taskflow seed/u);
+      assert.doesNotMatch(last.content, /HANSER seed/u);
       return tool('test_run', {});
     }
     if (previous === 'test_run') {

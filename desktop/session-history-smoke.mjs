@@ -9,7 +9,7 @@ const folder=path.join(home,'港口项目');
 const marker=path.join(folder,'keep.txt');
 await mkdir(folder);
 await writeFile(marker,'untouched');
-const env={...process.env,TASKFLOW_DESKTOP_HOME:path.join(home,'profile'),TASKFLOW_NODE:process.execPath};
+const env={...process.env,HANSER_DESKTOP_HOME:path.join(home,'profile'),HANSER_NODE:process.execPath};
 delete env.ELECTRON_RUN_AS_NODE;
 let app,page;
 const btn=name=>page.getByRole('button',{name,exact:true});
@@ -81,7 +81,7 @@ try {
   await row().getByText('港口项目').waitFor();
   await btn('最近目录').click();
   await page.getByText('还没有使用过的目录。').waitFor();
-  const prefs=JSON.parse(await readFile(path.join(env.TASKFLOW_DESKTOP_HOME,'desktop.json'),'utf8'));
+  const prefs=JSON.parse(await readFile(path.join(env.HANSER_DESKTOP_HOME,'desktop.json'),'utf8'));
   assert.equal(prefs.folders[id],folder);
   assert.deepEqual(prefs.recentFolders,[]);
   assert.equal(await readFile(marker,'utf8'),'untouched');

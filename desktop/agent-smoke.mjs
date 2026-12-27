@@ -193,8 +193,8 @@ async function resize(width, height) {
 async function launch() {
   const env = {
     ...process.env,
-    TASKFLOW_NODE: process.execPath,
-    TASKFLOW_DESKTOP_HOME: profile,
+    HANSER_NODE: process.execPath,
+    HANSER_DESKTOP_HOME: profile,
     LLM_MODEL: model,
     LLM_API_KEY: 'mock-unified-token',
     LLM_BASE_URL: 'http://127.0.0.1:' + server.address().port + '/v1',
@@ -432,7 +432,7 @@ async function checkDevelopmentReturn(locked, before) {
   assert.equal(developmentRequests, count);
 }
 async function checkTeamSettings(grant) {
-  const prefs = () => page.evaluate(async () => (await window.taskflow.call('prefs', {})).value);
+  const prefs = () => page.evaluate(async () => (await window.hanser.call('prefs', {})).value);
   const before = (await prefs()).modelSelection;
   async function open() {
     await grant.getByRole('button', { name: '执行模式' }).click();
@@ -519,7 +519,7 @@ async function run() {
   await launch();
   await btn('导出 结果.csv').waitFor();
   const savedRole = await page.evaluate(
-    async () => (await window.taskflow.call('prefs', {})).value.assistantSelection.overrides.review.targetId,
+    async () => (await window.hanser.call('prefs', {})).value.assistantSelection.overrides.review.targetId,
   );
   assert.equal(savedRole, 'env');
   const webGrant = await send(next);
@@ -536,11 +536,11 @@ async function run() {
   const popup = await window;
   await popup.getByText('展开').click();
   await popup.getByText('23 条记录').waitFor();
-  assert.equal(await popup.evaluate(() => typeof globalThis.taskflow), 'undefined');
+  assert.equal(await popup.evaluate(() => typeof globalThis.hanser), 'undefined');
   const closed = popup.waitForEvent('close');
   await app.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()
-      .find((item) => item.webContents.getURL().includes('taskflow-preview.invalid'))
+      .find((item) => item.webContents.getURL().includes('hanser-preview.invalid'))
       ?.close(),
   );
   await closed;

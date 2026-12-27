@@ -10,13 +10,12 @@ import { runProcess } from '../lib/runtime/managed-process.mjs';
 
 const load = () => import('../lib/agentic/acceptance/lifecycle.mjs');
 
-test('script windows account for actual independent cases, preserve caller deadlines and remain bounded', async () => {
+test('script windows default to unlimited and preserve explicit caller deadlines', async () => {
   const { suiteWindow } = await load();
-  assert.equal(suiteWindow({ http: 1 }), 150000);
-  assert.ok(suiteWindow({ http: 44 }) >= 300000);
-  assert.ok(suiteWindow({ http: 44, browser: 10 }) > suiteWindow({ http: 44 }));
-  assert.ok(suiteWindow({ browser: 10, http: 0 }) >= 150000);
-  assert.ok(suiteWindow({ browser: 50000, http: 50000 }) <= 900000);
+  assert.equal(suiteWindow({ http: 1 }), Infinity);
+  assert.equal(suiteWindow({ http: 44 }), Infinity);
+  assert.equal(suiteWindow({ browser: 10, http: 0 }), Infinity);
+  assert.equal(suiteWindow({ browser: 50000, http: 50000 }), Infinity);
   assert.equal(suiteWindow({ http: 44, browser: 10, timeoutMs: 2200 }), 2200);
 });
 
@@ -42,7 +41,7 @@ test('wait for the browser child close event even if force-close rejects or outl
 
 test('a timed-out HTTP runner records completed cases and the interrupted case without granting a pass', async t => {
   const { incompleteHttpRun } = await load();
-  const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-progress-'));
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'hanser-progress-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   await writeFile(path.join(cwd, 'runner.cjs'), TEST_RUNNER_SOURCE);
   await writeFile(path.join(cwd, 'http.test.mjs'), [
@@ -51,7 +50,7 @@ test('a timed-out HTTP runner records completed cases and the interrupted case w
     'test("slow", async () => new Promise(resolve => setTimeout(resolve, 20000)));',
   ].join('\n'));
   const run = await runProcess(process.execPath, ['runner.cjs', 'http.test.mjs'], {
-    cwd, timeoutMs: 1100, env: { ...process.env, TASKFLOW_PROGRESS: '1' },
+    cwd, timeoutMs: 1100, env: { ...process.env, HANSER_PROGRESS: '1' },
   });
   assert.equal(run.stopReason, 'timeout');
   const report = await incompleteHttpRun(cwd, 'HTTP deadline elapsed');

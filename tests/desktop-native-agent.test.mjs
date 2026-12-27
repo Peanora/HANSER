@@ -31,7 +31,7 @@ test('native agent uses a filtered copy and reports real file deltas, usage and 
   const llm = createNativeCoder({ ...options, nativeSessions, execute: async opts => {
     copy = opts.cwd;
     assert.notEqual(copy, workspace);
-    assert.deepEqual((await readdir(copy)).sort(), ['.taskflow-tmp','src']);
+    assert.deepEqual((await readdir(copy)).sort(), ['.hanser-tmp','src']);
     assert.ok(opts.prompt.includes('Implement demo') && opts.prompt.includes('src/demo.js'));
     opts.onUsage({ model: options.model, sent: true });
     opts.onReady(async text => { extra = text; });

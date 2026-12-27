@@ -56,9 +56,9 @@ function claudeProcessEnv(cwd, env, native) {
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
   };
   if (native) {
-    next.TEMP = path.join(cwd, '.taskflow-tmp');
-    next.TMP = path.join(cwd, '.taskflow-tmp');
-    next.TMPDIR = path.join(cwd, '.taskflow-tmp');
+    next.TEMP = path.join(cwd, '.hanser-tmp');
+    next.TMP = path.join(cwd, '.hanser-tmp');
+    next.TMPDIR = path.join(cwd, '.hanser-tmp');
   }
   return next;
 }

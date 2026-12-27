@@ -31,7 +31,7 @@ export function planTitle(plan?: WorkflowModelPlan) {
       ? '全流程 Codex' : '按步骤配置 · ' + new Set(list.map(node => node.model)).size + ' 个模型';
   }
   const effort = plan.reasoningEffort && EFFORT_META[plan.reasoningEffort]?.label;
-  const executor = plan.executor === 'native' ? '原生 Agent' : 'Taskflow';
+  const executor = plan.executor === 'native' ? '原生 Agent' : 'HANSER';
   const name = plan.bindings ? '按角色分配' : plan.model;
   return [executor, name, effort && '推理强度 ' + effort].filter(Boolean).join(' · ');
 }
@@ -68,17 +68,17 @@ export function PlanDetail({ plan, error, repository, catalog }: {
     <p className="planHint">
       {plan.executor === 'native'
         ? plan.targetId === 'cli-agy'
-          ? '各阶段使用 Antigravity。原生编码在独立投影目录中编辑，Taskflow 导入范围内的 UTF-8 文本并独立验收。'
+          ? '各阶段使用 Antigravity。原生编码在独立投影目录中编辑，HANSER 导入范围内的 UTF-8 文本并独立验收。'
           : plan.targetId === 'cli-opencode'
-            ? '各阶段使用 OpenCode。原生编码在独立投影目录中编辑，禁用外部项目配置与插件。Taskflow 导入范围内的 UTF-8 文本并独立验收。'
+            ? '各阶段使用 OpenCode。原生编码在独立投影目录中编辑，禁用外部项目配置与插件。HANSER 导入范围内的 UTF-8 文本并独立验收。'
             : plan.targetId === 'cli-claude'
-              ? '各阶段使用 Claude Code 原生工具（--tools 硬白名单，禁用 Hooks 与外部 MCP），产出由 Taskflow 独立验收。'
+              ? '各阶段使用 Claude Code 原生工具（--tools 硬白名单，禁用 Hooks 与外部 MCP），产出由 HANSER 独立验收。'
               : plan.targetId === 'cli-pi'
-                ? '各阶段使用 Pi 原生工具（禁用项目上下文与扩展，独立外部会话存储），产出由 Taskflow 独立验收。'
+                ? '各阶段使用 Pi 原生工具（禁用项目上下文与扩展，独立外部会话存储），产出由 HANSER 独立验收。'
                 : plan.targetId === 'cli-gemini'
-                  ? '各阶段使用 Gemini CLI 原生工具（外部 admin-policy 强约束），产出由 Taskflow 独立验收。'
-                  : '各阶段使用所选 Codex 模型。编码时由 App Server 在独立副本运行命令，仅导入新增和修改的 UTF-8 文本，再由 Taskflow 验收。'
-        : '需求、设计、编码、测试和评审均使用所选模型。文件修改和测试由 Taskflow 执行。'}
+                  ? '各阶段使用 Gemini CLI 原生工具（外部 admin-policy 强约束），产出由 HANSER 独立验收。'
+                  : '各阶段使用所选 Codex 模型。编码时由 App Server 在独立副本运行命令，仅导入新增和修改的 UTF-8 文本，再由 HANSER 验收。'
+        : '需求、设计、编码、测试和评审均使用所选模型。文件修改和测试由 HANSER 执行。'}
     </p>
   );
 }
@@ -147,14 +147,14 @@ function ExecutorMenu({ catalog, selection, onSelect, onRefresh, busy, repositor
     <>
       <button type="button" className={'executor' + (native || custom ? ' native' : '')} ref={trigger}
         aria-label="执行模式" aria-haspopup="menu" aria-expanded={Boolean(anchor)} disabled={busy}
-        title={custom ? assistant?'已按协作角色选择模型':'已按步骤配置模型，旁边的模型作为默认值' : native ? assistant?'本机 Codex · 通过工作台工具执行任务':'原生 Agent · 在独立副本中编码' : 'Taskflow 执行工具 · 支持 API 与本机 CLI'}
+        title={custom ? assistant?'已按协作角色选择模型':'已按步骤配置模型，旁边的模型作为默认值' : native ? assistant?'本机 Codex · 通过工作台工具执行任务':'原生 Agent · 在独立副本中编码' : 'HANSER 执行工具 · 支持 API 与本机 CLI'}
         onClick={() => anchor ? close() : position()}>
-        {native ? <Bot /> : <GitFork />}{custom ? assistant ? '协作分工' : '按步骤' : assistant ? native ? '原生' : '托管' : native ? '原生 Agent' : 'Taskflow'}<ChevronDown />
+        {native ? <Bot /> : <GitFork />}{custom ? assistant ? '协作分工' : '按步骤' : assistant ? native ? '原生' : '托管' : native ? '原生 Agent' : 'HANSER'}<ChevronDown />
       </button>
       {anchor && createPortal(
         <div ref={popup} role="menu" aria-label="选择执行模式" className="deskPopover executorMenu" style={anchor}>
           <button role="menuitemradio" aria-checked={!native && !custom} onClick={() => select()}>
-            <GitFork /><span><b>Taskflow 托管</b><small>用 API 或本机 CLI 推理，平台执行工具。</small></span>{!native && !custom && <Check />}
+            <GitFork /><span><b>HANSER 托管</b><small>用 API 或本机 CLI 推理，平台执行工具。</small></span>{!native && !custom && <Check />}
           </button>
           {providers.map(({ id, name, login, cli }) => {
             const selected = native && selection?.targetId === id;

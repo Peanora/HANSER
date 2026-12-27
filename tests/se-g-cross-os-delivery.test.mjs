@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -659,9 +660,9 @@ test('v8 support is bound to the policy and exact host fixture before restart ob
   t.after(() => rm(outDir, { recursive: true, force: true }));
   const pathInZip = 'delivery/acceptance/fixtures.mjs';
   const { zipBytes } = await sealFixtureArchive();
-  const current = readWebArchiveEntries(zipBytes).entries.get(pathInZip).content;
-  const original = current.replace(/  readDelivery: async[\s\S]*?  restartApp: async/u, '  restartApp: async')
-    .replace("pw.test.step('Restart application with same database', async () => ", '').replace('    }));', '    });');
+  // Frozen v8 wire format from 12f40a8d. Never derive historical bytes from
+  // today's host implementation or execute the archived JavaScript directly.
+  const original = gunzipSync(await readFile(new URL('./fixtures/acceptance-v8.mjs.gz', import.meta.url))).toString('utf8');
   assert.equal(sha256(original), 'f33e58b2bf313cebd4c837c883fe20804d20e2cac69e1f2da722024b5e203adb');
   const check = (fixture, version) => {
     const prior = repackArchive(zipBytes, ({ files, manifest }) => {

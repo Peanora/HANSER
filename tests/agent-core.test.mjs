@@ -491,11 +491,11 @@ test(
   'temporary programs do not inherit credentials or access siblings, and cannot import hard links',
   realIsolation,
   async (t) => {
-    const previous = process.env.TASKFLOW_TEST_CANARY;
-    process.env.TASKFLOW_TEST_CANARY = 'not-in-sandbox';
+    const previous = process.env.HANSER_TEST_CANARY;
+    process.env.HANSER_TEST_CANARY = 'not-in-sandbox';
     t.after(() => {
-      if (previous === undefined) delete process.env.TASKFLOW_TEST_CANARY;
-      else process.env.TASKFLOW_TEST_CANARY = previous;
+      if (previous === undefined) delete process.env.HANSER_TEST_CANARY;
+      else process.env.HANSER_TEST_CANARY = previous;
     });
     const f = await workspace(
       t,
@@ -503,7 +503,7 @@ test(
         const script =
           "const fs=require('node:fs'); let ok=false; try{fs.readFileSync(" +
           JSON.stringify(path.join(f.root, 'unused.txt')) +
-          ')}catch(e){ok=true};console.log(ok && !process.env.TASKFLOW_TEST_CANARY && !process.env.CODEX_HOME)';
+          ')}catch(e){ok=true};console.log(ok && !process.env.HANSER_TEST_CANARY && !process.env.CODEX_HOME)';
         const [first] = await invoke([run('node', { script, expect: 'true' })]);
         if (!first.ok) throw Error(first.error);
         await invoke([
@@ -523,8 +523,8 @@ test(
     assert.equal(job.files.length, 0);
     assert.equal(job.inputs.length, 0);
     const source = await f.dispatch('script', { id: job.id, codeHash: job.runs[0].codeHash });
-    assert.match(source.text, /TASKFLOW_TEST_CANARY/u);
-    assert.ok(!JSON.stringify(job).includes('TASKFLOW_TEST_CANARY'));
+    assert.match(source.text, /HANSER_TEST_CANARY/u);
+    assert.ok(!JSON.stringify(job).includes('HANSER_TEST_CANARY'));
   },
 );
 

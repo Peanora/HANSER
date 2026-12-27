@@ -1,4 +1,4 @@
-# Taskflow 状态与交接
+# HANSER 状态与交接
 
 ## 规格覆盖与非 Web 创建修复（本地分支）
 
@@ -12,15 +12,15 @@
 
 - **统一修订与人机高频微调（追 Orca）**：新增 [candidate-revision.mjs](../lib/agentic/workflow/candidate-revision.mjs) 与 [micro-iterate.mjs](../lib/agentic/workflow/micro-iterate.mjs)，接入 [controls.mjs](../lib/agentic/workflow/controls.mjs) 与 [routes-automation.mjs](../lib/server/routes-automation.mjs)。微调前写入 `mutation_pending` 意图并校验服务端签发的一次性 `confirmedScopeId`，变更后自动作废下游旧验收/审查/发布凭据、保留 `nodeEvidenceVersion` 与原始需求，局部校验（`targeted`）标记 `releaseEligible: false` 且严禁直接发布或合并。预览端 [preview-inspector.mjs](../desktop/preview-inspector.mjs) 与 [preview-server.mjs](../desktop/preview-server.mjs) 实现 nonce+同源+同帧隔离的 DOM 元素点选（敏感字段脱敏），前端 [PatchViewer.tsx](../frontend/desktop/PatchViewer.tsx)、[FileWorkbench.tsx](../frontend/desktop/FileWorkbench.tsx)、[Engineer.tsx](../frontend/desktop/Engineer.tsx) 支持 Diff 行级批注队列与 Design Mode 上下文一键注入微调指令。
 - **大仓流式 Worktree、安全删除/重命名与依赖共享（追 Orca & Harnessless + L5 卡点 #1）**：新增 [execution-workspace.mjs](../lib/runtime/execution-workspace.mjs)、[workspace-change-set.mjs](../lib/runtime/workspace-change-set.mjs) 与 [worktree-deps.mjs](../lib/runtime/worktree-deps.mjs) 并接入 [native-workspace.mjs](../desktop/cli/native-workspace.mjs) 与 [project-manifest.mjs](../lib/runtime/project-manifest.mjs)。以流式磁盘投影替代全量 64 MiB/10,000 文件内存复制，不向执行目录暴露宿主 `.git`/密钥；支持内容哈希差异、双端 `canWrite` 校验的原子删除与重命名（失败全量回滚，旧 `collectChanges` 默认保持 `allowDeleteRename: false`）；`worktree.sharedPaths` 需经仓库外 `DependencyGrant` 授权并禁止可写宿主软链，仅允许 `isolated-copy` / `readonly-cache` 与宿主 sentinel 完整性核验。
-- **多原生 CLI 与常驻 Bot Markdown 双向同步（追 Harnessless）**：新增 [executor-registry.mjs](../desktop/cli/executor-registry.mjs)、[claude.mjs](../desktop/cli/claude.mjs)、[pi.mjs](../desktop/cli/pi.mjs)、[gemini.mjs](../desktop/cli/gemini.mjs) 并接入 [native-coder.mjs](../desktop/cli/native-coder.mjs)、[workflow.mjs](../desktop/cli/workflow.mjs) 与 [StepModels.tsx](../frontend/desktop/StepModels.tsx)，将 Claude Code / Pi / Gemini CLI 提升为原生执行器并实施硬工具限制与隔离矩阵，同时保持历史配置的默认托管语义不变。新增 [bot-markdown-codec.mjs](../lib/agentic/memory/bot-markdown-codec.mjs)、[bot-markdown-sync.mjs](../lib/agentic/memory/bot-markdown-sync.mjs) 并在 [project-memory-store.mjs](../lib/agentic/memory/project-memory-store.mjs)、[routes-roster.mjs](../lib/server/routes-roster.mjs)、[ResidentBotsPanel.tsx](../frontend/desktop/ResidentBotsPanel.tsx) 实现 SQLite 与 `.taskflow/bots/*.SOUL.md` / `*.MEMORY.md` 三路同步、冲突/误删防覆盖与越权字段剥离。
-- **多服务 Compose、Merge Queue、自动化中枢、远端 SSH Worker 与压测基线（L5 卡点 #2–#4）**：新增 [compose-policy.mjs](../lib/runtime/compose-policy.mjs) 与 [compose-runtime.mjs](../lib/runtime/compose-runtime.mjs)（fail-closed 安全策略 + 全端口重写为 `127.0.0.1:0` + `down -v` 幂等清理）；新增 [merge-queue.mjs](../lib/agentic/workflow/merge-queue.mjs)（SQLite 持久队列 + `fencingToken` + 合并后独立回归 + 目标分支 CAS 防静默推进）；新增 [automation-hub.mjs](../lib/integrations/automation-hub.mjs)、[github-webhook.mjs](../lib/integrations/github-webhook.mjs)（原始字节流 HMAC-SHA256 + `<!-- taskflow-bot -->` 防环）、[github-publisher.mjs](../lib/integrations/github-publisher.mjs)、[remote-worker.mjs](../lib/runtime/remote-worker.mjs)（加固 SSH 参数 + 远端产物视为不可信输入且强制宿主复验）与轻量常驻守护进程 [taskflow-daemon.mjs](../scripts/taskflow-daemon.mjs)；[web-runtime.mjs](../lib/runtime/web-runtime.mjs) 增加可校验 `maxResponseProtocolBytes`（默认保持 4 MiB，上限 256 MiB），配合 [perf-harness.mjs](../lib/agentic/acceptance/perf-harness.mjs) 区分平台限流（`inconclusive`）与业务延迟回归。
+- **多原生 CLI 与常驻 Bot Markdown 双向同步（追 Harnessless）**：新增 [executor-registry.mjs](../desktop/cli/executor-registry.mjs)、[claude.mjs](../desktop/cli/claude.mjs)、[pi.mjs](../desktop/cli/pi.mjs)、[gemini.mjs](../desktop/cli/gemini.mjs) 并接入 [native-coder.mjs](../desktop/cli/native-coder.mjs)、[workflow.mjs](../desktop/cli/workflow.mjs) 与 [StepModels.tsx](../frontend/desktop/StepModels.tsx)，将 Claude Code / Pi / Gemini CLI 提升为原生执行器并实施硬工具限制与隔离矩阵，同时保持历史配置的默认托管语义不变。新增 [bot-markdown-codec.mjs](../lib/agentic/memory/bot-markdown-codec.mjs)、[bot-markdown-sync.mjs](../lib/agentic/memory/bot-markdown-sync.mjs) 并在 [project-memory-store.mjs](../lib/agentic/memory/project-memory-store.mjs)、[routes-roster.mjs](../lib/server/routes-roster.mjs)、[ResidentBotsPanel.tsx](../frontend/desktop/ResidentBotsPanel.tsx) 实现 SQLite 与 `.hanser/bots/*.SOUL.md` / `*.MEMORY.md` 三路同步、冲突/误删防覆盖与越权字段剥离。
+- **多服务 Compose、Merge Queue、自动化中枢、远端 SSH Worker 与压测基线（L5 卡点 #2–#4）**：新增 [compose-policy.mjs](../lib/runtime/compose-policy.mjs) 与 [compose-runtime.mjs](../lib/runtime/compose-runtime.mjs)（fail-closed 安全策略 + 全端口重写为 `127.0.0.1:0` + `down -v` 幂等清理）；新增 [merge-queue.mjs](../lib/agentic/workflow/merge-queue.mjs)（SQLite 持久队列 + `fencingToken` + 合并后独立回归 + 目标分支 CAS 防静默推进）；新增 [automation-hub.mjs](../lib/integrations/automation-hub.mjs)、[github-webhook.mjs](../lib/integrations/github-webhook.mjs)（原始字节流 HMAC-SHA256 + `<!-- hanser-bot -->` 防环）、[github-publisher.mjs](../lib/integrations/github-publisher.mjs)、[remote-worker.mjs](../lib/runtime/remote-worker.mjs)（加固 SSH 参数 + 远端产物视为不可信输入且强制宿主复验）与轻量常驻守护进程 [hanser-daemon.mjs](../scripts/hanser-daemon.mjs)；[web-runtime.mjs](../lib/runtime/web-runtime.mjs) 增加可校验 `maxResponseProtocolBytes`（默认保持 4 MiB，上限 256 MiB），配合 [perf-harness.mjs](../lib/agentic/acceptance/perf-harness.mjs) 区分平台限流（`inconclusive`）与业务延迟回归。
 - **本轮验证范围与边界**（分支 `feat/l5-architecture-upgrades`，基于 `5053c38c`）：
   - 新增 4 组自动化测试（[l5-worktree-and-changes.test.mjs](../tests/l5-worktree-and-changes.test.mjs)、[l5-native-cli-and-markdown.test.mjs](../tests/l5-native-cli-and-markdown.test.mjs)、[l5-compose-perf-remote-automation.test.mjs](../tests/l5-compose-perf-remote-automation.test.mjs)、[l5-end-to-end-invariants.test.mjs](../tests/l5-end-to-end-invariants.test.mjs)）**14/14 全部通过**；`npm run check`（前后端 TypeScript + 676 脚本语法 + 159 文档链接）与 `npm run lint`（变更文件 0 警告）通过；全量 `npm test`（含 `npm run ui:build` 与 215 份测试文件 1489 用例）中，发现并修复 1 处 `candidate-revision.mjs` 回滚清空 `trace.artifacts` 回归（`tests/se-c-brownfield-rollback-persistence.test.mjs` 复测 **5/5 通过**），`tests/agentic-workbench-browser.test.mjs` 单独复测 **2/2 通过**，仅余 1 项与本分支无关的基线已有断言漂移（`tests/performance-optimizations.test.mjs:169`，基线 `5053c38c` 原 prompt 为 `SHALLOW, WIDE vertical-slice DAG` 而旧正则为 `/SHALLOW, WIDE DAG/u`），39 项环境条件测试按原约定跳过。
   - **未实测项（诚实边界）**：真实 Docker Daemon 多容器启停、真实远端 SSH 宿主机、真实已安装 Claude/Pi/Gemini CLI 付费模型调用及真实 GitHub 公网 Webhook 回调均未在本轮离线环境执行，当前仅通过真实临时 Git 仓库、真实 SQLite、本地 HTTP/HMAC 与确定性进程/网络桩完成架构与安全不变量验证。
 
 ## 2026-12-21 Unity 批处理键盘输入
 
-- 在空目录生成使用 Input System 的工程时，PlayMode 测试程序集引用 Unity.InputSystem 并包含 TaskflowBatchInput.cs。仅编辑器批处理、启用新输入系统时，在场景加载前设置 IgnoreFocus 和 AllDeviceInputAlwaysGoesToGameView。保持输入更新阶段、测试断言和交互运行的焦点设置不变。既有项目不自动改动。
+- 在空目录生成使用 Input System 的工程时，PlayMode 测试程序集引用 Unity.InputSystem 并包含 HANSERBatchInput.cs。仅编辑器批处理、启用新输入系统时，在场景加载前设置 IgnoreFocus 和 AllDeviceInputAlwaysGoesToGameView。保持输入更新阶段、测试断言和交互运行的焦点设置不变。既有项目不自动改动。
 - Unity 6000.6.5f1 与 Input System 1.19.0 下，投篮任务的按键事件曾进入 Editor 而非 Dynamic。仅设置设备目标时仍复现，加上忽略窗口焦点后通过两次投篮及复位同帧用例。模板回归见 tests/unity-bootstrap.test.mjs。
 
 ## 2026-12-20 主管增援和拆卡
@@ -51,7 +51,7 @@
 
 ## 2026-12-20 桌面后台执行与交付
 
-- Taskflow 默认以临时 Codex 会话执行后台任务，不恢复旧 Codex 席位。项目记忆由本机 SQLite 提供，开发席额外取同一项目、同一运行、同一席位上次工单与本次授权重叠的文件名。独立评审不继承这份交接。旧会话不会由程序自动删除。用量优先按本轮增量登记，无法确定的部分保留未知。
+- HANSER 默认以临时 Codex 会话执行后台任务，不恢复旧 Codex 席位。项目记忆由本机 SQLite 提供，开发席额外取同一项目、同一运行、同一席位上次工单与本次授权重叠的文件名。独立评审不继承这份交接。旧会话不会由程序自动删除。用量优先按本轮增量登记，无法确定的部分保留未知。
 - 返工时主管可一次召回多张原卡，也能提前调度尚未开始的负责人。调度前检查依赖环，保留每张卡的文件范围。工作台按本次实际依赖展示。
 - 从空文件夹初始化的 Unity 工程明确要求交付 Windows 程序时，验收阶段从候选提交单独构建，启动游戏并检查窗口画面。游戏窗口会短暂显示。Unity 6 可能重写六类已列明的渲染与项目设置文件，前后哈希保存在 windows-player.json。其他已跟踪的构建输入如发生变化则中止。源码工作区不接收构建时的改写。
 - 评审和发布复核提交、运行包、主程序与截图哈希。交付总览提供 Windows.zip 位置。窗口画面只证明启动和渲染，玩法、物理和导出仍按独立验收项验证。
@@ -182,7 +182,7 @@ Windows 桌面端默认从[通用会话](UNIFIED_AGENT.md)开始，可直接对�
 
 ## 2026-12-15 较早的桌面端开发版
 
-`feat/desktop-ui-cli-upgrade` 基于 `6e6f291`，以下记录含未提交的本地改动。新版把[输入框选择](../frontend/desktop/WorkflowControls.tsx)带入启动、返工和迭代。用法及边界见[桌面指南](DESKTOP.md)和[接口约定](API.md)。托管模式继续支持 API 和分角色配置。原生模式在编码阶段通过 Codex App Server 或 Antigravity CLI 使用原生工具。Antigravity 的流式回执、托管工具、原生文件导入及桌面选择已通过离线模拟，真实模型运行未验证。项目、流程、审批、验收和交付由 Taskflow 管理。
+`feat/desktop-ui-cli-upgrade` 基于 `6e6f291`，以下记录含未提交的本地改动。新版把[输入框选择](../frontend/desktop/WorkflowControls.tsx)带入启动、返工和迭代。用法及边界见[桌面指南](DESKTOP.md)和[接口约定](API.md)。托管模式继续支持 API 和分角色配置。原生模式在编码阶段通过 Codex App Server 或 Antigravity CLI 使用原生工具。Antigravity 的流式回执、托管工具、原生文件导入及桌面选择已通过离线模拟，真实模型运行未验证。项目、流程、审批、验收和交付由 HANSER 管理。
 
 在同一个无依赖 Node.js 仓库中，用本机 ChatGPT 登录和所选 Codex 模型验证新增时间格式化函数、保留原有函数及测试的增量任务。两个运行都在候选分支交付，原仓库的 `main` 保持干净。未对个人项目执行模型调用。真实运行覆盖已有 Git 仓库，网页新项目和 API 另用离线测试验证。
 
@@ -193,7 +193,7 @@ Windows 桌面端默认从[通用会话](UNIFIED_AGENT.md)开始，可直接对�
 
 两轮均为 9 个启用节点通过，独立网页测试节点不适用于这个工具库。每轮含 1 次原生编码回合，回合内部请求数不可见。桌面运行在开发过程中分次续跑，保留首次审批故障前的 10 次会议调用、1 次规格失败和首次 4 席审查记录。规格失败缺少用量，未按零用量处理。最终便携版补齐 ESLint 运行依赖后在同一个候选提交上重新通过 4 席审查。仓库审查使用差异作为输入，内置网页源码扫描计数不覆盖此仓库根目录的两个文件，已另用包内 ESLint 检查两份实际源码。
 
-Windows x64 便携包 `Taskflow-Windows-x64.zip` 的 SHA-256 为 `e6f637b9fc3a0b55e5c7e0d85b46125291c50cdb279ba817ca0d352c02124ee8`。从桌面候选提交另行导出的 `mini-clock.zip` 的 SHA-256 为 `c222d7697b7029d6915a5af259a5c6fbe7f961c6779ea35074472f0472a622c9`。该示例解压后 `npm test` 通过 3 项，并通过 20002 个整数输入、负零及 18 个非法输入的独立检查。
+Windows x64 便携包 `HANSER-Windows-x64.zip` 的 SHA-256 为 `e6f637b9fc3a0b55e5c7e0d85b46125291c50cdb279ba817ca0d352c02124ee8`。从桌面候选提交另行导出的 `mini-clock.zip` 的 SHA-256 为 `c222d7697b7029d6915a5af259a5c6fbe7f961c6779ea35074472f0472a622c9`。该示例解压后 `npm test` 通过 3 项，并通过 20002 个整数输入、负零及 18 个非法输入的独立检查。
 
 ## 历史基线（feat/root-context-report-governance）
 
@@ -232,7 +232,7 @@ Windows x64 便携包 `Taskflow-Windows-x64.zip` 的 SHA-256 为 `e6f637b9fc3a0b
 ## 历史阶段整改验证记录（`feat/se-audit-remediation`，基于 `fc344a6`）
 
 - **静态检查与门禁**：`npm run check`（前后端 TypeScript 类型检查、223 个脚本语法检查、141 份 Markdown 248 处本地路径 0 断链）通过；`npm run lint` 对本分支所有改动文件达到 **0 warning**（全仓基线警告由 47 降至 45）。
-- **分层测试套件**：新增 `npm run test:unit`（33 文件）、`npm run test:integration`（25 文件）、`npm run test:e2e`（2 文件）。全量 `npm test` 60/60 文件通过；本机启用真实 Windows MXC 沙盒（`TASKFLOW_TEST_REAL_SANDBOX=1`）补跑全部环境相关用例通过；macOS Seatbelt 用例在 Windows 环境下按平台条件跳过（未测）。
+- **分层测试套件**：新增 `npm run test:unit`（33 文件）、`npm run test:integration`（25 文件）、`npm run test:e2e`（2 文件）。全量 `npm test` 60/60 文件通过；本机启用真实 Windows MXC 沙盒（`HANSER_TEST_REAL_SANDBOX=1`）补跑全部环境相关用例通过；macOS Seatbelt 用例在 Windows 环境下按平台条件跳过（未测）。
 - **历史审计反例复验**：针对 `fc344a6` 审计包中的 4 项复现脚本（`engineering-check`、`logic-check`、`report-check`、`assertion-check`）在当前分支全部复跑验证：
   - 缺席会议席位、无关需求来源、PRD P0 遗漏、设计评审 0 词元命中、阶段顺序错位与核心节点禁用、同失败记录误标完成、持久化 ENOSPC 吞错、常真/无真实 HTTP 请求断言，均已转为 **fail-closed 拦截**。
   - 上下文规模：`coder` 初始输入压至约 16K 字符，16×128 KiB 大仓库单次审查请求压至约 27K 字符，按分片拆分待审内容并在分片不全时标为 `incomplete` 与 `unreviewedScope`（不代表模型审查无遗漏）。
@@ -244,12 +244,12 @@ Windows x64 便携包 `Taskflow-Windows-x64.zip` 的 SHA-256 为 `e6f637b9fc3a0b
     - Run 2（`ff05b0c9`，`aab47dc`）：首轮完成编码、HTTP 12/12 与真实桌面 Edge E2E 3/3 全过（`compactedCalls=73`、单次峰值 `24,181` tokens、`unknownUsageCalls=0`），独立审查检出 1 处真实浏览器断言缺口并路由 `reverify_same_candidate`；复验时触发 900K 固定累计预算上限（`901,868 > 900,000`），已于 `99b5c29` 改为保留未受影响套件并单场景定点补强。
     - Run 3（`42aacf11`，`99b5c29`）：PM 拆分为 6 项增量任务，前 5 项通过，`TASK-006` 在 `probe_browser` 连续失败未及时止损并触发固定 900K 累计预算上限（`907,319 > 900,000`）。已于 `bf67a79` 收紧 `probe_browser` 连续失败止损阈值至 4 次，并于 `f788f11` 将 `maxTotalInputTokens` 默认基线调整为 `2,000,000` 且在多任务/多 E2E 场景下随预算按比例扩容（上限 `6,000,000`）。
   - **未决项**：按用户要求已停止第 4 次真实 GPT 跑测，**本分支当前尚未登记一次状态为 `completed` 的完整真实模型交付 ZIP SHA-256**；合并至 `main` 发布前需补跑一次完整真实模型交付并回填运行编号、实际调用次数、未知用量数、耗时与交付包哈希。
-- 历史阶段基线：`v0.3.0` 标签指向 `5bb2ac3`（见[冲刺发布说明](team/release-notes.md)），更早记录见[历史交接记录](archive/STATUS-before-sprint.md)。
+- 历史阶段基线：`v0.3.0` 标签指向 `5bb2ac3`（见[冲刺发布说明](team/release-notes.md)），更早记录见[历史交接记录](https://github.com/Peanora/HANSER/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/STATUS-before-sprint.md)。
 
 ## 已知边界与范围外说明
 
 交付范围为零依赖 Node 小型 Web 应用的自动交付。控制器运行在单机，本地 JSON 为项目主存储（按项目串行写盘并在写失败时回滚内存），SQLite WAL 提供索引和台账镜像。模型凭据使用本机同目录对称加密以避免明文存储，能读取密钥和密文的主体仍可解密。需求会议使用多角色并发调用。新建项目默认由一名独立审查员在 API 和 E2E 之后按分片审查，每轮一次。
 
-沙盒用例受平台、执行器及 `TASKFLOW_TEST_REAL_SANDBOX` 开关约束。任务卡列出的 12 项跳过是环境相关记录，每次回归按 TAP 日志分别登记跳过项和原因；macOS Seatbelt 用例仅在 macOS 宿主执行。已实现的接口与浏览器场景用于功能验收，压力与负载测试另需工作负载和独立环境。排程采用完成到开始（FS）关系，本期不建模其他依赖类型。需求到设计的确认由 PRD 和设计评审承担，本期没有单独的 SDR 角色与签核。团队按模块并行开发，并用带记录的异步 PR 交叉评审覆盖本期协作，无单列的结对编程或走查环节。进度用 WBS、甘特图和计划与实际对比，冲刺没有每日采集剩余故事点用于 Scrum 燃尽图。
+沙盒用例受平台、执行器及 `HANSER_TEST_REAL_SANDBOX` 开关约束。任务卡列出的 12 项跳过是环境相关记录，每次回归按 TAP 日志分别登记跳过项和原因；macOS Seatbelt 用例仅在 macOS 宿主执行。已实现的接口与浏览器场景用于功能验收，压力与负载测试另需工作负载和独立环境。排程采用完成到开始（FS）关系，本期不建模其他依赖类型。需求到设计的确认由 PRD 和设计评审承担，本期没有单独的 SDR 角色与签核。团队按模块并行开发，并用带记录的异步 PR 交叉评审覆盖本期协作，无单列的结对编程或走查环节。进度用 WBS、甘特图和计划与实际对比，冲刺没有每日采集剩余故事点用于 Scrum 燃尽图。
 
 静态规则与复验边界：PRD 证据语义分析（[evidence-grounding.mjs](../lib/agentic/evidence-grounding.mjs)）、HTTP/Playwright AST 与语义冻结（[http-ast-guard.mjs](../lib/agentic/acceptance/http-ast-guard.mjs)、[http-semantic-freeze.mjs](../lib/agentic/acceptance/http-semantic-freeze.mjs)、[playwright-semantic-freeze.mjs](../lib/agentic/acceptance/playwright-semantic-freeze.mjs)）及静态安全审计（[static-audit.mjs](../lib/agentic/static-audit.mjs)）均属有界确定性规则（依赖有限正则/词元模式及有限辅助函数内联深度：HTTP 护栏 12 层、HTTP 语义提取 8 层、Playwright 冻结 6 层），用于拦截正常研发与验收路径中的明显冲突、空断言与测试弱化，不构成无遗漏语义证明，未识别改写或动态逻辑仍需人工与实测核验。历史交付 ZIP 复验仅接受受信任外壳的封闭变体集合（`canonical-lf`、`legacy-crlf`、`legacy-windows-sandbox-lf`）及匹配原生 Playwright 夹具（含 `PREVIOUS_POLICY_HASH` 下未修改 v6 夹具），并始终以宿主受信任夹具运行；未配置 `EXECUTION_SANDBOX_EXE` 时冷启动记为跳过，不满足发布与下载门禁。

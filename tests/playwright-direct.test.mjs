@@ -281,7 +281,7 @@ test('Plan 1 default direct mode authors 2 E2E scenarios in 2 LLM calls with liv
     acceptance: result,
   });
   const { entries } = readWebArchiveEntries(sealed.zipBytes);
-  assert.doesNotMatch(entries.get('delivery/acceptance/fixtures.mjs').content, /TASKFLOW_FAILURE_DIR/u);
+  assert.doesNotMatch(entries.get('delivery/acceptance/fixtures.mjs').content, /HANSER_FAILURE_DIR/u);
   const verified = await verifyAgenticDeliveryArchive({
     zipBytes: sealed.zipBytes,
     expectedSha256: sealed.sha256,

@@ -9,7 +9,7 @@ import { startComposeRuntime } from '../lib/runtime/compose-runtime.mjs';
 import { runPerfHarness } from '../lib/agentic/acceptance/perf-harness.mjs';
 import { DEFAULT_RESPONSE_PROTOCOL_BYTES, MAX_RESPONSE_PROTOCOL_BYTES, startWebRuntime } from '../lib/runtime/web-runtime.mjs';
 import { openAutomationHub } from '../lib/integrations/automation-hub.mjs';
-import { handleGithubWebhook, TASKFLOW_BOT_MARKER } from '../lib/integrations/github-webhook.mjs';
+import { handleGithubWebhook, HANSER_BOT_MARKER } from '../lib/integrations/github-webhook.mjs';
 import { publishCandidatePullRequest } from '../lib/integrations/github-publisher.mjs';
 import { buildHardenedSshArgs, createSshWorkerTransport, verifyRemoteWorkerResult } from '../lib/runtime/remote-worker.mjs';
 
@@ -105,11 +105,11 @@ test('startComposeRuntime executes config check, up -d, port resolution, healthc
 });
 
 test('perf-harness computes percentiles, distinguishes platform budget rejections, and detects baseline regressions (C12 / E08)', async () => {
-  // Check web-runtime maxResponseProtocolBytes budget bounds.
-  assert.equal(DEFAULT_RESPONSE_PROTOCOL_BYTES, 4 * 1024 * 1024);
-  assert.equal(MAX_RESPONSE_PROTOCOL_BYTES, 256 * 1024 * 1024);
+  // Check web-runtime maxResponseProtocolBytes budget bounds (unlimited by default, invalid values rejected).
+  assert.equal(DEFAULT_RESPONSE_PROTOCOL_BYTES, Infinity);
+  assert.equal(MAX_RESPONSE_PROTOCOL_BYTES, Infinity);
   await assert.rejects(
-    startWebRuntime({ workspace: os.tmpdir(), executable: process.execPath, maxResponseProtocolBytes: MAX_RESPONSE_PROTOCOL_BYTES + 1 }),
+    startWebRuntime({ workspace: os.tmpdir(), executable: process.execPath, maxResponseProtocolBytes: -1 }),
     { code: 'invalid_budget' },
   );
 
@@ -184,7 +184,7 @@ test('automation-hub, github-webhook, and github-publisher enforce HMAC, transac
     action: 'labeled',
     repository: { full_name: 'org/repo' },
     sender: { login: 'alice' },
-    issue: { number: 7, title: 'Fix bug', body: 'Details', labels: [{ name: 'taskflow-auto' }] },
+    issue: { number: 7, title: 'Fix bug', body: 'Details', labels: [{ name: 'hanser-auto' }] },
   });
   const rawBody = Buffer.from(payload, 'utf8');
   const validSig = `sha256=${createHmac('sha256', secret).update(rawBody).digest('hex')}`;
@@ -233,11 +233,11 @@ test('automation-hub, github-webhook, and github-publisher enforce HMAC, transac
   assert.equal(third.admitted, false);
   assert.equal(third.reason, 'token_budget_exhausted');
 
-  // Self-trigger loop guard ignores Taskflow bot marker.
+  // Self-trigger loop guard ignores HANSER bot marker.
   const botBody = Buffer.from(JSON.stringify({
     repository: { full_name: 'org/repo' },
     sender: { login: 'alice' },
-    comment: { body: `Updated status ${TASKFLOW_BOT_MARKER}` },
+    comment: { body: `Updated status ${HANSER_BOT_MARKER}` },
   }));
   const botSig = `sha256=${createHmac('sha256', secret).update(botBody).digest('hex')}`;
   const ignored = handleGithubWebhook({
@@ -265,7 +265,7 @@ test('automation-hub, github-webhook, and github-publisher enforce HMAC, transac
     publishCandidatePullRequest({
       repoPath: root,
       policy: hub.getPolicy('p1'),
-      branchName: 'taskflow/r1',
+      branchName: 'hanser/r1',
       title: 'Candidate',
     }),
     /未单独授权 PR 发布/u,
@@ -279,7 +279,7 @@ test('remote SSH worker enforces hardened SSH flags, rejects out-of-scope/stale 
   assert.ok(args.includes('StrictHostKeyChecking=yes'));
   assert.ok(args.includes('ForwardAgent=no'));
   assert.ok(args.includes('ClearAllForwardings=yes'));
-  assert.equal(args[args.length - 2], 'taskflow-remote-worker');
+  assert.equal(args[args.length - 2], 'hanser-remote-worker');
 
   const baseSha = '1'.repeat(40);
   const candSha = '2'.repeat(40);

@@ -26,7 +26,7 @@ console.log(result.path, result.cost);
 
 运行 `node --check src/index.mjs` 和 `node --test`。演示文件不进入 npm 包；完整项目目录可作为包含 SDK 源码和 demo 的 ZIP 交付。
 
-## Taskflow 交付案例复验
+## HANSER 交付案例复验
 
 从仓库根目录进入案例目录，使用 Node.js 24 和 npm。复验只运行本地代码，无需模型或 npm 公共仓库。
 
@@ -42,7 +42,7 @@ npm run verify
 
 ## 交付过程
 
-2026-12-22，Taskflow 快速流程以 sdk-library、ts-npm-sdk、native 完成交付。规格覆盖和编码超时曾阻塞运行，经平台修复后从检查点继续。独立审查发现动画状态冲突和小地图边界问题，返工后通过包契约、代码审查和 ZIP 冷启动复验。平台按 SDK 类型跳过内置浏览器验收，另行使用 Edge 验证演示。
+2026-12-22，HANSER 快速流程以 sdk-library、ts-npm-sdk、native 完成交付。规格覆盖和编码超时曾阻塞运行，经平台修复后从检查点继续。独立审查发现动画状态冲突和小地图边界问题，返工后通过包契约、代码审查和 ZIP 冷启动复验。平台按 SDK 类型跳过内置浏览器验收，另行使用 Edge 验证演示。
 
 - 运行编号 `db62e6d6-c8af-436e-8b30-65be0771143e`
 - 最终候选 `1422d006`，平台报告 17 条模型回执，1 条用量未知。已知输入 1256303 Token，其中缓存 987679，输出 53967。

@@ -1,7 +1,7 @@
-# Taskflow SE 平台量化评测与机制对照报告（Benchmark Evaluation）
+# HANSER SE 平台量化评测与机制对照报告（Benchmark Evaluation）
 
 > **维护人**：E 同学（成员 6 · 独立验收、软工度量与质量评测）  
-> **数据口径**：全部数据均来自 `Peanora/SE-group1` 实机运行日志、CI 巡检（`benchmark-patrol-bot`）与隔离目录 ZIP 冷启复验，不包含未实测的推测数字。
+> **数据口径**：全部数据均来自 `Peanora/HANSER` 实机运行日志、CI 巡检（`benchmark-patrol-bot`）与隔离目录 ZIP 冷启复验，不包含未实测的推测数字。
 
 ---
 

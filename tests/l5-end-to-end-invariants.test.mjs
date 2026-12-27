@@ -69,7 +69,7 @@ async function setupCandidateRepo(repo) {
   await git(repo, ['commit', '-m', 'init']);
   const baseCommitSha = await git(repo, ['rev-parse', 'HEAD']);
 
-  await git(repo, ['checkout', '-b', 'taskflow/run-1']);
+  await git(repo, ['checkout', '-b', 'hanser/run-1']);
   await writeFile(path.join(repo, 'app.js'), 'export const value = 2;\n');
   await git(repo, ['add', 'app.js']);
   await git(repo, ['commit', '-m', 'feat: initial candidate']);
@@ -85,7 +85,7 @@ function createVerifiedRunFixture(baseCommitSha, rev1CommitSha) {
     executionMode: 'brownfield',
     status: 'completed',
     baseCommitSha,
-    gitBranch: 'taskflow/run-1',
+    gitBranch: 'hanser/run-1',
     nodeEvidenceVersion: 2,
     deliverySummary: { passed: true },
     mergedBranchInfo: null,
@@ -135,7 +135,7 @@ async function runMicroIterationAndAssertInvalidation(repo, run, rev1, rev1Commi
     persistRun,
     runScopedCoder: async ({ allowedPaths }) => {
       assert.deepEqual(allowedPaths, ['app.js']);
-      await git(repo, ['checkout', 'taskflow/run-1']);
+      await git(repo, ['checkout', 'hanser/run-1']);
       await writeFile(path.join(repo, 'app.js'), 'export const value = 3;\n');
       await git(repo, ['add', 'app.js']);
       await git(repo, ['commit', '-m', 'fix(micro): update value to 3']);
@@ -214,7 +214,7 @@ test('End-to-End Cross-Cutting Invariant: verified -> micro-iterate invalidates 
     runId: 'run-1',
     candidateRevisionId: microResult.revision.revisionId,
     candidateCommitSha: rev2CommitSha,
-    branchName: 'taskflow/run-1',
+    branchName: 'hanser/run-1',
     targetBranch: 'main',
     evidenceDigest: 'new-rel-rev2',
   });

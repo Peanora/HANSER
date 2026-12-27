@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // 默认复验本目录整理的 P8 候选源码；P8_CANDIDATE_DIR 或第一个参数可指向其他导出目录。
 const CANDIDATE = path.resolve(process.env.P8_CANDIDATE_DIR || process.argv[2] || path.join(ROOT, 'p8'));
-const SECRET = 'taskflow-p8-independent-verify-secret';
-const TMP = await mkdtemp(path.join(os.tmpdir(), 'taskflow-p8-verify-'));
+const SECRET = 'hanser-p8-independent-verify-secret';
+const TMP = await mkdtemp(path.join(os.tmpdir(), 'hanser-p8-verify-'));
 const DB_PATH = path.join(TMP, 'bot.db');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -109,10 +109,10 @@ await check('② 时间戳防重放（±301 秒）', async () => {
   return '提前/滞后 301 秒均 401';
 });
 
-await check('③ 防自我循环（<!-- taskflow-bot -->）', async () => {
+await check('③ 防自我循环（<!-- hanser-bot -->）', async () => {
   const id = uniq('self-comment');
   const raw = Buffer.from(JSON.stringify({ deliveryId: id, eventType: 'issue_comment',
-    comment: { body: 'bot reply <!-- taskflow-bot -->' }, ticketId: 'T-1' }));
+    comment: { body: 'bot reply <!-- hanser-bot -->' }, ticketId: 'T-1' }));
   const res = await webhook(port, raw);
   const body = JSON.parse(res.text);
   expect(res.status === 200 && body.status === 'ignored', `自评论未忽略：${res.status} ${res.text}`);

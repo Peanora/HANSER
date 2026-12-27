@@ -16,7 +16,7 @@ const help = `npm run benchmark:webtest -- --case 0049 [--smoke | --live [--judg
   --smoke        默认运行固定用例，不调用模型。首次运行需下载题库和安装样本依赖
   --live         使用 LLM_BASE_URL、LLM_MODEL、LLM_API_KEY 调用测试模型
   --judge        额外调用模型匹配检查项，仅与 --live 一起使用
-  --root <dir>   独立缓存和报告目录，默认 D:\\Codex\\Taskflow-WebTestBench
+  --root <dir>   独立缓存和报告目录，默认 D:\\Codex\\HANSER-WebTestBench
   --dist <dir>   使用该题已构建的静态网站，可用于其他题目
   --offline      仅用本机缓存运行固定用例`;
 
@@ -57,15 +57,15 @@ export function parseOptions(args) {
   }
   if (values.live && (values.offline || values.smoke)) throw new Error('--live 与 --offline、--smoke 互斥。');
   if (values.judge && !values.live) throw new Error('--judge 需要显式指定 --live。');
-  const fallback = process.platform === 'win32' ? 'D:\\Codex\\Taskflow-WebTestBench' : 'output/webtestbench';
+  const fallback = process.platform === 'win32' ? 'D:\\Codex\\HANSER-WebTestBench' : 'output/webtestbench';
   const root = path.resolve(values.root || fallback);
   return { ...selection(values), root, codex: values.codex, model, dist: values.dist && path.resolve(values.dist), live: values.live, judge: values.judge,
     effort: values.effort, offline: values.offline, cache: path.join(root, 'work', 'cache') };
 }
 
 export async function codexConfig(options, env = process.env, probe = probeCodexAccount) {
-  const codexExecutable = env.CODEX_APP_RUNTIME_CLI_PATH || env.TASKFLOW_CODEX_EXE;
-  if (!await probe(codexExecutable)) throw new Error('请设置 TASKFLOW_CODEX_EXE 指向支持的 Codex CLI 并用 ChatGPT 登录。');
+  const codexExecutable = env.CODEX_APP_RUNTIME_CLI_PATH || env.HANSER_CODEX_EXE;
+  if (!await probe(codexExecutable)) throw new Error('请设置 HANSER_CODEX_EXE 指向支持的 Codex CLI 并用 ChatGPT 登录。');
   return { baseUrl: CODEX_MODEL_ENDPOINT, apiKey: '', model: options.model, codexExecutable, reasoningEffort: options.effort };
 }
 

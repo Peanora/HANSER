@@ -13,8 +13,8 @@ import { createUnrealSessionManager, isResidentUnrealEnabled } from '../lib/runt
 import { readFreshProjectReport, stampReportCommitSha } from '../scripts/unreal-mcp-server.mjs';
 
 test('resident defaults on with explicit opt outs', () => {
-  for (const value of [undefined, '1', 'true']) assert.equal(isResidentUnrealEnabled({ TASKFLOW_UE_RESIDENT: value }), true);
-  for (const value of ['0', 'false', ' FALSE ']) assert.equal(isResidentUnrealEnabled({ TASKFLOW_UE_RESIDENT: value }), false);
+  for (const value of [undefined, '1', 'true']) assert.equal(isResidentUnrealEnabled({ HANSER_UE_RESIDENT: value }), true);
+  for (const value of ['0', 'false', ' FALSE ']) assert.equal(isResidentUnrealEnabled({ HANSER_UE_RESIDENT: value }), false);
 });
 
 test('manager dispatches warm automation', async () => {
@@ -94,7 +94,7 @@ test('real loopback rejects invalid bearer and oversize, deduplicates scenario',
     'while tick(0): frame+=1; time.sleep(.005)',
   ].join('\n');
   child = spawn(python, ['-B', '-c', stub, runner], { cwd, windowsHide: true,
-    env: { ...process.env, TASKFLOW_UE_DAEMON_TOKEN: token } });
+    env: { ...process.env, HANSER_UE_DAEMON_TOKEN: token } });
 
   const [line] = await once(child.stdout, 'data');
   assert.ok(!line.includes(token));
@@ -153,7 +153,7 @@ test('resident runner resolves EditorStartupMap when editor starts on /Temp/Unti
     'assert mod["default_map"]() == "/Game/Maps/Lvl_Demo"',
   ].join('\n');
   const res = spawnSync(python, ['-B', '-c', script, runner], { cwd, windowsHide: true,
-    env: { ...process.env, TASKFLOW_UE_DAEMON_TOKEN: 'a'.repeat(64) } });
+    env: { ...process.env, HANSER_UE_DAEMON_TOKEN: 'a'.repeat(64) } });
   assert.equal(res.status, 0, res.stderr.toString());
 });
 
@@ -163,8 +163,8 @@ function fake(events, options = {}) {
   return createUnrealSessionManager({
     projectRoot: process.cwd(), uprojectPath: 'Test.uproject', toolchain: { editorCmdExe: 'mock' },
     spawnImpl(exe, args, { env }) {
-      assert.match(env.TASKFLOW_UE_DAEMON_TOKEN, /^[a-f0-9]{64}$/u);
-      buildId = env.TASKFLOW_UE_BUILD_ID;
+      assert.match(env.HANSER_UE_DAEMON_TOKEN, /^[a-f0-9]{64}$/u);
+      buildId = env.HANSER_UE_BUILD_ID;
       events.push('spawn:' + buildId);
       child = Object.assign(new EventEmitter(), { pid: 456, stdout: new PassThrough() });
       queueMicrotask(() => child.stdout.write('{"ready":true,"port":7777,"pid":456}\n'));

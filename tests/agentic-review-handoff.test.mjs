@@ -123,6 +123,7 @@ test('preflight reuse is scoped to one coder, exact script and unchanged verifie
 
 test('rework reserves the original test window without increasing calls or overriding an explicit deadline', async t => {
   const { allocateCodingBudget, AGENTIC_BUDGET } = await import('../lib/agentic/nodes/context.mjs');
+  const { suiteWindow } = await import('../lib/agentic/acceptance/lifecycle.mjs');
   const ctx = { limits: { ...AGENTIC_BUDGET }, totalCalls: 27, budgetOverrides: {},
     controller: new AbortController(), startedAt: Date.now(), codingDraft: { taskId: null } };
   t.after(() => clearTimeout(ctx.timer));
@@ -131,7 +132,7 @@ test('rework reserves the original test window without increasing calls or overr
   const httpTestCode = Array.from({ length: 63 }, (_, i) => 'test("case-' + i + '",()=>{});').join('\n');
   ctx.previousScripts = { httpTestCode };
   const replay = allocateCodingBudget(ctx, 0);
-  assert.equal(replay.timeoutMs, defaults.timeoutMs + 534000);
+  assert.equal(replay.timeoutMs, defaults.timeoutMs + suiteWindow({ http: 63 }));
   assert.equal(replay.maxTurns, defaults.maxTurns);
   assert.equal(ctx.limits.maxTotalCalls, allowed);
   ctx.budgetOverrides = { timeoutMs: 1000 };

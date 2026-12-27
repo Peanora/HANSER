@@ -137,7 +137,7 @@ test('WebTestBench supports explicitly selected parallel Astra cases with isolat
     async exe => exe === process.execPath);
   assert.equal(config.model, 'gpt-6.3-astra');
   assert.equal(config.apiKey, '');
-  assert.equal(config.baseUrl, 'https://codex.taskflow.invalid');
+  assert.equal(config.baseUrl, 'https://codex.hanser.invalid');
   await assert.rejects(codexConfig(opts, {}, async () => false), /Codex/);
   for (const args of [['--codex'], ['--case', '0049,0049'], ['--case', '0040,0049', '--dist', '.'],
     ['--case', '0040,0000'], ['--parallel', '0'], ['--parallel', '2.5'], ['--live', '--model', 'ignored']]) {

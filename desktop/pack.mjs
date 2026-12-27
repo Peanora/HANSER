@@ -5,7 +5,7 @@ import { mkdir, cp, readFile, writeFile, rename, copyFile } from 'node:fs/promis
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const dest = path.resolve(process.argv[2] || path.join(root, 'output', 'Taskflow Desktop'));
+const dest = path.resolve(process.argv[2] || path.join(root, 'output', 'HANSER Desktop'));
 const resources = path.join(dest, 'resources');
 const app = path.join(resources, 'app');
 const require = createRequire(import.meta.url);
@@ -39,14 +39,14 @@ async function build() {
     recursive: true,
     filter: (p) => path.basename(p) !== 'default_app.asar',
   });
-  await rename(path.join(dest, 'electron.exe'), path.join(dest, 'Taskflow.exe'));
+  await rename(path.join(dest, 'electron.exe'), path.join(dest, 'HANSER.exe'));
   await copyFile(process.execPath, path.join(resources, 'node.exe'));
   await writeFile(path.join(dest, 'LICENSE.node.txt'), license);
   await mkdir(app, { recursive: true });
   const pkg = require('../package.json');
   const meta = {
-    name: 'taskflow-desktop',
-    productName: 'Taskflow Desktop',
+    name: 'hanser-desktop',
+    productName: 'HANSER Desktop',
     version: pkg.version,
     type: 'module',
     main: 'desktop/main.mjs',
@@ -95,6 +95,6 @@ async function build() {
   execFileSync(path.join(resources, 'node.exe'), ['desktop/host.mjs'], {
     cwd: app, windowsHide: true, timeout: 30_000, stdio: 'pipe',
   });
-  console.log(pathToFileURL(path.join(dest, 'Taskflow.exe')).href);
+  console.log(pathToFileURL(path.join(dest, 'HANSER.exe')).href);
 }
 await build();

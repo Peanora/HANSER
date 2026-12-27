@@ -106,7 +106,7 @@ test('Stage 0: isSharedEntryPath covers legacy and multi-stack manifests and nor
   assert.equal(normalizeMaxParallelDevs(99, { env: {} }), 3);
   assert.equal(normalizeMaxParallelDevs(false, { env: {} }), 1);
   assert.equal(normalizeMaxParallelDevs('auto', { scopeProfile: { recommendedMaxParallelDevs: 2 }, env: {} }), 2);
-  assert.equal(normalizeMaxParallelDevs(undefined, { env: { TASKFLOW_MAX_PARALLEL_DEVS: '3' } }), 3);
+  assert.equal(normalizeMaxParallelDevs(undefined, { env: { HANSER_MAX_PARALLEL_DEVS: '3' } }), 3);
 });
 
 test('Stage 0: generatePmTaskPlan and buildPlanReview attach parallelPlan and preserve taskRole', async () => {
@@ -235,7 +235,7 @@ test('Stage 3: resolveWorktreeAllocation enforces Windows 215-byte GIT_DIR limit
   });
   assert.equal(win.shortened, true);
   assert.ok(Buffer.byteLength(path.join(win.worktreePath, '.git'), 'utf8') <= WIN_MAX_WORKTREE_GIT_DIR_BYTES);
-  assert.match(win.branchName, /^taskflow\//u);
+  assert.match(win.branchName, /^hanser\//u);
 
   const tooDeepRoot = path.win32.join('E:\\', '超长工程路径目录'.repeat(12), 'worktrees');
   const tmpFallback = resolveWorktreeAllocation({

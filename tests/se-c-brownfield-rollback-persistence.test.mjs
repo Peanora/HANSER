@@ -553,7 +553,7 @@ test('ENOSPC during pause, resume, retry, rollback, humanDecision, and start rol
     workflowGraph: graph,
     targetRepoPath: '/tmp/fake-repo',
     worktreePath: '/tmp/fake-wt',
-    gitBranch: 'taskflow/run-disk',
+    gitBranch: 'hanser/run-disk',
     baseCommitSha: 'a'.repeat(40),
     status: 'running',
     currentNodeId: 'coding',
@@ -576,14 +576,14 @@ test('ENOSPC during pause, resume, retry, rollback, humanDecision, and start rol
       if (failSave) throw enospcError();
     },
   });
-  const cp = store.recordCheckpoint(run.id, { nodeId: 'coding', label: 'cp1', gitCommitSha: 'a'.repeat(40), gitTag: 'taskflow/run-disk/coding-1' });
+  const cp = store.recordCheckpoint(run.id, { nodeId: 'coding', label: 'cp1', gitCommitSha: 'a'.repeat(40), gitTag: 'hanser/run-disk/coding-1' });
 
   const engine = createWorkflowEngine({
     store,
     sseBroker,
     worktreesRoot: '/tmp/fake-wt-root',
     resolveLlm: createPassReviewLlm(),
-    rewindToCheckpoint: async ({ targetCommitSha }) => ({ rescueRef: 'refs/taskflow-rescue/run-disk/1', restoredCommitSha: targetCommitSha }),
+    rewindToCheckpoint: async ({ targetCommitSha }) => ({ rescueRef: 'refs/hanser-rescue/run-disk/1', restoredCommitSha: targetCommitSha }),
     diffSinceCommit: async ({ baseCommitSha }) => ({ baseCommitSha, headCommitSha: baseCommitSha, changedFiles: [], statSummary: 'No changes', patch: '' }),
   });
 

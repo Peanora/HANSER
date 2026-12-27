@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { devices } from 'playwright-core';
 
-// The expectations are derived independently of Taskflow's readers and summarizers.
+// The expectations are derived independently of HANSER's readers and summarizers.
 // The suite is opt-in so that the development cases can be run without evaluating it.
 function deviceProfiles() {
   const profiles = Object.entries(devices).map(([name, d]) => ({

@@ -152,7 +152,7 @@ test('Pi and Agy CLI table parsers extract models and context windows', () => {
   const agyModels = parseAgyModelsOutput('Fetching models...\ngemini-3-pro\tGemini 3 Pro\nclaude-sonnet-4\tClaude Sonnet 4\n');
   assert.equal(agyModels.length, 2);
   assert.equal(agyModels[0].id, 'gemini-3-pro');
-  assert.deepEqual(parsePiListModelsOutput('Taskflow terminal test - offline\n'), []);
+  assert.deepEqual(parsePiListModelsOutput('HANSER terminal test - offline\n'), []);
 });
 
 test('Windows .cmd shim unwrapping resolves local JS entries and rejects plain shell scripts', async (t) => {

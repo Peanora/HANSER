@@ -105,7 +105,7 @@ test('runtime contract and passed-only diagnostics include all frozen IDs', asyn
   const frozen = { ...policy, requiredFlowIds: ['FLOW-01', 'EXP-01', 'EXP-02'] };
   const contract = formatRuntimeProofContract(frozen);
   for (const token of [policy.report, ...frozen.requiredFlowIds, '"ok": true', 'passed',
-    'TASKFLOW_CANDIDATE_COMMIT', 'TASKFLOW_EXECUTION_ID']) assert.ok(contract.includes(token), token);
+    'HANSER_CANDIDATE_COMMIT', 'HANSER_EXECUTION_ID']) assert.ok(contract.includes(token), token);
   const result = evaluateRuntimeProof({ ...proof, flows: [{ id: 'FLOW-01', passed: true, after: 1 }] },
     { policy: frozen, candidateCommit: commitSha, executionId: 'run' });
   assert.ok(result.blockers.includes('流程缺少布尔字段 ok: true（仅提供 passed） FLOW-01'));
@@ -162,7 +162,7 @@ test('player experience requires strict checks and a nonempty player screenshot 
   assert.match(check({ playerShotPath: 'visual-qa/link/outside.png' }).blockers.join(), /截图不存在或为空/u);
 });
 
-test('runRepoVerifyCommand passes TASKFLOW_CANDIDATE_COMMIT into isolated verify workspace and ignores untracked visual-qa sync outputs', async t => {
+test('runRepoVerifyCommand passes HANSER_CANDIDATE_COMMIT into isolated verify workspace and ignores untracked visual-qa sync outputs', async t => {
   const { execFileSync } = await import('node:child_process');
   const { runRepoVerifyCommand } = await import('../lib/agentic/brownfield.mjs');
   const { inspectWorktreeVerificationState } = await import('../lib/agentic/workflow/brownfield-verification.mjs');
@@ -172,7 +172,7 @@ test('runRepoVerifyCommand passes TASKFLOW_CANDIDATE_COMMIT into isolated verify
   writeFileSync(path.join(dir, 'verify.mjs'), [
     'import { mkdirSync, writeFileSync } from "node:fs";',
     'mkdirSync("visual-qa", { recursive: true });',
-    'writeFileSync("visual-qa/runtime-proof.json", JSON.stringify({ commitSha: process.env.TASKFLOW_CANDIDATE_COMMIT || "" }));',
+    'writeFileSync("visual-qa/runtime-proof.json", JSON.stringify({ commitSha: process.env.HANSER_CANDIDATE_COMMIT || "" }));',
   ].join('\n'));
   git('add', 'verify.mjs');
   git('-c', 'user.name=QA', '-c', 'user.email=qa@local.invalid', 'commit', '-qm', 'init');

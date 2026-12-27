@@ -58,7 +58,7 @@ function CliScreen({ projectId, session, fail }: ScreenProps) {
       done = item.code !== null;
       if (item.chunk) term.write(item.chunk);
     };
-    const off = window.taskflow.listen((event) => {
+    const off = window.hanser.listen((event) => {
       const data = event.terminal;
       if (data?.id === id) {
         if (seq < 0) pending.push(data);
@@ -241,7 +241,7 @@ export function CliPanel({
   }
   useEffect(() => {
     void reload().catch((e) => fail(reason(e)));
-    return window.taskflow.listen(({ terminal }) => {
+    return window.hanser.listen(({ terminal }) => {
       if (terminal && terminal.code !== null && terminal.owner === (projectId || '_new'))
         void reload().catch((e) => fail(reason(e)));
     });
@@ -384,20 +384,20 @@ export function CliPanel({
           />
         ))}
       </div>
-      {!installed.length && <p className="cliHint">安装 CLI 后点击「重新检测」。也可在启动 Taskflow 前指定工具的绝对路径。</p>}
+      {!installed.length && <p className="cliHint">安装 CLI 后点击「重新检测」。也可在启动 HANSER 前指定工具的绝对路径。</p>}
       <p className="cliHint">
-        选用本机模型后，主管对话和新工作流会使用所选模型。Codex、Antigravity 和 OpenCode 支持原生编码，可在输入框切换到 Taskflow 托管。「启动」会在选定目录打开交互终端。
+        选用本机模型后，主管对话和新工作流会使用所选模型。Codex、Antigravity 和 OpenCode 支持原生编码，可在输入框切换到 HANSER 托管。「启动」会在选定目录打开交互终端。
       </p>
       <details className="cliMore">
         <summary>未检测到的工具 · {missing.length}</summary>
         <p>
-          在系统 PATH 中安装对应程序，或设置环境变量指向程序的绝对路径。例如 TASKFLOW_GEMINI_EXE 可指向 gemini 的
+          在系统 PATH 中安装对应程序，或设置环境变量指向程序的绝对路径。例如 HANSER_GEMINI_EXE 可指向 gemini 的
           JS 入口。更改环境变量后请重启。
         </p>
         {missing.map((a) => (
           <div className="cliMissing" key={a.key}>
             <span>{a.name}</span>
-            <code>TASKFLOW_{a.key.toUpperCase()}_EXE</code>
+            <code>HANSER_{a.key.toUpperCase()}_EXE</code>
           </div>
         ))}
       </details>

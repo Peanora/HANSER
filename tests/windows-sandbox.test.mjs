@@ -18,7 +18,7 @@ async function runTrustedScript(script) {
 }
 
 test('unconfirmed sandbox stop preserves the owned control directory and process evidence', { skip: process.platform !== 'win32' }, async t => {
-  const workspace = await mkdtemp(path.join(os.tmpdir(), 'taskflow-control-test-'));
+  const workspace = await mkdtemp(path.join(os.tmpdir(), 'hanser-control-test-'));
   t.after(async () => {
     const relative = path.relative(path.resolve(os.tmpdir()), workspace);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));
@@ -52,7 +52,7 @@ test('unconfirmed sandbox stop preserves the owned control directory and process
 });
 
 test('unconfirmed preflight preserves probe and original stop evidence even when probe cleanup would fail', { skip: process.platform !== 'win32' }, async t => {
-  const workspace = await mkdtemp(path.join(os.tmpdir(), 'taskflow-preflight-test-'));
+  const workspace = await mkdtemp(path.join(os.tmpdir(), 'hanser-preflight-test-'));
   t.after(async () => {
     const relative = path.relative(path.resolve(os.tmpdir()), workspace);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative));
@@ -95,14 +95,14 @@ test('unconfigured sandbox fails closed and never falls back to host execution',
 });
 
 test('nonexistent sandbox executable fails before running a target', async () => {
-  const sandbox = createWindowsSandbox({ executable: process.platform === 'win32' ? 'C:\\nonexistent-taskflow-sandbox.exe' : '/nonexistent-taskflow-sandbox' });
+  const sandbox = createWindowsSandbox({ executable: process.platform === 'win32' ? 'C:\\nonexistent-hanser-sandbox.exe' : '/nonexistent-hanser-sandbox' });
   await assert.rejects(sandbox.preflight({ workspace: process.cwd() }), /Windows MXC/);
 });
 
 test('real Windows MXC preserves stdin, rejects writes, and stops its sandboxed process', {
-  skip: process.env.TASKFLOW_TEST_REAL_SANDBOX !== '1',
+  skip: process.env.HANSER_TEST_REAL_SANDBOX !== '1',
 }, async t => {
-  const workspace = await mkdtemp(path.join(os.tmpdir(), 'taskflow-sandbox-test-'));
+  const workspace = await mkdtemp(path.join(os.tmpdir(), 'hanser-sandbox-test-'));
   t.after(() => rm(workspace, { recursive: true, force: true }));
   await mkdir(path.join(workspace, '.platform'));
   await mkdir(path.join(workspace, 'src'));

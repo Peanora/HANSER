@@ -17,7 +17,7 @@ node examples/p6-gantt-delivery/verify.mjs
 
 ## 正式交付验收
 
-Taskflow 运行 11ca53e3-7e4e-4e9a-bcc9-961b60981600 已 completed，审查通过。正式 ZIP 启动后 HTTP 200，浏览器检查 9/9，正常退出并释放端口。以下为正式解压件在 Edge 159 断网模式下的独立复验，应用单测另通过 10/10。
+HANSER 运行 11ca53e3-7e4e-4e9a-bcc9-961b60981600 已 completed，审查通过。正式 ZIP 启动后 HTTP 200，浏览器检查 9/9，正常退出并释放端口。以下为正式解压件在 Edge 159 断网模式下的独立复验，应用单测另通过 10/10。
 
 | 题卡必测项 | 通过依据 |
 | --- | --- |
