@@ -53,3 +53,14 @@ test('HTTP-53 do not treat an intermediate new record or an unasserted status as
   const { cases } = await run([restart, write, after, { ...after, expectContains: undefined }]);
   assert.ok(cases.every(c => c.id === restart.id || !c.observations.restartReads));
 });
+
+test('HTTP-56 a successful explicit restart probe keeps its own rejection evidence without transferring it', async () => {
+  const probe = { ...conflict, id: 'restart-replay', restartBefore: true, body: write.body };
+  const { cases } = await run([write, probe, conflict]);
+  assert.equal(cases[1].observations.restartReads, 1);
+  assert.equal(cases[1].observations.statuses[409], 1);
+  assert.ok(!cases[2].observations.restartReads);
+  const failed = await run([write, probe], true);
+  assert.equal(failed.cases[1].passed, false);
+  assert.ok(!failed.cases[1].observations.restartReads);
+});
