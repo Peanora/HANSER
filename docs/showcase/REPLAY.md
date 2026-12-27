@@ -4,6 +4,16 @@
 
 在 GitHub 打开 HTML 文件后，点击 **Download raw file**，用浏览器打开下载的文件即可。回放内置三版的需求、任务依赖、逐次测试、代码审查、运行时间线和发布记录。仅访问游戏源码需要联网。
 
+## 交付结果
+
+| 版本 | 交付内容 | 终版 Unity 测试 | 运行时流程 |
+| --- | --- | --- | --- |
+| [V1](V1/README.md) | 合约、驾驶与总账结算 | [33/33](V1/evidence/brownfield-test.log.txt) | [4/4](V1/evidence/runtime-proof.json) |
+| [V2](V2/README.md) | 警戒、路障与黑市交易 | [57/57](V2/evidence/brownfield-test.log.txt) | [5/5](V2/evidence/runtime-proof.json) |
+| [V2.1](V2.1/README.md) | 街区密度与天气切换 | [69/69](V2.1/evidence/brownfield-test.log.txt) | [6/6](V2.1/evidence/runtime-proof.json) |
+
+每版对应一个运行编号，期间有失败、恢复和复测。下文按版本各选一个问题，展示如何定位并验证改动。候选测试次数包含同一提交的重复测试，不能用于推算人工重启次数。
+
 ## V1
 
 **角色直立测试为什么失败？**

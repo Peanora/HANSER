@@ -82,11 +82,9 @@ npm run desktop
 
 ## 送审与验收
 
-**《霓虹街区：法外账本》**　[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger) · [交付现场](docs/showcase/REPLAY.md) · [四版对照](docs/showcase/README.md) · [送审核对表](docs/showcase/REVIEW.md) · [V2.2 原始测试日志](docs/showcase/V2.2/evidence/brownfield-test.log.txt) · [验收记录](docs/showcase/V2.2/evidence/README.md)
+**《霓虹街区：法外账本》**　[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.1.0) · [交付现场](docs/showcase/REPLAY.md) · [三版对照](docs/showcase/README.md) · [送审核对表](docs/showcase/REVIEW.md)
 
 **辅助材料**　[工程笔记](docs/engineering/HANSER-工程笔记.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
-
-**HANSER**　[验收复现](docs/ACCEPTANCE.md) · [集成测试报告](docs/team/integration-test-report.md) · [分工与验收](docs/team/team_division_plan.md)
 
 ## 开发文档
 
