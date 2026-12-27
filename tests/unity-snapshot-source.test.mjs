@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { designSnapshot } from '../lib/agentic/workflow/brownfield-nodes.mjs';
+import { designSnapshot, executeBrownfieldNode } from '../lib/agentic/workflow/brownfield-nodes.mjs';
 import { resolveAutoReworkPlan } from '../lib/agentic/workflow/brownfield-runner.mjs';
 
 const dir = 'Assets/Tests/PlayMode/';
@@ -47,6 +47,23 @@ test('same-folder C# declaration resolves a missing Unity snapshot without fabri
   assert.equal(data.files[0].content, source);
   assert.deepEqual(data.resolvedSources, { [requested]: actual });
   assert.ok(ctx.reads[1].maxFiles <= 256 && ctx.reads[1].maxBytes <= 8 * 1024 * 1024);
+  assert.deepEqual(ctx.requestedSources, [requested]);
+});
+
+test('design review forwards the resolved Unity path to the reader and keeps the original request', async () => {
+  const ctx = context({ [actual]: source });
+  ctx.supplement = await designSnapshot(ctx, ctx.loadSnapshot);
+  ctx.graph = {};
+  ctx.requirements = 'Review driving';
+  ctx.tracer = { log() {} };
+  const captured = Error('captured review paths');
+  ctx.resolveLlm = (role, paths, sources) => {
+    assert.equal(role, 'review');
+    assert.deepEqual(paths, [actual]);
+    assert.deepEqual(sources, [actual]);
+    throw captured;
+  };
+  await assert.rejects(executeBrownfieldNode('design_review', {}, ctx), e => e === captured);
   assert.deepEqual(ctx.requestedSources, [requested]);
 });
 
