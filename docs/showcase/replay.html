@@ -3587,7 +3587,7 @@ nav button{padding:6px 12px}
 <script>
 const byId=id=>document.getElementById(id)
 const data=JSON.parse(byId('archive').textContent)
-const names=['返工现场','需求与分工','候选测试','代码审查','运行时间线','发布与体验']
+const names=['发布与体验','需求与分工','候选测试','代码审查','运行时间线','返工现场']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const pre=s=>'<pre>'+esc(typeof s==='string'?s:JSON.stringify(s,null,2))+'</pre>'
 const stamp=s=>new Date(Date.parse(s)+28800000).toISOString().slice(5,19).replace('T',' ')
@@ -3613,9 +3613,11 @@ function view(index,step){
     <div class="score"><b>${r.editModePassed+r.playModePassed}</b> 项终版测试通过
     <p>${tests.length} 次测试运行　/　${reviews.length} 次代码审查</p></div>`
   const pages=[
-    ()=>`<small>01　/　${v}　返工现场</small><h2>${story[0]}</h2><p>${story[1]}</p>
-      ${tests.filter(t=>t.error).map(t=>'<pre class="error">'+esc(t.error)+'</pre>').join('')}
-      <b>改动位置</b><p>${story[2]}</p><b>复测结果</b><p>${story[3]}</p>`,
+    ()=>`<h2>${r.releaseTag} · 发布与体验</h2><p>EditMode 通过 ${r.editModePassed} 项，PlayMode 通过 ${r.playModePassed} 项。运行时流程通过 ${flows.filter(f=>f.ok).length}/${flows.length}。</p>
+      <p><em>独立体验报告仍为 unverified</em>　${unverified.join('、')}。 ${story[4]}</p>
+      <p>模型调用 ${r.modelCalls} 次，其中 ${r.unknownUsageCalls} 次用量未知。</p>`+
+      detail('运行编号、源码树与 Windows 包哈希',pre(r))+
+      flows.map(f=>detail(esc(f.id)+'　运行时前后状态',pre(f))).join(''),
     ()=>'<h2>初始计划 · '+tasks.length+' 项任务</h2>'+detail('展开需求原文',pre(requirements))+
       '<p>展开查看角色、依赖与归档状态。后续返工单另计。</p>'+
       tasks.map(([id,title,role,status,deps])=>detail('<code>'+esc(id)+'</code>'+esc(title),
@@ -3629,14 +3631,12 @@ function view(index,step){
     ()=>'<h2>代码审查 · '+reviews.length+' 轮</h2><p>每轮统计当时仍开放的阻塞项。新发现的问题也会计入，轮次之间不累加。</p>'+
       reviews.map(({name,commit,result,sha},i)=>detail('<code>#'+(i+1)+'　'+commit.slice(0,8)+'</code>'+
         (result.startsWith('0 ')?'放行':'<em>退回</em>')+'　阻塞 '+parseInt(result)+' 项',esc(result)+pre(name+'\nSHA-256 '+sha+'\ncommit '+commit))).join(''),
-    ()=>'<h2>运行时间线</h2><p>归档包含 '+attempts.length+' 次节点尝试、'+events.length+' 条审计事件。展开查看节点起止时间和耗时。</p>'+
+    ()=>'<h2>运行时间线</h2><p>同一运行编号下有失败和恢复记录，事件未标明恢复的触发者。归档包含 '+attempts.length+' 次节点尝试、'+events.length+' 条审计事件。展开查看节点起止时间和耗时。</p>'+
       detail('全部审计事件 · 原始序号',pre(events.map(e=>[e.seq,stamp(e.at),e.node,e.type,e.status].join('  ')).join('\n')))+
       attempts.map(a=>detail('<time>'+stamp(a.start)+'</time>　'+esc(a.node)+'　'+(a.status==='failed'?'<em>failed</em>':esc(a.status)),pre(a))).join(''),
-    ()=>`<h2>${r.releaseTag} · 发布与体验</h2><p>EditMode 通过 ${r.editModePassed} 项，PlayMode 通过 ${r.playModePassed} 项。运行时流程通过 ${flows.filter(f=>f.ok).length}/${flows.length}。</p>
-      <p><em>独立体验报告仍为 unverified</em>　${unverified.join('、')}。 ${story[4]}</p>
-      <p>模型调用 ${r.modelCalls} 次，其中 ${r.unknownUsageCalls} 次用量未知。</p>`+
-      detail('运行编号、源码树与 Windows 包哈希',pre(r))+
-      flows.map(f=>detail(esc(f.id)+'　运行时前后状态',pre(f))).join('')
+    ()=>`<small>06　/　${v}　返工现场</small><h2>${story[0]}</h2><p>${story[1]}</p>
+      ${tests.filter(t=>t.error).map(t=>'<pre class="error">'+esc(t.error)+'</pre>').join('')}
+      <b>改动位置</b><p>${story[2]}</p><b>复测结果</b><p>${story[3]}</p>`
   ]
   byId('panel').innerHTML=pages[step]()+'<button class="next">下一节　'+names[(step+1)%names.length]+' →</button>'
   byId('panel').querySelector('button').onclick=()=>{view(index,(step+1)%names.length);window.scrollTo(0,0);byId('sections').children[(step+1)%names.length].focus({preventScroll:true})}
