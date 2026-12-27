@@ -10,8 +10,17 @@ import { normalizeSpec, renderSpecMarkdown, normalizeTaskDag, normalizePlanningM
 import { buildSpecMessages } from '../lib/agentic/prompts/spec.mjs';
 import { buildPmPlanMessages } from '../lib/agentic/prompts/planning.mjs';
 import { buildAutoMilestonePlanningPromptNote, runAutoMilestoneTeam, executeMilestoneWithAutoRepair } from '../lib/agentic/workflow/auto-milestone.mjs';
-import { enforceMilestoneCompletion, nextUnfinishedMilestone, resolvePendingMilestone, resolveMilestoneInitialHead } from '../lib/agentic/workflow/brownfield-nodes.mjs';
+import {
+  deriveCodingRetryFeedback,
+  enforceMilestoneCompletion,
+  hasCompletedAllMilestones,
+  nextUnfinishedMilestone,
+  resolveMilestoneInitialHead,
+  resolvePendingMilestone,
+  shouldRunMilestoneTeam,
+} from '../lib/agentic/workflow/brownfield-nodes.mjs';
 import { evaluateRuntimeProof, resolveRuntimeProofPolicy } from '../lib/agentic/workflow/runtime-proof.mjs';
+import { formatVisualQaReviewBlock } from '../lib/agentic/workflow/visual-qa-loop.mjs';
 import { normalizeProjectManifest } from '../lib/runtime/project-manifest.mjs';
 
 const experienceIds = ['EXP-01'];
@@ -214,14 +223,10 @@ test('enforceMilestoneCompletion prevents follow-up waves from bypassing unfinis
   assert.equal(run.blockedMilestone,undefined);
 });
 
-test('resolvePendingMilestone returns null on fresh multi-milestone run without brownfield state', () => {
-  const planTasks = [
-    { id: 'TASK-001', milestone: 'M1', writePaths: ['src/a.mjs'], dependsOn: [] },
-    { id: 'TASK-002', milestone: 'M2', writePaths: ['src/b.mjs'], dependsOn: ['TASK-001'] },
-  ];
+test('resolvePendingMilestone returns null on fresh round-1 coding without brownfield state', () => {
   const freshState = {
-    autoMilestone: { enabled: true, maxMilestones: 8 },
-    taskPlan: { tasks: planTasks },
+    autoMilestone: { enabled: true, maxMilestones: 4 },
+    taskPlan: { tasks: [{ id: 'T1', milestone: 'M1' }, { id: 'T2', milestone: 'M2' }] },
   };
   assert.equal(resolvePendingMilestone(freshState), null);
   assert.equal(freshState.blockedMilestone, undefined);
@@ -235,4 +240,68 @@ test('resolvePendingMilestone returns null on fresh multi-milestone run without 
   assert.equal(resumedState.blockedMilestone, 'M2');
   assert.equal(resolveMilestoneInitialHead(resumedState, null, { worktreePath: '/tmp/wt' }, null), 'a'.repeat(40));
   assert.equal(resolveMilestoneInitialHead(freshState, null, null, 'b'.repeat(40)), 'b'.repeat(40));
+});
+
+test('post-review coding retry derives feedback from blockingCodeDefects and does not restart completed milestones', () => {
+  const allTasks = [
+    { id: 'T1', milestone: 'M1', writePaths: ['a.cs'], dependsOn: [] },
+    { id: 'T2', milestone: 'M2', writePaths: ['b.cs'], dependsOn: ['T1'] },
+  ];
+  const state = {
+    autoMilestone: { enabled: true, maxMilestones: 4 },
+    taskPlan: { tasks: allTasks },
+    brownfield: { headCommitSha: 'd8dc796059bab9ede4e2f31aee84cfbae3b3ca08' },
+    milestones: [
+      { milestoneId: 'M1', ok: true, milestoneGateStatus: 'passed' },
+      { milestoneId: 'M2', ok: true, milestoneGateStatus: 'passed' },
+    ],
+    review: {
+      verdict: 'fail',
+      openBlockingIssues: 2,
+      blockingCodeDefects: [
+        { target: 'Assets/Resources/RealisticAssetCatalog.asset', title: '资产目录脚本丢失', detail: 'm_Script 为空' },
+        { target: 'Assets/Scripts/World/VehicleWorldSpawner.cs', title: '重绑会话引用过期', symptom: '_registry 未刷新' },
+      ],
+    },
+  };
+  const feedback = deriveCodingRetryFeedback(state);
+  assert.match(feedback, /RealisticAssetCatalog\.asset/);
+  assert.match(feedback, /VehicleWorldSpawner\.cs/);
+  assert.equal(resolvePendingMilestone(state), null);
+  assert.equal(hasCompletedAllMilestones(state), true);
+  assert.equal(shouldRunMilestoneTeam({ state, allTasks, incrementalRework: false, skipCompletedMilestones: true }), false);
+  assert.equal(shouldRunMilestoneTeam({ state, allTasks, incrementalRework: false, skipCompletedMilestones: false }), true);
+});
+
+test('formatVisualQaReviewBlock injects project-specific presentationSpec contract without hardcoding one game style', () => {
+  const visualEvidence = {
+    screenshots: [{ path: 'visual-qa/shot_main.png', width: 1280, height: 720, meanLuma: 100, lumaStdDev: 30, isBlankOrUniform: false }],
+    blockingIssues: [],
+  };
+  const realisticSpec = {
+    profile: 'rich',
+    visualSystem: { direction: '写实都市霓虹雨夜', consistencyRules: ['ACES Tonemapping + Bloom'] },
+    renderingAndAssetIdiom: { renderingPath: 'URP HDR + MSAA 4x + Skybox IBL + ReflectionProbe', compositionStrategy: '紧凑沿街立面与天际线封口' },
+    spatialOrLayoutArchitecture: [{ surfaceId: 'city', composition: '高密度十字街区', scaleAndConstraints: '楼距 16-20m' }],
+  };
+  const stylizedSpec = {
+    profile: 'rich',
+    visualSystem: { direction: '低模风格化解谜留白', consistencyRules: ['扁平 Trilight 柔和明暗'] },
+    renderingAndAssetIdiom: { renderingPath: 'URP 扁平着色无 Bloom', compositionStrategy: '极简几何剪影与大面积留白' },
+    spatialOrLayoutArchitecture: [{ surfaceId: 'stage', composition: '悬浮几何孤岛', scaleAndConstraints: '四周留白' }],
+  };
+  const realisticBlock = formatVisualQaReviewBlock(visualEvidence, { engine: 'unity' }, realisticSpec);
+  assert.match(realisticBlock, /写实都市霓虹雨夜/);
+  assert.match(realisticBlock, /MSAA 4x/);
+  assert.match(realisticBlock, /高密度十字街区/);
+  assert.match(realisticBlock, /规格一致性核验/);
+
+  const stylizedBlock = formatVisualQaReviewBlock(visualEvidence, { engine: 'unity' }, stylizedSpec);
+  assert.match(stylizedBlock, /低模风格化解谜留白/);
+  assert.match(stylizedBlock, /扁平 Trilight/);
+  assert.match(stylizedBlock, /极简几何剪影/);
+  assert.doesNotMatch(stylizedBlock, /MSAA 4x/);
+
+  const plainBlock = formatVisualQaReviewBlock(visualEvidence, { engine: 'unity' }, null);
+  assert.doesNotMatch(plainBlock, /规格一致性核验/);
 });
