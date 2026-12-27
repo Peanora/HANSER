@@ -159,11 +159,14 @@ test('fast meeting records actual source without any debate and keeps repository
   const artifacts=[];
   let trace;
   const ctx={run:{workflowTemplate:'fast',requirePrdApproval:false},state:{},graph:{nodes:[{id:'meeting'}]},
-    requirements:'Unity 3D game\n\nEXP-01: Player can move',receipts:[],resolveLlm:()=>assert.fail('debate'),
+    requirements:'Unity 3D game\n\nEXP-01: Player can move\n\n保留 EXP-01..EXP-06 与 commitSha 字段。',receipts:[],resolveLlm:()=>assert.fail('debate'),
     tracer:{registerArtifact:a=>artifacts.push(a),finishNode:(id,value)=>{trace=value;}}};
   await executeBrownfieldNode('meeting',{},ctx);
   const meeting=ctx.state.meeting;
   assert.ok(meeting.skippedDiscussion && meeting.prd.inScope.length && meeting.prd.experienceContract);
+  assert.deepEqual(meeting.prd.experienceContract.criteria.map(c => ({ id: c.id, outcome: c.outcome })), [
+    { id: 'EXP-01', outcome: 'Player can move' },
+  ]);
   assert.equal(meeting.sourceHash,meeting.baseline.sourceHash);
   assert.equal(trace.meetingAudit.skippedDiscussion,true);
   assert.deepEqual(trace.meetingAudit.consensusVotes,[]);
@@ -190,6 +193,8 @@ test('clean Library generations exclude temporary entries, respect dry run and n
   const source=path.join(root,'src'),cacheRoot=path.join(root,'cache');
   const shader=path.join(source,'Library','ShaderCache');
   mkdirSync(path.join(shader,'Temp'),{recursive:true});
+  mkdirSync(path.join(source,'Library','Bee'),{recursive:true});
+  writeFileSync(path.join(source,'Library','Bee','1900b0aE.dag'),'abs-path');
   for (const key of ['data','UnityLockfile','EditorInstance.json','Temp/bad','x.lock']) writeFileSync(path.join(shader,key),'x');
   const options={projectPath:source,cacheRoot,seedKey};
   await saveUnityLibrarySeed({...options,dryRun:true});
@@ -202,6 +207,7 @@ test('clean Library generations exclude temporary entries, respect dry run and n
   const target=path.join(projectPath,'Library','ShaderCache');
   assert.equal(readFileSync(path.join(target,'data'),'utf8'),'new');
   for (const name of ['UnityLockfile','EditorInstance.json','Temp','x.lock']) assert.ok(!existsSync(path.join(target,name)));
+  assert.ok(!existsSync(path.join(projectPath,'Library','Bee')));
   assert.equal(await seedUnityLibrary({...options,projectPath}),false);
   await assert.rejects(seedUnityLibrary({...options,seedKey:'../escape'}));
 });
