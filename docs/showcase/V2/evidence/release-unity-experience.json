@@ -1,0 +1,163 @@
+{
+  "candidateCommit": "8474d5e23e9de40c2fb28ecaaa88092217855445",
+  "stack": "unity",
+  "overallStatus": "unverified",
+  "checks": {
+    "repo": true,
+    "editMode": true,
+    "playMode": true,
+    "mcp": true
+  },
+  "snapshotAvailable": true,
+  "criteria": [
+    {
+      "id": "EXP-01",
+      "domain": "visual_readability",
+      "outcome": "玩家角色轮廓、目标高价载具、警方临时路障、安全屋与车库终端地标在晴朗黄昏与霓虹雨夜两种天气下均清晰易辨，且两种天气呈现明确的天空色温、霓虹自发光、雨滴与湿润路面反光对比。",
+      "status": "unverified",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-02",
+      "domain": "ui_onboarding",
+      "outcome": "全中文可点击界面与入门引导覆盖警戒等级、黑市动态税率、商店限购、车库劫案阶段提示、车库改装/保险终端及天气切换入口，且调试面板默认收起。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-03",
+      "domain": "camera_and_feel",
+      "outcome": "角色步行与载具驾驶镜头平滑有阻尼，破拆/冲卡/改装购买/天气切换具备明确视听反馈与雨夜环境层次音效，且在 1080p 分辨率下保持流畅可玩。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-04",
+      "domain": "input_and_cursor",
+      "outcome": "所有关键玩法交互（移动、视角、终端开关、天气切换快捷键、暂停菜单）均由真实输入链驱动，鼠标锁定状态与逻辑锁定意图（DesiredCursorLockMode / IsCursorLocked）、Cursor.visible 及 Time.timeScale 保持严格一致。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-05",
+      "domain": "runtime_cold_start",
+      "outcome": "在 Unity 6 DisableSceneReload 模式下点 Play 幂等初始化绝不黑屏，且重新构建的 Windows x64 独立 .exe 可冷启动稳定运行并支持 V1 存档无损迁移。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    }
+  ],
+  "signals": [],
+  "unverifiedItems": [
+    {
+      "id": "EXP-01",
+      "verification": [
+        "PlayMode 同步相机 RenderTexture 截取晴朗黄昏与霓虹雨夜实机画面并校验视觉差异与场景可读性"
+      ]
+    }
+  ],
+  "evidenceManifest": {
+    "version": 1,
+    "executionId": "57d8d8ef-02be-410d-b1e2-c8fa333bb8ea",
+    "adapterId": "unity",
+    "candidateCommit": "8474d5e23e9de40c2fb28ecaaa88092217855445",
+    "buildHash": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+    "contractHash": null,
+    "milestone": null,
+    "capturedAt": "2026-12-26T03:15:26.741Z",
+    "entries": [
+      {
+        "id": "repo",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "static_check",
+        "evidenceLevel": "L0_STATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "editMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_editmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "playMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_playmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "mcp",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "programmatic",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "windows-first-frame",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "visible_window_composited",
+        "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+        "composited": true,
+        "artifacts": [
+          {
+            "type": "screenshot",
+            "path": "<delivery>\\first-frame.png",
+            "sha256": "a914751461673e23791df696e3ba66e828a89cc56f642aef6e7810b689818eb1",
+            "notes": "Launch and first frame only",
+            "captureSource": "visible_window_composited",
+            "evidenceLevel": "L3_COMPOSITED_INTERACTIVE"
+          }
+        ],
+        "observations": {
+          "bootVerified": true,
+          "gameplayVerified": false
+        },
+        "verdict": "pass"
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "inconclusive": 0,
+      "invalidated": 0,
+      "highestLevel": "L3_COMPOSITED_INTERACTIVE",
+      "hasCompositedVisual": true
+    }
+  },
+  "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+  "captureSource": "visible_window_composited"
+}

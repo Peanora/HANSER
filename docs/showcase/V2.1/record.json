@@ -105,5 +105,11 @@
       "ok": true
     }
   ],
-  "experienceReport": "unverified"
+  "experienceReport": "unverified",
+  "browserE2EEnabled": false,
+  "editModePassed": 51,
+  "playModePassed": 18,
+  "releaseVerdict": "passed",
+  "reviewVerdict": "pass",
+  "testLogSha256": "056c6b003753abbdd50886da6e63b89e5f476308463db2e52515b57ab752792a"
 }

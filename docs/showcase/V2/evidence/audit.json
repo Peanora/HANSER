@@ -1,0 +1,641 @@
+{
+  "runId": "e371eb20-49b5-495f-8b20-696261133102",
+  "events": [
+    {
+      "seq": 661,
+      "at": "2026-12-25T23:35:53.546Z",
+      "node": null,
+      "type": "run.status",
+      "status": "running"
+    },
+    {
+      "seq": 662,
+      "at": "2026-12-25T23:35:53.549Z",
+      "node": "intake",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 663,
+      "at": "2026-12-25T23:35:53.576Z",
+      "node": "intake",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 664,
+      "at": "2026-12-25T23:35:53.577Z",
+      "node": "meeting",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 665,
+      "at": "2026-12-25T23:38:15.918Z",
+      "node": "meeting",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 666,
+      "at": "2026-12-25T23:38:15.920Z",
+      "node": "spec",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 667,
+      "at": "2026-12-25T23:40:24.196Z",
+      "node": "spec",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 668,
+      "at": "2026-12-25T23:40:24.204Z",
+      "node": "planning",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 669,
+      "at": "2026-12-25T23:43:19.816Z",
+      "node": "planning",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 670,
+      "at": "2026-12-25T23:43:19.817Z",
+      "node": "design_review",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 671,
+      "at": "2026-12-25T23:46:37.065Z",
+      "node": "design_review",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 672,
+      "at": "2026-12-25T23:47:21.996Z",
+      "node": "planning",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 673,
+      "at": "2026-12-25T23:49:05.837Z",
+      "node": "planning",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 674,
+      "at": "2026-12-25T23:49:05.840Z",
+      "node": "design_review",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 675,
+      "at": "2026-12-25T23:51:00.339Z",
+      "node": "design_review",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 676,
+      "at": "2026-12-25T23:51:00.342Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 677,
+      "at": "2026-12-26T01:02:09.233Z",
+      "node": "coding",
+      "type": "checkpoint.created"
+    },
+    {
+      "seq": 678,
+      "at": "2026-12-26T01:02:09.238Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 679,
+      "at": "2026-12-26T01:03:37.408Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 680,
+      "at": "2026-12-26T01:20:37.532Z",
+      "node": "coding",
+      "type": "checkpoint.created"
+    },
+    {
+      "seq": 681,
+      "at": "2026-12-26T01:20:37.537Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 682,
+      "at": "2026-12-26T01:21:49.598Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 683,
+      "at": "2026-12-26T01:29:49.475Z",
+      "node": "coding",
+      "type": "checkpoint.created"
+    },
+    {
+      "seq": 684,
+      "at": "2026-12-26T01:29:49.621Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 685,
+      "at": "2026-12-26T01:29:49.626Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 686,
+      "at": "2026-12-26T01:30:19.920Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 687,
+      "at": "2026-12-26T01:30:19.991Z",
+      "node": null,
+      "type": "run.status",
+      "status": "failed"
+    },
+    {
+      "seq": 688,
+      "at": "2026-12-26T01:40:32.109Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "pending"
+    },
+    {
+      "seq": 689,
+      "at": "2026-12-26T01:40:32.113Z",
+      "node": null,
+      "type": "run.status",
+      "status": "running"
+    },
+    {
+      "seq": 690,
+      "at": "2026-12-26T01:40:32.134Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 691,
+      "at": "2026-12-26T01:46:08.319Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 692,
+      "at": "2026-12-26T01:46:08.439Z",
+      "node": null,
+      "type": "run.status",
+      "status": "failed"
+    },
+    {
+      "seq": 693,
+      "at": "2026-12-26T01:52:32.793Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "pending"
+    },
+    {
+      "seq": 694,
+      "at": "2026-12-26T01:52:32.796Z",
+      "node": null,
+      "type": "run.status",
+      "status": "running"
+    },
+    {
+      "seq": 695,
+      "at": "2026-12-26T01:52:32.873Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 696,
+      "at": "2026-12-26T02:02:17.193Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 697,
+      "at": "2026-12-26T02:02:17.199Z",
+      "node": "review",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 698,
+      "at": "2026-12-26T02:11:15.811Z",
+      "node": "review",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 699,
+      "at": "2026-12-26T02:12:00.957Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 700,
+      "at": "2026-12-26T02:19:25.473Z",
+      "node": "coding",
+      "type": "checkpoint.created"
+    },
+    {
+      "seq": 701,
+      "at": "2026-12-26T02:19:25.603Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 702,
+      "at": "2026-12-26T02:19:25.614Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 703,
+      "at": "2026-12-26T02:19:26.176Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 704,
+      "at": "2026-12-26T02:20:35.235Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 705,
+      "at": "2026-12-26T02:27:07.935Z",
+      "node": "coding",
+      "type": "checkpoint.created"
+    },
+    {
+      "seq": 706,
+      "at": "2026-12-26T02:27:08.110Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 707,
+      "at": "2026-12-26T02:27:08.123Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 708,
+      "at": "2026-12-26T02:31:50.544Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 709,
+      "at": "2026-12-26T02:31:50.556Z",
+      "node": "review",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 710,
+      "at": "2026-12-26T02:41:26.272Z",
+      "node": "review",
+      "type": "node.status",
+      "status": "failed"
+    },
+    {
+      "seq": 711,
+      "at": "2026-12-26T02:41:26.389Z",
+      "node": null,
+      "type": "run.status",
+      "status": "failed"
+    },
+    {
+      "seq": 712,
+      "at": "2026-12-26T02:50:05.005Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "pending"
+    },
+    {
+      "seq": 713,
+      "at": "2026-12-26T02:50:05.009Z",
+      "node": null,
+      "type": "run.status",
+      "status": "running"
+    },
+    {
+      "seq": 714,
+      "at": "2026-12-26T02:50:05.051Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 715,
+      "at": "2026-12-26T02:58:05.903Z",
+      "node": "coding",
+      "type": "checkpoint.created"
+    },
+    {
+      "seq": 716,
+      "at": "2026-12-26T02:58:06.044Z",
+      "node": "coding",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 717,
+      "at": "2026-12-26T02:58:06.055Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 718,
+      "at": "2026-12-26T03:02:44.316Z",
+      "node": "api_test",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 719,
+      "at": "2026-12-26T03:02:44.340Z",
+      "node": "review",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 720,
+      "at": "2026-12-26T03:03:41.296Z",
+      "node": "review",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 721,
+      "at": "2026-12-26T03:04:01.689Z",
+      "node": "release",
+      "type": "node.status",
+      "status": "running"
+    },
+    {
+      "seq": 722,
+      "at": "2026-12-26T03:15:27.099Z",
+      "node": "release",
+      "type": "node.status",
+      "status": "passed"
+    },
+    {
+      "seq": 723,
+      "at": "2026-12-26T03:15:27.176Z",
+      "node": "release",
+      "type": "run.status",
+      "status": "completed"
+    },
+    {
+      "seq": 724,
+      "at": "2026-12-26T03:20:04.816Z",
+      "node": null,
+      "type": "brownfield.branch_merged",
+      "merged": true,
+      "mergeCommitSha": "eb4ab44877e90b0be3414b4aa81e9a8275660a9f"
+    },
+    {
+      "seq": 725,
+      "at": "2026-12-26T03:20:04.817Z",
+      "node": "release",
+      "type": "run.status",
+      "status": "completed"
+    }
+  ],
+  "attempts": [
+    {
+      "node": "intake",
+      "attempt": 2,
+      "status": "passed",
+      "start": "2026-12-25T23:35:53.549Z",
+      "end": "2026-12-25T23:35:53.572Z",
+      "durationMs": 23
+    },
+    {
+      "node": "meeting",
+      "attempt": 1,
+      "status": "passed",
+      "start": "2026-12-25T23:35:53.577Z",
+      "end": "2026-12-25T23:38:15.909Z",
+      "durationMs": 142332
+    },
+    {
+      "node": "spec",
+      "attempt": 1,
+      "status": "passed",
+      "start": "2026-12-25T23:38:15.919Z",
+      "end": "2026-12-25T23:40:24.188Z",
+      "durationMs": 128269
+    },
+    {
+      "node": "planning",
+      "attempt": 1,
+      "status": "passed",
+      "start": "2026-12-25T23:40:24.203Z",
+      "end": "2026-12-25T23:43:19.804Z",
+      "durationMs": 175601
+    },
+    {
+      "node": "design_review",
+      "attempt": 1,
+      "status": "failed",
+      "start": "2026-12-25T23:43:19.817Z",
+      "end": "2026-12-25T23:46:37.065Z",
+      "durationMs": 197248
+    },
+    {
+      "node": "planning",
+      "attempt": 2,
+      "status": "passed",
+      "start": "2026-12-25T23:47:21.995Z",
+      "end": "2026-12-25T23:49:05.817Z",
+      "durationMs": 103822
+    },
+    {
+      "node": "design_review",
+      "attempt": 2,
+      "status": "passed",
+      "start": "2026-12-25T23:49:05.839Z",
+      "end": "2026-12-25T23:51:00.320Z",
+      "durationMs": 114481
+    },
+    {
+      "node": "coding",
+      "attempt": 1,
+      "status": "failed",
+      "start": "2026-12-25T23:51:00.341Z",
+      "end": "2026-12-26T01:02:09.238Z",
+      "durationMs": 4268897
+    },
+    {
+      "node": "coding",
+      "attempt": 2,
+      "status": "failed",
+      "start": "2026-12-26T01:03:37.405Z",
+      "end": "2026-12-26T01:20:37.536Z",
+      "durationMs": 1020131
+    },
+    {
+      "node": "coding",
+      "attempt": 3,
+      "status": "passed",
+      "start": "2026-12-26T01:21:49.596Z",
+      "end": "2026-12-26T01:29:49.540Z",
+      "durationMs": 479944
+    },
+    {
+      "node": "api_test",
+      "attempt": 1,
+      "status": "failed",
+      "start": "2026-12-26T01:29:49.624Z",
+      "end": "2026-12-26T01:30:19.919Z",
+      "durationMs": 30295
+    },
+    {
+      "node": "api_test",
+      "attempt": 2,
+      "status": "failed",
+      "start": "2026-12-26T01:40:32.131Z",
+      "end": "2026-12-26T01:46:08.317Z",
+      "durationMs": 336186
+    },
+    {
+      "node": "api_test",
+      "attempt": 3,
+      "status": "passed",
+      "start": "2026-12-26T01:52:32.871Z",
+      "end": "2026-12-26T02:02:17.088Z",
+      "durationMs": 584216
+    },
+    {
+      "node": "review",
+      "attempt": 1,
+      "status": "failed",
+      "start": "2026-12-26T02:02:17.197Z",
+      "end": "2026-12-26T02:11:15.811Z",
+      "durationMs": 538614
+    },
+    {
+      "node": "coding",
+      "attempt": 4,
+      "status": "passed",
+      "start": "2026-12-26T02:12:00.952Z",
+      "end": "2026-12-26T02:19:25.481Z",
+      "durationMs": 444529
+    },
+    {
+      "node": "api_test",
+      "attempt": 4,
+      "status": "failed",
+      "start": "2026-12-26T02:19:25.609Z",
+      "end": "2026-12-26T02:19:26.176Z",
+      "durationMs": 567
+    },
+    {
+      "node": "coding",
+      "attempt": 5,
+      "status": "passed",
+      "start": "2026-12-26T02:20:35.230Z",
+      "end": "2026-12-26T02:27:08.002Z",
+      "durationMs": 392772
+    },
+    {
+      "node": "api_test",
+      "attempt": 5,
+      "status": "passed",
+      "start": "2026-12-26T02:27:08.117Z",
+      "end": "2026-12-26T02:31:50.447Z",
+      "durationMs": 282330
+    },
+    {
+      "node": "review",
+      "attempt": 2,
+      "status": "failed",
+      "start": "2026-12-26T02:31:50.552Z",
+      "end": "2026-12-26T02:41:26.271Z",
+      "durationMs": 575719
+    },
+    {
+      "node": "coding",
+      "attempt": 6,
+      "status": "passed",
+      "start": "2026-12-26T02:50:05.042Z",
+      "end": "2026-12-26T02:58:05.969Z",
+      "durationMs": 480927
+    },
+    {
+      "node": "api_test",
+      "attempt": 6,
+      "status": "passed",
+      "start": "2026-12-26T02:58:06.052Z",
+      "end": "2026-12-26T03:02:44.230Z",
+      "durationMs": 278178
+    },
+    {
+      "node": "review",
+      "attempt": 3,
+      "status": "passed",
+      "start": "2026-12-26T03:02:44.334Z",
+      "end": "2026-12-26T03:03:41.251Z",
+      "durationMs": 56917
+    },
+    {
+      "node": "release",
+      "attempt": 1,
+      "status": "passed",
+      "start": "2026-12-26T03:04:01.685Z",
+      "end": "2026-12-26T03:15:26.953Z",
+      "durationMs": 685268
+    }
+  ]
+}

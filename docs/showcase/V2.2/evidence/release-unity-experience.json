@@ -1,0 +1,127 @@
+{
+  "candidateCommit": "0b14cddc7d016c7e3e3a0dd3b491be0b1f7d0d92",
+  "stack": "unity",
+  "overallStatus": "unverified",
+  "checks": {
+    "repo": true,
+    "editMode": true,
+    "playMode": true,
+    "mcp": true
+  },
+  "snapshotAvailable": true,
+  "criteria": [
+    {
+      "id": "EXP-01",
+      "domain": "interaction",
+      "outcome": "玩家可点击中文主菜单进入游戏并关闭中文引导，调试面板默认收起；角色与街区可见，移动与自由观察有反馈；界面取得焦点时阻止冲突输入，关闭后恢复对应步行或驾驶控制及镜头",
+      "status": "unverified",
+      "evidence": [
+        "checks"
+      ]
+    }
+  ],
+  "signals": [],
+  "unverifiedItems": [
+    {
+      "id": "EXP-01",
+      "verification": [
+        "审查主菜单、HUD、战术 UI、角色近景与驾驶实机截图，并结合 PlayMode 行为结果判断体验是否达成。"
+      ]
+    }
+  ],
+  "evidenceManifest": {
+    "version": 1,
+    "executionId": "d71e315f-5e80-4fd5-bca2-ec83d5501739",
+    "adapterId": "unity",
+    "candidateCommit": "0b14cddc7d016c7e3e3a0dd3b491be0b1f7d0d92",
+    "buildHash": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+    "contractHash": null,
+    "milestone": null,
+    "capturedAt": "2026-12-26T21:06:31.885Z",
+    "entries": [
+      {
+        "id": "repo",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "static_check",
+        "evidenceLevel": "L0_STATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "editMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_editmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "playMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_playmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "mcp",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "programmatic",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "windows-first-frame",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "visible_window_composited",
+        "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+        "composited": true,
+        "artifacts": [
+          {
+            "type": "screenshot",
+            "path": "<delivery>\\first-frame.png",
+            "sha256": "bac5318caa932906fe9742f50f0d314656de276052ff21f00cbd4a9356418beb",
+            "notes": "Launch and first frame only",
+            "captureSource": "visible_window_composited",
+            "evidenceLevel": "L3_COMPOSITED_INTERACTIVE"
+          }
+        ],
+        "observations": {
+          "bootVerified": true,
+          "gameplayVerified": false
+        },
+        "verdict": "pass"
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "inconclusive": 0,
+      "invalidated": 0,
+      "highestLevel": "L3_COMPOSITED_INTERACTIVE",
+      "hasCompositedVisual": true
+    }
+  },
+  "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+  "captureSource": "visible_window_composited"
+}

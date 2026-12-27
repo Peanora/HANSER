@@ -32,6 +32,17 @@
 | --- | --- | --- |
 | ![港湾](V1/scene.png) | ![路障](V2/scene.png) | ![街区](V2.1/scene.png) |
 
+## 测试与发布
+
+四版均取得工程验证通过回执。点击版本号查看测试计划、构建和运行日志、验收附录及场景截图。
+
+| 版本 | EditMode | PlayMode | MCP | 核对材料 |
+| --- | ---: | ---: | ---: | --- |
+| [V1](V1/evidence/README.md) | 24/24 | 9/9 | 3/3 | [运行日志](V1/evidence/brownfield-test.log.txt) · [测试文件](V1/evidence/test-files.md) · [审查](V1/evidence/review-report-r1.md) · [通过回执](V1/evidence/RELEASE-RECEIPT.json) |
+| [V2](V2/evidence/README.md) | 40/40 | 17/17 | 3/3 | [运行日志](V2/evidence/brownfield-test.log.txt) · [测试文件](V2/evidence/test-files.md) · [审查](V2/evidence/review-report-r1.md) · [通过回执](V2/evidence/RELEASE-RECEIPT.json) |
+| [V2.1](V2.1/evidence/README.md) | 51/51 | 18/18 | 3/3 | [运行日志](V2.1/evidence/brownfield-test.log.txt) · [测试文件](V2.1/evidence/test-files.md) · [审查](V2.1/evidence/review-report-r1.md) · [通过回执](V2.1/evidence/RELEASE-RECEIPT.json) |
+| [V2.2](V2.2/evidence/README.md) | 71/71 | 34/34 | 3/3 | [运行日志](V2.2/evidence/brownfield-test.log.txt) · [测试文件](V2.2/evidence/test-files.md) · [审查](V2.2/evidence/review-report-r1.md) · [通过回执](V2.2/evidence/RELEASE-RECEIPT.json) |
+
 ## 运行与验收
 
 下表按四份归档的运行编号统计。历时取创建至归档的时间差，包含等待。调用数取各版用量附录，Token 只计已知用量。流程数取各版 runtime-proof.json 中标记通过的条目。
@@ -43,6 +54,6 @@
 | V2.1 | 3 小时 43 分 | 66 | 10,066,968 | 166,676 | 0 | 6/6 |
 | V2.2 | 13 小时 24 分 | 263 | 82,703,435 | 1,452,055 | 0 | 6/6 |
 
-V2.2 发布清单记录 EditMode 70/70、PlayMode 34/34、MCP 3/3。运行时报告的 6 条检查覆盖驾驶、天气等行为。独立体验报告仍将中文菜单、引导和输入焦点切换列为待核验，建议按上面的操作实际试玩。平台独立 E2E 节点未记为通过。
+V2.2 的原始测试日志记录 105 项通过，失败和跳过均为 0。四版工作流都未启用浏览器 E2E，Unity PlayMode 已执行。体验报告仍有未核验项，工程测试通过不代表每条需求均完成独立体验验收。
 
-本页按交付版本整理，记录摘录仅包含节点状态、时间、用量与版本标识。四份公开源码快照均与原候选提交的文件树一致。外部美术和音效源文件单独挂载，公开仓库仅提供源码与案例材料。
+外部美术与音效源文件独立挂载，公开仓库提供源码与案例材料。

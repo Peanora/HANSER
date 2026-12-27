@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "runtime": "unity",
+  "target": "Assets/Scenes/NeonDistrict.unity",
+  "commitSha": "0b14cddc7d016c7e3e3a0dd3b491be0b1f7d0d92",
+  "executionId": "d71e315f-5e80-4fd5-bca2-ec83d5501739",
+  "generatedAt": "2026-12-26T20:51:41.7646068Z",
+  "buildOk": true,
+  "bootOk": true,
+  "ok": true,
+  "blockingIssues": [],
+  "playerExperience": {
+    "pawnVisible": true,
+    "characterUprightVerified": true,
+    "cameraTurnVerified": true,
+    "hudCrisp": true,
+    "playerShotPath": "visual-qa/v2_shot_player.png"
+  },
+  "screenshots": ["visual-qa/shot_player_pie.png", "visual-qa/shot_commercial.png", "visual-qa/shot_residential.png", "visual-qa/shot_industrial.png", "visual-qa/shot_safehouse.png", "visual-qa/v2_shot_player.png", "visual-qa/v2_shot_clear_dusk.png", "visual-qa/v2_shot_neon_rainy_night.png", "visual-qa/v2_shot_roadblock.png"],
+  "flows": [
+    {
+      "id": "EXP-01",
+      "ok": true,
+      "before": {"weather":"ClearDusk","roadblocks":0,"duskLum":0.2122},
+      "after": {"weather":"NeonRainyNight","roadblocks":4,"patrolDensity":2.25,"nightLum":0.0935,"meanRgbDiff":0.1524},
+      "evidence": "Verified upright player readability, high-alert roadblocks (4), and ClearDusk vs NeonRainyNight sync PNG contrast (diff=0.1524)."
+    },
+    {
+      "id": "EXP-02",
+      "ok": true,
+      "before": {"f9Collapsed":true,"alertLevel":"Low"},
+      "after": {"hudCrisp":true,"alertTaxAndRestrictionOk":true,"upgradesAndInsuranceOk":true},
+      "evidence": "Verified Chinese UGUI HUD, dynamic alert tax surcharge, high-alert store restriction, garage armor/nitro/insurance upgrades & insured claims, and F9 default collapsed."
+    },
+    {
+      "id": "EXP-03",
+      "ok": true,
+      "before": {"roadSmoothness":0.28,"rainRate":0,"garageHeist":false},
+      "after": {"camYawDeltaDeg":46.4489,"walkedMeters":1.656,"roadSmoothness":0.82,"rainRate":850,"rainVol":0.65,"garageHeistCompleted":true,"failureHandled":true,"abortHandled":true},
+      "evidence": "Verified mouse camera turn (46.4deg), W-key walk (1.66m), rainy night wetness/particles/audio, and 4-stage Black-Market Garage Heist success/failure/abort branches."
+    },
+    {
+      "id": "EXP-04",
+      "ok": true,
+      "before": {"initialState":"MainMenu","cursorLocked":false},
+      "after": {"realInputVerified":true,"f6WeatherToggleVerified":true,"pauseWeatherSyncVerified":true,"safehouseRestVerified":true},
+      "evidence": "Verified real InputSystem M/Tab/G/B/F6/F9/ESC/E/W/Shift input chain with strict DesiredCursorLockMode, IsCursorLocked, Cursor.visible & Time.timeScale sync."
+    },
+    {
+      "id": "EXP-05",
+      "ok": true,
+      "before": {"saveVersion":1,"tampered":false},
+      "after": {"bootOk":true,"v1MigrationOk":true,"tamperRejectedOk":true,"f9AllGreen":true},
+      "evidence": "Verified DisableSceneReload idempotent cold start, V1->V2 lossless save migration, SHA-256 tamper rejection, and F9 all-green V2 audit."
+    }
+  ,
+    {"id":"EXP-06","evidence":"PlayMode verified baked world reuse, New Game click, garage round trip, E mount and W/A/D driving, W movement, mouse camera rotation and F6 weather transition with HDRI switching.","ok":true,"before":{"scene":"Assets/Scenes/NeonDistrict.unity","worldId":"31986:9984","weather":"ClearDusk","blend":0.0},"after":{"scene":"Assets/Scenes/NeonDistrict.unity","worldId":"31986:9984","weather":"NeonRainyNight","blend":1.0,"buildings":63,"toggles":1,"forward":true,"f6":true,"meters":1.6559991836547852,"mouseX":220.0,"turnDegrees":35.168357849121094}}
+  ]
+}

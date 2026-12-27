@@ -96,5 +96,12 @@
       "id": "EXP-04",
       "ok": true
     }
-  ]
+  ],
+  "experienceReport": "unverified",
+  "browserE2EEnabled": false,
+  "editModePassed": 24,
+  "playModePassed": 9,
+  "releaseVerdict": "passed",
+  "reviewVerdict": "pass",
+  "testLogSha256": "1ef71127d54e276fa12a7e27da9feb553a6ece72b9713a55e73514bb1db82ec7"
 }

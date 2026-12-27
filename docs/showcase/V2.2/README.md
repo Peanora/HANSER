@@ -1,6 +1,6 @@
 # V2.2 · 让角色和车辆更好控制
 
-[案例首页](../README.md) · [需求原文](requirements.md) · [源码快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0) · [运行记录摘录](record.json)
+[案例首页](../README.md) · [需求原文](requirements.md) · [源码快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0) · [运行记录摘录](record.json) · **[测试与发布记录](evidence/README.md)**
 
 围绕步行、持枪、上车和开车调整角色动作与反馈，同时整理中文菜单、引导和 HUD。
 
@@ -8,7 +8,7 @@
 
 ## 从需求到交付
 
-归档记录显示，HANSER 在已有 Unity 工程上规划任务，集成候选代码后运行 `node scripts/run-unity-tests.mjs`（退出码 0），随后完成代码审查与版本归档。运行时报告有 6/6 条流程标记为通过。独立体验报告仍为 `unverified`，请结合成品试玩判断。
+归档记录显示，HANSER 在已有 Unity 工程上规划任务，集成候选代码后运行 `node scripts/run-unity-tests.mjs`（退出码 0），随后完成代码审查与版本归档。运行时报告有 6/6 条流程标记为通过。独立体验报告仍为 `unverified`，主观体验需另行试玩确认。
 
 表中列出初始规划（TASK 编号）的分工与归档状态，不含后续调整工单。 TASK-006 在任务表中仍为 pending，持枪与命中反馈建议在试玩时单独检查。
 
