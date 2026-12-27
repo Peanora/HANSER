@@ -8,6 +8,7 @@ import { studioApi } from '../studio/api';
 import type { WorkflowVersionRecord } from '../studio/contracts';
 import { desktop, reason, stageLabel, stages } from './bridge';
 import { PlanDetail, planTitle, useModelPlan, WorkflowControls, type WorkflowControlsProps } from './WorkflowControls';
+import { startDevelopment } from './startDevelopment';
 
 export type Intent =
   | 'start'
@@ -113,7 +114,6 @@ export function Control({ req, dir, template, modelSummary, controls, busy, dism
   const stagePolicy = staged ? policy : undefined;
   const selected = workflowStart ? req.independent?.filter(n => selectedIds.includes(n.id)).map(n => n.id) : undefined;
   const independentIds = selected?.length ? selected : undefined;
-  const independent = !!independentIds;
   const selectedNodes = version?.graph.nodes.filter(n => n.enabled);
   const humanNodes = selectedNodes?.filter(n => n.requireHumanApproval).map(n => n.title || stageLabel(n.id));
   const [edited, setEdited] = useState(req.text);
@@ -186,61 +186,25 @@ export function Control({ req, dir, template, modelSummary, controls, busy, dism
     }
     let resultId = run?.id;
     if (action === 'start') {
-      let startFrom = (await studioApi.getProject(pid)).project;
-      setProject(startFrom);
-      const latestSource = startFrom.source?.content ?? startFrom.source?.text ?? '';
-      const targetProposed =
-        req.proposalId && action === 'start'
-          ? startFrom.source?.filename === '会话.md' || req.priorEngineering
-            ? text
-            : `${latestSource}\n\n本次补充要求\n${text}`
-          : latestSource;
-      if (
-        req.proposalId &&
-        targetProposed &&
-        targetProposed.trim().replaceAll('\r\n', '\n') !== latestSource.trim().replaceAll('\r\n', '\n')
-      ) {
-        const revision = startFrom.sourceVersion?.revision ?? startFrom.currentSourceRevision;
-        const generation = startFrom.sourceVersion?.generation ?? startFrom.sourceGeneration;
-        if (!revision || generation == null) throw Error('缺少会话版本，请刷新。');
-        await studioApi.updateSource(pid, revision, generation, '需求.md', targetProposed);
-        startFrom = (await studioApi.getProject(pid)).project;
-        setProject(startFrom);
-        const current = startFrom.source?.content ?? startFrom.source?.text ?? '';
-        if (current.trim().replaceAll('\r\n', '\n') !== targetProposed.trim().replaceAll('\r\n', '\n'))
-          throw Error('需求已变化，未启动开发。请刷新后核对。');
-      }
-      const repo = useRepo && dir ? (await studioApi.inspectGitRepo(dir, {
-        autoInit: true, bootstrapRequest: targetProposed,
-      })).repo : null;
-      const revision = startFrom.sourceVersion?.revision ?? startFrom.currentSourceRevision;
-      const generation = startFrom.sourceVersion?.generation ?? startFrom.sourceGeneration;
-      const requirePrdApproval = version ? undefined : selectedTemplate === 'standard' && (approval || !!stagePolicy?.origin);
-      const repository = repo ? { targetRepoPath: repo.repoPath, sourceCommit: repo.sourceCommit } : {};
-      const assistantTicket = workflowStart
-        ? await desktop<{ turnId: string; ticket: string }>('assistant', {
-            projectId: pid, id: req.proposalId, verb: 'prepareDevelopment', folder: dir,
-            revision, generation, mode: repo ? 'brownfield' : 'greenfield',
-            nodeId: req.engineeringNode, stagePolicy, continueIndependent: independent, independentIds,
-            adaptive: Boolean(canAdapt && adaptive),
-            template: selectedTemplate, versionId: version?.id,
-            modelSelection, requirePrdApproval, ...repository,
-          })
-        : undefined;
-      const { run: created } = await studioApi.startRun(pid, {
-        expectedSourceRevision: revision,
-        expectedSourceGeneration: generation,
-        assistantTicket,
-        stagePolicy, continueIndependent: independent, independentIds,
-        workflowVersionId: version?.id,
-        modelUsageConfirmed: true,
+      const { run: created } = await startDevelopment(studioApi, desktop, {
+        mode: 'manual',
+        projectId: pid,
+        setProject,
+        dir,
+        text,
+        proposalId: req.proposalId,
+        priorEngineering: req.priorEngineering,
+        workflow: workflowStart,
+        nodeId: req.engineeringNode,
         modelSelection,
-        workflowTemplate: selectedTemplate,
-        ...(!version && !useRepo && selectedTemplate === 'standard'
-          ? { preparationMode: fullMeeting ? 'deliberate' : 'efficient' }
-          : {}),
-        requirePrdApproval,
-        ...(repo ? { executionMode: 'brownfield', ...repository } : {}),
+        template: selectedTemplate,
+        useRepo,
+        versionId: version?.id,
+        approval,
+        stagePolicy,
+        independentIds,
+        adaptive: Boolean(canAdapt && adaptive),
+        fullMeeting,
       });
       resultId = created.id;
     } else if (run) {
