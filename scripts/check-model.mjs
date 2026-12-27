@@ -2,7 +2,7 @@ import { loadEnv } from '../server.mjs';
 import { getModelConfig } from '../lib/core/model-config.mjs';
 import { createAgenticLlm, extractJsonObject } from '../lib/agentic/llm.mjs';
 import { buildSpecMessages } from '../lib/agentic/prompts/spec.mjs';
-import { normalizeSpec } from '../lib/agentic/planning.mjs';
+import { normalizeSpec } from '../lib/agentic/planning/spec.mjs';
 
 await loadEnv();
 const config = getModelConfig();
