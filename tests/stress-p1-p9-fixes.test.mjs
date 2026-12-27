@@ -615,6 +615,7 @@ test('validateWebDeliverySources allows standard JS sanitization regexes while s
   };
   assert.equal(validateWebDeliverySources([safeApp]).length, 1);
   for (const bad of [
+    String.raw`\\a\share`, String.raw`\\server\共享`,
     'const p = "C:\\\\Users\\\\alice\\\\db.sqlite";',
     'const u = "\\\\\\\\fileserver\\\\share\\\\secret.txt";',
     'const x = "/Users/alice/app.sqlite";',
@@ -818,9 +819,14 @@ test('TEST_RUNNER_SOURCE rejects >30s dead-sleep timers from acceptance tests im
   const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-dead-sleep-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   await writeFile(path.join(cwd, 'runner.cjs'), TEST_RUNNER_SOURCE);
+  await writeFile(path.join(cwd, 'internal.mjs'), [
+    'function schedule() { clearTimeout(setTimeout(() => {}, 120_000)); }',
+    'export function internal() { schedule(); }',
+  ].join('\n'));
   await writeFile(path.join(cwd, 'http.test.mjs'), [
     'import { test } from "node:test";',
-    'test("short timer ok", async () => new Promise(resolve => setTimeout(resolve, 20)));',
+    'import { internal } from "./internal.mjs";',
+    'test("short timer ok", async () => { internal(); await new Promise(resolve => setTimeout(resolve, 20)); });',
     'test("dead sleep rejected", async () => new Promise(resolve => setTimeout(resolve, 120_000)));',
   ].join('\n'));
   const started = Date.now();
@@ -907,4 +913,89 @@ test('runRepoVerifyCommand handles Infinity timeout without ERR_OUT_OF_RANGE and
   assert.doesNotThrow(() => validateSupplementScript('node', bigSup));
   assert.throws(() => validateSupplementScript('node', bigSup, { maxBytes: 24576 }), /24576/u);
   assert.throws(() => validateSupplementScript('node', 'import { exec } from "node:child_process";'), /危险操作/u);
+});
+
+test('regression startup cannot cover orders', () => {
+  const contract = freezeBusinessContract({
+    spec: { requirements: [{ id: 'REQ-001' }], apiRoutes: ['POST /orders'] },
+    testPlan: { testMatrix: [{ id: 'TM-001', reqId: 'REQ-001', scenario: 'POST /orders', expectedResult: '201' }] },
+    businessCases: [{ id: 'BIZ-1', name: 'startup', reqIds: ['REQ-001'], matrixIds: ['TM-001'], startupFailOmitEnv: ['API_SECRET'] }],
+  });
+  assert.match(validateBusinessContract(contract), /startupFailOmitEnv/u);
+});
+
+test('regression concurrent winners and conflicts', async () => {
+  const { runConcurrentAction } = await import('../lib/agentic/acceptance/http-business-runner.mjs');
+  for (const [status, body] of [[200, 'missing'], [200, 'ok secret'], [409, 'secret'], [409, 'blocked']]) {
+    const replies = [{ status: 200, body: 'ok' }, { status, body }, { status, body: 'ok' }];
+    const item = { concurrency: 3, expectedStatus: 200, conflictStatus: status === 409 ? 409 : null,
+      expectContains: 'ok', expectNotContains: 'blocked', expectNotContainsEnv: ['KEY'] };
+    const result = await runConcurrentAction({ request: () => replies.shift() }, item, { method: 'GET', path: '/' }, [], {}, {}, { KEY: 'secret' });
+    assert.equal(result.ok, false);
+  }
+});
+
+test('regression outer prohibition', () => {
+  const source = '用户可以删除历史订单的草稿。';
+  const item = { requirement: source, title: '用户可以删除历史订单' };
+  assert.equal(evaluateItemEvidenceSupport({ item, citedSegments: [{ id: 'S', text: source }] }).verified, false);
+  for (const [text, requirement] of [['系统禁止 用户删除历史订单。', '用户删除历史订单'], ['禁止以下操作：“删除全部记录”。', '删除全部记录']]) {
+    assert.equal(evaluateItemEvidenceSupport({ item: { requirement }, citedSegments: [{ id: 'S', text }] }).verified, false);
+  }
+});
+
+test('regression finite env ceilings', async t => {
+  const { allocateCodingBudget, reserveModelInput } = await import('../lib/agentic/nodes/context.mjs');
+  for (const [key, value] of Object.entries({ TASKFLOW_MAX_INPUT_TOKENS: '500000', TASKFLOW_DELIVERY_TIMEOUT_MS: '600000' })) {
+    const old = process.env[key];
+    t.after(() => { if (old == null) delete process.env[key]; else process.env[key] = old; });
+    process.env[key] = value;
+  }
+  const timer = setTimeout(() => {}, 600000);
+  t.after(() => clearTimeout(timer));
+  const ctx = { timer, startedAt: Date.now(), budgetOverrides: {}, limits: { timeoutMs: 600000, maxTotalInputTokens: 500000 } };
+  const coding = allocateCodingBudget(ctx, 4);
+  assert.ok(coding.timeoutMs <= 600000);
+  assert.equal(ctx.timer, timer);
+  assert.equal(ctx.limits.timeoutMs, 600000);
+  assert.equal(ctx.limits.maxTotalInputTokens, 500000);
+  ctx.contextTelemetry = { reserveInputBudget: (_, cap) => cap };
+  assert.equal(reserveModelInput(ctx, { messages: [] }).reservation, 500000);
+});
+
+test('regression outer rework ABA', async () => {
+  const { reworkStalled } = await import('../lib/agentic/delivery.mjs');
+  const history = [];
+  const check = key => reworkStalled({ lastCoding: { status: 'completed', sourceHash: key },
+    lastAcceptance: { routing: 'rework_code', review: { blockingCodeDefects: [{ key }] } } }, history);
+  assert.deepEqual(['A', 'B', 'A'].map(check), [false, false, true]);
+  assert.equal(check('A'), true);
+});
+
+test('regression inner verification ABA', async () => {
+  const { verificationWindow } = await import('../lib/agentic/acceptance/e2e-resume.mjs');
+  const policy = verificationWindow({ maxTestRounds: Infinity });
+  const rounds = [];
+  for (const key of ['A', 'B', 'A']) {
+    rounds.push({ review: { blockingVerificationGaps: [{ key }] }, execution: { http: { ok: false } } });
+    policy.evaluate(rounds);
+    assert.equal(policy.stalled, rounds.length === 3);
+  }
+});
+
+test('regression startup spawn and signal', async () => {
+  const { probeNativeStartupExit } = await import('../lib/runtime/native-http-runtime.mjs');
+  const { validStartupFailure } = await import('../lib/agentic/acceptance/http-process.mjs');
+  const probe = await probeNativeStartupExit({ workspace: path.join(os.tmpdir(), 'absent-' + Date.now()), startCommand: 'node src/server.mjs' });
+  assert.match(probe.spawnError, /ENOENT/u);
+  assert.equal(validStartupFailure(probe), false);
+  assert.equal(validStartupFailure({ exited: true, code: null, signal: 'SIGTERM', stderr: 'error' }), false);
+  assert.equal(validStartupFailure({ exited: true, code: 1, stderr: ' ' }), false);
+});
+
+test('regression trivial milestone plans', async () => {
+  const { hasCompletedAllMilestones } = await import('../lib/agentic/workflow/brownfield-nodes.mjs');
+  for (const tasks of [[], [{ id: 'T1' }]]) {
+    assert.equal(hasCompletedAllMilestones({ autoMilestone: { enabled: true }, taskPlan: { tasks }, milestones: [{ status: 'completed' }] }), false);
+  }
 });
