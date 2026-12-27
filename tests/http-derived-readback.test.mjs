@@ -126,3 +126,47 @@ test('HTTP-19 reject changes to the request, query, status, sibling assertions a
   assert.equal(report.verdict, 'revise');
   assert.deepEqual(report.testPlan.businessCases[1].readback, read);
 });
+
+test('HTTP-20 whitespace belongs to exact response values, including QA corrections and archive rechecks', async () => {
+  const body = '  example-731\nsecond line ';
+  const expected = body + '\n<!-- taskflow-bot -->';
+  const tool = { ...event, path: read.path, body: { name: 'reply_comment', arguments: { issueId: 12, body } },
+    readback: { ...read, expectContains: expected, expectNotContains: '  removed ' } };
+  const contract = freeze(tool);
+  assert.equal(validateBusinessContract(contract), null);
+  assert.equal(contract.businessCases[0].readback.expectContains, expected);
+  assert.equal(contract.businessCases[0].readback.expectNotContains, '  removed ');
+  assert.equal((await execute(tool, [], [{ body: expected }])).passed, 1);
+  assert.equal((await execute(tool, [], [{ body: expected.trim() }])).failed, 1);
+  const partial = { ...tool, readback: { ...tool.readback, expectContains: expected.trim() } };
+  const { report, calls } = await review([partial], [{ id: tool.id, readback: { expectContains: expected } }]);
+  assert.equal(report.verdict, 'pass');
+  assert.equal(calls.length, 3);
+  assert.equal(report.testPlan.businessCases[0].readback.expectContains, expected);
+  assert.equal(validateBusinessContract(freeze(...report.testPlan.businessCases)), null);
+});
+
+test('HTTP-21 startup environment dimensions count, unrelated dimensions and explicit routes stay protected', () => {
+  const startup = { id: 'BIZ-015', startupFailOmitEnv: ['WEBHOOK_SECRET'], reqIds: [row.reqId], matrixIds: [row.id] };
+  const check = (dimension, scenario = '对比省略密钥与提供运行时密钥的生产子进程') =>
+    validateBusinessContract(freezeBusinessContract({ spec, businessCases: [startup],
+      testPlan: { testMatrix: [{ ...row, dimension, scenario, inputType: 'security', expectedResult: '缺失时非零退出' }] } }));
+  assert.equal(check('环境变量启动约束'), null);
+  assert.equal(check('startup environment'), null);
+  assert.match(check('普通 HTTP 查询'), /startupFailOmitEnv/u);
+  assert.match(check('环境变量启动约束', 'POST /tools/call'), /startupFailOmitEnv/u);
+});
+
+test('HTTP-22 duplicate deliveries are tied to earlier proof and must keep exactly one saved reply across restart', async () => {
+  const replay = { ...event, id: 'BIZ-035', restartBefore: true, noSideEffect: true, expectContains: 'duplicate' };
+  assert.equal(validateBusinessContract(freeze(event, replay)), null);
+  assert.ok(validateBusinessContract(freeze(replay)));
+  assert.ok(validateBusinessContract(freeze(event, { ...replay, body: { ...event.body, deliveryId: 'demo-43' } })));
+  assert.ok(validateBusinessContract(freeze(event, { ...replay, readback: { ...read, body: { issueId: 45 } } })));
+  const one = [{ body: marker }];
+  assert.equal((await execute(replay, one, one)).passed, 1);
+  assert.equal((await execute(replay, [], one)).calls.length, 1);
+  assert.equal((await execute(replay, one, [...one, ...one])).failed, 1);
+  assert.equal((await execute(replay, one, [])).failed, 1);
+  assert.equal((await execute(replay, [...one, ...one], one)).calls.length, 1);
+});
