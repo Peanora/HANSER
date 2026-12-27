@@ -1,3 +1,4 @@
+import { taskView } from '../studio/task-acceptance';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -121,7 +122,8 @@ function Flow({ dir, focus, setFocus, template, studio, turns = [], onInspectFil
   );
   const node = detail.value ?? traces?.[focus];
   const taskState = (id: string) => {
-    const state = automatic?.taskStatuses?.[id]?.status ?? run?.taskStatuses?.[id]?.status;
+    const { status: state, label } = taskView(automatic?.taskStatuses?.[id] ?? run?.taskStatuses?.[id]);
+    if (label) return label;
     if (state) return labels[state] ?? state;
     return repository && status('coding') === 'passed' ? '编码通过' : '未单列状态';
   };

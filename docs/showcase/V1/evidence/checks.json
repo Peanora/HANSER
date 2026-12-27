@@ -1,0 +1,114 @@
+{
+  "runId": "aacc454b-7c29-4d24-8c24-f44c6e269dfe",
+  "candidateCommit": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
+  "verificationLevel": {
+    "level": "L2_ENGINEERING",
+    "label": "L2 · 工程验证（通过构建、单元测试、原仓回归或探活检查）",
+    "verifiedScopes": [
+      "MCP 外部宿主工程验收通过（unity-editor-ready, unity-compile-clean, unity-console-clean）",
+      "工程构建 / 单元测试 / 仓库验证命令通过"
+    ],
+    "unverifiedScopes": [],
+    "degradedChecks": [],
+    "realBrowserExecuted": false,
+    "browserHealthProbeExecuted": false
+  },
+  "browserStage": {
+    "id": "e2e_test",
+    "title": "端到端集成验收",
+    "enabled": false
+  },
+  "releaseVerification": {
+    "command": "node scripts/run-unity-tests.mjs",
+    "commitSha": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
+    "treeSha": "77bcc140d10b80f3efcf4f056374937f45550cb9",
+    "verifiedAt": "2026-12-25T23:27:58.713Z",
+    "warnings": []
+  },
+  "mcp": [
+    {
+      "id": "unity-editor-ready",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "latencyMs": 113,
+      "summary": "Unity 编辑器已就绪（6000.6.5f1）"
+    },
+    {
+      "id": "unity-compile-clean",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "latencyMs": 87,
+      "summary": "Unity 脚本编译干净（0 错误）"
+    },
+    {
+      "id": "unity-console-clean",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "latencyMs": 79,
+      "summary": "Unity 控制台无错误（0 error）"
+    }
+  ],
+  "milestones": [
+    {
+      "milestoneId": "M1",
+      "taskIds": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "headCommitSha": "a67e31b46a845e473266e3c5cd464f28395ba302",
+      "ok": true,
+      "changedFiles": 20,
+      "milestoneGateStatus": "passed",
+      "visualGateStatus": "deferred",
+      "experienceGateStatus": "deferred",
+      "repositoryTestStatus": "passed",
+      "runtimeProofStatus": "deferred"
+    },
+    {
+      "milestoneId": "M2",
+      "taskIds": [
+        "TASK-003",
+        "TASK-004",
+        "TASK-005"
+      ],
+      "headCommitSha": "4a069a29d04be620334393fb081d6e724d569592",
+      "ok": true,
+      "changedFiles": 42,
+      "milestoneGateStatus": "passed",
+      "visualGateStatus": "deferred",
+      "experienceGateStatus": "deferred",
+      "repositoryTestStatus": "passed",
+      "runtimeProofStatus": "deferred"
+    },
+    {
+      "milestoneId": "M3",
+      "taskIds": [
+        "TASK-006",
+        "TASK-007",
+        "TASK-008"
+      ],
+      "headCommitSha": "94655810639b965d71521e649f9243b6ae0d27a9",
+      "ok": true,
+      "changedFiles": 59,
+      "milestoneGateStatus": "passed",
+      "visualGateStatus": "deferred",
+      "experienceGateStatus": "deferred",
+      "repositoryTestStatus": "passed",
+      "runtimeProofStatus": "deferred"
+    },
+    {
+      "milestoneId": "M4",
+      "taskIds": [
+        "TASK-009"
+      ],
+      "headCommitSha": "228ff257a73aac7081f8fa7c005a5b1bf2033078",
+      "ok": true,
+      "changedFiles": 62,
+      "milestoneGateStatus": "passed",
+      "visualGateStatus": "deferred",
+      "experienceGateStatus": "deferred",
+      "repositoryTestStatus": "passed",
+      "runtimeProofStatus": "deferred"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { taskView } from './task-acceptance';
 import { useEffect, useState } from 'react';
 import { StageBoard } from './stages/StageBoard';
 import {
@@ -389,7 +390,7 @@ function RunCommandHeader({
             : Clock;
   const info = run.executionMode === 'brownfield' ? '已有仓库' : ad?.workflowTemplate === 'fast' ? '快速流程' : '标准流程';
   const activeTasks = Object.values(ad?.taskStatuses ?? run.taskStatuses ?? {});
-  const doneTasks = activeTasks.filter(t => t.status === 'passed').length;
+  const doneTasks = activeTasks.filter(t => taskView(t).status === 'passed').length;
   const tracesList = Object.values(ad?.nodeTraces ?? run.nodeTraces ?? {}).filter(n => n.status !== 'skipped');
   const passedStages = tracesList.filter(n => n.status === 'passed').length;
   const progressPct = Math.round((passedStages / Math.max(tracesList.length, 1)) * 100);

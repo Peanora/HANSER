@@ -1,0 +1,27 @@
+brownfield-test.v1.log   SHA-256 5414c5ce158da6c46182d5e0f505847390af0901f2b1ae9ecbdcf4cfec1a27df
+$ node scripts/run-unity-tests.mjs
+exitCode=1 (80267ms)
+commit=fecf2f0b61dacd409429d3601e6d696f85c7ef2a tree=5f99d65541a82a6cc5ffc2795c7798beb449a081 dirty=false
+env=win32/x64/v22.21.0 executedAt=2026-12-26T06:12:24.825Z
+
+brownfield-test.v2.log   SHA-256 2573be4f944ad901dc84cabe43337619ff05e28bae8c154db7f9e2579ffa5bf8
+$ node scripts/run-unity-tests.mjs
+exitCode=1 (39696ms)
+commit=de6a2596b6ffa0824d05c8700505e2801a4f42a0 tree=dc8ef0b7fe553fa6b45a5d7fa00d5c89bbb2fe30 dirty=false
+env=win32/x64/v22.21.0 executedAt=2026-12-26T06:23:41.878Z
+
+brownfield-test.v3.log   SHA-256 8a609528bf088aa59503e9ee9aaa6c691f36aba73887241feffff4ef78ab1dc9
+$ node scripts/run-unity-tests.mjs
+exitCode=0 (302677ms)
+commit=89a741d9139a804fb20eecbfbe30e76cf0afb9fe tree=12d8181a39295f3c4ead88c1e907d9e02f9f5e08 dirty=false
+env=win32/x64/v22.21.0 executedAt=2026-12-26T06:30:47.231Z
+[unity-tests] EditMode total=51 passed=51 failed=0 skipped=0
+[unity-tests] PlayMode total=18 passed=18 failed=0 skipped=0
+
+brownfield-test.log   SHA-256 056c6b003753abbdd50886da6e63b89e5f476308463db2e52515b57ab752792a
+$ node scripts/run-unity-tests.mjs
+exitCode=0 (402279ms)
+commit=e8b52dd8739bf5c01d1493fe872da8532231d34e tree=41944b5746a00c1df1fc56251dbe179d9e5495b3 dirty=false
+env=win32/x64/v22.21.0 executedAt=2026-12-26T07:00:02.659Z
+[unity-tests] EditMode total=51 passed=51 failed=0 skipped=0
+[unity-tests] PlayMode total=18 passed=18 failed=0 skipped=0

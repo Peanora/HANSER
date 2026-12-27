@@ -1,3 +1,4 @@
+import { taskView } from '../task-acceptance';
 import {
   BookOpenCheck,
   CodeXml,
@@ -172,7 +173,8 @@ function resolveTaskLayers(
   const rank = new Map<string, number>();
   const layers = new Map<number, GraphItem[]>();
 
-  if (Array.isArray(scheduleLayers) && scheduleLayers.length > 0) {
+  // The original estimate predates the repair cards. Rebuild visible ranks from actual source links.
+  if (Array.isArray(scheduleLayers) && scheduleLayers.length > 0 && !taskItems.some(t => t.sourceTask?.repairCard)) {
     const seen = new Set<string>();
     for (const entry of scheduleLayers) {
       const bucket: GraphItem[] = [];
@@ -268,7 +270,13 @@ export function buildFullLifecycleGraph({
     }
   });
 
+  // Source links are for the timeline only. Scheduling dependencies remain scoped to the current batch.
+  const priorTasks = new Map<string, PlanTask>();
   const taskItems: GraphItem[] = tasks.map(t => {
+    const sources = t.repairCard ? t.sourceTaskIds?.filter(id => priorTasks.has(id)) ?? [] : [];
+    const ancestors = new Set(sources.flatMap(id => priorTasks.get(id)?.sourceTaskIds ?? []));
+    const directSources = sources.filter(id => !ancestors.has(id));
+    priorTasks.set(t.id, t);
     const sc = schedTaskMap.get(t.id);
     const liveTask = taskStatuses[t.id];
     const commitMeta = commitMetaByTask.get(t.id);
@@ -279,20 +287,18 @@ export function buildFullLifecycleGraph({
         isCritical: sc.isCritical, layer: sc.layer,
       }
       : undefined);
-    const liveStatus: TaskStatusKind = liveTask
-      ? (liveTask.status === 'passed' ? 'passed' : liveTask.status === 'running' ? 'running' : liveTask.status === 'failed' ? 'failed' : 'planned')
-      : 'planned';
-    const liveLabel = liveTask
-      ? (liveTask.status === 'passed' ? '开发通过' : liveTask.status === 'running' ? '编码中' : liveTask.status === 'failed' ? '失败' : '待执行')
-      : '待执行';
+    const { status, label } = taskView(liveTask);
+    const liveStatus: TaskStatusKind = status === 'passed' || status === 'running' || status === 'failed'
+      || status === 'waiting' || status === 'skipped' ? status : 'planned';
+    const liveLabel = label || (status === 'passed' ? '开发通过' : status === 'running' ? '编码中' : status === 'failed' ? '失败' : '待执行');
     const est = t.estimate ?? sc?.estimate;
     return {
       id: t.id,
       title: t.workflowModule?.name || t.title,
-      description: liveTask?.reason || t.description,
+      description: liveTask?.verificationDetail || liveTask?.reason || t.description,
       phase: t.phase || t.workflowModule?.group || '工程任务',
       owner: liveTask?.owner || t.owner || '全栈',
-      dependsOn: [...(t.dependsOn ?? [])],
+      dependsOn: [...new Set([...(t.dependsOn ?? []), ...directSources])],
       requirementIds: [...(t.requirementIds ?? [])],
       acceptance: t.acceptance,
       writePaths: t.writePaths ?? t.suggestedFiles,
@@ -309,6 +315,7 @@ export function buildFullLifecycleGraph({
       writtenFiles: liveTask?.writtenFiles ?? [],
       layerIndex: liveTask?.layer ?? cpm?.layer ?? null,
       sourceTask: t,
+      verificationCommit: liveTask?.verificationCommit,
       estimate: est,
       cpm,
       isCritical: Boolean(cpm?.isCritical),

@@ -327,10 +327,11 @@ function shouldUseStreamingWorkspace(nativeTask) {
   );
 }
 
-function unityTools(adapter, task, cwd, signal) {
+function unityTools(adapter, task, cwd, signal,run) {
   if (adapter.executor !== 'codex' || task.readOnly || process.env.HANSER_UNITY_QUICK_CHECK === '0'
     || !isWindowsUnitySandbox(cwd)) return {};
-  return {toolBridge:createUnityQuickCheckBridge({cwd,repoPath:task.repoPath || task.workspace,signal})};
+  const compileOnly=run?.brownfieldState?.repositoryProfile?.minimalPrototype===true;
+  return {toolBridge:createUnityQuickCheckBridge({cwd,repoPath:task.repoPath || task.workspace,signal,compileOnly})};
 }
 
 export function createNativeCoder({ launch, model, reasoningEffort, run, nativeSessions = createNativeSessions(), execute,
@@ -363,7 +364,7 @@ export function createNativeCoder({ launch, model, reasoningEffort, run, nativeS
           meta.session = session.info;
           const runSignal = signal ? AbortSignal.any([signal, session.signal]) : session.signal;
           try {
-            const tools = unityTools(adapter,nativeTask,cwd,runSignal);
+            const tools = unityTools(adapter,nativeTask,cwd,runSignal,run);
             const response = await invokeWithSeat(adapter.invoke, seat, (resumeConversationId, handoff) => ({
               ...tools, launch, cwd, model, reasoningEffort, prompt: nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || ''),
               ...(readOnlyExternalDirs.length ? { readOnlyExternalDirs } : {}),

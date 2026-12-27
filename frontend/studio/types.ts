@@ -420,6 +420,9 @@ export interface PlanSchedule {
 
 export interface PlanTask {
   id: string;
+  repairCard?: boolean;
+  sourceTaskIds?: string[];
+  baseCommit?: string;
   title: string;
   description?: string;
   phase?: string;
@@ -1091,7 +1094,21 @@ export interface DeliverySummary {
   markdown?: string;
 }
 
+export interface RunTiming {
+  elapsedMs: number | null;
+  activeMs: number;
+  waitMs: number;
+  unattributedMs: number | null;
+  unfinishedAttempts: number;
+  repairRounds: number;
+  repairCards: number;
+  repairs: { supervisor: number; milestone: number; worker: number };
+  reviews: { full: number; incremental: number; freshSeats: number; inheritedSeats: number; unclassified: number };
+  nodes: Record<string, { attempts: number; failed: number; firstMs: number; retryMs: number; durationMs: number }>;
+}
+
 export interface PspMetricsReport {
+  timing?: RunTiming;
   size: {
     requirementCount: number;
     taskCount: number;
@@ -1137,6 +1154,9 @@ export interface PspMetricsReport {
 }
 
 export interface TaskExecutionStatus {
+  verificationStatus?: 'pending' | 'blocked' | 'passed' | 'unchanged' | 'rolled_back';
+  verificationCommit?: string;
+  verificationDetail?: string;
   owner?: string;
   reason?: string;
   status: 'pending' | 'running' | 'passed' | 'failed' | string;
@@ -1418,6 +1438,7 @@ export interface RunRecord {
   updatedAt?: string;
   summaryOnly?: boolean;
   releaseReceipt?: Record<string, unknown> | null;
+  runTiming?: RunTiming;
   stages?: RunStage[];
   nodeEvidenceVersion?: number | null;
   nodeTraces?: Record<string, NodeTrace> | null;

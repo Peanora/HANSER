@@ -1,5 +1,29 @@
 # 首版验证记录
 
+## 2026-12-27 封卡、定点修复与增量复审
+
+基线 `a38f951f`，本地分支 `feat/verified-repair-cards`。使用隔离目录、临时 Git 仓库、SQLite 和固定回复，真实模型调用 0 次。此处验证控制器行为，未重跑付费模型或重新构建用户项目。
+
+| 验证 | 观察结果 |
+| --- | --- |
+| [控制器端到端](../tests/repair-pipeline.test.mjs) | 三张原卡集成后，依次触发仓库测试和业务审查失败。旧版重派两张原卡，新版只派 `R1-T1` 与 `R2-T1`，各写一个文件。全量一次，增量一次。两版在此用例均产生 7 次审查请求。串行模式无新问题重试时不派编码人员。 |
+| [来源与范围](../tests/verified-repair-cards.test.mjs)、[逐卡证据](../tests/repair-proof.test.mjs) | 共享文件只派一个责任人，历史增量卡也封存。拒绝过期树、空改动、无关提交、跳过执行和缺少原失败参数的证明。回滚不重复使用历史编号。 |
+| [缺陷与预算](../tests/repair-convergence.test.mjs)、[用时](../tests/run-accounting.test.mjs) | 两项失败缩为一项后，同一缺陷的计数持续。并行耗时取区间并集，缺失的结束时间保留为未知。 |
+| [Unity 工程兼容](../tests/unity-project-compat.test.mjs)、[分层检查](../tests/targeted-layer-checks.test.mjs) | 旧清单与旧日志目录可用。过滤测试不能成为完整验证，缺报告和用例不全时拒绝复用。 |
+| [增量审查](../tests/targeted-review.test.mjs) | 变更验收标准、跨轮跳跃、Git 变更多于可见快照均回到全审。敏感语句变化会重新调用全部席位。 |
+
+另用一个真实 C# 文件的两次提交做离线回放。每轮在独立进程中读取仓库，审查回复固定，前一轮四席均通过。文件有四处单行替换。旧版计为 696 行增删，复审四席各分两片，共 8 次请求。新版与 Git 的 4 增 4 删一致，带入 113 行相关上下文，复审三席共 3 次请求。
+
+连续回放 6 个实际提交时，输入改为每次提交相对原始工程的累计文件包。两版首轮全审均为 152 次分片请求，后五轮均为增量复审。基线后五轮分别为 104、52、20、52、20 次，新版分别为 16、16、3、6、3 次。某文件恢复到原始版本时会从累计文件包消失，新版核验[相邻提交和原始 Git 文件内容](../lib/agentic/review/revision-files.mjs)后再计算改动。更换同样行数的实际文本、缺少新增文件仍会退回全审。以上数字仅对相同输入、固定通过回复、当前分片配置成立，不能换算为真实模型费用、整轮项目耗时或质量提升。
+
+另用本机 Unity 6000.6.5f1 从平台的空目录初始化入口生成隔离工程。定向执行 `BootstrapEditMode` 得到 `partialVerification=affected_tests`，只覆盖 1 项。随后在独立工作区执行标准命令，`BootstrapEditMode.HasBuildScene` 和 `BootstrapPlayMode.LoadsEntryScene` 都在宿主 XML 中通过。平台确认 `fullUnity=true`，提交、代码树与生成工程一致，工作区干净。此项未评估实际游戏内容或 Windows 玩家体验。
+
+在仓库根目录执行新增的八组回归。基线和当前工作区使用相同测试文件，基线 1 项通过、44 项失败，含缺少新接口的检查。当前 45 项通过。
+
+```powershell
+node --test --test-concurrency=2 tests/repair-convergence.test.mjs tests/verified-repair-cards.test.mjs tests/repair-proof.test.mjs tests/unity-project-compat.test.mjs tests/targeted-layer-checks.test.mjs tests/targeted-review.test.mjs tests/run-accounting.test.mjs tests/repair-pipeline.test.mjs
+```
+
 ## 2026-12-17 工作流决策、上下文及借用台对照
 
 ### 比较口径

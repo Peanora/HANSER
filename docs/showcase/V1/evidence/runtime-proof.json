@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "runtime": "unity",
+  "target": "Assets/Scenes/NeonDistrict.unity",
+  "commitSha": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
+  "executionId": "6272dfd2-08e8-4d58-b02d-584f08f63e95",
+  "generatedAt": "2026-12-25T22:53:01.0510182Z",
+  "buildOk": true,
+  "bootOk": true,
+  "ok": true,
+  "blockingIssues": [],
+  "playerExperience": {
+    "pawnVisible": true,
+    "characterUprightVerified": true,
+    "cameraTurnVerified": true,
+    "hudCrisp": true,
+    "playerShotPath": "visual-qa/shot_player_pie.png"
+  },
+  "screenshots": ["visual-qa/shot_player_pie.png", "visual-qa/shot_commercial.png", "visual-qa/shot_residential.png", "visual-qa/shot_industrial.png", "visual-qa/shot_safehouse.png"],
+  "flows": [
+    {
+      "id": "EXP-01",
+      "ok": true,
+      "before": { "scene": "unloaded", "screenState": "MainMenu", "screenshotsSaved": 0 },
+      "after": { "districtAnchors": 4, "trafficCount": 6, "pedestrianCount": 8, "worldTerminals": 5, "playerRenderers": 119, "uprightDot": 1, "feetDelta": 0.0426, "boundsHeight": 1.8076, "boundsWidth": 1.9616, "boundsDepth": 0.9765, "screenshotsSaved": 5 },
+      "evidence": "Cold-started NeonDistrict.unity with 4 districts, 6 traffic cars, 8 pedestrians, upright player (1.96x1.81x0.98m, dot=1.000, feetDelta=0.043m), and 5 validated PNGs including visual-qa/shot_player_pie.png."
+    },
+    {
+      "id": "EXP-02",
+      "ok": true,
+      "before": { "camYawDeg": 359.2328, "walkedMeters": 0, "shotsFired": 0, "drivenMeters": 0 },
+      "after": { "camYawDeg": 46.9578, "camYawDeltaDeg": 47.725, "camForwardAngleDeg": 45.7479, "walkedMeters": 2.024, "crouchVerified": true, "shotsFired": 2, "hitsLanded": 2, "reloadConserved": true, "wantedCleared": true, "drivenMeters": 2.8467 },
+      "evidence": "Verified real mouse delta camera turn (47.7deg yaw / 45.7deg forward), W-key walk (2.02m), C-key crouch/uncrouch, AK-47 aim+fire (2 shots, 2 hits), R-key reload conservation, wanted escape, and E-key mount + W+Shift driving (2.85m)."
+    },
+    {
+      "id": "EXP-03",
+      "ok": true,
+      "before": { "initialState": "MainMenu", "f9Visible": false },
+      "after": { "statesVerified": 7, "hudCrisp": true, "hudCrispTextCount": 32, "worldTerminalOpened": true, "f9ToggleVerified": true },
+      "evidence": "Verified MainMenu ESC guard, NewGame->GameplayHud, modern UGUI Chinese HUD (32 crisp dynamic-font texts), all 7 UI/terminal states via real M/Tab/G/B/ESC/E keys with exclusive focus/cursor/timeScale sync, and F9 open/collapse."
+    },
+    {
+      "id": "EXP-04",
+      "ok": true,
+      "before": { "dirtyBeforeContract": 0, "bankBeforeLaunder": 10800, "bankBeforeTamper": 4970 },
+      "after": { "dirtyAfterContract": 11500, "bankAfterLaunder": 15050, "tamperLoadStatus": "RolledBackToBackup", "bankAfterRollback": 4970, "f9AllGreen": true },
+      "evidence": "Verified stealth contract settlement (dirty 0->11500, escrow=0), assault abort cleanup & rep drop, laundering (bank 10800->15050), sedan buy/deploy/repair/redeem, SHA-256 tamper rollback (RolledBackToBackup, bank=4970), and F9 all-green audit."
+    }
+  ]
+}

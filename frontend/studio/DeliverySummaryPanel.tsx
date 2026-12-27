@@ -40,6 +40,7 @@ export function ContextGovernanceCard({
   telemetry,
   durationMs,
   tracedTotalMs,
+  allAttempts,
   calls,
   unknownCalls,
   inputTokens,
@@ -49,6 +50,7 @@ export function ContextGovernanceCard({
   telemetry: ContextTelemetry | null;
   durationMs?: number | null;
   tracedTotalMs?: number | null;
+  allAttempts?: boolean;
   calls?: number;
   unknownCalls?: number;
   inputTokens?: number | null;
@@ -79,7 +81,7 @@ export function ContextGovernanceCard({
         <div className="tf-gov-metric">
           <span>运行总历时（含重试）</span>
           <strong>{formatDuration(totalDur)}</strong>
-          {tracedTotalMs != null && <small>本轮节点净耗时 {formatDuration(tracedTotalMs)}</small>}
+          {tracedTotalMs != null && <small>{allAttempts ? '节点累计（含重试）' : '本轮节点净耗时'} {formatDuration(tracedTotalMs)}</small>}
         </div>
         <div className="tf-gov-metric">
           <span>Token 消耗（入 / 出）</span>
@@ -240,6 +242,7 @@ export function DeliverySummaryPanel({
           summary={summary}
           telemetry={telemetry}
           durationMs={ad?.durationMs}
+          allAttempts={Boolean(run.psp?.timing ?? ad?.psp?.timing)}
           tracedTotalMs={run.psp?.effort?.tracedTotalMs ?? ad?.psp?.effort?.tracedTotalMs}
           calls={ad?.usage?.calls}
           unknownCalls={ad?.usage?.unknownUsageCalls}

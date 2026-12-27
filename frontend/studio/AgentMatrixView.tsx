@@ -1,3 +1,4 @@
+import { taskView } from './task-acceptance';
 import { useMemo, useState } from 'react';
 import {
   Activity,
@@ -101,7 +102,8 @@ function buildCardsFromRun(run: RunRecord, ad: AutomaticDeliveryStatus | null, s
     for (const task of run.tasks) {
       const ts = taskStatuses[task.id];
       const worker = workers.find(w => w.taskId === task.id);
-      const st = classifyStatus(worker?.status || ts?.status);
+      const view = taskView(ts, worker?.status);
+      const st = classifyStatus(view.status);
       const files = worker?.changedFiles || worker?.filesModified || ts?.writtenFiles || task.writePaths || [];
       const steps: MatrixAgentCard['steps'] = [];
       if (files.length) steps.push({ text: `写入范围：${files.slice(0, 3).join('、')}`, done: st === 'passed' });
@@ -118,11 +120,11 @@ function buildCardsFromRun(run: RunRecord, ad: AutomaticDeliveryStatus | null, s
         stageTag: run.executionMode === 'brownfield' ? '存量 Worktree' : '沙盒开发',
         title: `${task.id} · ${task.title}`,
         status: st,
-        statusText: STATUS_LABEL[st],
+        statusText: view.label || STATUS_LABEL[st],
         branch: worker?.branchName || run.gitBranch || undefined,
         files: files.slice(0, 6),
         steps: steps.length ? steps : [{ text: task.description?.slice(0, 90) || '等待调度执行' }],
-        detail: ts?.reason,
+        detail: ts?.verificationDetail || ts?.reason,
         durationMs: ts?.durationMs ?? null,
         targetStageId: 'coding',
         targetTaskId: task.id,

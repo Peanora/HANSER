@@ -182,8 +182,10 @@ async function checkTools(rpc, threadId) {
 
 function threadInstructions(cwd,readOnly,bridge,toolBridge) {
   const baseInstructions = readOnly ? readerInstructions : devInstructions;
-  const unitySandboxNote = toolBridge
-    ? '\nDo NOT run Unity.exe or the Unity runner via shell. Before finishing use unity_quick_check with mode:"compile" (a skipped check is unavailable, never a pass), then mode:"test" with testPlatform and a specific testFilter for a single relevant test. Diagnostics only. The host independently verifies the full suite.'
+  const unitySandboxNote = toolBridge?.compileOnly
+    ? '\nImplement the requested prototype and its tests first. Use unity_quick_check mode:"compile" only after editing. A skipped check is unavailable, never a pass. Do NOT start Unity, run tests, or wait for results. The host runs EditMode and PlayMode on the integrated commit.'
+    : toolBridge
+    ? '\nDo NOT run Unity.exe or the Unity runner via shell. After editing use unity_quick_check with mode:"compile" (a skipped check is unavailable, never a pass), then mode:"test" with testPlatform and a specific testFilter for a relevant behavior test. Avoid baseline template checks unrelated to the change. Diagnostics only. The host independently verifies the full suite.'
     : !readOnly && isWindowsUnitySandbox(cwd)
     ? '\nIMPORTANT (Unity on Windows sandbox): Do NOT run Unity.exe or scripts/run-unity-tests.mjs inside this sandbox — Unity Licensing Client IPC is unreachable here and hangs 60s+ per retry. Directly edit the target C# source/test files, double-check syntax/types by reading the files, and finish immediately; the HANSER host runs scripts/run-unity-tests.mjs outside the sandbox (~30s) right after you return.'
     : '';

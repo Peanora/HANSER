@@ -33,6 +33,28 @@ test('discoverUnityAssemblies respects nested asmdef boundaries and layers depen
   assert.deepEqual(layers, [['Game.Domain', 'RootEdit'], ['Game.UI'], ['SubEdit']]);
 });
 
+test('template diagnostics compile loose scripts in predefined assemblies outside test asmdefs', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'tf-ufc-default-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const files = {
+    'Assets/Player.cs':'class Player {}',
+    'Assets/Nested/Movement.cs':'class Movement {}',
+    'Assets/Editor/Build.cs':'class Build {}',
+    'Assets/Tests/PlayMode/Gameplay.cs':'class Gameplay {}',
+    'Assets/Tests/PlayMode/Play.asmdef':JSON.stringify({name:'Play',optionalUnityReferences:['TestAssemblies']}),
+  };
+  for (const [name,source] of Object.entries(files)) {
+    await mkdir(path.dirname(path.join(root,name)),{recursive:true});
+    await writeFile(path.join(root,name),source);
+  }
+  assert.deepEqual(discoverUnityAssemblies(root).map(a=>a.name),['Play']);
+  const all=discoverUnityAssemblies(root,{includePredefined:true});
+  const names=Object.fromEntries(all.map(a=>[a.name,a.csFiles.map(p=>path.basename(p)).sort()]));
+  assert.deepEqual(names,{'Assembly-CSharp':['Movement.cs','Player.cs'],'Assembly-CSharp-Editor':['Build.cs'],Play:['Gameplay.cs']});
+  const layers=layerUnityAssemblies(all).map(layer=>layer.map(a=>a.name).sort());
+  assert.deepEqual(layers,[['Assembly-CSharp','Play'],['Assembly-CSharp-Editor']]);
+});
+
 test('fastCheckUnityCSharp fails open when non-Unity or host compiler/cache is unavailable, and catches CS0103 when available', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'tf-ufc-check-'));
   t.after(() => rm(root, { recursive: true, force: true }));

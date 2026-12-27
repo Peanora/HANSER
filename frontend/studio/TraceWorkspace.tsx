@@ -1,3 +1,4 @@
+import { RunTimingSummary } from './RunTimingSummary';
 import { useMemo, useState } from 'react';
 import { Activity, AlertCircle, Flag } from 'lucide-react';
 import { safeTrace } from '../../lib/agentic/diagnostics.mjs';
@@ -49,7 +50,8 @@ function PspMetricsCard({ psp }: { psp: PspMetricsReport }) {
       </header>
       <div className="st-psp-effort-wrap">
         <small className="tf-timing-label">
-          本轮节点净耗时（各节点最近一次记录）：{formatDuration(psp.effort.tracedTotalMs)}；此前重试与等待计入「运行总历时」。
+          {psp.timing ? '各阶段累计用时（含重试，并行任务分别计时）' : '本轮节点净耗时（各节点最近一次记录）'}
+          {' '}{formatDuration(psp.effort.tracedTotalMs)}
         </small>
         <div className="st-psp-bar" aria-label="阶段耗时占比条">
           <div className="st-psp-seg is-design" style={{ width: `${psp.effort.analysisDesignPct}%` }}>
@@ -409,6 +411,7 @@ export function TraceView({
         summary={run.deliverySummary ?? ad?.deliverySummary ?? null}
         telemetry={run.contextTelemetry ?? ad?.contextTelemetry ?? null}
         durationMs={ad?.durationMs}
+        allAttempts={Boolean(psp?.timing)}
         tracedTotalMs={psp?.effort?.tracedTotalMs}
         calls={ad?.usage?.calls}
         unknownCalls={ad?.usage?.unknownUsageCalls}
@@ -429,6 +432,7 @@ export function TraceView({
         </section>
       )}
 
+      {run.runTiming && <RunTimingSummary timing={run.runTiming} />}
       {psp && <PspMetricsCard psp={psp} />}
       <MilestoneGatesCard
         planningStrategy={ad?.planningStrategy ?? run.planningStrategy}

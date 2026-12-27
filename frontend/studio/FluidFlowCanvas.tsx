@@ -1,3 +1,4 @@
+import { taskView } from './task-acceptance';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -582,7 +583,7 @@ export function FluidFlowCanvas({
 
   const tasks = run?.tasks ?? [];
   const taskStatuses = ad?.taskStatuses ?? run?.taskStatuses ?? {};
-  const passedTasks = tasks.filter(t => taskStatuses[t.id]?.status === 'passed').length;
+  const passedTasks = tasks.filter(t => taskView(taskStatuses[t.id]).status === 'passed').length;
 
   const meetingTone = resolveTone(runStatus === 'awaiting_prd_approval' ? 'awaiting_prd_approval' : (traces.meeting?.status ?? traces.spec?.status));
   const codingTone = resolveTone(traces.coding?.status);

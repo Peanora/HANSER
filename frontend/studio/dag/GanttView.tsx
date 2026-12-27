@@ -1,3 +1,4 @@
+import { taskView } from '../task-acceptance';
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronUp, Clock, Download, Flame, Loader2, XCircle } from 'lucide-react';
 import { formatDuration } from '../api';
@@ -156,12 +157,13 @@ export function GanttView({
               const widthPct = Math.max(2, ((t.ef - t.es) / total) * 100);
               const floatPct = Math.max(0, ((t.lf - t.ef) / total) * 100);
               const live = taskStatuses?.[t.id];
-              const st = live?.status ?? 'planned';
+              const { status: st = 'planned', label } = taskView(live);
               return (
                 <div
                   key={t.id}
                   className={`dag-gantt-row${t.isCritical ? ' is-critical' : ''} is-st-${st}`}
                   data-gantt-task={t.id}
+                  title={label}
                   onClick={() => onSelectTask(t.id)}
                 >
                   <div className="dag-gantt-col-task">

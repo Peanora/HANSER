@@ -32,6 +32,7 @@ export type GraphItem = {
   metricText?: string;
   seats?: SeatProposalBadge[];
   sourceTask?: PlanTask;
+  verificationCommit?: string;
   nodeTrace?: NodeTrace;
   artifactNames?: string[];
   estimate?: TaskEstimate;

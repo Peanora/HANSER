@@ -1,3 +1,4 @@
+import { taskView } from './task-acceptance';
 import { GitBranch, GitMerge, Layers, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import type { AutomaticDeliveryStatus, PlanTask, RunRecord } from './types';
 import type { StageView } from './contracts';
@@ -96,14 +97,14 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
   if (layers.length >= 2) {
     return layers.slice(0, 3).map((layer, idx) => {
       const layerTasks = layer.taskIds.map(id => byId.get(id)).filter((t): t is PlanTask => Boolean(t));
-      const statuses = layerTasks.map(t => toTone(taskStatuses[t.id]?.status));
+      const statuses = layerTasks.map(t => toTone(taskView(taskStatuses[t.id]).status));
       const tone: BranchTone = statuses.includes('fail')
         ? 'fail'
         : statuses.includes('running')
           ? 'running'
           : statuses.length > 0 && statuses.every(s => s === 'passed')
             ? 'passed'
-            : idx === 0
+            : idx === 0 && !layerTasks.some(t => taskStatuses[t.id]?.verificationStatus)
               ? codingTone
               : 'pending';
       const isMvp = idx === 0;
@@ -126,7 +127,8 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
         statusLabel: tone === 'passed' ? '已完成' : tone === 'running' ? '进行中' : tone === 'fail' ? '受阻' : '待执行',
         branchRef: isMvp ? (run.gitBranch || 'mvp/v0-baseline') : `stage/v${idx}-parallel`,
         tasks: layerTasks.slice(0, 4).map(t => {
-          const st = taskStatuses[t.id]?.status || (tone === 'passed' ? 'passed' : 'pending');
+          const view = taskView(taskStatuses[t.id]);
+          const st = view.status || (tone === 'passed' ? 'passed' : 'pending');
           const worker = workers.find(w => w.taskId === t.id);
           return {
             id: t.id,
@@ -134,7 +136,7 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
             owner: taskStatuses[t.id]?.owner || t.owner || '开发 Agent',
             branch: worker?.branchName || `branch/${t.id.toLowerCase()}`,
             tone: toTone(st),
-            statusText: STAGE_STATUS_TEXT[st] || st,
+            statusText: view.label || STAGE_STATUS_TEXT[st] || st,
           };
         }),
       };
@@ -159,8 +161,8 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
         title: t.title,
         owner: t.owner || '主开发席',
         branch: `mvp/${t.id.toLowerCase()}`,
-        tone: toTone(taskStatuses[t.id]?.status),
-        statusText: taskStatuses[t.id]?.status || '待执行',
+        tone: toTone(taskView(taskStatuses[t.id]).status),
+        statusText: taskView(taskStatuses[t.id]).label || taskStatuses[t.id]?.status || '待执行',
       })),
     },
     {
@@ -169,7 +171,7 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
       title: featureTasks.length ? `${featureTasks.length} 条功能分支按阶段推进` : '从 MVP 切出独立分支按阶段开发',
       subtitle: '各 Agent 在隔离分支/Worktree 并行开发 → 阶段快检与独立 QA 交叠 → 合并进候选分支',
       isMvp: false,
-      tone: codingTone === 'passed' ? 'passed' : featureTasks.some(t => toTone(taskStatuses[t.id]?.status) === 'running') ? 'running' : 'pending',
+      tone: codingTone === 'passed' ? 'passed' : featureTasks.some(t => toTone(taskView(taskStatuses[t.id]).status) === 'running') ? 'running' : 'pending',
       statusLabel: codingTone === 'passed' ? '已合入候选' : '阶段分支并行',
       branchRef: run.parallelIntegration?.integrationBranch || 'codex/integrate/v1',
       tasks: featureTasks.map(t => ({
@@ -177,8 +179,8 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
         title: t.title,
         owner: taskStatuses[t.id]?.owner || t.owner || '并行席',
         branch: `codex/task/${t.id.toLowerCase()}`,
-        tone: toTone(taskStatuses[t.id]?.status),
-        statusText: taskStatuses[t.id]?.status || '待派发',
+        tone: toTone(taskView(taskStatuses[t.id]).status),
+        statusText: taskView(taskStatuses[t.id]).label || taskStatuses[t.id]?.status || '待派发',
       })),
     },
   ];

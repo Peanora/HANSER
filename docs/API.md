@@ -129,6 +129,34 @@
 
 ## Agentic SE 10 节点白盒工作流交付引擎（默认引擎）
 
+### 已有仓库的修复与复审
+
+`POST /api/projects/:projectId/runs` 采用 `executionMode: "brownfield"` 时，可在请求顶层或 `automaticDelivery` 中传入 `repairLimits`。顶层对象优先。各字段可省略，只接受非负安全整数，未知字段或非法值返回 422。原有用量确认、工作流限制与人工审批仍适用。
+
+| 字段 | 计量方式 |
+| --- | --- |
+| `maxElapsedMs` | 从该运行首次创建起算的毫秒数，包含暂停、待确认和恢复间隔。到期发出中止信号。 |
+| `maxModelCalls` | 平台开始调用模型的次数，包含失败和并发请求。供应商内部重试不单独计入此项。 |
+| `maxRepairRounds` | 主管调度的返工、里程碑就地修复、任务级重试的累计上限。与显式传入的 `maxAutoReworkRounds` 同时生效时取较小值。 |
+| `maxPerMilestone` | 每个里程碑可消耗的返工次数。没有里程碑归属的修复归入 `integration`。 |
+| `maxPerDefect` | 同一缺陷可消耗的返工次数。失败用例按名称和参数识别，更换提交或同批其他用例发生变化不会重置计数。 |
+
+显式上限为 0 时禁止相应操作。重试或恢复同一运行不会重置显式上限。已耗尽时保留候选提交和诊断记录，调用方可查看失败原因。省略字段时沿用工作流原有设置。[预算实现](../lib/agentic/workflow/repair-budget.mjs)
+
+运行详情中的 `brownfieldState.taskLedger` 记录已集成的卡，原编号不再派工。自动修复卡编号为 `R批次-T序号`，主管新增卡为 `W批次-T序号`。用 `sourceTaskIds`、`baseCommit`、`writtenFiles`、`integrationCommit` 追溯来源与改动。增量批次的 `status: "completed"` 表示已集成。修复结论另看 `taskStatuses[id].verificationStatus` 和 `brownfieldState.repairChecks`。
+
+| 验收状态 | 含义 |
+| --- | --- |
+| `pending` | 等待当前版本的独立验收 |
+| `passed` | 此卡有通过记录，`verificationCommit` 标明首次通过的提交。后续版本仍需通过交付检查。 |
+| `blocked` | 证据不足或回归失败，原因在 `verificationDetail` |
+| `unchanged` | 未产生改动，不作为已验证修复 |
+| `rolled_back` | 已回滚，当前提交不包含该卡的集成结果 |
+
+逐卡凭据见 `repair-acceptance.json`。同一轮宿主验证可以为多张卡供证，各卡分别检查改动、集成关系和应复验的用例。全量或增量审查、实际执行和沿用的席位见 `brownfieldState.reviewHistory[].reviewScope`。运行用时见 `runTiming`，成功交付还会生成 `run-timing.json`。节点累计耗时可能包含并发重叠，`activeMs` 已去重。缺失结束时间的尝试单独计数，`unattributedMs` 不推断为模型或人工等待。
+
+### 运行入口与模板
+
 路由定义位于 `lib/server/routes-agentic.mjs`，核心服务与编排位于 `lib/agentic/delivery/service.mjs` 与 `lib/agentic/delivery.mjs`。`GET /api/health` 返回 `agenticDelivery:{engine:"agentic",ready,default:true,modelConfigured,sandboxConfigured,budget,workflowTemplates}`。通过 `npm start`、`npm run dev` 或 `node server.mjs` 启动时默认使用 10 节点 Agentic SE 白盒引擎。
 
 `POST /api/projects/:projectId/runs` 提交 `{mode:"model",executionMode?:"greenfield"|"brownfield",workflowVersionId?,targetRepoPath?,sourceCommit?,automaticDelivery:{modelUsageConfirmed:true,workflowTemplate?:"standard"|"fast",requirePrdApproval?:boolean,maxParallelDevs?:1|2|3|"auto"}}` 启动运行：

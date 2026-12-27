@@ -1,3 +1,4 @@
+import { taskView } from './task-acceptance';
 import { safeTrace } from '../../lib/agentic/diagnostics.mjs';
 import { stageName } from './ExecutionFlowChart';
 import type {
@@ -470,7 +471,7 @@ function collectPassedEvidence(run: RunRecord, ad: AutomaticDeliveryStatus | nul
   const coding = traces.coding;
   if (coding?.status === 'passed') {
     const tasks = Object.values(ad?.taskStatuses ?? run.taskStatuses ?? {});
-    const passedTasks = tasks.filter(t => t.status === 'passed').length;
+    const passedTasks = tasks.filter(t => taskView(t).status === 'passed').length;
     const selfCheck = ad?.attempts?.at(-1)?.selfCheck;
     const suite = coding.testSuite;
     const summary = suite && suite.passed > 0 && suite.failed === 0

@@ -248,6 +248,15 @@
 .st-psp-legend i.is-design { background: #1d4ed8; }
 .st-psp-legend i.is-coding { background: #0284c7; }
 .st-psp-legend i.is-verify { background: #0f766e; }
+.st-run-timing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  gap: 18px 24px;
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+.st-run-timing dt, .st-run-timing dd { margin: 0; font-size: 12px; color: var(--tf-ink-secondary); }
+.st-run-timing dd:first-of-type { margin: 4px 0; font-size: 18px; font-weight: 650; color: var(--tf-ink); }
 .st-psp-pip-list {
   margin: 10px 0 0;
   padding-left: 18px;

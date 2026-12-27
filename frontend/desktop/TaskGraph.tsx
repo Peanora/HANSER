@@ -1,3 +1,4 @@
+import { taskView } from '../studio/task-acceptance';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import {
@@ -407,7 +408,7 @@ export function LiveProgressBanner({
         : Object.values(traces).filter((t) => normalizeStatus(t.status) === 'passed').length;
 
       const taskTotal = tasks.length;
-      const taskDone = tasks.filter((t) => normalizeStatus(mergedTaskStatuses[t.id]?.status) === 'passed').length;
+      const taskDone = tasks.filter((t) => normalizeStatus(taskView(mergedTaskStatuses[t.id]).status) === 'passed').length;
 
       const total = taskTotal > 0 ? stageTotal - 1 + taskTotal : stageTotal;
       const done =
@@ -1026,14 +1027,14 @@ export function StageCards({
                   <Sparkles />
                   <span>主管派工</span>
                   <small className="mono">
-                    {subTasks.filter((t) => normalizeStatus(taskStatuses[t.id]?.status) === 'passed').length}/
+                    {subTasks.filter((t) => normalizeStatus(taskView(taskStatuses[t.id]).status) === 'passed').length}/
                     {subTasks.length}
                   </small>
                 </div>
                 <div className="scSubGrid">
                   {subTasks.map((task) => {
                     const assignment = taskStatuses[task.id];
-                    const st = assignment?.status ?? 'pending';
+                    const { status: st = 'pending', label } = taskView(assignment);
                     const tn = normalizeStatus(st);
                     const tCss = tn === 'planned' ? 'pending' : tn === 'waiting' ? 'awaiting' : tn;
                     return (
@@ -1041,7 +1042,7 @@ export function StageCards({
                         key={task.id}
                         type="button"
                         className={`scSubCard state-${tCss}`}
-                        title={[assignment?.owner || task.owner, assignment?.reason, task.writePaths?.join('、')].filter(Boolean).join(' · ')}
+                        title={[assignment?.owner || task.owner, label, assignment?.verificationDetail || assignment?.reason, task.sourceTaskIds?.join('、'), task.writePaths?.join('、')].filter(Boolean).join(' · ')}
                         onClick={() => onSelectStage('coding')}
                       >
                         <div className="scSubTop">
@@ -1049,8 +1050,8 @@ export function StageCards({
                           <i className={`scDot state-${tCss}`} />
                         </div>
                         <b title={task.title}>{task.title}</b>
-                        <small>{assignment?.owner || task.owner || '待分配'} · {tn === 'passed' ? '已集成' : tn === 'running' ? '进行中' : tn === 'failed' ? '阻塞' : '待派发'}</small>
-                        {assignment?.reason && tn !== 'passed' && <small className="scReason">{assignment.reason}</small>}
+                        <small>{assignment?.owner || task.owner || '待分配'} · {label || (tn === 'passed' ? '已集成' : tn === 'running' ? '进行中' : tn === 'failed' ? '阻塞' : '待派发')}</small>
+                        {(assignment?.verificationDetail || assignment?.reason) && tn !== 'passed' && <small className="scReason">{assignment.verificationDetail || assignment.reason}</small>}
                       </button>
                     );
                   })}

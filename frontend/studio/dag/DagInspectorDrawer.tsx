@@ -133,6 +133,21 @@ export function DagInspectorDrawer({
             </section>
           )}
 
+          {selectedItem.sourceTask?.repairCard && (
+            <section className="dag-drawer-sec">
+              <h4>修复卡 · 独立验收</h4>
+              <div className="dag-chip-row">
+                {selectedItem.sourceTask.sourceTaskIds?.map(id => (
+                  run?.tasks?.some(t => t.id === id)
+                    ? <button type="button" className="dag-file-pill" key={id} onClick={() => onSelect(id)}>来源 {id}</button>
+                    : <span className="dag-file-pill" key={id}>来源 {id}</span>
+                ))}
+                {selectedItem.sourceTask.baseCommit && <code>基线 {selectedItem.sourceTask.baseCommit.slice(0, 8)}</code>}
+                {selectedItem.verificationCommit && <code>验收版本 {selectedItem.verificationCommit.slice(0, 8)}</code>}
+              </div>
+            </section>
+          )}
+
           {selectedItem.kind === 'task' && hasExecutionEvidence && (
             <section className="dag-drawer-sec dag-exec-evidence-box">
               <h4>实际执行记录</h4>

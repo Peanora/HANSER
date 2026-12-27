@@ -1,0 +1,154 @@
+{
+  "candidateCommit": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
+  "stack": "unity",
+  "overallStatus": "unverified",
+  "checks": {
+    "repo": true,
+    "editMode": true,
+    "playMode": true,
+    "mcp": true
+  },
+  "snapshotAvailable": true,
+  "criteria": [
+    {
+      "id": "EXP-01",
+      "domain": "visual-clarity-and-world",
+      "outcome": "角色直立贴地轮廓易辨，200m×200m 四大功能街区与可步入室内安全屋/地下车库地标清晰、四周自然围合无虚空穿帮，写实多材质与 HDRI 光照表现正常。",
+      "status": "unverified",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-02",
+      "domain": "controls-camera-and-feedback",
+      "outcome": "第三人称移动/冲刺/跳跃/下蹲、越肩瞄准射击与三类载具驾驶手感顺滑，镜头阻尼跟手且遇墙自动避让，射击/受击/漂移/撞击/警报均有视听反馈。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-03",
+      "domain": "chinese-ui-and-onboarding",
+      "outcome": "7 态现代中文界面与上下文键帽引导清晰锐利无缺字乱码，F9 核查面板默认收起，任意界面切换与 ESC 返回绝不发生光标锁错乱、串键或遮挡。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-04",
+      "domain": "domain-invariants-and-persistence",
+      "outcome": "三轨账户复式总账零误差守恒、高频交易幂等、载具四态与合约多阶段清算严谨、多槽位防篡改存档可拦截脏数据并回滚健康备份，事件重演与内存状态完全一致并在 F9 面板直观呈现。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    }
+  ],
+  "signals": [],
+  "unverifiedItems": [
+    {
+      "id": "EXP-01",
+      "verification": [
+        "PlayMode 场景巡视测试通过同步 RenderTexture.ReadPixels 采集四大街区与室内安全屋截图并校验角色贴地/无穿模/无边缘虚空"
+      ]
+    }
+  ],
+  "evidenceManifest": {
+    "version": 1,
+    "executionId": "6272dfd2-08e8-4d58-b02d-584f08f63e95",
+    "adapterId": "unity",
+    "candidateCommit": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
+    "buildHash": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+    "contractHash": null,
+    "milestone": null,
+    "capturedAt": "2026-12-25T23:27:58.541Z",
+    "entries": [
+      {
+        "id": "repo",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "static_check",
+        "evidenceLevel": "L0_STATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "editMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_editmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "playMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_playmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "mcp",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "programmatic",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "windows-first-frame",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "visible_window_composited",
+        "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+        "composited": true,
+        "artifacts": [
+          {
+            "type": "screenshot",
+            "path": "<delivery>\\first-frame.png",
+            "sha256": "e66bbcccf62319f8b26f2bfd34f28e5cc3ce198818bb27dfade0a7a321c71055",
+            "notes": "Launch and first frame only",
+            "captureSource": "visible_window_composited",
+            "evidenceLevel": "L3_COMPOSITED_INTERACTIVE"
+          }
+        ],
+        "observations": {
+          "bootVerified": true,
+          "gameplayVerified": false
+        },
+        "verdict": "pass"
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "inconclusive": 0,
+      "invalidated": 0,
+      "highestLevel": "L3_COMPOSITED_INTERACTIVE",
+      "hasCompositedVisual": true
+    }
+  },
+  "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+  "captureSource": "visible_window_composited"
+}

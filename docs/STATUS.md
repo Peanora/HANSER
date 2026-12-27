@@ -6,6 +6,12 @@
 - [控制器](../lib/server/routes-space.mjs)将验收、交接、讨论和迭代草稿存在同库独立台账。自动回归需显式固定规则，长程监控默认关闭。已保存证据发生变化时会要求重新确认。
 - Web 迭代沿用归档验证和用量确认。仓库迭代先按指定提交创建独立工作树，确认启动后才进入新运行。发布包导入只在当前浏览器处理。
 - [浏览器回归](../tests/project-space-browser.test.mjs)、[受控交付回归](../tests/project-space-delivery.test.mjs)与[桌面冒烟](../desktop/space-smoke.mjs)使用隔离数据和固定响应。仓库案例引用各自的历史记录，不能代表当前分支经付费模型重跑通过。
+## 已有仓库的修复卡与复审（本地分支）
+
+- [已集成任务台账](../lib/agentic/workflow/task-ledger.mjs)保留原卡和每轮修复的提交、写入文件与来源。已集成的编号不再派发。测试、评审或交付发现的问题由新的限范围修复卡处理。故障只落到测试调用栈时先定位实现，保护独立验收脚本。
+- [逐卡验收](../lib/agentic/workflow/repair-proof.mjs)区分集成、待验收与通过。完整回归可同时给多张卡提供证据，每张卡单独核对。新版本验证失败会阻止放行，保留旧卡首次通过记录。[Unity 中间检查](../lib/agentic/workflow/unity-layer-checks.mjs)按改动执行编译或关联测试，范围不确定时走原有验证。局部结果不能用作最终验收。
+- 目标是交付前尽量只做一次全量审查。先完成必要门禁，再由[复审范围校验](../lib/agentic/review/revision-scope.mjs)核对同一运行相邻快照、审查要求、Git 代码树和改动。条件不足时恢复全审。小范围改动可[复用未受影响且无问题的席位](../lib/agentic/review/re-review.mjs)，敏感或跨模块改动保留所有席位。
+- [累计统计](../lib/agentic/reports/run-timing.mjs)分别报告总历时、去重执行时间、已知等待、未归因时间、重试和审查席次。显式上限、验收状态和运行字段见[接口约定](API.md)。离线对照及适用边界见[验证记录](VERIFICATION.md)。
 
 ## 规格覆盖与非 Web 创建修复（本地分支）
 

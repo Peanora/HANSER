@@ -250,7 +250,7 @@ function useRunSync(params: {
             auto.status ?? '',
             auto.phase ?? '',
             auto.progress?.message ?? '',
-            Object.entries(auto.taskStatuses ?? {}).map(([k, v]) => `${k}:${v.status}`).join(','),
+            Object.entries(auto.taskStatuses ?? {}).map(([k, v]) => `${k}:${v.status}:${v.verificationStatus}:${v.verificationCommit}`).join(','),
             Object.entries(auto.nodeTraces ?? {}).map(([k, v]) => `${k}:${v.status}`).join(','),
             auto.usage?.calls ?? 0,
           ].join('|')

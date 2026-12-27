@@ -1,0 +1,16 @@
+[build.log] SHA-256 d7c5bf6a591f68defaff904b6da360ae10f8456fc3fd3e891e183bd736942a51
+2025  *** Tundra build success (15.49 seconds), 953 items updated, 963 evaluated
+15321  *** Tundra build success (1.28 seconds), 2 items updated, 4 evaluated
+16249  *** Tundra build success (10.80 seconds), 482 items updated, 655 evaluated
+24745  *** Tundra requires additional run (0.85 seconds), 48 items updated, 53 evaluated
+25206  *** Tundra requires additional run (8.42 seconds), 451 items updated, 500 evaluated
+25228  *** Tundra build success (0.13 seconds), 2 items updated, 501 evaluated
+27075  Build Finished, Result: Success.
+[player.log] SHA-256 46e31d0338adab8d0f8afcd25c214c0dfa34e93d8028a10383e574a97637430d
+7  Initialize engine version: 6000.6.5f1 (3ff58d469c8a)
+10  GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+11  Direct3D:
+12      Version:  Direct3D 11.0 [level 11.1]
+20  [Physics::Module] Name: PhysX
+22  [Physics::Module] SDK Version: 4.1.2
+34  UnloadTime: 0.654100 ms

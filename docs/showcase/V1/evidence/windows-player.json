@@ -1,0 +1,46 @@
+{
+  "commit": "86b96ef1046efa61b1688c0ba43d56835f8a25ca",
+  "version": "6000.6.5f1",
+  "settingsChanges": [
+    {
+      "file": "Assets/Resources/RealisticAssetCatalog.asset",
+      "before": "cf18c59322a73ce6347e3139c489ccb94aae41b07b642d713bc05afe6110fce3",
+      "after": "e7e58b4dff3b0f282e61a3fd520071e178e9368b74865613b6858ddfd4f92bc8"
+    },
+    {
+      "file": "Assets/Settings/DefaultVolumeProfile.asset",
+      "before": "6698bfacfad479acfd9766d00aba81ab52527d3b15c8b133d03ed7a2401499d6",
+      "after": "463776c51ae49d4fef980e8fd268081b2f505610d79315003faae1acff8f4115"
+    },
+    {
+      "file": "Assets/Settings/PC_RPAsset.asset",
+      "before": "65b657b87062616fca959aecbb64b4b01dfd3b0051ac1119fb65be615539df96",
+      "after": "2b99310a25acff86040187dae4c72df3a2f049828ff64c40b203964f7659e9a6"
+    },
+    {
+      "file": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      "before": "f074f70005181226c7614cbfb06b064e692c1032763bef94ccf334d91d0056d0",
+      "after": "5be64915a59aac3d3b40e5aebf2f6d966e6a691c65ee2d295c671f062f06a21f"
+    },
+    {
+      "file": "ProjectSettings/GraphicsSettings.asset",
+      "before": "15ff4127a0f261f15321f24c6a6b5c82e1f5a306ad32fd399eac3e3c46c723c9",
+      "after": "1aabaa3226af3fdfdcd1bf936ff3ebf164870bf04b2fe230138634985ca62b1c"
+    },
+    {
+      "file": "ProjectSettings/UnityConnectSettings.asset",
+      "before": "1e06370b3d2256d4dbc8892f59a8467d9f9785f034a4836a6790380252eb4916",
+      "after": "bfd9b4ad7ba0f6044f0957cd427df1d8e49dcf9453fdfc35dac74c64bbffa8f3"
+    }
+  ],
+  "scenes": [
+    "Assets/Scenes/NeonDistrict.unity"
+  ],
+  "exeSha256": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+  "executionId": "6272dfd2-08e8-4d58-b02d-584f08f63e95",
+  "pid": 62924,
+  "dir": "<delivery>",
+  "archiveSha256": "b0c6679c7a850fb50743dd62ec7d021c36a7686ef543e39befd2301462a20512",
+  "frameSha256": "e66bbcccf62319f8b26f2bfd34f28e5cc3ce198818bb27dfade0a7a321c71055",
+  "smoke": "window-rendered"
+}
