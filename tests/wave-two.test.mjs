@@ -134,3 +134,13 @@ test('two actual review rounds retain four verdicts with only two fresh seat cal
   assert.equal(second.seats.filter(s=>s.inherited).length,2);
   assert.ok(second.complete);
 });
+
+test('Node spec reporter groups identical failures across durations but keeps distinct test names', () => {
+  const signature = message => computeFailureSignature({
+    failedNodeId: 'coding', error: { code: 'coding_verification_failed', message },
+  });
+  const first = signature('集成测试失败 ✖ calculate: total (1.8581ms)');
+  assert.equal(first, signature('集成测试失败 ✖ calculate: total (3.1557ms)'));
+  assert.notEqual(first, signature('集成测试失败 ✖ calculate: tax (1.8581ms)'));
+  assert.notEqual(first, signature('集成测试失败 ✖ calculate: total (1.8581ms)\n✖ second failure (3ms)'));
+});
