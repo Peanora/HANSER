@@ -198,7 +198,7 @@
 `result` 包含 `hanserRunId`、`specRevision`、`submittedAt`、`state`、`nativeRunId`、`nativeStatus`、`available` 和 `integration`。创建时核对原始交接目标，回读时核对仓库内的 Factory 数据库、运行编号和创建时间。核对通过时 `available` 为 `true`，`integration` 可提供 `branch`、`head`、`integratedTaskCount`。运行未启动、仓库不匹配或无法核对时，原生状态及集成数据为空。私有交接记录无法读取时，通过 `resultError` 提示，原生入口和启停状态仍可读取。
 
 
-旧版接口与候选设计见[历史接口记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/API-before-sprint.md)。
+旧版接口与候选设计见[历史接口记录](https://github.com/Peanora/HANSER/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/API-before-sprint.md)。
 
 ## 已知边界与范围外说明
 

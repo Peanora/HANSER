@@ -244,7 +244,7 @@ Windows x64 便携包 `HANSER-Windows-x64.zip` 的 SHA-256 为 `e6f637b9fc3a0b55
     - Run 2（`ff05b0c9`，`aab47dc`）：首轮完成编码、HTTP 12/12 与真实桌面 Edge E2E 3/3 全过（`compactedCalls=73`、单次峰值 `24,181` tokens、`unknownUsageCalls=0`），独立审查检出 1 处真实浏览器断言缺口并路由 `reverify_same_candidate`；复验时触发 900K 固定累计预算上限（`901,868 > 900,000`），已于 `99b5c29` 改为保留未受影响套件并单场景定点补强。
     - Run 3（`42aacf11`，`99b5c29`）：PM 拆分为 6 项增量任务，前 5 项通过，`TASK-006` 在 `probe_browser` 连续失败未及时止损并触发固定 900K 累计预算上限（`907,319 > 900,000`）。已于 `bf67a79` 收紧 `probe_browser` 连续失败止损阈值至 4 次，并于 `f788f11` 将 `maxTotalInputTokens` 默认基线调整为 `2,000,000` 且在多任务/多 E2E 场景下随预算按比例扩容（上限 `6,000,000`）。
   - **未决项**：按用户要求已停止第 4 次真实 GPT 跑测，**本分支当前尚未登记一次状态为 `completed` 的完整真实模型交付 ZIP SHA-256**；合并至 `main` 发布前需补跑一次完整真实模型交付并回填运行编号、实际调用次数、未知用量数、耗时与交付包哈希。
-- 历史阶段基线：`v0.3.0` 标签指向 `5bb2ac3`（见[冲刺发布说明](team/release-notes.md)），更早记录见[历史交接记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/STATUS-before-sprint.md)。
+- 历史阶段基线：`v0.3.0` 标签指向 `5bb2ac3`（见[冲刺发布说明](team/release-notes.md)），更早记录见[历史交接记录](https://github.com/Peanora/HANSER/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/STATUS-before-sprint.md)。
 
 ## 已知边界与范围外说明
 

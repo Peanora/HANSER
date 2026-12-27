@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- B 的代码审查子系统已随 `c602b71` 集成到 `main`，包括四席证据审查、缺陷状态机、编码自检清单和回归夹具。[该提交的 CI](https://github.com/Peanora/SE-group1/actions/runs/48245393385) 实测 157 项，其中 145 通过、0 失败、12 环境跳过。
+- B 的代码审查子系统已随 `c602b71` 集成到 `main`，包括四席证据审查、缺陷状态机、编码自检清单和回归夹具。[该提交的 CI](https://github.com/Peanora/HANSER/actions/runs/48245393385) 实测 157 项，其中 145 通过、0 失败、12 环境跳过。
 - 包声明与锁文件同步到已发布的 `v0.3.0`。
-- `v1.0.0` 尚待 C、D、E 集成、前端统一挂载、最终全量回归和一次真实模型端到端验收。D1 的评审入口为 [PR #30](https://github.com/Peanora/SE-group1/pull/30)。
+- `v1.0.0` 尚待 C、D、E 集成、前端统一挂载、最终全量回归和一次真实模型端到端验收。D1 的评审入口为 [PR #30](https://github.com/Peanora/HANSER/pull/30)。
 
 ## [v0.3.0] - 2026-12-09
 

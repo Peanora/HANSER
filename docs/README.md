@@ -23,4 +23,4 @@ node --test tests/brownfield-dynamic-incremental.test.mjs
 
 报告中的测试数、模型用量和交付包哈希只适用于各条记录标注的版本。讲解一次实际交付时，用同一次运行的候选提交、验收报告和交付包相互核对。未跑的真实模型或平台专项单独说明。
 
-早期任务卡、阶段汇报、旧接口快照与历史评测附件可从[整理前的版本](https://github.com/Peanora/SE-group1/tree/12f40a8d0300260b1239120216e4b52f275ac343/docs)查阅。
+早期任务卡、阶段汇报、旧接口快照与历史评测附件可从[整理前的版本](https://github.com/Peanora/HANSER/tree/12f40a8d0300260b1239120216e4b52f275ac343/docs)查阅。

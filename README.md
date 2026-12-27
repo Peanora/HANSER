@@ -45,6 +45,10 @@ npm run demo
 
 不同项目类型的验收能力有差异，详见[支持范围](docs/GUIDE.md#项目类型)。[分阶段交付](docs/STAGE_COORDINATION.md)默认关闭。历史运行记录仅说明对应版本的结果。
 
+## 验证记录
+
+[集成版本 3cc8d7d3](https://github.com/Peanora/HANSER/commit/3cc8d7d37640c0a9e71653b3df7d416f3a93a933) 在 Windows 和 Node.js 24 下完成[自动化检查](https://github.com/Peanora/HANSER/actions/runs/52071640159)，1854 项通过、0 项失败、42 项跳过。[离线基准巡检](https://github.com/Peanora/HANSER/actions/runs/52071640142)也已通过。两项检查均未验证付费模型的端到端交付效果。
+
 ## 代码与验证
 
 - [frontend](frontend/) 和 [public](public/) 提供 React 界面与页面入口，[desktop](desktop/) 提供 Electron 客户端。

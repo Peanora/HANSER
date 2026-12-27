@@ -61,4 +61,4 @@ HTTP 与 SQLite 验收使用平台的 Node 测试进程。[浏览器用例编排
 - [节点详情](../frontend/studio/NodeInspector.tsx)区分上游交接与实际模型请求。近期摘要放在运行记录，较早的摘要进一步压缩。[本机调用记录](../lib/agentic/delivery/prompt-archive.mjs)按运行保存压缩后的脱敏文本，读取时校验指纹。完整记录可能仍含需求内容，不应将数据目录上传或对外共享。
 - [发布检查](../lib/agentic/delivery/release-policy.mjs)汇总单元、HTTP、桌面端到端、干净目录复验、核心需求与审查结果。历史包复验（[archive.mjs](../lib/agentic/delivery/archive.mjs)）仅接受受信任外壳变体（[web-shell-variants.mjs](../lib/runtime/web-shell-variants.mjs)：`canonical-lf`、`legacy-crlf`、`legacy-windows-sandbox-lf`）与匹配的原生夹具（含 `PREVIOUS_POLICY_HASH` 下未修改 v6 夹具），始终使用宿主夹具执行；冷启动跳过或解压复验失败均撤销交付资格。零模型复验会同步报告、运行记录及归档校验值。
 
-版本演进和已替换设计见[历史设计说明](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/PROTOTYPE-before-sprint.md)。
+版本演进和已替换设计见[历史设计说明](https://github.com/Peanora/HANSER/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/PROTOTYPE-before-sprint.md)。

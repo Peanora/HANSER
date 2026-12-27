@@ -89,7 +89,7 @@ F 的 `scripts/lint.mjs:25` 对变更文件采用0警告上限。历史代码搬
 
 用户要求的 GitHub 网页检查未完成：Computer Use 因不能可靠确定当前浏览器URL而停止，未继续UI操作或更改设置，也未取得网页截图。
 
-随后通过 GitHub **公开只读API**核对：[main分支元数据](https://api.github.com/repos/Peanora/SE-group1/branches/main)，实际返回：
+随后通过 GitHub **公开只读API**核对：[main分支元数据](https://api.github.com/repos/Peanora/HANSER/branches/main)，实际返回：
 
 ```json
 {
