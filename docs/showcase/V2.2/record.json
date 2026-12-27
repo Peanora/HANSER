@@ -1,0 +1,109 @@
+{
+  "projectId": "5f421dc6-8ff2-4a85-86e4-d0c4a09498e9",
+  "runId": "9cf3e2eb-42c3-4097-958a-703619652070",
+  "baseCommit": "8a403144166a7db57af76aad195a97f4a6c5bcbc",
+  "candidateCommit": "0b14cddc7d016c7e3e3a0dd3b491be0b1f7d0d92",
+  "releaseTag": "v2.2.0",
+  "archivedAt": "2026-12-26T21:17:14.8312371Z",
+  "unityVersion": "6000.6.5f1",
+  "sourceTree": "9214842ef5b33a009cea2da23bb3620e06871c76",
+  "originalMain": "4e40c8db428c25de372c6976b817be5ec7ef2080",
+  "publicSnapshot": "7b5fb7c32142a8e53d43d395b616165e35776adb",
+  "windowsZipSha256": "241c261bccb8953a4867951ecc8ed770b41cd398102cd964595a4d324305bc57",
+  "requirementsSha256": "b91d8f65f0b6bcc7745c1e72f97c7722005bad12a0cb1c598994dcb9b96b0fa4",
+  "createdAt": "2026-12-26T07:52:36.005Z",
+  "status": "completed",
+  "modelCalls": 263,
+  "unknownUsageCalls": 0,
+  "inputTokens": 82703435,
+  "outputTokens": 1452055,
+  "nodes": [
+    {
+      "nodeId": "intake",
+      "status": "passed",
+      "startedAt": "2026-12-26T07:52:36.461Z",
+      "finishedAt": "2026-12-26T07:52:36.527Z"
+    },
+    {
+      "nodeId": "meeting",
+      "status": "passed",
+      "startedAt": "2026-12-26T07:52:36.536Z",
+      "finishedAt": "2026-12-26T07:52:36.673Z"
+    },
+    {
+      "nodeId": "spec",
+      "status": "passed",
+      "startedAt": "2026-12-26T09:30:30.774Z",
+      "finishedAt": "2026-12-26T09:34:14.344Z"
+    },
+    {
+      "nodeId": "planning",
+      "status": "passed",
+      "startedAt": "2026-12-26T09:34:14.410Z",
+      "finishedAt": "2026-12-26T09:38:45.388Z"
+    },
+    {
+      "nodeId": "design_review",
+      "status": "passed",
+      "startedAt": "2026-12-26T09:38:45.423Z",
+      "finishedAt": "2026-12-26T09:41:21.302Z"
+    },
+    {
+      "nodeId": "coding",
+      "status": "passed",
+      "startedAt": "2026-12-26T20:45:24.644Z",
+      "finishedAt": "2026-12-26T20:50:13.560Z"
+    },
+    {
+      "nodeId": "api_test",
+      "status": "passed",
+      "startedAt": "2026-12-26T20:50:13.671Z",
+      "finishedAt": "2026-12-26T20:54:16.307Z"
+    },
+    {
+      "nodeId": "e2e_test",
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null
+    },
+    {
+      "nodeId": "review",
+      "status": "passed",
+      "startedAt": "2026-12-26T20:54:16.427Z",
+      "finishedAt": "2026-12-26T20:56:22.891Z"
+    },
+    {
+      "nodeId": "release",
+      "status": "passed",
+      "startedAt": "2026-12-26T20:56:46.712Z",
+      "finishedAt": "2026-12-26T21:06:32.072Z"
+    }
+  ],
+  "runtimeFlows": [
+    {
+      "id": "EXP-01",
+      "ok": true
+    },
+    {
+      "id": "EXP-02",
+      "ok": true
+    },
+    {
+      "id": "EXP-03",
+      "ok": true
+    },
+    {
+      "id": "EXP-04",
+      "ok": true
+    },
+    {
+      "id": "EXP-05",
+      "ok": true
+    },
+    {
+      "id": "EXP-06",
+      "ok": true
+    }
+  ],
+  "experienceReport": "unverified"
+}

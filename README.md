@@ -2,6 +2,8 @@
 
 **一款在本机运行的多 Agent 软件开发工作台。** 从一句需求或一个已有仓库出发，团队可以确认规格、分配任务、检查候选代码，最后根据验收记录决定能否交付。
 
+**[查看游戏交付案例《霓虹街区：法外账本》](docs/showcase/README.md)** · [下载 Windows 试玩包](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/Windows.zip)
+
 [离线演示](#一分钟离线演示) · [使用手册](docs/GUIDE.md) · [文档导航](docs/README.md) · [架构](docs/PROTOTYPE_DESIGN.md) · [接口](docs/API.md) · [分工与验收](docs/team/team_division_plan.md)
 
 ![HANSER 工作台的需求输入与示例入口](docs/images/hanser-workbench.png)
