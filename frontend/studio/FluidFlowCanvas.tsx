@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  PanelsTopLeft,
   GitBranch,
   Maximize2,
   Play,
@@ -105,6 +106,7 @@ function OuterFloatingCorners({
   onSelectRun,
   onSelectWorkspace,
   onOpenWorkflowConfig,
+  onOpenSpace,
   onOpenPalette,
   onStartDelivery,
   onStopDelivery,
@@ -125,6 +127,7 @@ function OuterFloatingCorners({
   onSelectRun: (runId: string) => void;
   onSelectWorkspace: (ws: WorkspaceId) => void;
   onOpenWorkflowConfig: () => void;
+  onOpenSpace: () => void;
   onOpenPalette: () => void;
   onStartDelivery: () => void;
   onStopDelivery: () => void;
@@ -239,6 +242,9 @@ function OuterFloatingCorners({
 
         {/* Top-Right: Actions & Settings */}
         <div className="fl-float-right">
+          <button type="button" className="fl-float-pill fl-space-pill" data-testid="open-project-space" onClick={onOpenSpace} title="运行与版本" aria-label="运行与版本">
+            <PanelsTopLeft size={14} /><span>运行与版本</span>
+          </button>
           <button
             type="button"
             id="open-command-palette"
@@ -620,6 +626,7 @@ export function FluidFlowCanvas({
       onSelectRun={onSelectRun}
       onSelectWorkspace={onSelectWorkspace}
       onOpenWorkflowConfig={() => onOpenView('workflow')}
+      onOpenSpace={() => onOpenView('space')}
       onOpenPalette={onOpenPalette}
       onStartDelivery={onStartDelivery}
       onStopDelivery={onStopDelivery}

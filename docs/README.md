@@ -3,6 +3,7 @@
 | 用途 | 阅读顺序 |
 | --- | --- |
 | 运行与演示 | [项目首页](../README.md) → [使用手册](GUIDE.md) → [桌面端](DESKTOP.md) |
+| 复盘与迭代 | [运行与版本](PROJECT_SPACE.md) → [证据与接口](API.md#运行与版本) |
 | 解释产品 | [需求](PRODUCT_REQUIREMENTS.md) → [设计](DESIGN.md) → [规格评审](SPECIFICATION_MEETING.md) |
 | 追踪实现 | [实现结构](PROTOTYPE_DESIGN.md) → [API](API.md) → [执行与验收](AGENT_CORE.md) |
 | 演示协作 | [通用会话](UNIFIED_AGENT.md) · [资料工具](WORKSPACE_AGENTS.md) · [分阶段交付](STAGE_COORDINATION.md) · [Factory](FACTORY_WORKBENCH.md) |

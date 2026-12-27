@@ -1622,6 +1622,7 @@ export interface MicroIterateScopeResponse {
 export type WorkspaceId = 'design' | 'orchestration' | 'verification' | 'delivery';
 export type StudioViewId =
   | 'overview'
+  | 'space'
   | 'requirements'
   | 'meeting'
   | 'prd'

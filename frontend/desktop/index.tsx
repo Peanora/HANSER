@@ -13,6 +13,7 @@ import {
   FileText,
   Files,
   FolderOpen,
+  PanelsTopLeft,
   History,
   Inbox,
   Trash2,
@@ -119,6 +120,8 @@ function App({
   const [historyTarget,setHistoryTarget]=useState<HistoryTarget>();
   const [theme, setTheme] = useState<ThemeMode>(initial.theme === 'dark' ? 'dark' : 'light');
   const [surface, setSurface] = useState<'chat' | 'studio'>('chat');
+  const [openSpaceFirst, setOpenSpaceFirst] = useState(false);
+  useEffect(() => { if (surface === 'chat') setOpenSpaceFirst(false); }, [surface]);
   const [modelSelection, setModelSelection] = useState<ModelSelection | undefined>(initial.modelSelection);
   const [teamSelection, setTeamSelection] = useState<ModelSelection | undefined>(initial.assistantSelection);
   const [catalog, setCatalog] = useState<ModelCatalog | null>(null);
@@ -968,6 +971,10 @@ function App({
               </span>
             )}
           </button>
+          <button type="button" className="sideAction" data-testid="desktop-project-space" disabled={busy}
+            onClick={() => { setOpenSpaceFirst(true); setSurface('studio'); }}>
+            <PanelsTopLeft />运行与版本
+          </button>
           <div className="sideHeading">
             <span>会话 {historyItems.length}</span>
             <button className="showTrash" type="button" title="会话回收站" aria-label="会话回收站"
@@ -1143,7 +1150,7 @@ function App({
         </header>
 
         {surface === 'studio' ? (
-          <StudioMode onFallback={() => setSurface('chat')} />
+          <StudioMode initialView={openSpaceFirst ? 'space' : 'overview'} onFallback={() => setSurface('chat')} />
         ) : (
           <div className="split">
             <main

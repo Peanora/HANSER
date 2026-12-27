@@ -2,7 +2,7 @@
 
 **一款在本机运行的多 Agent 软件开发工作台。** 从一句需求或一个已有仓库出发，团队可以确认规格、分配任务、检查候选代码，最后根据验收记录决定能否交付。
 
-[离线演示](#一分钟离线演示) · [使用手册](docs/GUIDE.md) · [文档导航](docs/README.md) · [架构](docs/PROTOTYPE_DESIGN.md) · [接口](docs/API.md) · [分工与验收](docs/team/team_division_plan.md)
+[离线演示](#一分钟离线演示) · [使用手册](docs/GUIDE.md) · [运行与版本](docs/PROJECT_SPACE.md) · [文档导航](docs/README.md) · [架构](docs/PROTOTYPE_DESIGN.md) · [接口](docs/API.md) · [分工与验收](docs/team/team_division_plan.md)
 
 ![HANSER 工作台的需求输入与示例入口](docs/images/hanser-workbench.png)
 
@@ -16,6 +16,8 @@ npm start
 ```
 
 浏览器打开 [127.0.0.1:4317](http://127.0.0.1:4317)，点「填入示例」即可查看一份活动报名系统需求。如需桌面会话、本机 CLI 或拖入文件，改用 `npm run desktop`。两个入口的数据目录各自独立。
+
+开发过程中可从主流程图进入[运行与版本](http://127.0.0.1:4317/?space=works)，跟踪进度、处理阻塞、复核测试和对比不同版本。首次使用可先看[实测记录](http://127.0.0.1:4317/?space=cases)，也可在「本机核对」检查已有交付文件。详见[操作说明](docs/PROJECT_SPACE.md)。
 
 ## 一分钟离线演示
 
@@ -41,6 +43,7 @@ npm run demo
 | 确认需求 | 场景、业务规则和待确认问题怎样形成规格 | [规格评审](docs/SPECIFICATION_MEETING.md) |
 | 编排任务 | 哪些任务可以并行，哪些需要先等依赖完成 | [工作流节点](lib/agentic/workflow/node-registry.mjs) |
 | 独立验收 | 对照候选版本和测试结果，定位失败步骤并返工 | [验收引擎](lib/agentic/acceptance/engines/index.mjs) |
+| 版本管理 | 查看实际运行、对照验收记录，从指定候选继续迭代 | [运行与版本](docs/PROJECT_SPACE.md) |
 | 交付复验 | 默认 Web 流程把 ZIP 解压到干净目录，重新启动并执行验收，检查交付内容与受测版本是否一致 | [封包与复验](lib/agentic/delivery/archive.mjs) |
 
 不同项目类型的验收能力有差异，详见[支持范围](docs/GUIDE.md#项目类型)。[分阶段交付](docs/STAGE_COORDINATION.md)默认关闭。历史运行记录仅说明对应版本的结果。

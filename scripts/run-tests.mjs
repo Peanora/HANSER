@@ -8,6 +8,8 @@ const TESTS_DIR = path.join(ROOT, 'tests');
 
 const E2E_TESTS = new Set([
   'agentic-workbench-browser.test.mjs',
+  'project-space-browser.test.mjs',
+  'project-space-delivery.test.mjs',
   'final-integration-e2e.test.mjs',
   'se-l-defect-replay.test.mjs',
   'stage-delivery.test.mjs',
@@ -15,6 +17,11 @@ const E2E_TESTS = new Set([
 ]);
 
 const INTEGRATION_TESTS = new Set([
+  'project-space.test.mjs',
+  'project-space-runtime.test.mjs',
+  'project-space-evidence.test.mjs',
+  'project-space-team.test.mjs',
+  'project-space-window.test.mjs',
   'acceptance-batches.test.mjs',
   'acceptance-lifecycle.test.mjs',
   'agentic-acceptance.test.mjs',
