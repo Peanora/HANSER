@@ -1,3 +1,4 @@
+import { codingBudget } from '../../lib/runtime/native-budget.mjs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { createUnityQuickCheckBridge } from '../../lib/runtime/unity-quick-check.mjs';
@@ -144,7 +145,7 @@ function createRoleMemory(memoryStore = null, persistCodex = false) {
 
 // HANSER owns routing and cancellation. No renderer access to the process,
 // raw command stream, server thread IDs, account or absolute workspace paths.
-export function createNativeSessions({ memoryStore = null, persistCodex = false } = {}) {
+export function createNativeSessions({ memoryStore = null, persistCodex = false, dataDir = undefined } = {}) {
   const active = new Map();
   const memory = createRoleMemory(memoryStore,persistCodex);
   function open(run, task, model, cwd, provider) {
@@ -181,7 +182,7 @@ export function createNativeSessions({ memoryStore = null, persistCodex = false 
   }
   const matches = (item, projectId, runId) => Boolean(projectId && runId && item?.projectId === projectId && item.runId === runId);
   return {
-    open,
+    open, dataDir,
     acquireSeat: (run, seatKey, meta) => memory.acquire(run, seatKey, meta),
     list: (projectId, runId) => [...active.values()].filter(s => matches(s, projectId, runId)).map(s => structuredClone(s.info)),
     async steer(projectId, runId, id, text) {
@@ -215,6 +216,17 @@ function nativePrompt({ messages, nativeTask }, resumed = false, handoffSummary 
   ].filter(Boolean).join('\n\n');
 }
 
+function draftReceipt(meta) {
+  return meta.draft ? { draft:meta.draft } : {};
+}
+
+function checkpointTask(nativeTask,hostDataDir,run,meta) {
+  return {...nativeTask,hostDataDir,checkpoint:{
+    projectId:run?.projectId,runId:run?.id,sourceCommit:run?.baseCommitSha,
+    notify:status => { meta.draft = status; },
+  }};
+}
+
 function makeReceipt(meta, purpose, error = null) {
   const count = value => (Number.isSafeInteger(value) && value >= 0 ? value : null);
   const usage = meta.usage || {};
@@ -222,6 +234,7 @@ function makeReceipt(meta, purpose, error = null) {
   const outputTokens = count(usage.outputTokens);
   const optional = {
     ...(meta.isolationLevel ? { isolationLevel: meta.isolationLevel } : {}),
+    ...draftReceipt(meta),
     ...(meta.commit ? { snapshotCommit: meta.commit } : {}),
   };
   return {
@@ -255,7 +268,7 @@ async function invokeWithSeat(invoke, seat, buildArgs, signal, softCap = DEFAULT
     releaseSeatWithCap(seat, response, resumeId, softCap);
     return response;
   } catch (err) {
-    if (resumeId && !signal?.aborted && !['native_timeout', 'native_command_loop', 'native_out_of_scope'].includes(err?.code)) {
+    if (resumeId && !signal?.aborted && !err?.noReplay && !['native_timeout', 'native_command_loop', 'native_out_of_scope'].includes(err?.code)) {
       try {
         const retry = await invoke(buildArgs(null, seat.handoffSummary || ''));
         releaseSeatWithCap(seat, retry, null, softCap);
@@ -319,6 +332,16 @@ function resolveNativeAdapter(launch, execute, readOnly = false, textOnly = fals
   };
 }
 
+
+function diagnosticTools(tools, workspace, dataDir) {
+  if (!tools.toolBridge) return tools;
+  const bridge = tools.toolBridge;
+  return {...tools,toolBridge:{...bridge,async invoke(args,context) {
+    await workspace.saveDraft?.();
+    return bridge.invoke(args,{...context,dataDir});
+  }}};
+}
+
 function shouldUseStreamingWorkspace(nativeTask) {
   return Boolean(
     nativeTask?.useStreamingProjection
@@ -358,15 +381,19 @@ export function createNativeCoder({ launch, model, reasoningEffort, run, nativeS
         ? withProjectedExecutionWorkspace
         : withNativeCopy;
       try {
-        const result = await runInWorkspace(nativeTask, signal, async (cwd, workspaceMeta = {}) => {
+        const task = checkpointTask(nativeTask,nativeSessions.dataDir,run,meta);
+        const result = await runInWorkspace(task, signal, async (cwd, workspaceMeta = {}) => {
           const readOnlyExternalDirs = Array.isArray(workspaceMeta?.readOnlyExternalDirs) ? workspaceMeta.readOnlyExternalDirs : [];
           const session = nativeSessions.open(run, nativeTask, model, cwd, adapter.provider);
           meta.session = session.info;
+          const recovery = workspaceMeta.restored
+            ? 'An unverified draft from this exact task was restored. Inspect it and re-run the relevant checks before reporting success.\n' : '';
           const runSignal = signal ? AbortSignal.any([signal, session.signal]) : session.signal;
           try {
             const tools = unityTools(adapter,nativeTask,cwd,runSignal,run);
             const response = await invokeWithSeat(adapter.invoke, seat, (resumeConversationId, handoff) => ({
-              ...tools, launch, cwd, model, reasoningEffort, prompt: nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || ''),
+              ...diagnosticTools(tools,workspaceMeta,task.hostDataDir), ...(adapter.executor === 'codex' ? codingBudget() : {}),
+              launch, cwd, model, reasoningEffort, prompt: recovery + nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || ''),
               ...(readOnlyExternalDirs.length ? { readOnlyExternalDirs } : {}),
               ...(resumeConversationId ? { resumeConversationId } : {}),
               ...(seat.persistThread ? { persistThread: true } : {}),
