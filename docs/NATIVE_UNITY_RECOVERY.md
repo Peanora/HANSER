@@ -9,7 +9,7 @@
 | `HANSER_NATIVE_CODER_TIMEOUT_MS` | 毫秒 | 45 分钟模型工作时间 |
 | `HANSER_NATIVE_CODER_TOTAL_MS` | 毫秒 | 工作时间加 45 分钟，默认共 90 分钟 |
 | `HANSER_NATIVE_CODER_IDLE_MS` | 毫秒 | 15 分钟无本轮活动 |
-| `HANSER_UNITY_QUICK_TEST_TIMEOUT_MS` | 毫秒 | Unity 冷启动 12 分钟，热启动 4 分钟 |
+| `HANSER_UNITY_QUICK_TEST_TIMEOUT_MS` | 毫秒 | 普通冷启动 7 分钟，挂载外部素材的隔离冷启动 12 分钟，热启动 4 分钟 |
 
 仅接受正整数计时值。外部明确传入的任务截止时间仍生效。最小原型已有的仅编译策略保持不变。
 

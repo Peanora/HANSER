@@ -238,3 +238,18 @@ test('failed native worker records a draft and restores it only on the next host
   assert.equal(out.changes[0].content,'candidate');
   assert.equal(await readFile(path.join(workspace,'a.cs'),'utf8'),'before');
 });
+
+test('external asset diagnostics get additional cold import time only when mounted',async t=>{
+  const {workspace:cwd,dir} = await fixture(t);
+  const source=path.join(dir,'assets');
+  await mkdir(source);
+  await mkdir(path.join(cwd,'.hanser'));
+  const manifest={version:1,archetype:'unity-game',externalAssets:[{source,mount:'Assets/ExternalAssets/Art',readOnly:true}]};
+  const times=[];
+  const run=()=>runFilteredUnityTest({cwd,repoPath:cwd,dataDir:dir,isolateWorkspace:true,platform:'EditMode',
+    testFilter:'Actor.Motion',launch:async({timeoutMs})=>{ times.push(timeoutMs);return {ok:true}; }});
+  await run();
+  await writeFile(path.join(cwd,'.hanser/project.json'),JSON.stringify(manifest));
+  await run();
+  assert.deepEqual(times,[420000,720000]);
+});
