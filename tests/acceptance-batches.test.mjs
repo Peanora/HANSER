@@ -331,20 +331,23 @@ test('review targets with a line or a case label preserve the passing suite acro
   }
 });
 
-test('HTTP budget is per authored module with bounded totals for assembled suites', async () => {
+test('HTTP budget defaults to unlimited and enforces explicit per-module and assembled bounds when configured', async () => {
   const { checkScriptPart, mergeScriptParts } = await import('../lib/agentic/acceptance/batches.mjs');
   const item = (name, size = 69000) => 'import test from "node:test";import assert from "node:assert";import { requestJson } from "./harness.mjs";\n'
     + 'test("' + name + '", async () => { const r = await requestJson("/", { body: { pad: "' + '中'.repeat(Math.ceil(size / 3)) + '" } }); assert.equal(r.status, 200); });\n';
   const suite = mergeScriptParts([item('one'), item('two')]);
+  const cap = { maxBytes: 128 * 1024 };
   assert.ok(Buffer.byteLength(suite) > 128 * 1024);
   assert.equal(validateAcceptanceScript(suite).ok, true);
-  assert.equal(validateAcceptanceScript(suite).testCount, 2);
-  assert.throws(() => checkScriptPart(suite, { kind: 'http' }), /128 KiB/u);
-  assert.equal(validateAcceptanceScript(item('too big', 132000)).ok, false);
-  assert.equal(validateAcceptanceScript(mergeScriptParts([item('big', 132000), item('two')])).ok, false);
-  assert.equal(validateAcceptanceScript(mergeScriptParts([1, 2, 3, 4].map(n => item('t' + n)))).ok, false);
-  assert.equal(validateAcceptanceScript(suite + '\nconsole.log("extra");').ok, false);
-  assert.equal(validateAcceptanceScript(suite.replace('assert.equal', 'test.skip')).ok, false);
+  assert.equal(validateAcceptanceScript(item('big default', 160000)).ok, true);
+  assert.equal(validateAcceptanceScript(suite, 'http', cap).ok, true);
+  assert.equal(validateAcceptanceScript(suite, 'http', cap).testCount, 2);
+  assert.throws(() => checkScriptPart(suite, { kind: 'http' }, cap), /128 KiB/u);
+  assert.equal(validateAcceptanceScript(item('too big', 132000), 'http', cap).ok, false);
+  assert.equal(validateAcceptanceScript(mergeScriptParts([item('big', 132000), item('two')]), 'http', cap).ok, false);
+  assert.equal(validateAcceptanceScript(mergeScriptParts([1, 2, 3, 4].map(n => item('t' + n))), 'http', cap).ok, false);
+  assert.equal(validateAcceptanceScript(suite + '\nconsole.log("extra");', 'http', cap).ok, false);
+  assert.equal(validateAcceptanceScript(suite.replace('assert.equal', 'test.skip'), 'http', cap).ok, false);
 });
 
 test('review file paths and payload labels only permit work on the affected HTTP batch', async () => {
