@@ -86,8 +86,6 @@ npm run desktop
 
 **辅助材料**　[工程笔记](docs/engineering/HANSER-工程笔记.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
 
-**HANSER**　[验收复现](docs/ACCEPTANCE.md)
-
 ## 开发文档
 
 [文档导航](docs/README.md) · [项目状态](docs/STATUS.md) · [实现架构](docs/PROTOTYPE_DESIGN.md) · [接口](docs/API.md) · [协作约定](AGENTS.md)
