@@ -5,5 +5,5 @@ import './tools.css';
 
 const root = document.getElementById('root');
 if (root) {
-  createRoot(root).render(document.body.dataset.taskflowTool === 'factory' ? <FactoryPage /> : <TeamPage />);
+  createRoot(root).render(document.body.dataset.hanserTool === 'factory' ? <FactoryPage /> : <TeamPage />);
 }

@@ -88,8 +88,8 @@ export async function createApp({ databasePath }) {
 }`;
 
 test('controlled real SQLite fault, rollback, retry, HTTP and Playwright restarts produce current evidence',
-  { skip: process.env.TASKFLOW_TEST_REAL_SANDBOX !== '1', timeout: 120000 }, async t => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), 'taskflow-proof-'));
+  { skip: process.env.HANSER_TEST_REAL_SANDBOX !== '1', timeout: 120000 }, async t => {
+    const workspace = await mkdtemp(path.join(os.tmpdir(), 'hanser-proof-'));
     t.after(() => rm(workspace, { recursive: true, force: true }));
     await mkdir(path.join(workspace, 'src'));
     await writeFile(path.join(workspace, 'src', 'app.mjs'), appSource);

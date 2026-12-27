@@ -41,7 +41,7 @@ test('wait for the browser child close event even if force-close rejects or outl
 
 test('a timed-out HTTP runner records completed cases and the interrupted case without granting a pass', async t => {
   const { incompleteHttpRun } = await load();
-  const cwd = await mkdtemp(path.join(os.tmpdir(), 'taskflow-progress-'));
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'hanser-progress-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   await writeFile(path.join(cwd, 'runner.cjs'), TEST_RUNNER_SOURCE);
   await writeFile(path.join(cwd, 'http.test.mjs'), [
@@ -50,7 +50,7 @@ test('a timed-out HTTP runner records completed cases and the interrupted case w
     'test("slow", async () => new Promise(resolve => setTimeout(resolve, 20000)));',
   ].join('\n'));
   const run = await runProcess(process.execPath, ['runner.cjs', 'http.test.mjs'], {
-    cwd, timeoutMs: 1100, env: { ...process.env, TASKFLOW_PROGRESS: '1' },
+    cwd, timeoutMs: 1100, env: { ...process.env, HANSER_PROGRESS: '1' },
   });
   assert.equal(run.stopReason, 'timeout');
   const report = await incompleteHttpRun(cwd, 'HTTP deadline elapsed');

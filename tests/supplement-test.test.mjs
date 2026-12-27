@@ -43,7 +43,7 @@ test('isolated pytest snapshots reject vacuous and failed candidates',async t=>{
   const run=exitCode=>async ({cwd,args,env})=>{
     dirs.add(cwd);
     assert.equal(env.PYTHONDONTWRITEBYTECODE,'1');
-    assert.deepEqual(args,['-m','pytest','-q','_taskflow_supplement_test.py']);
+    assert.deepEqual(args,['-m','pytest','-q','_hanser_supplement_test.py']);
     assert.equal(await readFile(path.join(cwd,args.at(-1)),'utf8'),'assert True');
     return {exitCode,stderr:'bad output'};
   };
@@ -63,7 +63,7 @@ test('dotnet harness references the non-test project and preserves target framew
   let calls=0;
   await runSupplementTest(ctx,async ({command,args,cwd})=>{
     assert.equal(command,'dotnet');
-    assert.deepEqual(args,['run','--project','_taskflow_verify/_TaskflowVerify.csproj','--nologo']);
+    assert.deepEqual(args,['run','--project','_hanser_verify/_HANSERVerify.csproj','--nologo']);
     const xml=await readFile(path.join(cwd,args[2]),'utf8');
     assert.ok(xml.includes('../Rules.csproj'));
     assert.ok(xml.includes('net9.0'));

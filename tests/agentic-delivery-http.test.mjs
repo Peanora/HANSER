@@ -452,7 +452,7 @@ test('desktop chat follows the locked workflow through rework and independently 
   });
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + app.server.address().port;
-  const headers = { 'content-type': 'application/json', 'x-taskflow-desktop': token, origin };
+  const headers = { 'content-type': 'application/json', 'x-hanser-desktop': token, origin };
   const post = (route, data) =>
     fetch(origin + '/api/projects' + route, { method: 'POST', headers, body: JSON.stringify(data) });
   const { project } = await (await post('', { name: 'Notes', filename: '会话.md', content: goal })).json();

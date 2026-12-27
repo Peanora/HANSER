@@ -86,7 +86,7 @@ test('workflow option survives normalization, old versions, fail-fast and explic
 
 test('NUnit evidence is scoped to invocation, timestamp and failed cases only',async t=>{
   const root = await temp(t);
-  const dir = path.join(root,'demo-12345678','Logs','taskflow-verify');
+  const dir = path.join(root,'demo-12345678','Logs','hanser-verify');
   await mkdir(dir,{recursive:true});
   const at = Date.now();
   const xml = '<test-case result="Passed" fullname="OK"></test-case><test-case result="Failed" fullname="Lift(1)"><failure><message><![CDATA[Expected: True]]></message><stack-trace><![CDATA[at X in D:/foo/Assets/Core.cs:91]]></stack-trace></failure></test-case>';
@@ -170,10 +170,10 @@ test('Unity compiler diagnostics select source owners without introducing a depe
 
 test('a scoped no-write split can consult the supervisor while actual boundary errors stay blocked',async()=>{
   for (const [splitRequest,error,expected] of [
-    [true,'TASKFLOW_SPLIT 请转交，文件超出当前写入范围',1],
-    [true,'TASKFLOW_SPLIT 需要先补齐两个输入测试依赖，均超出本卡写入权限。',1],
-    [true,'TASKFLOW_SPLIT EACCES 文件权限不足',0],
-    [false,'TASKFLOW_SPLIT 请转交，文件超出当前写入范围',0],
+    [true,'HANSER_SPLIT 请转交，文件超出当前写入范围',1],
+    [true,'HANSER_SPLIT 需要先补齐两个输入测试依赖，均超出本卡写入权限。',1],
+    [true,'HANSER_SPLIT EACCES 文件权限不足',0],
+    [false,'HANSER_SPLIT 请转交，文件超出当前写入范围',0],
   ]) {
     const state = {workers:[],receipts:[],fallbackIds:[],completedTaskIds:new Set()};
     let consults = 0;
@@ -195,7 +195,7 @@ test('repair can promote a queued owner and recall a second owner without lendin
     run:async task=>{
       order.push(task.id);
       assert.deepEqual(task.writePaths,roster.find(row=>row.id===task.id).writePaths);
-      return {taskId:task.id,status:order.length===1?'failed':'passed',receipts:[],splitRequest:true,error:'TASKFLOW_SPLIT 超出本卡写入权限'};
+      return {taskId:task.id,status:order.length===1?'failed':'passed',receipts:[],splitRequest:true,error:'HANSER_SPLIT 超出本卡写入权限'};
     },supervise:({team})=>{
       assert.equal(team.find(t=>t.id==='panel').canAssist,true);
       return {action:'assist',taskIds:['panel','runner'],reason:'先补依赖'};

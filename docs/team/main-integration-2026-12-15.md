@@ -16,8 +16,8 @@
 ## 冲突与历史版本
 
 - `codex/owned-acceptance` 的第二条开发路线包含 `feat/arch-step-1` 至 `feat/arch-step-4-merged`、`feat/remediation-all` 和增量切片系列。保留多项目样例、复杂度评估、规模配置和消融评测工具。主流程继续按当前任务分层、独立验收和评审。旧版单 Dev 切片、按切片恢复与分流策略仅在 [5923609 的完整实现](https://github.com/Peanora/SE-group1/tree/5923609bc2d4c85ce19d4c72eb3ca6c2a4d1895a) 中运行。无沙箱样例服务只用于固定测试夹具。
-- `codex/reliable-workflow-studio` 的 `f34ba90` 与 `f6ebced` 文件树一致。`codex/taskflow-desktop` 的 `bd754ba` 与 `4599a02` 文件树一致。保留后续修改。`fix/a-parent-delivery-commit` 已由 `99c3f09` 覆盖，`docs/a-integration-test-report` 与 `c507934` 的补丁一致。
-- `26accda` 已移除旧工作台、计划执行 Worker 和对应的验证服务。旧版需求前端、审核快捷选项、执行页样式、验证清单修复与容量调整、同候选复验保留在各合并父提交。归档包括[架构](../archive/legacy-workbench/architecture.md)、[界面自测](../archive/legacy-workbench/ui-check.md)、[同候选复验](../archive/legacy-workbench/same-candidate.md)、[任务画布](../archive/legacy-workbench/assets/workbench-task-canvas.png)和[交付检查](../archive/legacy-workbench/assets/delivery-gate-console.png)。macOS Seatbelt 已于 `62200b9` 移植到当前运行时。
+- `codex/reliable-workflow-studio` 的 `f34ba90` 与 `f6ebced` 文件树一致。`codex/hanser-desktop` 的 `bd754ba` 与 `4599a02` 文件树一致。保留后续修改。`fix/a-parent-delivery-commit` 已由 `99c3f09` 覆盖，`docs/a-integration-test-report` 与 `c507934` 的补丁一致。
+- `26accda` 已移除旧工作台、计划执行 Worker 和对应的验证服务。旧版需求前端、审核快捷选项、执行页样式、验证清单修复与容量调整、同候选复验保留在各合并父提交。归档包括[架构](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/legacy-workbench/architecture.md)、[界面自测](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/legacy-workbench/ui-check.md)、[同候选复验](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/legacy-workbench/same-candidate.md)、[任务画布](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/legacy-workbench/assets/workbench-task-canvas.png)和[交付检查](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/archive/legacy-workbench/assets/delivery-gate-console.png)。macOS Seatbelt 已于 `62200b9` 移植到当前运行时。
 - `feat/F-lint-proof` 和 `feat/F-test-fail-proof` 故意触发失败，原样保存在 `9807e6b` 和 `c3cd250`。常规测试和 lint 沿用正常门禁，证据见 [F 组归档](evidence/README.md)。
 
 ## 离线复验
@@ -27,7 +27,7 @@
 ```powershell
 node scripts/eval-pipeline.mjs --list
 node --test tests/eval-pipeline.test.mjs tests/delivery-terminal-persist.test.mjs tests/desktop-antigravity.test.mjs
-npm run benchmark:dry-run -- --output-dir (Join-Path $env:TEMP 'taskflow-patrol-preview')
+npm run benchmark:dry-run -- --output-dir (Join-Path $env:TEMP 'hanser-patrol-preview')
 git branch -a --no-merged main
 ```
 

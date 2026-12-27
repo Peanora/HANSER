@@ -10,7 +10,7 @@ const secret = 'fixture-only-api-secret-123456';
 const allRoles = id => Object.fromEntries(AGENT_ROLES.map(role => [role.id, id]));
 const provider = (values = {}) => ({ id: randomUUID(), name: '需求模型 API', baseUrl: 'https://models.example.test/v1', model: 'fixture-model', apiKey: secret, jsonMode: true, thinking: '', ...values });
 async function fixture(t, environment = {}) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), 'taskflow-agent-settings-'));
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'hanser-agent-settings-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   return { directory, settings: await createAgentSettings({ directory, environment }) };
 }

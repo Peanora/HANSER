@@ -89,7 +89,7 @@ export function DagCanvas({
   const [collapsedBands, setCollapsedBands] = useState<Record<string, boolean>>({});
   const itemById = useMemo(() => new Map(items.map(i => [i.id, i])), [items]);
 
-  const storageKey = `taskflow:dag-full-v4:${run?.id || 'preview'}:${layout.resolvedMode}:${codingExpanded ? 'exp' : 'col'}:${maxCols}`;
+  const storageKey = `hanser:dag-full-v4:${run?.id || 'preview'}:${layout.resolvedMode}:${codingExpanded ? 'exp' : 'col'}:${maxCols}`;
   const [customPositions, setCustomPositions] = useState<Record<string, { x: number; y: number }>>(() => loadSavedPositions(storageKey));
 
   useEffect(() => {

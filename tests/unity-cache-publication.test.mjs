@@ -10,11 +10,11 @@ async function fixture(t) {
   const root = await mkdtemp(path.join(os.tmpdir(),'tf-cache-pub-'));
   const repo = path.join(root,'repo');
   const cacheRoot = path.join(root,'cache');
-  const previous = process.env.TASKFLOW_UNITY_CACHE_ROOT;
-  process.env.TASKFLOW_UNITY_CACHE_ROOT = cacheRoot;
+  const previous = process.env.HANSER_UNITY_CACHE_ROOT;
+  process.env.HANSER_UNITY_CACHE_ROOT = cacheRoot;
   t.after(async () => {
-    if (previous === undefined) delete process.env.TASKFLOW_UNITY_CACHE_ROOT;
-    else process.env.TASKFLOW_UNITY_CACHE_ROOT = previous;
+    if (previous === undefined) delete process.env.HANSER_UNITY_CACHE_ROOT;
+    else process.env.HANSER_UNITY_CACHE_ROOT = previous;
     await rm(root,{recursive:true,force:true,maxRetries:4});
   });
   const put = async (project,name,bytes='ok') => {

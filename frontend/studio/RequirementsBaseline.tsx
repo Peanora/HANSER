@@ -18,7 +18,7 @@ function readSource({ file, prd, round, hash, audit }: Props['baseline']) {
   if (file?.content) {
     try {
       const data = JSON.parse(file.content);
-      if (data?.schema !== 'taskflow.srs.v1' || !Array.isArray(data.functional) ||
+      if (data?.schema !== 'hanser.srs.v1' || !Array.isArray(data.functional) ||
         (hash && data.source?.prdHash !== hash) || (prd && data.source?.round !== round)) return null;
       return data;
     } catch { return null; }

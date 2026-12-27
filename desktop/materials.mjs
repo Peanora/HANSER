@@ -40,7 +40,7 @@ function permitted(root, raw) {
 async function viewPublication(index) {
   const dir = path.dirname(index);
   const win = new BrowserWindow({
-    title: '作品预览 · Taskflow',
+    title: '作品预览 · HANSER',
     width: 1280,
     height: 864,
     minWidth: 360,
@@ -81,7 +81,7 @@ async function exportZip({ main, root, home, action }, get) {
   if (!version) throw Error('该版本尚未通过交付复验。');
   const choice = await dialog.showSaveDialog(main, {
     title: '导出离线作品 · 请另存到资料目录之外',
-    defaultPath: 'Taskflow-' + status.id.slice(0, 8) + '-v' + version.version + '.zip',
+    defaultPath: 'HANSER-' + status.id.slice(0, 8) + '-v' + version.version + '.zip',
     filters: [{ name: '离线作品', extensions: ['zip'] }],
   });
   if (choice.canceled || !choice.filePath) return null;

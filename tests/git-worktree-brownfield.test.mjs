@@ -48,7 +48,7 @@ test('git-worktree enforces path confinement, detects commit drift (409), create
   let worktreePath = null;
   t.after(async () => {
     if (worktreePath) {
-      await removeWorktree({ repoPath: repoDir, worktreePath, keepBranch: false, branchName: 'taskflow/run-rewind-1' });
+      await removeWorktree({ repoPath: repoDir, worktreePath, keepBranch: false, branchName: 'hanser/run-rewind-1' });
     }
     await rm(wtRoot, { recursive: true, force: true });
     await rm(repoDir, { recursive: true, force: true });

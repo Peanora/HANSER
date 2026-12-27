@@ -112,7 +112,7 @@ test('scope amendment approves unowned repo files with evidence and rejects secr
   assert.equal(missingEvidence.approved, false);
   assert.equal(missingEvidence.rejected[0].code, 'missing_evidence');
 
-  for (const forbidden of ['.env', '../escape.mjs', '.git/config', 'scripts/run-unity-tests.mjs', '_taskflow_supplement.test.mjs']) {
+  for (const forbidden of ['.env', '../escape.mjs', '.git/config', 'scripts/run-unity-tests.mjs', '_hanser_supplement.test.mjs']) {
     const res = evaluateScopeAmendment({ task: t1, allTasks: [t1, t2], addPaths: [forbidden], rationale: 'r', evidence: 'e' });
     assert.equal(res.approved, false, `expected ${forbidden} to be rejected`);
   }
@@ -326,7 +326,7 @@ test('isInspectableRepoPath allows read-only inspection of verification scripts 
   assert.equal(isInspectableRepoPath('../outside.mjs').blocked, true);
 });
 
-test('Unity Domain Pack routes missing runtime-proof.json to PlayMode capture diagnosis and hints TASKFLOW_CANDIDATE_COMMIT', () => {
+test('Unity Domain Pack routes missing runtime-proof.json to PlayMode capture diagnosis and hints HANSER_CANDIDATE_COMMIT', () => {
   const verdict = classifyDomainFailure({
     state: { unityBootstrap: true },
     text: '运行态证明未通过 缺少有效运行态证明 visual-qa/runtime-proof.json',
@@ -340,5 +340,5 @@ test('Unity Domain Pack routes missing runtime-proof.json to PlayMode capture di
     state: { unityBootstrap: true },
     feedback: '缺少有效运行态证明 visual-qa/runtime-proof.json',
   });
-  assert.ok(hints.some(h => h.includes('TASKFLOW_CANDIDATE_COMMIT') && h.includes('visual-qa/runtime-proof.json')));
+  assert.ok(hints.some(h => h.includes('HANSER_CANDIDATE_COMMIT') && h.includes('visual-qa/runtime-proof.json')));
 });

@@ -25,23 +25,23 @@ async function fixture(t) {
 
 test('brownfield binds the real child and publishes proof outside visual-qa', async t => {
   const { src, root } = await fixture(t);
-  const original = process.env.TASKFLOW_BUILD_CACHE_DIR;
-  process.env.TASKFLOW_BUILD_CACHE_DIR = root;
+  const original = process.env.HANSER_BUILD_CACHE_DIR;
+  process.env.HANSER_BUILD_CACHE_DIR = root;
   t.after(() => {
-    if (original === undefined) delete process.env.TASKFLOW_BUILD_CACHE_DIR;
-    else process.env.TASKFLOW_BUILD_CACHE_DIR = original;
+    if (original === undefined) delete process.env.HANSER_BUILD_CACHE_DIR;
+    else process.env.HANSER_BUILD_CACHE_DIR = original;
   });
-  await mkdir(src('.taskflow'));
+  await mkdir(src('.hanser'));
   await mkdir(src('scripts'));
-  await writeFile(src('.taskflow/project.json'), JSON.stringify({
+  await writeFile(src('.hanser/project.json'), JSON.stringify({
     buildCache: { persistentStage: true }, runtimeProof: { report: 'proof/runtime-proof.json' },
   }));
   await writeFile(src('scripts/run-unreal-verify.mjs'), [
     "import { mkdirSync, writeFileSync } from 'node:fs';",
     "mkdirSync('proof', { recursive: true });",
-    "writeFileSync('proof/runtime-proof.json', JSON.stringify({ executionId: process.env.TASKFLOW_EXECUTION_ID,",
-    "  resident: process.env.TASKFLOW_UE_RESIDENT, daemon: process.env.TASKFLOW_UE_DAEMON_SCRIPT,",
-    "  commitSha: process.env.TASKFLOW_CANDIDATE_COMMIT, cwd: process.cwd() }));",
+    "writeFileSync('proof/runtime-proof.json', JSON.stringify({ executionId: process.env.HANSER_EXECUTION_ID,",
+    "  resident: process.env.HANSER_UE_RESIDENT, daemon: process.env.HANSER_UE_DAEMON_SCRIPT,",
+    "  commitSha: process.env.HANSER_CANDIDATE_COMMIT, cwd: process.cwd() }));",
   ].join('\n'));
   const snapshot = { exists: true, worktreePath: src(''), headCommitSha: 'a'.repeat(40) };
   const result = await runRepoVerifyCommand(src(''), 'node scripts/run-unreal-verify.mjs', { snapshot });
@@ -49,7 +49,7 @@ test('brownfield binds the real child and publishes proof outside visual-qa', as
   const proof = JSON.parse(await readFile(src('proof/runtime-proof.json')));
   assert.ok(result.executionId);
   assert.equal(proof.executionId, result.executionId);
-  assert.equal(proof.resident, process.env.TASKFLOW_UE_RESIDENT ?? '1');
+  assert.equal(proof.resident, process.env.HANSER_UE_RESIDENT ?? '1');
   assert.equal(proof.daemon, path.resolve('scripts/ue-resident-daemon.mjs'));
   assert.equal(proof.commitSha, snapshot.headCommitSha);
   assert.notEqual(proof.cwd, src(''));

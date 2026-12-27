@@ -49,7 +49,7 @@ export const BUILTIN_WORKFLOW_MODULES: ReusableWorkflowModule[] = [
   },
 ];
 
-const SAVED_MODULES_KEY = 'taskflow.reusableWorkflowModules.v1';
+const SAVED_MODULES_KEY = 'hanser.reusableWorkflowModules.v1';
 
 function loadSavedModules(): ReusableWorkflowModule[] {
   try {

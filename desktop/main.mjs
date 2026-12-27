@@ -15,10 +15,10 @@ import { handleMaterials } from './materials.mjs';
 import { handleAssistant } from './assistant.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const home = process.env.TASKFLOW_DESKTOP_HOME || path.join(app.getPath('appData'), 'Taskflow Desktop');
+const home = process.env.HANSER_DESKTOP_HOME || path.join(app.getPath('appData'), 'HANSER Desktop');
 app.setPath('userData', home);
-app.setName('Taskflow Desktop');
-app.setAppUserModelId('Taskflow.Desktop');
+app.setName('HANSER Desktop');
+app.setAppUserModelId('HANSER.Desktop');
 const token = randomBytes(32).toString('hex');
 const pending = new Map(),
   permitted = new Set();
@@ -85,12 +85,12 @@ async function installedCodex() {
 async function startController() {
   const execPath = app.isPackaged
     ? await controllerRuntime(process.resourcesPath)
-    : process.env.TASKFLOW_NODE || process.env.npm_node_execpath || 'node';
+    : process.env.HANSER_NODE || process.env.npm_node_execpath || 'node';
   const codex = await installedCodex();
   const env = { ...process.env };
   if (codex) {
     env.EXECUTION_SANDBOX_EXE = codex;
-    env.TASKFLOW_CODEX_EXE ??= codex;
+    env.HANSER_CODEX_EXE ??= codex;
   }
   host = fork(path.join(root, 'desktop', 'host.mjs'), [], { cwd: root, execPath, windowsHide: true, env });
   host.on('message', ({ seq, result, error, delta, terminal }) => {
@@ -112,7 +112,7 @@ async function startController() {
   host.on('exit', () => {
     for (const waiter of pending.values()) waiter.reject(Error('本机控制器已停止'));
     pending.clear();
-    if (!quitting) dialog.showErrorBox('Taskflow', '本机控制器意外退出，请重新启动。');
+    if (!quitting) dialog.showErrorBox('HANSER', '本机控制器意外退出，请重新启动。');
     app.exit(quitting ? 0 : 1);
   });
   return callHost({ start: { token, dataDir: path.join(home, 'projects') } });
@@ -145,10 +145,10 @@ function applyWindowTaskbarIcon(win, { iconArg, icoPath }) {
   if (process.platform === 'win32' && icoPath && typeof win.setAppDetails === 'function') {
     try {
       win.setAppDetails({
-        appId: 'Taskflow.Desktop',
+        appId: 'HANSER.Desktop',
         appIconPath: icoPath,
         appIconIndex: 0,
-        relaunchDisplayName: 'HANSER · Taskflow',
+        relaunchDisplayName: 'HANSER',
       });
     } catch {
       /* ignore */
@@ -194,7 +194,7 @@ function openWindow(relative, primary = false) {
     minHeight: 610,
     autoHideMenuBar: true,
     show: false,
-    title: 'HANSER · Taskflow Desktop',
+    title: 'HANSER Desktop',
     ...(winIcon.iconArg ? { icon: winIcon.iconArg } : {}),
     backgroundColor: preferences.theme === 'dark' ? '#111317' : '#ffffff',
     ...(primary
@@ -410,7 +410,7 @@ async function cliAction(owner, dir, p) {
     detail:
       dir +
       modelLine +
-      '\n\n这是独立的交互会话。CLI 使用自己的登录与权限，可读写目录、运行命令并产生模型费用。Taskflow 不会自动发送需求或批准操作。仅在信任此项目时继续。',
+      '\n\n这是独立的交互会话。CLI 使用自己的登录与权限，可读写目录、运行命令并产生模型费用。HANSER 不会自动发送需求或批准操作。仅在信任此项目时继续。',
     buttons: ['启动会话', '取消'],
     defaultId: 1,
     cancelId: 1,
@@ -423,7 +423,7 @@ async function cliAction(owner, dir, p) {
 function windowAction(op, p) {
   if (op === 'notify') {
     if (!main.isFocused() && Notification.isSupported()) {
-      const note = new Notification({ title: 'Taskflow', body: String(p.text).slice(0, 140) });
+      const note = new Notification({ title: 'HANSER', body: String(p.text).slice(0, 140) });
       note.on('click', () => {
         main.show();
         main.focus();
@@ -463,7 +463,7 @@ async function boot() {
   origin = await startController();
   const ses = session.defaultSession;
   ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
-  ses.on('will-download', (_e, item) => item.setSaveDialogOptions({ title: '保存 Taskflow 交付文件' }));
+  ses.on('will-download', (_e, item) => item.setSaveDialogOptions({ title: '保存 HANSER 交付文件' }));
   ses.webRequest.onBeforeSendHeaders({ urls: [origin + '/*'] }, (details, cb) => {
     if (
       !permitted.has(details.webContentsId) ||
@@ -471,7 +471,7 @@ async function boot() {
       (details.referrer && !safePage(details.referrer))
     )
       return cb({ cancel: true });
-    cb({ requestHeaders: { ...details.requestHeaders, 'X-Taskflow-Desktop': token } });
+    cb({ requestHeaders: { ...details.requestHeaders, 'X-HANSER-Desktop': token } });
   });
   ipcMain.handle('desktop', async (event, op, p) => {
     try {
@@ -521,7 +521,7 @@ else {
     .whenReady()
     .then(boot)
     .catch((e) => {
-      dialog.showErrorBox('Taskflow 启动失败', e.message);
+      dialog.showErrorBox('HANSER 启动失败', e.message);
       app.quit();
     });
 }

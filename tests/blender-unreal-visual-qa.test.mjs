@@ -246,7 +246,7 @@ test('unreal-mcp natural-language installer and live JSON-RPC stdio server probe
   const server = localUnrealServer();
   const probe = await probeMcpServer(server, { timeoutMs: 12_000 });
   assert.equal(probe.ok, true);
-  assert.equal(probe.serverName, 'taskflow-unreal-mcp');
+  assert.equal(probe.serverName, 'hanser-unreal-mcp');
   assert.ok(probe.tools.some(t => t.name === 'unreal.status'));
   assert.ok(probe.tools.some(t => t.name === 'unreal.inspect_level'));
   assert.ok(probe.tools.some(t => t.name === 'unreal.capture_views'));

@@ -13,7 +13,7 @@
 | RSK-001 | 人员才干及经验 | **bus factor 偏低**：D 核心代码由单一作者编写；2026-12-10 阶段 4 后已由 E 完成 7 个 PR 独立评审、A 完成 `planning.mjs` 重构并独立跑通 52 项 D 测试，但仍缺第二位长期主维护者 | 0.4 | 5 | 2.0 | 监控 | 提交作者分布；是否已有第二人能独立修改并运行 `agentic-risk` / `agentic-schedule` | 已通过 A 独立重构与复测降低概率（0.8 → 0.4）；继续保留 [d-acceptance-check.md](d-acceptance-check.md) 作为接口与验收交接依据 |
 | RSK-005 | 过程定义 | 跨模块联调阻塞：A 侧（#40/#44）、C 侧 `b26a89f` 与 E 侧 PR #45（`17461ce`）均已落位 `main`，D-5 报告渲染与 D-6 源头改造均不再阻塞 | 0.25 | 4 | 1.0 | **关闭** | `main` 是否含 `b26a89f` 与 `17461ce` | 已关闭；C 无 PR 的流程缺口在验收表另记 |
 | RSK-002 | 过程定义 | 需求理解偏差：验收口径（尤其 D-5 跨运行历史对比与团队报数口径）理解偏差导致返工 | 0.35 | 4 | 1.4 | 监控 | 返工轮次（当前 1 轮，未超 >2 轮阈值）；评审意见是否集中于范围偏差 | 返工超过 2 轮即按 `risk.mjs` 规则每轮 +0.15（封顶 0.95），并对照 [team_division_plan.md](team_division_plan.md) D-1–D-7 逐条核验 |
-| RSK-003 | 开发环境 | 基线漂移：D1–D4 链式分支早于 `main` 的 F 门禁与 A 重构，合并前未触发新 `Taskflow quality` 导致 1 处 `checkJs` 与 7 处复杂度警告漏出 | 0.6 | 4 | 2.4 | **关闭** | `mergeable_state`；全量 `npm run check` / `npm run lint` | 阶段 4 合入 `main`（`afc350e`）已零冲突收口全部 D1–D5 分支并清零 `checkJs` 与 lint 警告，基线收紧至 86 |
+| RSK-003 | 开发环境 | 基线漂移：D1–D4 链式分支早于 `main` 的 F 门禁与 A 重构，合并前未触发新 `HANSER quality` 导致 1 处 `checkJs` 与 7 处复杂度警告漏出 | 0.6 | 4 | 2.4 | **关闭** | `mergeable_state`；全量 `npm run check` / `npm run lint` | 阶段 4 合入 `main`（`afc350e`）已零冲突收口全部 D1–D5 分支并清零 `checkJs` 与 lint 警告，基线收紧至 86 |
 | RSK-004 | 开发环境 | 本地依赖缺失：首次跑测报 `ERR_MODULE_NOT_FOUND: acorn`，9 个用例假失败 | 0.5 | 3 | 1.5 | **关闭** | `node --test` 是否在 import 阶段报错 | 执行 `npm ci --ignore-scripts` 后恢复；持续在 CI 中全量复验 |
 | RSK-006 | 过程定义 | 分类口径冲突：课件第 7 页是 7 类，第 24 页是 8 类，容易各写一套 | 0.5 | 3 | 1.5 | **关闭** | 代码里是否出现 7 类之外的分类 | 组长 2026-12-09 确认为第 7 页 7 类；`risk.mjs` 对未知分类记 `unclassified` |
 
@@ -41,7 +41,7 @@
 
 **做得不好的**
 
-- D1–D4 采用链式分支且基于旧 `main`（`a978ea8`），导致 PR #37/#38/#42 在合入前没有触发后来加入的 `Taskflow quality` CI 检查，把门禁修复压力集中到了集成阶段。
+- D1–D4 采用链式分支且基于旧 `main`（`a978ea8`），导致 PR #37/#38/#42 在合入前没有触发后来加入的 `HANSER quality` CI 检查，把门禁修复压力集中到了集成阶段。
 - 团队报数与计划基线至今未在群内收齐，导致 `wbs-estimate.md` 与 `schedule.md` 的计划偏差仍为 `未提供`。
 
 **下一步**

@@ -179,10 +179,10 @@ test('mountCandidateExternalAssets and cleanupCandidateWorkspace preserve extern
   const repoDir = path.join(root, 'repo');
   const stageDir = path.join(root, 'stage');
   mkdirSync(extDir, { recursive: true });
-  mkdirSync(path.join(repoDir, '.taskflow'), { recursive: true });
+  mkdirSync(path.join(repoDir, '.hanser'), { recursive: true });
   mkdirSync(stageDir, { recursive: true });
   writeFileSync(path.join(extDir, 'hero.fbx'), 'mesh-data');
-  writeFileSync(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+  writeFileSync(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
     version: 1,
     externalAssets: [{ mount: 'Assets/ExternalAssets/Realistic', source: extDir, readOnly: true }],
   }));

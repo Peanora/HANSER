@@ -7,7 +7,7 @@ import { planBlackBox } from '../lib/agentic/acceptance/playwright-direct.mjs';
 test('explicit Codex reasoning level reaches the isolated account configuration', async () => {
   const args = ['--live', '--codex', '--model', 'gpt-6.3-astra', '--effort', 'high'];
   const options = parseOptions(args);
-  const config = await codexConfig(options, { TASKFLOW_CODEX_EXE: 'cli' }, async () => true);
+  const config = await codexConfig(options, { HANSER_CODEX_EXE: 'cli' }, async () => true);
   assert.equal(config.reasoningEffort, 'high');
   assert.equal(config.apiKey, '');
   assert.throws(() => parseOptions(['--live', '--effort', 'high']));

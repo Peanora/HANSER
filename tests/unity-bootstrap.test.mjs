@@ -86,7 +86,7 @@ test('generated PlayMode tests route input to the game only in headless Input Sy
     const root=await folder(t);
     await writeUnityTests(root,enabled ? {'com.unity.inputsystem':'1.19.0'} : {});
     const play=path.join(root,'Assets/Tests/PlayMode');
-    const file=path.join(play,'TaskflowBatchInput.cs');
+    const file=path.join(play,'HANSERBatchInput.cs');
     const asm=JSON.parse(await readFile(path.join(play,'BootstrapPlayMode.asmdef'),'utf8'));
     assert.equal((asm.references || []).includes('Unity.InputSystem'),enabled);
     assert.deepEqual(asm.optionalUnityReferences,['TestAssemblies']);

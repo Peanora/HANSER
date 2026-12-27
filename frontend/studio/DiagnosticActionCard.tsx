@@ -108,7 +108,7 @@ export function DiagnosticActionCard({
 
   const handleCopyDiagnosis = async () => {
     const lines = [
-      `[Taskflow 诊断摘要] Run ${run.id}`,
+      `[HANSER 诊断摘要] Run ${run.id}`,
       `阶段：${diagnosis.primaryStageLabel}${diagnosis.primaryRound && diagnosis.primaryRound > 1 ? `（第 ${diagnosis.primaryRound} 轮）` : ''}`,
       `状态：${reason.badge} · ${reason.headline}`,
       reason.rawError ? `原始报错：${reason.rawError}` : '',

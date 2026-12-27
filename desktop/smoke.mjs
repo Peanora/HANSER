@@ -7,7 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { buildMockMeetingReply } from '../tests/helpers/meeting-fixtures.mjs';
 
-const home = await mkdtemp(path.join(tmpdir(), 'taskflow-desktop-test-'));
+const home = await mkdtemp(path.join(tmpdir(), 'hanser-desktop-test-'));
 const repo = path.join(home, 'fixture');
 await mkdir(repo);
 function git(...args) {
@@ -81,7 +81,7 @@ if(process.argv.includes('--mode')){
     console.log(JSON.stringify({type:'agent_end',messages:[{role:'assistant',stopReason:'stop',content:[{type:'text',text:'CLI 主管已接收模拟请求'}],usage:{input:10,output:5}}]}));
   });
 }else{
-  console.log('Taskflow terminal test - offline');
+  console.log('HANSER terminal test - offline');
   process.stdin.on('data',line=>{console.log('Received: '+line.toString().trim());if(line.toString().includes('exit'))process.exit(0)});
 }`,
 );
@@ -91,10 +91,10 @@ else if (process.argv.includes('--version')) console.log('1.5.31');
 else process.exit(1);`);
 const env = {
   ...process.env,
-  TASKFLOW_AGY_EXE: agyFile,
-  TASKFLOW_PI_EXE: cliFile,
-  TASKFLOW_DESKTOP_HOME: path.join(home, 'profile'),
-  TASKFLOW_NODE: process.execPath,
+  HANSER_AGY_EXE: agyFile,
+  HANSER_PI_EXE: cliFile,
+  HANSER_DESKTOP_HOME: path.join(home, 'profile'),
+  HANSER_NODE: process.execPath,
   LLM_API_KEY: 'local-fixture-secret',
   LLM_MODEL: 'fixture',
   LLM_BASE_URL: 'http://127.0.0.1:' + llm.address().port + '/v1',
@@ -158,7 +158,7 @@ async function checkWorkflowSelector(page) {
   await page.keyboard.press('Enter');
   await dialog.locator('.planHint').filter({ hasText: '均使用所选模型' }).waitFor();
   assert.match(await dialog.locator('.modelPill').innerText(), /fixture/);
-  assert.equal(await dialog.locator('.executor').innerText(), 'Taskflow');
+  assert.equal(await dialog.locator('.executor').innerText(), 'HANSER');
   await dialog.getByRole('button', { name: '执行模式' }).click();
   await page.getByRole('menuitem', { name: /按步骤配置/ }).click();
   const steps = page.getByRole('dialog', { name: '配置工作流' });
@@ -179,13 +179,13 @@ async function checkWorkflowSelector(page) {
   await steps.getByRole('button', { name: '应用配置' }).click();
   await dialog.locator('.nodeSummary').getByText('原生 · 副本编辑').waitFor();
   assert.match(await dialog.locator('.nodeSummary').innerText(), /API · 托管/);
-  const savedSteps = await page.evaluate(async () => (await window.taskflow.call('prefs', {})).value.modelSelection);
+  const savedSteps = await page.evaluate(async () => (await window.hanser.call('prefs', {})).value.modelSelection);
   assert.equal(savedSteps.overrides.review.targetId, 'env');
   assert.equal(savedSteps.overrides.coding.executor, 'native');
   assert.doesNotMatch(JSON.stringify(savedSteps), /local-fixture-secret|fingerprint|https?:/);
   await png(page, 'workflow-summary');
   await dialog.getByRole('button', { name: '执行模式' }).click();
-  await page.getByRole('menuitemradio').filter({ hasText: 'Taskflow 托管' }).click();
+  await page.getByRole('menuitemradio').filter({ hasText: 'HANSER 托管' }).click();
   await dialog.locator('.planHint').filter({ hasText: '均使用所选模型' }).waitFor();
   assert.equal(await dialog.evaluate(el => el.scrollWidth === el.clientWidth), true);
   assert.equal(calls, 0);
@@ -240,7 +240,7 @@ try {
   });
   await btn('启动 Pi').click();
   const screen = page.locator('.cliScreen .xterm-rows');
-  await screen.filter({ hasText: 'Taskflow terminal test' }).waitFor();
+  await screen.filter({ hasText: 'HANSER terminal test' }).waitFor();
   await page.keyboard.type('hello');
   await page.keyboard.press('Enter');
   await screen.filter({ hasText: 'Received: hello' }).waitFor();
@@ -253,7 +253,7 @@ try {
   await page.getByText('进程已退出 · 退出码 0').waitFor();
   await btn('移除').click();
   await btn('启动 Pi').click();
-  await screen.filter({ hasText: 'Taskflow terminal test' }).waitFor();
+  await screen.filter({ hasText: 'HANSER terminal test' }).waitFor();
   await btn('结束').click();
   await btn('确认结束').click();
   await btn('启动 Pi').waitFor();
@@ -292,7 +292,7 @@ try {
   const studio = await next;
   await studio.waitForLoadState('domcontentloaded');
   await studio.waitForFunction(() => document.body.innerText.includes('校园活动'));
-  assert.equal(await studio.evaluate(() => typeof window.taskflow), 'undefined');
+  assert.equal(await studio.evaluate(() => typeof window.hanser), 'undefined');
   await studio.close();
   await page.getByTitle('切换侧栏 (Ctrl+B)').click();
   await btn('模型设置').waitFor();
@@ -301,7 +301,7 @@ try {
   const settings = await settingsWindow;
   await settings.waitForLoadState('domcontentloaded');
   await settings.waitForFunction(() => document.body.innerText.includes('API'));
-  assert.equal(await settings.evaluate(() => typeof window.taskflow), 'undefined');
+  assert.equal(await settings.evaluate(() => typeof window.hanser), 'undefined');
   await settings.getByRole('link', { name: 'Agent 角色', exact: true }).click();
   await settings.locator('#agent-role-spec').waitFor();
   const codex = await settings.evaluate(async () => (await (await fetch('/api/agent-settings')).json()).codex);

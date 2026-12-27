@@ -125,7 +125,7 @@ const seed = Number(values.seed ?? randomInt(2147483647));
 if (!Number.isSafeInteger(seed) || seed < 0 || seed > 4294967295) throw Error('seed 需要无符号 32 位整数。');
 const root = path.resolve(values.out || tmpdir());
 await mkdir(root, { recursive: true });
-const folder = await mkdtemp(path.join(root, 'taskflow-controls-'));
+const folder = await mkdtemp(path.join(root, 'hanser-controls-'));
 console.log('Control folder', folder, 'seed', seed);
 const results = [];
 for (const profile of ['chat', 'locked']) {

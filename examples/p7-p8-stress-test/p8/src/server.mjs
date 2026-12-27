@@ -22,7 +22,7 @@ if (!WEBHOOK_SECRET) {
 
 const MAX_BODY_BYTES = 1 * 1024 * 1024; // 1 MiB
 const TIMESTAMP_WINDOW_SECONDS = 300;
-const SELF_COMMENT_MARKER = '<!-- taskflow-bot -->';
+const SELF_COMMENT_MARKER = '<!-- hanser-bot -->';
 const CONFIRMATION_TOKEN_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 // ---------------------------------------------------------------------------

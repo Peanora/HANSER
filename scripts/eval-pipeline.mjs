@@ -293,7 +293,7 @@ function formatTestTriplet(triplet) {
 
 export function renderEvaluationMarkdown(report) {
   const lines = [
-    '# Taskflow 流程基准与消融评测报告',
+    '# HANSER 流程基准与消融评测报告',
     '',
     `- 生成时间：\`${report.generatedAt}\``,
     `- 执行模式：\`${report.mode}\`（${report.mode === 'live' ? '真实模型实测' : '离线 Mock 演练'}）`,
@@ -552,7 +552,7 @@ async function resolveEvalContext(rawOptions) {
   const allBenchmarks = await loadBenchmarks(opts.benchmarkDir);
   const targetOutDir = opts.outDir
     ? path.resolve(opts.outDir)
-    : await mkdtemp(path.join(os.tmpdir(), 'taskflow-eval-'));
+    : await mkdtemp(path.join(os.tmpdir(), 'hanser-eval-'));
   await mkdir(targetOutDir, { recursive: true });
   return {
     mode: opts.mode,

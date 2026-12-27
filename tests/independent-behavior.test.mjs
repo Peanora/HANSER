@@ -76,7 +76,7 @@ test('a frozen test survives retries and rejects unresolved defects, vacuous tes
 });
 
 test('real sandbox replays the same declarative checks on a broken and fixed library', {
-  skip: process.env.TASKFLOW_TEST_REAL_SANDBOX !== '1',
+  skip: process.env.HANSER_TEST_REAL_SANDBOX !== '1',
 }, async t => {
   const { parseBehaviorCases } = await qa();
   const { probeRevision } = await import('../lib/runtime/behavior-probe.mjs');

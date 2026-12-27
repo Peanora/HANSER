@@ -9,8 +9,8 @@ import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const workspace = process.env.TASKFLOW_LOCAL_WORKSPACE;
-const dbPath = process.env.TASKFLOW_LOCAL_DB;
+const workspace = process.env.HANSER_LOCAL_WORKSPACE;
+const dbPath = process.env.HANSER_LOCAL_DB;
 const appPath = path.join(workspace, 'src', 'app.mjs');
 await mkdir(path.dirname(dbPath), { recursive: true });
 const mod = await import(pathToFileURL(appPath).href);
@@ -109,7 +109,7 @@ export function createLocalProtocolRuntime() {
     const dbPath = path.join(tmpDir, 'app.sqlite');
     const child = spawn(process.execPath, ['--input-type=module', '-e', LOCAL_RUNTIME_CHILD_SCRIPT], {
       cwd: workspace,
-      env: { ...minimalEnv(), TASKFLOW_LOCAL_WORKSPACE: workspace, TASKFLOW_LOCAL_DB: dbPath },
+      env: { ...minimalEnv(), HANSER_LOCAL_WORKSPACE: workspace, HANSER_LOCAL_DB: dbPath },
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     });

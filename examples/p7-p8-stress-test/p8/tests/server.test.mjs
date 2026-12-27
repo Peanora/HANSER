@@ -164,7 +164,7 @@ test('REQ-003: self-comment marker returns 200 and does not trigger reply', asyn
   const body = JSON.stringify({
     deliveryId: 'd-self-1',
     eventType: 'issue_comment',
-    comment: { body: 'hello <!-- taskflow-bot --> world' },
+    comment: { body: 'hello <!-- hanser-bot --> world' },
   });
   const res = await request('POST', '/webhook/events', {
     headers: webhookHeaders(body),

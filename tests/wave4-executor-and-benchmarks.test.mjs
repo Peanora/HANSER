@@ -40,7 +40,7 @@ test('Wave 4: executor protocol routes coding to native agents, keeps API agent 
   );
   assert.equal(isolated.env.OPENAI_API_KEY, undefined);
   assert.equal(isolated.env.GITHUB_TOKEN, undefined);
-  assert.equal(isolated.env.TASKFLOW_ISOLATED, '1');
+  assert.equal(isolated.env.HANSER_ISOLATED, '1');
   assert.deepEqual(isolated.isolationPolicy.strippedEnvKeys.sort(), ['GITHUB_TOKEN', 'OPENAI_API_KEY']);
 });
 

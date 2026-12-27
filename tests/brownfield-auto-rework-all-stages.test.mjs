@@ -779,8 +779,8 @@ test('brownfield intake fails fast before LLM calls when declared mcpVerifiers h
     await rm(dataDir, { recursive: true, force: true });
   });
 
-  await mkdir(path.join(repoDir, '.taskflow'), { recursive: true });
-  await writeFile(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+  await mkdir(path.join(repoDir, '.hanser'), { recursive: true });
+  await writeFile(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
     version: 1,
     name: 'unity-preflight-repo',
     mcpTools: ['unity-mcp'],
@@ -840,8 +840,8 @@ test('brownfield api_test skips wasted coding rework when repo tests pass and MC
     await rm(dataDir, { recursive: true, force: true });
   });
 
-  await mkdir(path.join(repoDir, '.taskflow'), { recursive: true });
-  await writeFile(path.join(repoDir, '.taskflow', 'project.json'), JSON.stringify({
+  await mkdir(path.join(repoDir, '.hanser'), { recursive: true });
+  await writeFile(path.join(repoDir, '.hanser', 'project.json'), JSON.stringify({
     version: 1,
     name: 'unity-norework-repo',
     commands: { test: 'npm test' },

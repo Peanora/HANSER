@@ -115,7 +115,7 @@ export type LiveEvent = {
 
 declare global {
   interface Window {
-    taskflow: {
+    hanser: {
       call: (op: string, params: unknown) => Promise<{ error?: string; value: unknown }>;
       listen: (callback: (ev: LiveEvent) => void) => () => void;
       close: () => Promise<void>;
@@ -124,7 +124,7 @@ declare global {
 }
 
 export async function desktop<T = void>(op: string, params: unknown = {}): Promise<T> {
-  const result = await window.taskflow.call(op, params);
+  const result = await window.hanser.call(op, params);
   if (result.error) throw Error(result.error);
   return result.value as T;
 }

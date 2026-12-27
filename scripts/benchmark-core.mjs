@@ -36,7 +36,7 @@ if (live && (!values.case || !Number.isInteger(limit) || limit < 1 || limit > 10
   throw Error('真实模型运行需要明确授权，使用 --case 选择一道题并使用 --limit 指定本轮最多请求数。');
 const parent = path.resolve(values.out || tmpdir());
 await mkdir(parent, { recursive: true });
-const folder = await mkdtemp(path.join(parent, 'taskflow-core-'));
+const folder = await mkdtemp(path.join(parent, 'hanser-core-'));
 const invoiced = path.join(folder, 'requests.jsonl');
 const connection = live ? await selectedModel(mode, values) : {};
 let calls = 0;
@@ -73,7 +73,7 @@ const rows = results.map(
     ' |',
 );
 const md = [
-  '# Taskflow 跨领域评测',
+  '# HANSER 跨领域评测',
   '',
   profile === 'chat'
     ? '普通聊天，仅给任务目标与原始文件，预期结果由交付后的独立检查保留。'

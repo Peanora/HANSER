@@ -7,13 +7,13 @@ import { openMergeQueueStore } from '../lib/agentic/workflow/merge-queue.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Lightweight headless background daemon mounting existing Taskflow automation &
+ * Lightweight headless background daemon mounting existing HANSER automation &
  * merge-queue stores without duplicating workflow engine logic.
  * @param {any} [options]
  */
-export function startTaskflowDaemon(options = {}) {
+export function startHANSERDaemon(options = {}) {
   const dataDir = path.resolve(options.dataDir || process.env.DATA_DIR || path.join(ROOT, '..', 'data'));
-  const pollIntervalMs = Math.max(1000, Number(options.pollIntervalMs || process.env.TASKFLOW_DAEMON_POLL_MS || 15_000));
+  const pollIntervalMs = Math.max(1000, Number(options.pollIntervalMs || process.env.HANSER_DAEMON_POLL_MS || 15_000));
   const automationHub = options.automationHub || openAutomationHub(path.join(dataDir, 'automation.sqlite'));
   const mergeQueue = options.mergeQueue || openMergeQueueStore(path.join(dataDir, 'merge-queue.sqlite'));
   let running = true;
@@ -50,9 +50,9 @@ export function startTaskflowDaemon(options = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const daemon = startTaskflowDaemon({
+  const daemon = startHANSERDaemon({
     onTick: info => {
-      console.log(`[taskflow-daemon] ${info.at} schedules=${info.schedules.length} queuedMerges=${info.queuedMerges}`);
+      console.log(`[hanser-daemon] ${info.at} schedules=${info.schedules.length} queuedMerges=${info.queuedMerges}`);
     },
   });
   daemon.start();

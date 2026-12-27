@@ -71,7 +71,7 @@ test('protect occupied targets and linked ancestors, replace stale links', async
 
 test('engine discovery needs assets and respects explicit manifests', async t => {
   const { source, add, mounts } = await fixture(t);
-  const env = { TASKFLOW_EXTERNAL_ASSETS_DIR: source };
+  const env = { HANSER_EXTERNAL_ASSETS_DIR: source };
   await add('README.md');
   await mkdir(path.join(source, 'empty'));
   assert.deepEqual(await detectDefaultExternalAssetPool({ env }), []);
@@ -143,7 +143,7 @@ test('snapshot exclusions, manifest clamping, validation and round trip', () => 
   assert.equal(includeSource('Content/ExternalAssets/huge.uasset'), false);
   assert.equal(includeSource('Content/Map.umap'), true);
   const source = path.resolve('missing');
-  for (const bad of ['', '/abs', 'D:\\dir', '../x', 'A\\..\\B', 'a/.git', '.taskflow/config', 'x\n*']) {
+  for (const bad of ['', '/abs', 'D:\\dir', '../x', 'A\\..\\B', 'a/.git', '.hanser/config', 'x\n*']) {
     assert.deepEqual(normalizeExternalAssetsConfig([{ mount: bad, source }]), []);
   }
   assert.deepEqual(normalizeExternalAssetsConfig([{ mount, source: 'relative' }]), []);
@@ -294,8 +294,8 @@ test('withNativeCopy mounts manifest externalAssets into sandbox even when sourc
   const { withNativeCopy } = await import('../desktop/cli/native-workspace.mjs');
   const f = await fixture(t);
   await f.add('Characters/SwatOperator/swat.fbx');
-  await mkdir(path.join(f.root, '.taskflow'), { recursive: true });
-  await writeFile(path.join(f.root, '.taskflow', 'project.json'), JSON.stringify({
+  await mkdir(path.join(f.root, '.hanser'), { recursive: true });
+  await writeFile(path.join(f.root, '.hanser', 'project.json'), JSON.stringify({
     archetype: 'unity-game',
     externalAssets: [{ mount: 'Assets/ExternalAssets/Realistic', source: f.source, readOnly: true }],
   }));

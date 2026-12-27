@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   quality:
-    name: Taskflow quality
+    name: HANSER quality
     runs-on: windows-2025
     env:
       LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -27,7 +27,7 @@ jobs:
       - name: Run tests
         shell: pwsh
         run: |
-          $testTemp = Join-Path $env:RUNNER_TEMP 'taskflow-tests'
+          $testTemp = Join-Path $env:RUNNER_TEMP 'hanser-tests'
           New-Item -ItemType Directory -Force -Path $testTemp | Out-Null
           $canonicalTemp = node -e "console.log(require('node:fs').realpathSync(process.argv[1]))" $testTemp
           if ($LASTEXITCODE -ne 0 -or -not $canonicalTemp) {

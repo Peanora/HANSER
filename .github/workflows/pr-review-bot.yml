@@ -1,4 +1,4 @@
-name: Taskflow PR Review Bot
+name: HANSER PR Review Bot
 
 on:
   pull_request:

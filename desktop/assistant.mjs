@@ -10,7 +10,7 @@ const windows = new Set();
 async function preview({ files, path: name }) {
   const assets = new Map(files.map(([file, base64]) => [file, Buffer.from(base64, 'base64')]));
   const win = new BrowserWindow({
-    title: '成果预览 · Taskflow',
+    title: '成果预览 · HANSER',
     width: 1260,
     height: 860,
     minWidth: 360,
@@ -18,7 +18,7 @@ async function preview({ files, path: name }) {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
-      partition: 'taskflow-artifact-' + randomUUID(),
+      partition: 'hanser-artifact-' + randomUUID(),
       sandbox: true,
       nodeIntegration: false,
       contextIsolation: true,

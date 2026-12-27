@@ -19,8 +19,8 @@ async function fixture(t) {
   const root = await mkdtemp(path.join(os.tmpdir(),'tf-completion-'));
   const repo = path.join(root,'project');
   const env = process.env;
-  process.env = {...env,TASKFLOW_UNITY_CACHE_ROOT:path.join(root,'cache')};
-  delete process.env.TASKFLOW_UNITY_QUICK_TEST_TIMEOUT_MS;
+  process.env = {...env,HANSER_UNITY_CACHE_ROOT:path.join(root,'cache')};
+  delete process.env.HANSER_UNITY_QUICK_TEST_TIMEOUT_MS;
   t.after(async()=>{ process.env=env; await rm(root,{recursive:true,force:true,maxRetries:4}); });
   async function put(file,text='blob',dir=repo) {
     const target = path.join(dir,file);
@@ -46,7 +46,7 @@ test('NUnit totals include inconclusive and suite setup errors without one detai
 test('large reports still need a closing tag and suite-level setup traces retain the legacy source',async t=>{
   const {repo,put}=await fixture(t);
   const start=Date.now(), pid=process.pid;
-  const report='Logs/taskflow-verify/editmode-results-'+start+'-'+pid+'.xml';
+  const report='Logs/hanser-verify/editmode-results-'+start+'-'+pid+'.xml';
   const check=()=>cleanUnityAssertion(pid,start,repo,{code:1,stderr:'Error: EditMode 未全部通过，退出码 2\r\n'});
   const large=failed.replace('</test-run>','<output>'+'a'.repeat(2_100_000)+'</output></test-run>');
   await put(report,large);
@@ -60,7 +60,7 @@ test('large reports still need a closing tag and suite-level setup traces retain
 test('binds CRLF Node errors to each fresh suite XML and rejects partial, timed out or compiler failures',async t=>{
   const {repo,put}=await fixture(t);
   const start=Date.now(), pid=process.pid;
-  const report = name=>'Logs/taskflow-verify/'+name+'-'+start+'-'+pid;
+  const report = name=>'Logs/hanser-verify/'+name+'-'+start+'-'+pid;
   const edit = report('editmode-results')+'.xml', play = report('playmode-results')+'.xml';
   const first='EditMode 未全部通过，退出码 2';
   const summary=first+'；PlayMode 未全部通过，退出码 0';
@@ -102,7 +102,7 @@ test('filtered cold assertion publishes an imported Library, warm pass updates i
   assert.equal(red.ok,false);
   assert.equal(red.unityCache.saved,true);
   assert.equal((await run()).unityCache.saved,true);
-  process.env.TASKFLOW_UNITY_QUICK_TEST_TIMEOUT_MS='450000';
+  process.env.HANSER_UNITY_QUICK_TEST_TIMEOUT_MS='450000';
   const timeout=await run();
   assert.equal(timeout.unityCache.saved,false);
   assert.equal(timeout.timedOut,true);

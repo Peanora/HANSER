@@ -1,4 +1,4 @@
-# Taskflow 主管调度与分阶段交付
+# HANSER 主管调度与分阶段交付
 
 **2026-12-17 本机离线验证。** 工作台、Git、SQLite、HTTP、浏览器、重启恢复和交付包使用本机实际执行结果。规划、编码、生成验收脚本和模型评审使用固定响应。真实模型调用 0 次，未重跑借用台。当时分阶段交付默认关闭。
 
@@ -123,7 +123,7 @@
 | `run.coordination` | 当前可展示的阶段、负责人、派单、事件、问题和缺陷摘要。实时事件通知前端按序号重读 |
 | `run.stageCommands` | 主管指令队列。202 表示收到指令，执行结果用回执和事件确认。过期命令不应覆盖新任务 |
 | 私有检查点及调用台账 | 保存源码树、草稿、独立脚本、提交意图、历史和调用对账数据。重启时按内容摘要重建 |
-| `codex/task/*`、`codex/integrate/*`、`codex/candidate/*` | 受管临时工程中的任务、试合并和候选记录。工作期间使用独立文件副本，完成后写入受管 Git 对象。与 Taskflow 源码仓库分离 |
+| `codex/task/*`、`codex/integrate/*`、`codex/candidate/*` | 受管临时工程中的任务、试合并和候选记录。工作期间使用独立文件副本，完成后写入受管 Git 对象。与 HANSER 源码仓库分离 |
 | `milestones.json`、`milestone-release.json` | 阶段完成后的版本与事件、正式放行前最终候选的回归凭据。全量返工改变候选时重放各期脚本 |
 
 实现入口包括[阶段策略](../lib/core/stage-policy.mjs)、[计划编译](../lib/agentic/workflow/stage-plan.mjs)、[主管调度器](../lib/agentic/workflow/stage-coordinator.mjs)、[分支集成](../lib/agentic/workflow/stage-integration.mjs)、[失败交接](../lib/agentic/workflow/stage-recovery.mjs)、[开发适配](../lib/agentic/coder/stage-runner.mjs)、[独立验收](../lib/agentic/acceptance/stage-verification.mjs)、[交付核对](../lib/agentic/delivery/stage-release.mjs)和[阶段面板](../frontend/studio/stages/StageBoard.tsx)。
@@ -180,4 +180,4 @@ supervisor-agent.mjs 在决策、规划、开发中断和返工诊断中复用�
 
 规划输出继续走任务依赖、写入范围和需求覆盖校验。已有工作正在满足依赖时可以等待集成；缺陷可定位时仅把原卡内涉及的路径交给开发，保留其他文件的归属。固定负责人和首错即停不参与自动补位。
 
-验证时区分工具链回归与自主交付。前者运行 node --test tests/supervisor-agent.test.mjs tests/dynamic-dispatch.test.mjs ，真实隔离试验另需 TASKFLOW_TEST_REAL_SANDBOX=1 与可用的隔离执行器。后者在冻结代码和预算后，由独立出题方提供未见过的仓库和扰动，不提供修法，不中途改实现，保留动作、模型用量、候选提交、独立验收及交付包哈希。未实际交付不得计作成功。
+验证时区分工具链回归与自主交付。前者运行 node --test tests/supervisor-agent.test.mjs tests/dynamic-dispatch.test.mjs ，真实隔离试验另需 HANSER_TEST_REAL_SANDBOX=1 与可用的隔离执行器。后者在冻结代码和预算后，由独立出题方提供未见过的仓库和扰动，不提供修法，不中途改实现，保留动作、模型用量、候选提交、独立验收及交付包哈希。未实际交付不得计作成功。

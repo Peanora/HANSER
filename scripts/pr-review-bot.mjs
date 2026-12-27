@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
-const MARKER = '<!-- taskflow-pr-review-bot -->';
+const MARKER = '<!-- hanser-pr-review-bot -->';
 const MAX_DIFF_CHARS = 24000;
 
 function runGit(args) {
@@ -44,6 +44,14 @@ function inspectStaticRisks(changedFiles, diffText) {
   }
 
   return { blockers, warnings };
+}
+
+function reviewContent(data, model) {
+  const content = data?.choices?.[0]?.message?.content?.trim();
+  if (!content) {
+    return { skipped: true, content: '> ⚠️ AI Review 返回空内容。' };
+  }
+  return { skipped: false, model, content };
 }
 
 async function runAiReview({ title, body, changedFiles, diffText, checkOutcome, buildOutcome, staticRisks }) {
@@ -91,7 +99,7 @@ async function runAiReview({ title, body, changedFiles, diffText, checkOutcome, 
         {
           role: 'system',
           content: [
-            '你是 Taskflow 仓库的独立 PR Code Review Bot。请用简洁、直接的简体中文输出 Markdown 审查意见：',
+            '你是 HANSER 仓库的独立 PR Code Review Bot。请用简洁、直接的简体中文输出 Markdown 审查意见：',
             '1. **总体结论**：明确给出「✅ 建议合并」「⚠️ 建议修改后再合」或「❌ 存在阻塞问题」。',
             '2. **核心变更摘要**：2~4 条要点。',
             '3. **潜在问题与改进建议**：重点关注逻辑 Bug、边界条件、Windows/macOS 跨平台兼容性、安全与异常处理；没有问题就明确写「未发现明显阻塞问题」。',
@@ -112,11 +120,7 @@ async function runAiReview({ title, body, changedFiles, diffText, checkOutcome, 
   }
 
   const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content?.trim();
-  if (!content) {
-    return { skipped: true, content: '> ⚠️ AI Review 返回空内容。' };
-  }
-  return { skipped: false, model, content };
+  return reviewContent(data, model);
 }
 
 async function upsertPrComment({ repo, prNumber, token, body }) {
@@ -153,7 +157,7 @@ async function upsertPrComment({ repo, prNumber, token, body }) {
   }
 }
 
-async function main() {
+function reviewEnvironment() {
   const repo = process.env.GITHUB_REPOSITORY || '';
   const prNumber = process.env.PR_NUMBER || '';
   const token = process.env.GITHUB_TOKEN || '';
@@ -161,6 +165,15 @@ async function main() {
   const headSha = process.env.HEAD_SHA || 'HEAD';
   const checkOutcome = process.env.CHECK_OUTCOME || 'unknown';
   const buildOutcome = process.env.BUILD_OUTCOME || 'unknown';
+  return { repo, prNumber, token, baseSha, headSha, checkOutcome, buildOutcome };
+}
+
+function hasBlockingIssue(checkOutcome, buildOutcome, staticRisks) {
+  return checkOutcome === 'failure' || buildOutcome === 'failure' || staticRisks.blockers.length > 0;
+}
+
+async function main() {
+  const { repo, prNumber, token, baseSha, headSha, checkOutcome, buildOutcome } = reviewEnvironment();
 
   const changedRaw = runGit(['diff', '--name-only', `${baseSha}...${headSha}`]);
   const changedFiles = changedRaw ? changedRaw.split('\n').filter(Boolean) : [];
@@ -180,7 +193,7 @@ async function main() {
   const badge = outcome => (outcome === 'success' ? '✅ 通过' : outcome === 'failure' ? '❌ 失败' : `⚪ ${outcome}`);
   const sections = [
     MARKER,
-    `## 🤖 Taskflow PR Review Bot`,
+    `## 🤖 HANSER PR Review Bot`,
     '',
     `| 检查项 | 状态 |`,
     `| --- | --- |`,
@@ -215,7 +228,7 @@ async function main() {
     console.log(commentBody);
   }
 
-  if (checkOutcome === 'failure' || buildOutcome === 'failure' || staticRisks.blockers.length > 0) {
+  if (hasBlockingIssue(checkOutcome, buildOutcome, staticRisks)) {
     process.exitCode = 1;
   }
 }

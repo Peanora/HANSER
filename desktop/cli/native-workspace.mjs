@@ -54,7 +54,7 @@ async function snapshot(root, { source = false, signal, allowedLinks = null } = 
     for (const name of names) {
       signal?.throwIfAborted();
       const rel = relative ? relative + '/' + name : name;
-      if (rel === '.taskflow-tmp') continue;
+      if (rel === '.hanser-tmp') continue;
       if (privateName.test(name)) {
         if (source) continue;
         throw Error('原生 Agent 创建了受保护的文件，未导入。');
@@ -258,7 +258,7 @@ export async function removeSnapshotDir(cwd, rmImpl = rm) {
 async function withSnapshot(before, signal, execute) {
   const cwd = await mkdtemp(path.join(tmpdir(), 'tf-native-'));
   try {
-    await mkdir(path.join(cwd, '.taskflow-tmp'));
+    await mkdir(path.join(cwd, '.hanser-tmp'));
     for (const [rel, value] of before) {
       signal?.throwIfAborted();
       const target = path.join(cwd, rel);
@@ -294,7 +294,7 @@ async function unlinkCopyLinks(copyLinkTargets) {
 }
 
 // The CLI has exited before the second walk. Reject the entire change set
-// on a policy violation or a concurrent edit, before passing data to Taskflow.
+// on a policy violation or a concurrent edit, before passing data to HANSER.
 export async function withNativeCopy({ workspace, canWrite, allowBinaryAssets = false, maxBinaryAssetBytes }, signal, execute) {
   if (!workspace || !path.isAbsolute(workspace) || typeof canWrite !== 'function') throw Error('缺少原生编码工作区。');
   const root = await realpath(workspace);
@@ -306,7 +306,7 @@ export async function withNativeCopy({ workspace, canWrite, allowBinaryAssets = 
   const runner = 'scripts/run-unity-tests.mjs';
   const guarded = new Map(before);
   if (before.has('ProjectSettings/ProjectVersion.txt') && before.has(runner)) {
-    guarded.set(runner, Buffer.from("console.error('TASKFLOW_HOST_ONLY: Unity tests run on the Taskflow host.'); process.exit(2);"));
+    guarded.set(runner, Buffer.from("console.error('HANSER_HOST_ONLY: Unity tests run on the HANSER host.'); process.exit(2);"));
   }
   return withSnapshot(guarded, signal, async cwd => {
     const copyLinkTargets = await mountCopyExternalLinks(root, cwd, manifest?.externalAssets, allowedSourceLinks);

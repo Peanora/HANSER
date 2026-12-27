@@ -18,7 +18,7 @@ import {
 } from '../lib/runtime/unity-bootstrap.mjs';
 
 test('distillAndRecordRunLessons records actionable PIP, bugs, and failure root causes with deduplication', () => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'taskflow-self-loop-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'hanser-self-loop-'));
   const store = openProjectMemoryStore(path.join(dir, 'memory.sqlite'));
   try {
     const input = {

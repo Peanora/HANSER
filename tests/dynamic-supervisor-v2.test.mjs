@@ -110,7 +110,7 @@ test('asset headers, incomplete kits and read-only discovery',async t=>{
   assert.equal((await assets.scanExternalAssetCatalog(root,[{source,mount:'Content/Pool'}])).incompleteKits.length,0);
   await rm(path.join(dir,'kit','Textures'),{recursive:true,force:true});
   await rm(path.join(dir,'kit','model.fbx'));
-  const found=await assets.discoverLocalAssetPoolLibraries({env:{TASKFLOW_EXTERNAL_ASSETS_DIR:source},extraDirs:[source]});
+  const found=await assets.discoverLocalAssetPoolLibraries({env:{HANSER_EXTERNAL_ASSETS_DIR:source},extraDirs:[source]});
   assert.equal(found.pools.filter(p=>p===source).length,1);
   const lib=found.libraries.find(l=>l.source===dir);
   assert.equal(lib.assetCount,6);

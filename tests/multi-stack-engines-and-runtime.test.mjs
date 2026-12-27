@@ -50,7 +50,7 @@ test('docker-environment probes dual-mode states and builds base images with moc
       },
     });
     assert.equal(setupRes.ok, true);
-    assert.deepEqual(builtTags, ['taskflow-runtime-node:22', 'taskflow-runtime-python:3.12']);
+    assert.deepEqual(builtTags, ['hanser-runtime-node:22', 'hanser-runtime-python:3.12']);
     assert.equal(setupRes.environment.dualModeStatus, 'docker_ready');
     assert.equal(setupRes.environment.dockerMode.readyImageCount, 2);
   } finally {
@@ -61,7 +61,7 @@ test('docker-environment probes dual-mode states and builds base images with moc
 test('buildDockerRunArgs enforces container sandbox hardening flags', () => {
   const args = buildDockerRunArgs({
     workspace: process.cwd(),
-    imageTag: 'taskflow-runtime-python:3.12',
+    imageTag: 'hanser-runtime-python:3.12',
     command: 'python -m pytest -q',
     networkEnabled: false,
     readOnlyRoot: true,
@@ -119,11 +119,11 @@ test('CLI verification engine validates exitCode, stdout, and generated output f
           id: 'CLI-1',
           name: 'converts input file to uppercase output',
           args: ['upper', 'in.txt', 'out.txt'],
-          setupFiles: [{ path: 'in.txt', content: 'hello taskflow\n' }],
+          setupFiles: [{ path: 'in.txt', content: 'hello hanser\n' }],
           expectedExitCode: 0,
-          stdoutIncludes: ['DONE:HELLO TASKFLOW'],
+          stdoutIncludes: ['DONE:HELLO HANSER'],
           stderrEmpty: true,
-          expectedFiles: [{ path: 'out.txt', exact: 'HELLO TASKFLOW\n' }],
+          expectedFiles: [{ path: 'out.txt', exact: 'HELLO HANSER\n' }],
         },
         {
           id: 'CLI-2',

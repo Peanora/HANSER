@@ -1,4 +1,4 @@
-# Taskflow 期末冲刺：6 人分工与验收方案
+# HANSER 期末冲刺：6 人分工与验收方案
 
 > [!NOTE]
 > 不排时间表，做完即止，按第二节的流程推进。负责人一栏留空，由大家自己认领。
@@ -110,7 +110,7 @@ flowchart LR
    - 两条路只能选一条，不允许“能连线但不生效”。
 3. **A3 拆分 `delivery/service.mjs`**：按“运行生命周期 / PRD 审批 / 预览 / 迭代”拆成 4 个文件，每个不超过 400 行。
 4. **A4 集成**：按 F → B → C → D → E → 前端挂载 的顺序合并，每合一个跑一次全量回归，写入集成记录。
-5. **A5 修复偶发失败**：`tests/agentic-delivery-http.test.mjs:1136` 报 `EBUSY ... taskflow.sqlite-shm`，原因是测试结束时 SQLite 句柄没关。
+5. **A5 修复偶发失败**：`tests/agentic-delivery-http.test.mjs:1136` 报 `EBUSY ... hanser.sqlite-shm`，原因是测试结束时 SQLite 句柄没关。
 6. **A6 拆分 `coder.mjs` 并修自检假通过**：拆分 `coder.mjs` 与 `workflow-engine.mjs` 使其函数 ≤ 150 行；无单元测试时自检 `tests` 状态标为 `skipped`（`ok` 不再默认为 `true`），并在运行记录中如实体现。
 7. **A7 对齐前后端契约并拆分前端超大文件**：
    - 对齐 `lib/core/contracts.mjs` 与 `frontend/studio/contracts.ts`，保证导出枚举与字段一致，并补充一致性测试；
@@ -134,7 +134,7 @@ flowchart LR
 
 **团队交付物**
 - `docs/team/integration-plan.md`：采用哪种集成策略（自底向上还是三明治），以及原因；
-- `docs/team/integration-test-report.md`：**针对 Taskflow 本身**，按“集成 → 集成测试 → 修正 → 回归”的过程写。这是第 10 讲的作业。
+- `docs/team/integration-test-report.md`：**针对 HANSER 本身**，按“集成 → 集成测试 → 修正 → 回归”的过程写。这是第 10 讲的作业。
 
 ---
 
@@ -223,7 +223,7 @@ flowchart LR
 | C-7 | 设计评审报告中有“测试计划评审”一节 | 报告样例 |
 
 **团队交付物**
-- `docs/team/product-brief.md`：**Taskflow 自己的** NABCD、2–3 个 Persona、典型使用场景、电梯演讲、竞品对比；
+- `docs/team/product-brief.md`：**HANSER 自己的** NABCD、2–3 个 Persona、典型使用场景、电梯演讲、竞品对比；
 - 一次真实的用户调查：至少访谈 3 位同学或助教，记录日期和问题。
 
 > [!WARNING]
@@ -307,7 +307,7 @@ flowchart LR
 | E-7 | `rg "前置需求会议、设计评审与测试左移使本次实现一次性通过" lib/agentic/reports.mjs` 无结果；PIP 只输出基于真实指标的条目 | 命令输出与报告样例 |
 | E-8 | 新增针对 `llm.mjs`、MCP 与 Factory 模块的单元测试文件并全部通过 | `npm test` 输出 |
 
-**团队交付物**（针对 **Taskflow 本身**）
+**团队交付物**（针对 **HANSER 本身**）
 - `docs/team/integration-test-plan.md`：测试范围、环境、测试矩阵、准出条件；
 - 全部合并后，把发现的平台 bug 登记为 GitHub Issue（写明现象、位置和严重级别），修复并回归后关闭。
 

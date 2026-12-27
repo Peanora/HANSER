@@ -13,11 +13,11 @@ test('withProjectedExecutionWorkspace isolates host .git/.env, supports safe del
   t.after(() => rm(root, { recursive: true, force: true }));
 
   await mkdir(path.join(root, '.git'), { recursive: true });
-  await mkdir(path.join(root, '.taskflow'), { recursive: true });
+  await mkdir(path.join(root, '.hanser'), { recursive: true });
   await mkdir(path.join(root, 'src'), { recursive: true });
   await writeFile(path.join(root, '.git', 'HEAD'), 'ref: refs/heads/main\n');
   await writeFile(path.join(root, '.env'), 'API_KEY=super-secret\n');
-  await writeFile(path.join(root, '.taskflow', 'project.json'), '{"name":"demo"}\n');
+  await writeFile(path.join(root, '.hanser', 'project.json'), '{"name":"demo"}\n');
   await writeFile(path.join(root, 'src', 'old.js'), 'export const v = 1;\n');
   await writeFile(path.join(root, 'src', 'keep.js'), 'export const keep = true;\n');
 
@@ -30,10 +30,10 @@ test('withProjectedExecutionWorkspace isolates host .git/.env, supports safe del
     },
     undefined,
     async cwd => {
-      // C01 / R3: host .git, .env, .taskflow MUST NOT exist inside CLI execution directory.
+      // C01 / R3: host .git, .env, .hanser MUST NOT exist inside CLI execution directory.
       assert.equal(existsSync(path.join(cwd, '.git')), false);
       assert.equal(existsSync(path.join(cwd, '.env')), false);
-      assert.equal(existsSync(path.join(cwd, '.taskflow')), false);
+      assert.equal(existsSync(path.join(cwd, '.hanser')), false);
       assert.equal(existsSync(path.join(cwd, 'src', 'old.js')), true);
 
       // Perform a rename inside allowed writePaths.

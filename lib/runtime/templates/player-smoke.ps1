@@ -3,7 +3,7 @@ Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
-public static class TaskflowFrame {
+public static class HANSERFrame {
   private delegate bool Callback(IntPtr h, IntPtr data);
   [DllImport("user32.dll")] private static extern bool EnumWindows(Callback cb, IntPtr data);
   [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
@@ -27,7 +27,7 @@ public static class TaskflowFrame {
   public struct Rect {public int x,y,w,h;}
 }
 '@
-[void][TaskflowFrame]::SetThreadDpiAwarenessContext([intptr](-4))
+[void][HANSERFrame]::SetThreadDpiAwarenessContext([intptr](-4))
 $root = (Get-Location).Path
 $exe = Join-Path $root 'Windows\Game.exe'
 $log = Join-Path $root 'player.log'
@@ -40,17 +40,17 @@ try {
     if ($player.HasExited) { throw 'Player exited before rendering' }
     $window = $player.MainWindowHandle
     if ($player.Path -ne $exe) { continue }
-    if ($window -eq [intptr]::Zero) { [TaskflowFrame]::RevealPlayer($player.Id); continue }
+    if ($window -eq [intptr]::Zero) { [HANSERFrame]::RevealPlayer($player.Id); continue }
     if (!$player.Responding) { continue }
     if (!(Test-Path -LiteralPath $log) -or !(Select-String -LiteralPath $log -Pattern 'UnloadTime:|first frame' -Quiet)) { continue }
     Start-Sleep -Milliseconds 1000
-    $rect = New-Object TaskflowFrame+Rect
-    if (![TaskflowFrame]::GetClientRect($window,[ref]$rect) -or $rect.w -lt 320 -or $rect.h -lt 200 -or $rect.w -gt 8192 -or $rect.h -gt 8192) { continue }
+    $rect = New-Object HANSERFrame+Rect
+    if (![HANSERFrame]::GetClientRect($window,[ref]$rect) -or $rect.w -lt 320 -or $rect.h -lt 200 -or $rect.w -gt 8192 -or $rect.h -gt 8192) { continue }
     $image = [Drawing.Bitmap]::new($rect.w,$rect.h)
     try {
       $graphics = [Drawing.Graphics]::FromImage($image)
       $dc = $graphics.GetHdc()
-      try { $ok = [TaskflowFrame]::PrintWindow($window,$dc,3) }
+      try { $ok = [HANSERFrame]::PrintWindow($window,$dc,3) }
       finally { $graphics.ReleaseHdc($dc); $graphics.Dispose() }
       if (!$ok) { continue }
       $colors = @{}

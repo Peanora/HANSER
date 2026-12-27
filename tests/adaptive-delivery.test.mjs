@@ -48,7 +48,7 @@ test('native Unity snapshot blocks runner without exporting the guard', async t 
   const script = 'scripts/run-unity-tests.mjs';
   await writeFile(path.join(dir,script),'throw Error("original");');
   await withNativeCopy({workspace:dir,canWrite:()=>true},undefined,async cwd => {
-    assert.match(await readFile(path.join(cwd,script),'utf8'),/TASKFLOW_HOST_ONLY/u);
+    assert.match(await readFile(path.join(cwd,script),'utf8'),/HANSER_HOST_ONLY/u);
     await writeFile(path.join(cwd,'demo.cs'),'class Demo {}');
   });
   assert.equal(await readFile(path.join(dir,script),'utf8'),'throw Error("original");');

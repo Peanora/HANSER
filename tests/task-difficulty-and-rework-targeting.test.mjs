@@ -103,9 +103,9 @@ const cards = tasks.map((t,i)=>({...t,writePaths:[i?'art.mjs':'game.mjs']}));
 
 test('serial cache seeds parallel repair and unchanged sibling does not block integration',async t=>{
   const options = await workspace(t);
-  const prior = process.env.TASKFLOW_UNITY_CACHE_ROOT;
-  t.after(()=>{if (prior===undefined) delete process.env.TASKFLOW_UNITY_CACHE_ROOT; else process.env.TASKFLOW_UNITY_CACHE_ROOT=prior;});
-  process.env.TASKFLOW_UNITY_CACHE_ROOT = path.join(options.repoPath,'cache');
+  const prior = process.env.HANSER_UNITY_CACHE_ROOT;
+  t.after(()=>{if (prior===undefined) delete process.env.HANSER_UNITY_CACHE_ROOT; else process.env.HANSER_UNITY_CACHE_ROOT=prior;});
+  process.env.HANSER_UNITY_CACHE_ROOT = path.join(options.repoPath,'cache');
   const cold = await runBrownfieldDeliveryStep({...options,runId:'cold',allowedWritePaths:['game.mjs'],llm:{nativeAgent:true,chat:async()=>({...fix,changes:[{path:'game.mjs',content:'export const fixed=false;'}]})}});
   assert.equal(cold.testResult.unityCache.saved,true,cold.testResult.stderr);
   const integrated = await provisionWorktree({...options,runId:'candidate',startPoint:cold.headCommitSha});

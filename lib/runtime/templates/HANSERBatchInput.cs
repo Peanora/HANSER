@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Batch PlayMode has no focused Game View. Keep simulated keyboard events in the player update.
-internal static class TaskflowBatchInput
+internal static class HANSERBatchInput
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Configure()

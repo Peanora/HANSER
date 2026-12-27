@@ -164,7 +164,7 @@ test('actuals may be supplied as a Map and as raw metric values', () => {
 });
 
 test('cross-run PIP history persists in isolated temp dir, skips zero-sample runs, and calibrates next PM prompt', async () => {
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'taskflow-d4-history-'));
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'hanser-d4-history-'));
   try {
     assert.deepEqual(await readEstimateDeviationHistory(tempDir), []);
     const skipped = await appendEstimateDeviationHistory(tempDir, {

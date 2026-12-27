@@ -183,7 +183,7 @@ export function ResidentBotsPanel({
       setSyncNotice(
         res.conflicts.length
           ? `同步发现 ${res.conflicts.length} 处冲突，已保留双方内容，请检查后显式保存。`
-          : `已双向同步 ${res.results.length} 份 .taskflow/bots/*.md 记忆文件。`,
+          : `已双向同步 ${res.results.length} 份 .hanser/bots/*.md 记忆文件。`,
       );
       await Promise.all([loadMessages(), loadMarkdown()]);
     } catch (err) {
@@ -235,7 +235,7 @@ export function ResidentBotsPanel({
               className="minor"
               onClick={() => void handleSyncMarkdown()}
               disabled={busy}
-              title="与仓库 .taskflow/bots/*.md 执行三方双向同步"
+              title="与仓库 .hanser/bots/*.md 执行三方双向同步"
             >
               <FileText size={13} />
               同步 MD
@@ -296,7 +296,7 @@ export function ResidentBotsPanel({
                 onClick={() => setSelectedBotId(bot.botId)}
               >
                 <span className="rb-seat-name">{bot.displayName}</span>
-                <span className="rb-seat-meta">.taskflow/bots/{bot.botId}.*.md</span>
+                <span className="rb-seat-meta">.hanser/bots/{bot.botId}.*.md</span>
               </button>
             ))}
           </div>

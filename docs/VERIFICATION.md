@@ -4,7 +4,7 @@
 
 ### 比较口径
 
-分支 `codex/agent-context-control`，基线 `b127b00`。使用前次实验的原始交付记录作为对照，旧运行 `ebff126e-4311-455a-88fb-5f8a407aafcb`。本次使用相同原题，UTF-8 SHA-256 为 `d299fd8240db3925a4cfaccc3b08e31543b9cbb84166334f78fc3f5439eb6f7c`。两轮主 Agent 自行提案，生成的需求稿、任务图、测试和审批过程不同。新项目使用标准流程并启用按规模分工。旧版 10 次 high、167 次 medium，本轮 94 次 high。两轮均使用本机已登录的 GPT-6.3 Astra 提供文本推理，开发与验收工具由 Taskflow 托管。使用临时合成数据，没有使用付费 API 密钥或外部编程 Agent。
+分支 `codex/agent-context-control`，基线 `b127b00`。使用前次实验的原始交付记录作为对照，旧运行 `ebff126e-4311-455a-88fb-5f8a407aafcb`。本次使用相同原题，UTF-8 SHA-256 为 `d299fd8240db3925a4cfaccc3b08e31543b9cbb84166334f78fc3f5439eb6f7c`。两轮主 Agent 自行提案，生成的需求稿、任务图、测试和审批过程不同。新项目使用标准流程并启用按规模分工。旧版 10 次 high、167 次 medium，本轮 94 次 high。两轮均使用本机已登录的 GPT-6.3 Astra 提供文本推理，开发与验收工具由 HANSER 托管。使用临时合成数据，没有使用付费 API 密钥或外部编程 Agent。
 
 | 指标 | 优化前 | 本轮 |
 | --- | ---: | ---: |
@@ -48,13 +48,13 @@
 可执行代码 `27f37bdd65cee2d6fac014a436d6b7a22fd74a27`，Windows x64、Node.js 22.21.0、Edge 159.0.4402.55。最后的文档更新不涉及运行代码。
 
 - `npm run check` 包括客户端和服务端类型检查、494 个脚本语法及本地文档链接。`npm run lint` 通过，501 个文件，已有 31 条警告，改动文件没有新增警告。
-- 设置 `TASKFLOW_TEST_REAL_SANDBOX=1` 与本机 `EXECUTION_SANDBOX_EXE` 后运行 `npm test`。1,047 项中通过 1,046 项，无失败，跳过 macOS 专用 Seatbelt 预检 1 项。新建的 10 份测试文件共 71 项均通过。在 `b127b00` 上运行相同的新增测试，33 项涉及缺失模块、34 项其他断言失败、4 项其他测试异常。另在改动前复现直接交接缺项两例及旧归档检查一例。
+- 设置 `HANSER_TEST_REAL_SANDBOX=1` 与本机 `EXECUTION_SANDBOX_EXE` 后运行 `npm test`。1,047 项中通过 1,046 项，无失败，跳过 macOS 专用 Seatbelt 预检 1 项。新建的 10 份测试文件共 71 项均通过。在 `b127b00` 上运行相同的新增测试，33 项涉及缺失模块、34 项其他断言失败、4 项其他测试异常。另在改动前复现直接交接缺项两例及旧归档检查一例。
 - `npm run desktop:pack` 构建 Windows 程序。使用打包的 EXE 分别运行 `desktop/agent-smoke.mjs` 和 `desktop/smoke.mjs`，均通过。覆盖提案、审批、原会话回传、失败反馈重试、重启和导出，模型使用本地模拟服务。构建保留前端分块大小与模块级指令警告。
 - Windows x64 压缩包 SHA-256 为 `49dae197a5106eca00144330b680b2fa1506b39596ac2f9abd8cda9933da3c8f`。7,947 份文件逐个与实测目录一致，79 份修改过的运行模块逐个与源码一致。打包测试不代表跨平台实机验证。
 
 ## 2026-12-16 自研编排、正式研发与原会话交接
 
-基线 `df1e972`，分支 `codex/agent-workflow-fusion`，主要改动 `111129d`、`1426ea7`、`32504f7`、`77847f7`、`15c9734`、`742c356`。Windows x64、Node.js 22.21.0、Edge。本节采用临时合成数据，本机登录的 Codex 服务仅提供 GPT-6.3 Astra 文本推理。主 Agent、协作者和研发角色都由 Taskflow 托管，不调用原生编程 Agent，不使用付费 API 密钥。角色使用同一模型的不同上下文。主 Agent 可选分工和依赖，平台[调度器](../lib/agentic/workflow/scheduler.mjs)负责检查依赖、写范围和可运行批次，正式流程遵循已确认的步骤与审批。[使用方法](UNIFIED_AGENT.md)和[证据边界](AGENT_CORE.md)另列。
+基线 `df1e972`，分支 `codex/agent-workflow-fusion`，主要改动 `111129d`、`1426ea7`、`32504f7`、`77847f7`、`15c9734`、`742c356`。Windows x64、Node.js 22.21.0、Edge。本节采用临时合成数据，本机登录的 Codex 服务仅提供 GPT-6.3 Astra 文本推理。主 Agent、协作者和研发角色都由 HANSER 托管，不调用原生编程 Agent，不使用付费 API 密钥。角色使用同一模型的不同上下文。主 Agent 可选分工和依赖，平台[调度器](../lib/agentic/workflow/scheduler.mjs)负责检查依赖、写范围和可运行批次，正式流程遵循已确认的步骤与审批。[使用方法](UNIFIED_AGENT.md)和[证据边界](AGENT_CORE.md)另列。
 
 ### 真实任务和外部核对
 
@@ -93,7 +93,7 @@
 ### 回归、反例和可用范围
 
 - `npm run check` 通过前后端类型检查、462 个脚本语法和 Markdown 本地链接检查。`npm run lint` 扫描 469 个文件，改动文件零告警，其他文件 31 条既有告警。`npm test` 先构建 Vite 界面，973 项中 958 通过、0 失败、15 跳过。
-- 设置 `TASKFLOW_TEST_REAL_SANDBOX=1`，执行 `node --test --test-concurrency=1 tests/independent-behavior.test.mjs tests/windows-sandbox.test.mjs tests/web-runtime.test.mjs`，32/32 通过。按测试名核对，覆盖上面 14 项跳过用例。macOS Seatbelt 未运行。
+- 设置 `HANSER_TEST_REAL_SANDBOX=1`，执行 `node --test --test-concurrency=1 tests/independent-behavior.test.mjs tests/windows-sandbox.test.mjs tests/web-runtime.test.mjs`，32/32 通过。按测试名核对，覆盖上面 14 项跳过用例。macOS Seatbelt 未运行。
 - 41 项新增或扩展测试覆盖[会话转交](../tests/agent-workflow.test.mjs)、[正式控制器](../tests/agentic-delivery-http.test.mjs)、[评审和重试](../tests/agentic-review-handoff.test.mjs)、浏览器、输出截断、需求覆盖与存量仓库。基线副本中 4 通过、37 失败，其中 9 项缺少新模块。当前版本 41 项都通过。缺少新功能与既有缺陷分开理解。
 - 打包后分别使用 `desktop/agent-smoke.mjs` 的默认、`--core`、`--chat` 三种模式，以及 `desktop/smoke.mjs`、`desktop/materials-smoke.mjs`、`desktop/materials-api-smoke.mjs` 核验了 6 组桌面路径。使用模拟模型，包含版本选择、等待审批时重开和失败回传。存量仓库、锁定工作流和撤销等异常路径没有用本次真实模型逐项验证。
 - 离线 16 组正反例均被独立评分器正确区分，但只靠公开验收条件，16 份错误稿里仅 1 份在导出前被挡住。名称、进程退出码和模型自报都不足以证明业务正确。要验证关键约束，保留独立测试、原始输入和对应版本。
@@ -106,7 +106,7 @@
 
 本轮授权最多 10 次，实际 **7 次**，4 个原生 Codex 回合、3 个自研 Agent 的 HTTP 请求，均使用 GPT-6.3 Astra High。7 份回执均有用量，输入 312,800 个 token，其中缓存 224,468，输出 4,177。原生一个回合内部可能多次推理，内部请求数未知。
 
-原生接入使用 `codex app-server`。自研 Agent 通过 `POST /v1/chat/completions` 发送到临时的本机兼容接口，该接口通过本机 Codex 登录取回文本回复。工具决策的解析、执行与后续反馈由 Taskflow 承担。没有使用付费 API 密钥。未验证第三方收费服务的兼容性与费用。测试资料全部为临时生成。
+原生接入使用 `codex app-server`。自研 Agent 通过 `POST /v1/chat/completions` 发送到临时的本机兼容接口，该接口通过本机 Codex 登录取回文本回复。工具决策的解析、执行与后续反馈由 HANSER 承担。没有使用付费 API 密钥。未验证第三方收费服务的兼容性与费用。测试资料全部为临时生成。
 
 | 试跑与调用 | 实际结果 | 运行编号 | 交付 ZIP SHA-256 |
 | --- | --- | --- | --- |
@@ -215,7 +215,7 @@
 | 基线反例 | 将三份新测试放入基线归档，三份均因缺少新增入口而无法加载。另在实现中复现了两条真实失败断言，分别涉及归属异议和跨目录同名图片，修正后均通过 |
 | `npm run check`、`npm run lint` | 两端类型检查、413 个脚本语法与文档路径检查通过。Lint 检查 420 个文件，保留 37 个未改文件中的既有告警，改动文件零告警 |
 | `npm test` | 854 项中 839 通过、15 跳过、0 失败。含[路由](../tests/workspace-router.test.mjs)、[来源与配图](../tests/workspace-library.test.mjs)、[交付及返工](../tests/workspace-delivery.test.mjs)共 30 项新增测试 |
-| Windows 单独实测 | 设置 `TASKFLOW_TEST_REAL_SANDBOX=1`，以并发 1 复测 independent-behavior、playwright-native、web-runtime 和 windows-sandbox 四个文件。61 项通过，覆盖默认跳过的 14 项。与上行有重叠，不能相加。未在 macOS 运行 Seatbelt |
+| Windows 单独实测 | 设置 `HANSER_TEST_REAL_SANDBOX=1`，以并发 1 复测 independent-behavior、playwright-native、web-runtime 和 windows-sandbox 四个文件。61 项通过，覆盖默认跳过的 14 项。与上行有重叠，不能相加。未在 macOS 运行 Seatbelt |
 | 便携客户端 | [常规桌面测试](../desktop/smoke.mjs)覆盖重启、终端、模拟需求会、失败反馈及 CLI 配置。[资料测试](../desktop/materials-smoke.mjs)覆盖模拟表格和原始资料两次运行。均使用真实可执行程序，系统选择框、用户操作和决策由脚本模拟 |
 | [用量确认与接口](../desktop/materials-api-smoke.mjs) | 旧客户端在滚动后未通过确认框可视范围断言。修正后开发版和便携版均从界面完成全五角色的本机 HTTP 模拟，0 次真实模型请求，核对模拟敏感列、导出内容与两组小计。退出调整框也不会直接触发返工 |
 | 作品复验 | 五个 ZIP 解包后各自核对文件摘要、证据、出处、筛选与可用交互，在 Edge 1440 和 390 像素宽度复验。图像作品分别解码 332 张及 6 张。没有对实物手机或人工内容鉴定作结论 |
@@ -281,10 +281,10 @@
 | **B · 历史旧流水线 Run 31（`5927df28`）** | 63+ 次（6 轮） | — | — | ~43 min | 旧 DSL 测试/审查失败 |
 | **B · Phase-1 旧 DSL 瘦身版（`50f61a7`，8 轮）** | 15–19 次/轮 | — | 0 | 3–5 min | **0/8 通过**（受限于旧私有 DSL 与单次盲写 JSON） |
 | **B · 通用 Coding Agent 单循环基线（无平台编排）** | **12 次** | 187,974 / 20,583 | 0 | **53.6s** | 自测 7/7、中立桌面+窄屏 Edge 渲染与零溢出通过；无独立业务 E2E、无独立审查、无 MXC 封包冷启复验（直接套用 B 冻结路由测试 3/16 因路由/状态码命名不同） |
-| **B · Taskflow Phase-2 Agentic 引擎（`62139fa`）** | **15 次（+3 编排开销）** | 243,132 / 30,276 | 0 | **211.7s** | **首轮通过**：独立 HTTP 16/16（含 SQLite 重启）、桌面+窄屏 Edge 22/22、独立审查通过、干净目录 `npm start` ZIP 复验 `checks_passed` |
+| **B · HANSER Phase-2 Agentic 引擎（`62139fa`）** | **15 次（+3 编排开销）** | 243,132 / 30,276 | 0 | **211.7s** | **首轮通过**：独立 HTTP 16/16（含 SQLite 重启）、桌面+窄屏 Edge 22/22、独立审查通过、干净目录 `npm start` ZIP 复验 `checks_passed` |
 | **C · Phase-1 旧 DSL 瘦身版（`50f61a7`，3 轮）** | 16 次/轮 | — | 0 | ~4 min | **0/3 通过**（卡在旧私有 DSL 60 步上限） |
 | **C · 通用 Coding Agent 单循环基线（无平台编排）** | **12 次** | 168,550 / 21,992 | 0 | **68.0s** | 自测 8/8、`browserSmokeOk=true`、中立桌面+窄屏 Edge 渲染与零溢出通过；无独立业务 E2E、无独立审查、无 MXC 封包冷启复验（直接套用 C 冻结路由测试 0/4 因接口路由命名不同） |
-| **C · Taskflow Phase-2 Agentic 引擎（`3aea1d5`）** | **35 次（含两轮自动修复）** | 918,881 / 41,168 | 0 | **243.1s** | **自动闭环通过**：两轮独立 Review 捕获并自动修复前端真实交互问题；独立 HTTP 4/4（含 SQLite 重启）、桌面+窄屏 Edge 2/2、干净目录 `npm start` ZIP 复验 `checks_passed` |
+| **C · HANSER Phase-2 Agentic 引擎（`3aea1d5`）** | **35 次（含两轮自动修复）** | 918,881 / 41,168 | 0 | **243.1s** | **自动闭环通过**：两轮独立 Review 捕获并自动修复前端真实交互问题；独立 HTTP 4/4（含 SQLite 重启）、桌面+窄屏 Edge 2/2、干净目录 `npm start` ZIP 复验 `checks_passed` |
 
 - **最终自动化检查与全量回归测试（提交 `3b3a7cd`）**：
   - `npm run check`：`tsc --noEmit` 通过，**430 个脚本语法检查通过**；`npm run ui:build` 通过（385 ms）。
@@ -712,7 +712,7 @@ Vite 构建、TypeScript 与 313 个脚本语法检查通过，`npm run spec-rev
 
 - 最终 `npm run spec-review:test` 188 项通过。新 HTTP 回归覆盖运行初始化和服务重启后的必审状态、禁止提前确认、裁决换版、旧联合包与历史规格回放拒绝、人工退回后不派发模型，以及有效联合确认后才启动架构与任务。
 - 真实 Edge 在 1440px 和 390px 从「开始编排」核对设计规格、六节点、裁决、重审、联合确认和计划导出。迁移后的相关浏览器回归 39 项通过，1 项可选 Windows 沙箱用例跳过。最终构建另复测其中 6 项通过，同一可选用例跳过。前端构建、TypeScript 与 313 个脚本语法检查通过。
-- 模型评审请求使用本机模拟服务，离线流程使用夹具。未运行付费模型或全量仓库测试。[任务记录](tasks/design-specification-review-flow.md)
+- 模型评审请求使用本机模拟服务，离线流程使用夹具。未运行付费模型或全量仓库测试。[任务记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/design-specification-review-flow.md)
 
 ## 2026-11-28 规格与计划中的多 Agent 评审
 
@@ -726,29 +726,29 @@ Vite 构建、TypeScript 和 312 个脚本语法检查通过。九份相关测�
 
 ## 2026-11-28 开发任务 Review 流程图
 
-Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任务图、Review、模拟调度、任务修订、运行复盘与工作台的十份测试文件共 71 项通过，零跳过。真实 Edge 在桌面键盘和 390px 触屏下验证并行任务的审查归属、退回返工、换版复验、集成前保持后继等待，以及按提交打开证据。测试使用离线夹具。[实现与验收](tasks/task-review-workflow.md)
+Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任务图、Review、模拟调度、任务修订、运行复盘与工作台的十份测试文件共 71 项通过，零跳过。真实 Edge 在桌面键盘和 390px 触屏下验证并行任务的审查归属、退回返工、换版复验、集成前保持后继等待，以及按提交打开证据。测试使用离线夹具。[实现与验收](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/task-review-workflow.md)
 
 ## 2026-11-28 工作流工作台重构
 
 - Vite 构建、TypeScript 和 308 个脚本语法检查通过。首页、复盘、旧版运行、任务编排、规格审批及执行门禁等相关回归合计 51 项通过，含团队套件复测。2 项可选 Windows 隔离执行测试跳过。
-- 在真实 Edge 的 1440px 和 390px 视口中核对按版本显示的流程总览、任务图和复盘。案例沿本地规则完成规格审批与任务拆解重试，从复盘异常可进入相关阶段。开发记录的同版本跳转另以历史执行夹具覆盖。[验收详情](tasks/workflow-studio.md)
+- 在真实 Edge 的 1440px 和 390px 视口中核对按版本显示的流程总览、任务图和复盘。案例沿本地规则完成规格审批与任务拆解重试，从复盘异常可进入相关阶段。开发记录的同版本跳转另以历史执行夹具覆盖。[验收详情](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/workflow-studio.md)
 
 ## 2026-11-27 原版 Factory 页面与交接结果
 
 - TypeScript、306 个脚本检查及 Vite 生产构建通过。Factory、服务器、团队 HTTP 定向回归 25 项通过。恢复布局的三个浏览器套件合计验证 14 项，包含单独启用真实 Windows 沙箱的离线模型测试。
 - 官方 v1.0.5 在真实 Edge 直接打开 Agent Graph、Settings 和 Runs。浏览器创建和编辑自定义角色，配置本地 MCP、发现工具、回读缓存并删除配置。真实原生执行核对两任务依赖、Review 退回与再审、PTY WebSocket、SSE、Git 集成分支及两份后继产物。
-- 停止时保留交接记录，原生运行与 Taskflow 重启后核对同一规格、运行及 Git 提交。GitHub 回归使用模拟 `gh` 和文件协议远端。模型响应使用本地夹具，无外部 PR 或付费模型请求。 [验收记录](tasks/factory-native-pages.md)
+- 停止时保留交接记录，原生运行与 HANSER 重启后核对同一规格、运行及 Git 提交。GitHub 回归使用模拟 `gh` 和文件协议远端。模型响应使用本地夹具，无外部 PR 或付费模型请求。 [验收记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/factory-native-pages.md)
 
-## 2026-11-27 Taskflow 自有执行配方
+## 2026-11-27 HANSER 自有执行配方
 
 - 类型与 305 个脚本检查、生产构建通过。HTTP、开发服务、任务准入和自动交付定向回归合计 91 项通过，Edge 面板回归 44 项通过。
 - 四任务 Git 与 SQLite 夹具证明串行实测上限为 1、默认并行实测达到 2，两种模式均生成含两个分支产物的集成 ZIP。未知配方、客户端并发数或整体执行使用配方在预留前拒绝。
-- 真实 Windows 沙箱的持久 Worker 回归 3 项通过。逐项配方保存在执行记录和签名作业授权中，换代后只执行剩余任务，结算一次并在重启后恢复同一 ZIP。模型使用本地夹具。[验收详情](tasks/execution-recipes.md)
+- 真实 Windows 沙箱的持久 Worker 回归 3 项通过。逐项配方保存在执行记录和签名作业授权中，换代后只执行剩余任务，结算一次并在重启后恢复同一 ZIP。模型使用本地夹具。[验收详情](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/execution-recipes.md)
 
 ## 2026-11-27 流程图工作台
 
 - `npm test` 默认配置完成 1513 项，1421 项通过、92 项跳过、0 项失败。TypeScript、305 个脚本语法检查及 Vite 生产构建通过。
-- 另启用真实 Windows 沙箱单独运行首页 3 项回归。使用离线模型夹具完成浏览器失败和 Review 阻塞后的两轮返工，并实际预览和下载同版源码。Factory v1.0.5 原生 Edge 测试验证规格交接、执行与 Git 集成。未使用付费服务。[实施与验证](tasks/graph-workspace.md)
+- 另启用真实 Windows 沙箱单独运行首页 3 项回归。使用离线模型夹具完成浏览器失败和 Review 阻塞后的两轮返工，并实际预览和下载同版源码。Factory v1.0.5 原生 Edge 测试验证规格交接、执行与 Git 集成。未使用付费服务。[实施与验证](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/graph-workspace.md)
 
 ## 2026-11-27 同议题交叉质疑与问题分流
 
@@ -768,7 +768,7 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 - `npm run ui:build` 通过，`npm run check` 通过 TypeScript 和 303 个脚本的语法检查。
 - 19 个定向测试文件合计 339 项通过。覆盖规格与工程规划、模块元数据及旧版校验、确认与导出、来源变更、联合验收、模拟、真实逐任务准入/派发/交付、布局和计划差异。并发调度套件使用本机 Git 和 SQLite，模型、目标应用 HTTP 与 Edge 验收使用隔离替身。独立服务验证验收记录重开后可读，并核对交付包里的模块和审批时一致。
 - 任务图、工作台、工程规划、模拟和团队权限的 5 个浏览器测试文件在真实 Edge 合计 28 项通过，0 跳过。覆盖鼠标和键盘换位、跨泳道边、模块详情、窄屏返回、历史计划补模块字段及版本回读。导入本地预约示例另行核对了全部 6 个节点的直接依赖。
-- 本轮未运行全量测试或付费模型交付。独立预约示例使用本地模型响应，实际通过规划生成、人工确认接口和磁盘回读。[范围与实施记录](tasks/functional-module-workflow.md)
+- 本轮未运行全量测试或付费模型交付。独立预约示例使用本地模型响应，实际通过规划生成、人工确认接口和磁盘回读。[范围与实施记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/functional-module-workflow.md)
 
 ## 2026-11-27 智能体工作流与同层换位
 
@@ -776,7 +776,7 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 - `task-workflow-layout.test.mjs` 的 4 项测试覆盖同层顺序与节点标识、跨层与分叉汇合连线、部分验收、候选换版和集成前等待。
 - `task-orchestration-browser.test.mjs` 的 7 项真实 Edge 测试覆盖工作流节点选择、同层鼠标与键盘换位、纵向约束、刷新恢复、检查点连线编辑、换版与重新确认。
 - 工作台、模拟任务、工程规划、团队权限和计划视图的五个测试文件合计 30 项通过。逐任务及项目执行面板两个测试文件合计 43 项通过。本轮定向回归共 84 项。未运行全量测试和付费模型交付。
-- 独立预约示例在 1440px 和 390px 均能选中检查点并查看侧栏，页面无横向溢出，控制台无错误。[实施记录](tasks/dependency-workflow.md#工作流节点与同层排序)
+- 独立预约示例在 1440px 和 390px 均能选中检查点并查看侧栏，页面无横向溢出，控制台无错误。[实施记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/dependency-workflow.md#工作流节点与同层排序)
 
 ## 2026-11-27 按任务图派发与验收检查点
 
@@ -784,7 +784,7 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 - `task-orchestration-browser`、`simulated-tasks-browser` 与 `team-access-browser` 在真实 Edge 通过 16 项。覆盖 1440px/390px、实际拖线和节点移动、循环阻断、另存设计版及按图版、重新确认、刷新回读、权限与 80 项长链显示。独立预约工程演示在两种宽度显示 7 项任务和 7 个检查点，汇合有两条输入，控制台无错误。
 - `planned-task-parallel.test.mjs` 的隔离子进程套件通过。以真实 Git 和 SQLite 检查快分支的后继在慢分支结束前启动、汇合等待全部前置、失败不放行、已派发任务的终止与成本核对。编码模型、审查模型和业务验收使用夹具。
 - 工程规划、执行服务、验收清单与分组、历史规则、编排 API 的七文件组合通过 185 项，自动交付 HTTP 通过 25 项，工程提案与计划审阅/差异通过 32 项。
-- 未运行全量 `npm test` 或带付费用量的模型交付验收。演示使用独立临时数据。详细命令和边界见 [任务记录](tasks/dependency-workflow.md)。
+- 未运行全量 `npm test` 或带付费用量的模型交付验收。演示使用独立临时数据。详细命令和边界见 [任务记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/dependency-workflow.md)。
 
 ## 2026-11-27 旧版布局与可拖动任务图
 
@@ -822,7 +822,7 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 
 新后端测试覆盖自测成功但Review退回、迟到旧版本回执、缺席/超时、伪造通过拒绝、清单篡改失效、保存失败回滚、服务重开、原文裁决、无关修订/切换场景不能洗掉阻塞、原席复核关闭及并发操作锁。证据位于本地 `output/specification-meeting-regression.log`，截图在 `output/specification-meeting-verification/`；这些本地产物不提交。
 
-未运行完整全量套件、真实付费模型、多模型专业质量或真实业务编码/交付验收。本轮评审是离线夹具，阶段清单是定义，不能用本记录开放真实源码门禁。最终语法、演示与补查结果见 [任务记录](tasks/specification-meeting-v02.md)。
+未运行完整全量套件、真实付费模型、多模型专业质量或真实业务编码/交付验收。本轮评审是离线夹具，阶段清单是定义，不能用本记录开放真实源码门禁。最终语法、演示与补查结果见 [任务记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/specification-meeting-v02.md)。
 
 ## 2026-11-23 交付闭环补验
 
@@ -834,10 +834,10 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 - 补装浏览器依赖后的免费复验 `ab6946c` 通过 HTTP 185/185 和 Edge 125/125。该候选由已续认的冻结清单派生，原报告和 Git 不变。下一正式候选 `028fa66a` 在相同冻结清单下通过两轮 HTTP 和双视口 Edge，独立模型 Review 留下 11 个阻塞，源码下载返回 409。正式 R7 与 R8 分别发生 3 次与 2 次已知供应商调用。R9 `7c06826` 独立 HTTP 185/185 和双视口 Edge 125/125，同预约重开的确认与取消隔离脚本诊断通过，完整继承 40 项原意见。三次真实 Review 均在严格回包结构被拒绝，下载为 409。
 - Review 历史上限增加至 48，仍限制单次新增意见，校验要求所有旧编号恰好逐项匹配。`3f1b271` 在 `npm run check` 下通过 282 个脚本语法检查。Review、来源、合并、规则续认及真实 Worker 组合 92/92，涵盖 40 个原编号完整传递、漏项、重复、超限和旧数据 API 进程恢复。
 - `4a63ec5` 将规划 Review 的历史复验容量提高至 72 项，调整了新问题报告指引。语法检查通过 282 个脚本。Review、源码来源、验收执行与续认定向套件通过 54 项，另有 2 个实机入口随后以真实 MXC 和持久 Worker 运行，通过含子用例在内的 5 项，新增供应商调用为零。72 个编号及漏项、重复、未知编号、超额均按原严格规则校验。对预约前版 `2dcd090` 的零费用入场核对完整重建 50 个历史阻塞编号及 41 份祖先回执，读回同一冻结审批。
-- 预约最终候选 `3e8f041` 同版自检和独立 HTTP 各 185/185、双视口 Edge 125/125，真实 Pro Review 逐条关闭 50 项历史阻塞，未新增意见。控制器重开后从原签名结果取得正式 ZIP，后续两次重开下载字节一致。ZIP 重新通过 HTTP 185/185 和双视口 Edge 125/125。新解包目录实际运行两次 `npm start`，从空库确认预约并在重启后读回数据与审计，两次均确认停止。重开和复验新增模型调用为零。[完整记录](tasks/2026-11-23-close-delivery-loops.md#预约正式-review-接续)
+- 预约最终候选 `3e8f041` 同版自检和独立 HTTP 各 185/185、双视口 Edge 125/125，真实 Pro Review 逐条关闭 50 项历史阻塞，未新增意见。控制器重开后从原签名结果取得正式 ZIP，后续两次重开下载字节一致。ZIP 重新通过 HTTP 185/185 和双视口 Edge 125/125。新解包目录实际运行两次 `npm start`，从空库确认预约并在重启后读回数据与审计，两次均确认停止。重开和复验新增模型调用为零。[完整记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/2026-11-23-close-delivery-loops.md#预约正式-review-接续)
 - 入场预检版 `4073882` 的原生全量为 1,512 项，1,510 通过、0 跳过、2 失败计数来自同一固定参考 `404` 子用例及父组。失败点是 `BROWSER-CLOSE` 检查，进程终止已确认。当前 `3f1b271` 串行独立重跑固定参考 Edge/MXC 全文件 27/27，原断言沿用，原失败 TAP 保留。
-- 18 项工单实际模型联合定义为 37 个 HTTP 步骤及 29 个浏览器步骤。没有人工导入或修订，独立可信清单在同一候选 `ed8a0ee` 上通过 HTTP 81/81、双视口 Edge 63/63。正常批准并重开保持联合清单修订、清单哈希及五份私有回执哈希，批准与重开用量为零。相关失败回执与历史样本另存。[用例范围](tasks/2026-11-23-close-delivery-loops.md#无人工内容修订的复杂验收清单)
-- 工单 V1/V2/V3 的真实模型正式门禁分别通过 HTTP 46/50/59 与 Edge 47/65/93 项，均启用同一旧库并在后续 API 重开取得同一版本 ZIP。另在 `350853d` 按原回执逐字节重放六份已验收供应商响应，各代使用默认持久 Worker，候选源码与付费链相同。每代四份独立迁移副本和 V3 有新数据后的错误回滚拒绝通过，重放没有新的供应商派发。[执行与审计边界](tasks/2026-11-23-close-delivery-loops.md)
+- 18 项工单实际模型联合定义为 37 个 HTTP 步骤及 29 个浏览器步骤。没有人工导入或修订，独立可信清单在同一候选 `ed8a0ee` 上通过 HTTP 81/81、双视口 Edge 63/63。正常批准并重开保持联合清单修订、清单哈希及五份私有回执哈希，批准与重开用量为零。相关失败回执与历史样本另存。[用例范围](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/2026-11-23-close-delivery-loops.md#无人工内容修订的复杂验收清单)
+- 工单 V1/V2/V3 的真实模型正式门禁分别通过 HTTP 46/50/59 与 Edge 47/65/93 项，均启用同一旧库并在后续 API 重开取得同一版本 ZIP。另在 `350853d` 按原回执逐字节重放六份已验收供应商响应，各代使用默认持久 Worker，候选源码与付费链相同。每代四份独立迁移副本和 V3 有新数据后的错误回滚拒绝通过，重放没有新的供应商派发。[执行与审计边界](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/2026-11-23-close-delivery-loops.md)
 
 ## 2026-11-23 完整目标接续
 
@@ -847,12 +847,12 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 - `1e52ebc` 真实 MXC/Edge 运行器相关 17/17。合法 256 KiB 响应在 4 KiB 日志预算下仍可通过，独立协议总量达上限后确认停止；原超量、重复和错误协议检查保留。原预约 `7334ad8` 同版只读重跑为独立 HTTP 171/171、双视口 Edge 125/125，运行证据在本地 `output/completion-20261122/reservations-runtime-budget-diagnostic-checked/`。
 - 模型和工程兼容性定向 99/99、文件提案重提 20/20。原预约与采购两个真实旧审批由失效反例回到通过，工程内容与策略热升级前一致。
 - 固定版 `48c491b` 的集成源码在 Windows MXC 和 Edge 下以同一并发 4 命令跑完 1,454 项，1,446 通过、8 跳过、0 失败或取消。`npm run check` 检查 275 个脚本。原始 TAP 在本地 `output/completion-20261122/final-integrated-native.tap`。
-- 同源码单独启用 `TASKFLOW_EXECUTION_NATIVE_TESTS=1` 和原 v3 固定报告。补跑主套件的 8 个可选入口，8/8 通过，含嵌套断言计 38 通过、0 跳过。原 v3 历史候选在新增回归下按预期被拒绝。两个运行的统计分别保留。
+- 同源码单独启用 `HANSER_EXECUTION_NATIVE_TESTS=1` 和原 v3 固定报告。补跑主套件的 8 个可选入口，8/8 通过，含嵌套断言计 38 通过、0 跳过。原 v3 历史候选在新增回归下按预期被拒绝。两个运行的统计分别保留。
 - `76cbd49` 在深层 Windows 目录运行全部原生开关，共 1,490 项，1,489 通过、1 失败、0 跳过。#475 的 Worker 已注册，但 Git 克隆在内部 `.keep` 路径达到 260 字符时退出 128，尚未发出本机模型请求。固定同一代码在较短临时目录独立重跑该文件的三项原生检查，3/3 通过。未更改系统 Git 配置，保留了长路径失败记录。
 - `26329b5` 的 `npm run check` 检查 275 个脚本。短路径工作区使用全新数据与随机端口实际 `npm start`，本地模式拒绝未澄清的规格确认，答完三项后完成双确认并导出 19,267 字节的文档 ZIP。0 模型调用，Ctrl+C 后确认监听端口释放。
 - 演进归档原生组合 15/15。真实 V1–V3 历史 ZIP 均可静态核对，缺少原私有数据时默认复验以 `evolution_dataset_required` 停止。通过的合成数据复验单独记录在任务执行证据中。
 - 最终固定的集成源码 `26329b5` 在短路径工作区启用全部 Windows MXC、Edge 与历史竞态回归，运行 `node --test --test-concurrency=4 --test-reporter=tap tests/*.test.mjs`。1,494 项全部通过，0 失败、取消和跳过，用时 645.3 秒。TAP 位于本地 `output/completion-20261122/final-native.tap`，SHA256 `8f7ac98f7b562e7263e3bf9d7cfd18a4a20af5deff68d9557b9911ef4db25fd7`。自动套件无真实供应商调用。
-- 最新产品运行状态、真实模型与本机夹具的边界见[本轮任务记录](tasks/2026-11-22-completion.md)。
+- 最新产品运行状态、真实模型与本机夹具的边界见[本轮任务记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/2026-11-22-completion.md)。
 
 ## 2026-11-21 验收清单返工
 
@@ -873,7 +873,7 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 
 - `npm run check` 检查 268 个脚本通过。本轮集成后的 `npm test` 共 1381 项，1293 通过、88 条可选场景跳过、0 失败。随后对最终进度与就绪检查改动复验自动交付 HTTP 和原生浏览器。
 - `node --test tests/automatic-delivery-http.test.mjs` 通过 4/4。覆盖本机与单次用量确认、保留手动路径、同一次运行澄清续跑、交付门禁和清单用量耗尽。
-- 在本机 MXC 和 Edge 下设置 `TASKFLOW_TEST_REAL_SANDBOX=1`、`EXECUTION_SANDBOX_EXE` 后运行 `node --test tests/automatic-delivery-browser.test.mjs`。首次验证及后续复验均通过。小组公告需求从网页输入，仅提交一次业务答复。首个候选浏览器失败后自动修复，第二个候选收到审查阻塞，第三个候选关闭该问题。复验候选 `ded1bef9a4a266eb47b4498a822864f46af03193` 通过自检 5/5、HTTP 5/5、桌面/窄屏 Edge 9/9 和同版本独立代码审查。实际五个模型适配器共向本机夹具发送 9 次请求；候选通过后网页下载 ZIP，刷新仍能读取进度。未调用外部付费模型。
+- 在本机 MXC 和 Edge 下设置 `HANSER_TEST_REAL_SANDBOX=1`、`EXECUTION_SANDBOX_EXE` 后运行 `node --test tests/automatic-delivery-browser.test.mjs`。首次验证及后续复验均通过。小组公告需求从网页输入，仅提交一次业务答复。首个候选浏览器失败后自动修复，第二个候选收到审查阻塞，第三个候选关闭该问题。复验候选 `ded1bef9a4a266eb47b4498a822864f46af03193` 通过自检 5/5、HTTP 5/5、桌面/窄屏 Edge 9/9 和同版本独立代码审查。实际五个模型适配器共向本机夹具发送 9 次请求；候选通过后网页下载 ZIP，刷新仍能读取进度。未调用外部付费模型。
 - 首次通过候选 `bc3851856fe2170680c50543e6bf68b576413f07` 的源码 ZIP 留在 `output/automatic-delivery-demo/automatic-announcement-source.zip`。用 `npm run planned:verify -- --archive output/automatic-delivery-demo/automatic-announcement-source.zip` 免费复验接口 5/5 和 Edge 9/9。全新解包后 `npm start`，验证公告 GET 200、POST 405、桌面及 390px 正文和正常停止。
 - 原工作台、澄清、执行面板和清单等 Edge 回归 71 项通过，1 项可选原生测试跳过。模型服务故障、预算耗尽和停止未知均不得升级为完成；本轮没有变更现有项目存档或数据库结构。
 
@@ -898,13 +898,13 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 
 ## 2026-11-21 网页多角色与 API 配置
 
-基准 `631e2e055ff9a9400035e981908fbaf41f901b30`。用户原有 `docs/tasks/team-delivery-plan.md` 改动保留。实现记录见 [本轮任务](tasks/agent-api-settings.md)。模型调用仅发往本机夹具，未使用真实供应商密钥或付费 API。所有测试使用临时数据目录。
+基准 `631e2e055ff9a9400035e981908fbaf41f901b30`。用户原有 `docs/tasks/team-delivery-plan.md` 改动保留。实现记录见 [本轮任务](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/agent-api-settings.md)。模型调用仅发往本机夹具，未使用真实供应商密钥或付费 API。所有测试使用临时数据目录。
 
 - 最终 `npm run check`：264 个脚本语法通过。
 - `node --test tests/agent-settings.test.mjs tests/agent-settings-http.test.mjs`：14/14。多 API/五角色配置、CAS、密钥保留/清除/密文落盘、重启、链接拒绝、当前及历史凭据脱敏、本机来源与团队负责人权限；真实 HTTP 规格请求在换配置后保持原请求。
 - `node --test tests/agent-settings-browser.test.mjs tests/planned-preview-panel.test.mjs`：16/16。实际 Edge 桌面/390px，真实配置 API 的增删改和角色分配，密码不回填、不进浏览器 storage，冲突保留草稿、焦点、无横向溢出及控制台错误。截图为 `output/agent-api/settings-desktop.png`、`settings-mobile.png`，交互摘要为 `ui-evidence.json`。
 - 路由/适配器组合 47 项：46 通过、1 项可选原生检查跳过；固定参考服务组合 93 项：91 通过、2 项可选原生检查跳过。日志为 `routing-regression.log`、`fixed-role-regression.log`（均在 `output/agent-api/`）。
-- 单独设置 `TASKFLOW_TEST_REAL_SANDBOX=1` 和本机当前 MXC 的 `EXECUTION_SANDBOX_EXE` 后，`node --test tests/agent-role-routing.test.mjs` 最终 5/5、零跳过。五个原生适配器分别请求不同本机端点；真实独立 Worker 的编码与 Review 使用不同 API，编码在途切换双角色配置后仍用原 Review 地址/模型/控制参数，独立 HTTP、桌面及手机 Edge 检查通过。已确认两份密钥不进入公开配置 hash、Worker argv 或环境。原旧路径不可用的失败保留，新安装路径的最终日志为 `native-role-routing-final.log`。
+- 单独设置 `HANSER_TEST_REAL_SANDBOX=1` 和本机当前 MXC 的 `EXECUTION_SANDBOX_EXE` 后，`node --test tests/agent-role-routing.test.mjs` 最终 5/5、零跳过。五个原生适配器分别请求不同本机端点；真实独立 Worker 的编码与 Review 使用不同 API，编码在途切换双角色配置后仍用原 Review 地址/模型/控制参数，独立 HTTP、桌面及手机 Edge 检查通过。已确认两份密钥不进入公开配置 hash、Worker argv 或环境。原旧路径不可用的失败保留，新安装路径的最终日志为 `native-role-routing-final.log`。
 - `node --test tests/web-execution-http.test.mjs tests/agent-settings-http.test.mjs tests/source-change-http.test.mjs` 最终 17/17，覆盖初始化失败清理、本地配置目录兼容与来源门禁。规划执行 HTTP 单独复测 8/8。
 - 首次 `npm test`：1365 项，1269 通过、10 失败、86 可选跳过，原日志 `full-tests.log` 保留；检查期间还有并行开发和测试，因此不作为最终固定代码全绿证据。发现并修复两个本轮集成问题（新私有目录的旧断言、配置初始化失败时注入服务清理），并改正三个既有测试设置/定位：任务卡描述与角色上下文都为 `p` 的选择器歧义；手动修复测试应通过 HTTP 预置失败草案，避免按钮自动修复提前完成；滚动应检查阅读点视口位置，前置流程图换行后浏览器原生锚定会改变绝对 scrollY。
 - 手动清单修复单项复测 1/1；工作台桌面/窄屏完整组 10/10。滚动诊断有/无新增侧栏链接两组均为 scrollY +19px、输入框视口位置变化 0.0625px，焦点与选区保持。测试仍要求阅读点变化不超过 2px，未修改产品或放宽业务预期。
@@ -917,7 +917,7 @@ Vite 生产构建、TypeScript 和 311 个脚本语法检查通过。针对任�
 ## 2026-11-21 角色进度和证据回归
 
 - `npm run check` 检查 257 个脚本，全部通过。
-- 设置 `TASKFLOW_TEST_REAL_SANDBOX=1` 和本机 Windows 隔离执行程序后，运行 `node --test --test-concurrency=2 tests/planned-role-progress.test.mjs tests/planned-execution-panel.test.mjs tests/planned-task-panel.test.mjs tests/homepage-workflow-browser.test.mjs tests/reservation-review-demo.test.mjs`。52 项通过，零失败或跳过。日志见 `output/repair-diagnosis/role-progress-final-20261121-173508602.tap`。
+- 设置 `HANSER_TEST_REAL_SANDBOX=1` 和本机 Windows 隔离执行程序后，运行 `node --test --test-concurrency=2 tests/planned-role-progress.test.mjs tests/planned-execution-panel.test.mjs tests/planned-task-panel.test.mjs tests/homepage-workflow-browser.test.mjs tests/reservation-review-demo.test.mjs`。52 项通过，零失败或跳过。日志见 `output/repair-diagnosis/role-progress-final-20261121-173508602.tap`。
 - 真实 Edge 验证桌面和 390px 下的状态、候选提交、错误详情、轮询和键盘焦点。首页流程用本机固定模型响应，在 Windows 隔离环境完成浏览器检查失败及 Review 阻塞后的返工、预览和 ZIP 下载。本轮覆盖上述五个测试文件。
 
 ## 2026-11-21 预约候选同版诊断
@@ -961,9 +961,9 @@ HTTP 集成验证失败原因与权限绑定，旧清单不能再次收费执行
 
 从真实引导页输入需求并确认方案，验收草案的可确定问题自动恢复，用户确认草案后开始开发。本地固定模型依次提供浏览器定位错误候选、带独立审查阻塞的候选和修正候选。后端在同一执行自动返工两次。浏览器检查失败的版本没有请求模型审查，每个修订版本重新执行适用检查。Edge 在窄屏查看自动返工和阶段切换，最终打开目标预览并下载 ZIP。正式引导回归 2/2，源码包脱离界面复核 HTTP 5/5、Edge 9/9，均确认停止。
 
-真实模型便笺基准 `node scripts/check-planned-execution.mjs --model` 共 3 次调用。第一次编码回执因引号格式无效未应用，第二次自动使用逐文件文本并形成提交 `2db5f861935bd7153da974a613bc8094d9251ea2`。同一版本独立 HTTP 13/13、Edge 27/27 和真实模型 Review 完成，遗留阻塞 0。实际交付包 `output/repair-diagnosis/Taskflow-便笺-实际交付源码.zip`，SHA256 `1136AA76D1BCA42E962482DE65D6BD87631B2C9064204B32D4FDEFE4671C1B3F`。对该包重新执行 `planned:verify` 得到 HTTP 13/13、Edge 27/27，进程停止确认，复验不调用模型。
+真实模型便笺基准 `node scripts/check-planned-execution.mjs --model` 共 3 次调用。第一次编码回执因引号格式无效未应用，第二次自动使用逐文件文本并形成提交 `2db5f861935bd7153da974a613bc8094d9251ea2`。同一版本独立 HTTP 13/13、Edge 27/27 和真实模型 Review 完成，遗留阻塞 0。实际交付包 `output/repair-diagnosis/HANSER-便笺-实际交付源码.zip`，SHA256 `1136AA76D1BCA42E962482DE65D6BD87631B2C9064204B32D4FDEFE4671C1B3F`。对该包重新执行 `planned:verify` 得到 HTTP 13/13、Edge 27/27，进程停止确认，复验不调用模型。
 
-另把实际交付包解压到独立目录，以包内启动器打开。桌面 Edge 添加便笺后正常停止，重启在 390px Edge 确认数据读回并检查横向溢出，两次启动均收到停止确认。截图位于 `output/repair-diagnosis/Taskflow-便笺-交付实跑.png`。
+另把实际交付包解压到独立目录，以包内启动器打开。桌面 Edge 添加便笺后正常停止，重启在 390px Edge 确认数据读回并检查横向溢出，两次启动均收到停止确认。截图位于 `output/repair-diagnosis/HANSER-便笺-交付实跑.png`。
 
 真实模型值班留言板保留未交付记录。其隔离演示最后一版 HTTP 35/35，Edge 33/63，独立场景与普通会话复用的数据前置条件有冲突。同一普通会话缺少创建步骤现可在确认清单前补上。后续跨会话预期条数仍需核对，现有记录未标记为通过。用户原 4317 工作区及微信数据未改动。新版代码用单独数据目录启动在 4318。
 
@@ -1164,7 +1164,7 @@ v5 来源 P2 修复后原 4 独立反例及预写 11 例复验通过，191 前�
 
 首次真实四任务基准 `output/task-checks/notes-tags-ZI8idN` 正确失败：一次 BASE 编码回执 JSON 非法，实际 7544/3456 token，无候选、后续任务、Review 或交付。非作者只读 14/14 事实审计见 `output/full-goal-20261118/native-tasks-v1-independent/RESULT.md`，111 原始文件不变；该审计不声称业务通过。
 
-v4 冻结 191 文件 `38C052EC05670E221EB81CD8993B7328B7C1626C2ADE465988D30D503DFF5BDE`：非作者预写 11/11 机制矩阵，作者/集成 15 文件 95/95 外层、179 脚本语法，通过且零漂移。独立 Review 原反例 4 项中 2 失败，阻塞未关闭；两项来源记账问题及证据详见 [修复记录](tasks/planned-proposal-repair.md)。不因既有通过而跳过该阻塞，也尚无新的收费业务重试。
+v4 冻结 191 文件 `38C052EC05670E221EB81CD8993B7328B7C1626C2ADE465988D30D503DFF5BDE`：非作者预写 11/11 机制矩阵，作者/集成 15 文件 95/95 外层、179 脚本语法，通过且零漂移。独立 Review 原反例 4 项中 2 失败，阻塞未关闭；两项来源记账问题及证据详见 [修复记录](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/planned-proposal-repair.md)。不因既有通过而跳过该阻塞，也尚无新的收费业务重试。
 
 ## 2026-11-18 同版本历史交付恢复最终证据
 
@@ -1252,7 +1252,7 @@ v1为990项988过2失败（模拟夹具重复独占目录、澄清夹具把pendi
 主Agent实际执行：
 
 - `npm run check`：24个脚本语法检查通过；检查范围由3个固定文件扩展到当前源码、脚本和测试。
-- 配置本机MXC程序并显式设置`TASKFLOW_TEST_REAL_SANDBOX=1`后`npm test`：48项通过、0失败、0跳过。普通测试不会调用付费模型；未显式启用时真实MXC集成测试跳过。
+- 配置本机MXC程序并显式设置`HANSER_TEST_REAL_SANDBOX=1`后`npm test`：48项通过、0失败、0跳过。普通测试不会调用付费模型；未显式启用时真实MXC集成测试跳过。
 - `npm run execution:check -- --fixture`：可信固定候选实际编辑和提交代码，10项当时的业务检查通过；不涉及模型生成。
 - 首次`--model`：实际2次请求、2个候选提交；因“非空字符串数组”表述被理解为数组不可为空，第二候选7/10通过，达到预算后明确失败。失败记录保留。
 - 明确空数组合法及字符串空白规则，新增3个对应边界检查后再次`--model`：实际1次请求，候选13/13通过。需求标识随任务内容变化，旧失败没有被改写。成功记录位于本地`output/executions/execution-tIgm8d/execution.json`；候选提交`b9321697bdd770207a3774f8069f54ef6a796e6b`，基础提交`cdd2f1b7dce8e10d3c1ee880d16bd6892740a1b7`，均属于独立试验仓库。
@@ -1312,7 +1312,7 @@ passed只表示固定`library-borrow-v1`在当前清单和Review规则下通过�
 
 固定代码版本：`456cb1a944bf5833a18e7098339f3748588d2c17`，`codex/platform-completion`，Node v22.21.0。检查期间未改候选，起止工作区干净。
 
-- 主Agent与独立测试Agent分别运行`npm run check`，34个脚本通过；设置`TASKFLOW_TEST_REAL_SANDBOX=1`及本地有效MXC路径后分别运行`npm test`，100/100通过，无跳过。
+- 主Agent与独立测试Agent分别运行`npm run check`，34个脚本通过；设置`HANSER_TEST_REAL_SANDBOX=1`及本地有效MXC路径后分别运行`npm test`，100/100通过，无跳过。
 - 独立HTTP回归确认提前`approve_spec`返回409且保留阶段引用，随后正常到`awaiting_spec`；删除/替换未答问题、伪造clarifications、提交答案并同时删除均400，版本和历史不变；先保存原问题答案后修订可行且旧版完整保留。
 - 只读Review对同版本复核三项原阻塞问题，无新增阻塞。初始`136981c`虽98项通过，仍被独立检查驳回，保留于任务记录。
 - 真实桌面/390×844浏览器：规格与计划各自驳回/修订/确认、非法依赖错误、草稿重载与两表单切换、从计划回修规格使旧确认失效、旧计划草稿版本拦截、实际下载7文件文档包。控制台无错误/警告，窄屏无横向溢出。
@@ -1320,7 +1320,7 @@ passed只表示固定`library-borrow-v1`在当前清单和Review规则下通过�
 
 ## 2026年11月14日：固定全栈参考项目与实际源码交付
 
-具体所有尝试及修复理由见[tasks/platform-completion.md](tasks/platform-completion.md)。平台先后出现无有效JSON、输出8192截断、正常匿名401误报及Review行号无效；全部保留原失败记录，没有把旧失败改成通过。第三次真实编码生成的原提交为`5dc88cd31f0aa7649458a58ab386e23d3ff1e6a2`，四个源码文件由模型提出，经受控工作区应用及固定Git提交。
+具体所有尝试及修复理由见[tasks/platform-completion.md](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/platform-completion.md)。平台先后出现无有效JSON、输出8192截断、正常匿名401误报及Review行号无效；全部保留原失败记录，没有把旧失败改成通过。第三次真实编码生成的原提交为`5dc88cd31f0aa7649458a58ab386e23d3ff1e6a2`，四个源码文件由模型提出，经受控工作区应用及固定Git提交。
 
 平台`9a07615`重新检查该原提交，新记录`output/web-executions/web-recheck-HSll13/execution.json`：自检18/18、独立HTTP/SQLite18/18、实际Edge浏览器21/21，独立模型Review完成、blocking0/advisory3，统一门禁accepted/taskAccepted:true。该次编码0/Review1，17628输入/510输出；原模型来源与旧用量只保存在provenance，不重复计量。所有实际应用及浏览器进程均正常停止。复验组件固定`254be25`曾由另一Agent独立运行15/15真实MXC专项及只读来源核对，未调用付费模型。
 
@@ -1336,7 +1336,7 @@ passed只表示固定`library-borrow-v1`在当前清单和Review规则下通过�
 
 ## 2026年11月14日：网页固定参考执行接入及首轮真实试用
 
-固定代码`23650670e2bb4775273abe54069b22683d0df515`：主Agent与另一独立Agent各自检查77脚本、显式真实MXC的401/401测试，fail/cancel/skip均0，耗时分别78030.9891ms和78177.3477ms。独立记录`output/verification/independent-execution-integration-2365067-20261114/RESULT.md`。原`f9f9561`独立400/401的归档停止待核对失败仍保留；测试文件并发上限4及失败完整报告保留已验证，不声称已确定或修复24并发下未知停止的根因。网页在途选择竞态等初始阻塞及修复见[tasks/web-execution-integration.md](tasks/web-execution-integration.md)。
+固定代码`23650670e2bb4775273abe54069b22683d0df515`：主Agent与另一独立Agent各自检查77脚本、显式真实MXC的401/401测试，fail/cancel/skip均0，耗时分别78030.9891ms和78177.3477ms。独立记录`output/verification/independent-execution-integration-2365067-20261114/RESULT.md`。原`f9f9561`独立400/401的归档停止待核对失败仍保留；测试文件并发上限4及失败完整报告保留已验证，不声称已确定或修复24并发下未知停止的根因。网页在途选择竞态等初始阻塞及修复见[tasks/web-execution-integration.md](https://github.com/Peanora/SE-group1/blob/12f40a8d0300260b1239120216e4b52f275ac343/docs/tasks/web-execution-integration.md)。
 
 真实网页首轮采用隔离数据`output/reference-web-ui-FYeJdW/data`，完成规格答复/修订/确认及计划确认，并在核对固定参考范围与预算后启动执行。服务执行`7fdca9cc-edad-4539-b706-efae65f5210c`，编码1次、Review1次，共17510输入/8566输出。模型生成4文件，固定候选`bcec69b2d700457398a997a9370cf98543b3e1b8`、源码hash`3c3cfa5f34432544b1771033dfe4d957762fc58109caeea9a6ebc1bcbdb01804`。自检18/18、独立HTTP/SQLite18/18及真实Edge21/21通过，但Review的JSON意见缺少必需evidence字段，严格校验拒绝；failed/taskAccepted:false，网页未开放预览/下载。该缺失不是格式通过或已解决的阻塞问题。原报告、Review回执及源码保留；随后只读核对原Git HEAD一致、status为空，没有修改原候选。
 

@@ -5,15 +5,15 @@ import path from 'node:path';
 import { _electron } from 'playwright-core';
 import { digest, inventory } from '../lib/agentic/workspace/library.mjs';
 
-const root = await mkdtemp(path.join(tmpdir(), 'taskflow-materials-'));
+const root = await mkdtemp(path.join(tmpdir(), 'hanser-materials-'));
 const output = path.join(root, 'exported.zip');
 const exe = process.argv[2];
 const folder = process.env.TF_MATERIAL_FIXTURE || path.join(root, '城市观察');
 const captures = process.env.TF_SCREENSHOTS;
 const env = {
   ...process.env,
-  TASKFLOW_DESKTOP_HOME: path.join(root, 'prefs'),
-  TASKFLOW_NODE: process.execPath,
+  HANSER_DESKTOP_HOME: path.join(root, 'prefs'),
+  HANSER_NODE: process.execPath,
   LLM_BASE_URL: 'http://127.0.0.1:1/v1',
   LLM_API_KEY: 'offline-test',
   LLM_MODEL: 'fixture',
@@ -84,7 +84,7 @@ async function preview({ app, page }, label, name) {
   await click(page, label);
   const popup = await win;
   await popup.waitForSelector('#collection[data-ready]');
-  assert.equal(await popup.evaluate(() => typeof window.taskflow), 'undefined');
+  assert.equal(await popup.evaluate(() => typeof window.hanser), 'undefined');
   await shot(popup, name);
   await popup.close();
 }
@@ -207,7 +207,7 @@ async function resumed(session) {
   assert.ok((await page.locator('.mf-log').innerText()).includes('重做'));
   const details = await page.evaluate(async (f) => {
     const get = async (verb, rest = {}) =>
-      (await window.taskflow.call('workspace', { verb, folder: f, useProject:true, ...rest })).value;
+      (await window.hanser.call('workspace', { verb, folder: f, useProject:true, ...rest })).value;
     const item = (await get('list'))[0];
     return get('status', { runId: item.id });
   }, folder);

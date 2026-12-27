@@ -51,9 +51,9 @@ function nativeProcessEnv(cwd, env, native, readOnly) {
     OPENCODE_DISABLE_DEFAULT_PLUGINS: 'true',
   };
   if (native) {
-    next.TEMP = path.join(cwd, '.taskflow-tmp');
-    next.TMP = path.join(cwd, '.taskflow-tmp');
-    next.TMPDIR = path.join(cwd, '.taskflow-tmp');
+    next.TEMP = path.join(cwd, '.hanser-tmp');
+    next.TMP = path.join(cwd, '.hanser-tmp');
+    next.TMPDIR = path.join(cwd, '.hanser-tmp');
     if (process.platform === 'win32') {
       const extra = [
         next.SystemRoot && path.join(next.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0'),

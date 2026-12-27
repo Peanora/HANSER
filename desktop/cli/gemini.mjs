@@ -135,9 +135,9 @@ function geminiArguments({ model, policyPath, native, resumeConversationId, allo
 function geminiProcessEnv(cwd, env, native) {
   const next = { ...env };
   if (native) {
-    next.TEMP = path.join(cwd, '.taskflow-tmp');
-    next.TMP = path.join(cwd, '.taskflow-tmp');
-    next.TMPDIR = path.join(cwd, '.taskflow-tmp');
+    next.TEMP = path.join(cwd, '.hanser-tmp');
+    next.TMP = path.join(cwd, '.hanser-tmp');
+    next.TMPDIR = path.join(cwd, '.hanser-tmp');
   }
   return next;
 }
@@ -313,7 +313,7 @@ export async function runGemini({
   signal?.throwIfAborted();
   if (Buffer.byteLength(prompt) > 4 * 1024 * 1024) throw new Error('当前请求超过本机 CLI 的输入范围。');
   const policyDir = await mkdtemp(path.join(os.tmpdir(), 'tf-gemini-policy-'));
-  const policyPath = path.join(policyDir, 'taskflow-admin-policy.toml');
+  const policyPath = path.join(policyDir, 'hanser-admin-policy.toml');
   try {
     await writeFile(policyPath, buildGeminiAdminPolicyToml({ native, readOnly }), { flag: 'wx' });
     const args = geminiArguments({ model, policyPath, native, resumeConversationId, allowResumeIndex });

@@ -1,4 +1,4 @@
-# 在 Taskflow 中运行 WebTestBench
+# 在 HANSER 中运行 WebTestBench
 
 这个命令单独评测测试环节。它使用 [WebTestBench 的真实样本和人工标注](https://huggingface.co/datasets/friedrichor/WebTestBench/tree/2feeec346c71f7adb30dff9c64e185bb4cdfc0fe)。开发、自动返工、工作台、SQLite 项目台账及发布流程均不参与。一次结果只说明该题的测试表现。
 
@@ -20,7 +20,7 @@ npm run benchmark:webtest -- --case 0042
 | 0040 团队任务看板 | 创建任务并查见新卡片，检查交互页面 | 两条通过 |
 | 0042 多项目看板 | 新建项目并查见项目名，检查交互页面 | 两条通过 |
 
-默认根目录在 Windows 为 `D:\Codex\Taskflow-WebTestBench`，其他系统为 `output/webtestbench`。可用 `--root <目录>` 覆盖。`work/` 存放缓存和独立工作目录，`outputs/<模式-时间-随机串>/WebTestBench_编号/` 存放报告，每次运行保留独立记录。进程使用本机随机端口和临时浏览器上下文，正常退出或取消时回收。并行运行仍会共享处理器、内存、网络和磁盘资源。
+默认根目录在 Windows 为 `D:\Codex\HANSER-WebTestBench`，其他系统为 `output/webtestbench`。可用 `--root <目录>` 覆盖。`work/` 存放缓存和独立工作目录，`outputs/<模式-时间-随机串>/WebTestBench_编号/` 存放报告，每次运行保留独立记录。进程使用本机随机端口和临时浏览器上下文，正常退出或取消时回收。并行运行仍会共享处理器、内存、网络和磁盘资源。
 
 只有上述三题启用自动构建。程序固定题库版本、索引哈希和三个压缩包哈希，按样本锁文件执行 `npm ci --ignore-scripts`，使用受控的 Vite 构建配置，不启动样本开发服务器。其余题目可传入该题已经构建的静态站点目录，需含 `index.html`。站点使用独立副本，不能有符号链接。请仅传公开的构建产物目录，避免夹带私有数据。需要服务端的项目不能仅凭静态目录复现。
 
@@ -40,7 +40,7 @@ npm run benchmark:webtest -- --case 0029 --dist D:\Bench\WebTestBench_0029\dist
 npm run benchmark:webtest -- --case "0049,0040,0042" --parallel 3 --live --codex --model gpt-6.3-astra --effort high --judge
 ```
 
-`--codex` 使用本机 Codex CLI 已登录的 ChatGPT 账户，联网消耗该账户的额度。默认模型为 `gpt-6.3-astra`。程序优先使用桌面应用提供的 `CODEX_APP_RUNTIME_CLI_PATH`。独立终端可把 `TASKFLOW_CODEX_EXE` 设为支持该入口的 Codex 可执行文件绝对路径。登录或调用失败时不会切换到工作台模型。测试生成与评分分别发起纯文本请求，均使用指定模型。
+`--codex` 使用本机 Codex CLI 已登录的 ChatGPT 账户，联网消耗该账户的额度。默认模型为 `gpt-6.3-astra`。程序优先使用桌面应用提供的 `CODEX_APP_RUNTIME_CLI_PATH`。独立终端可把 `HANSER_CODEX_EXE` 设为支持该入口的 Codex 可执行文件绝对路径。登录或调用失败时不会切换到工作台模型。测试生成与评分分别发起纯文本请求，均使用指定模型。
 
 `--case` 接受英文逗号分隔的不重复题号。`--parallel` 控制同时运行的题数，默认 1，最多 4。同一题内部按顺序规划、分批生成、执行和匹配。每题独立构建并启动浏览器，报告归入同一运行目录。单题失败不影响其他题，已完成的结果会保留。`report.json` 中的 `requests` 按阶段记录模型、耗时及令牌数，`usage` 汇总请求和未知用量。`--dist` 仅支持单题。
 

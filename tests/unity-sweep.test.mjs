@@ -35,8 +35,8 @@ async function runner(t) {
   `;
   return (EditMode,PlayMode) => spawnSync(process.execPath,['--input-type=module','-e',script],{
     cwd,encoding:'utf8',windowsHide:true,
-    env:{...process.env,UNITY_EDITOR_PATH:process.execPath,TASKFLOW_UNITY_TEST_PLATFORM:'both',
-      TASKFLOW_UNITY_TEST_FILTER:undefined,TEST_SUITES:JSON.stringify({EditMode,PlayMode})},
+    env:{...process.env,UNITY_EDITOR_PATH:process.execPath,HANSER_UNITY_TEST_PLATFORM:'both',
+      HANSER_UNITY_TEST_FILTER:undefined,TEST_SUITES:JSON.stringify({EditMode,PlayMode})},
   });
 }
 
