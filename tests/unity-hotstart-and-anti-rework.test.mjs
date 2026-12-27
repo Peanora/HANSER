@@ -40,7 +40,7 @@ test('Unity template gives graphics to PlayMode only and passes the verification
   assert.match(source,/platform==='EditMode'\?\['-nographics'\]:\[\]/u);
   assert.match(source,/env:process\.env/u);
   assert.match(source,/run\('EditMode'\);\s*run\('PlayMode'\)/u);
-  const host=readFileSync(new URL('../lib/agentic/brownfield.mjs',import.meta.url),'utf8');
+  const host=readFileSync(new URL('../lib/agentic/brownfield/verification.mjs',import.meta.url),'utf8');
   for (const name of ['HANSER_CANDIDATE_COMMIT','HANSER_EXECUTION_ID'])
     assert.ok(host.split(name).length>=3);
 });
