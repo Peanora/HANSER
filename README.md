@@ -50,6 +50,8 @@ npm start
 | 网页 | 参考 [.env.example](.env.example) 创建本地 `.env`。使用 API 时配置 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`，基础地址省略 `/chat/completions` | 仓库下的 `data/`，可通过 `DATA_DIR` 指定 |
 | 桌面 | 在界面选择 API 或已安装并登录的 CLI，例如 Codex 或 Antigravity。桌面端不读取仓库的 `.env` | `%APPDATA%\HANSER Desktop` |
 
+桌面端按顺序读取 `HANSER_DESKTOP_HOME`、旧变量 `TASKFLOW_DESKTOP_HOME`，两者都指向含 `projects/` 的上一级目录。未设置时，若新版目录没有 `desktop.json` 和项目记录，且旧版有历史，则继续使用 `%APPDATA%\Taskflow Desktop`。项目目录内优先使用已有的 `hanser.sqlite`，仅有 `taskflow.sqlite` 时沿用旧台账。不会自动合并两套记录。
+
 两个入口默认分别保存数据。切换目录前先退出正在使用该目录的控制器。请勿提交本机凭据、会话数据和用户交付文件。
 
 ## 一分钟离线演示

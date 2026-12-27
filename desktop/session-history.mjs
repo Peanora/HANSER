@@ -1,6 +1,37 @@
 import path from 'node:path';
 import {stat} from 'node:fs/promises';
 
+import { existsSync, readdirSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+
+// An initial launch creates empty databases before the first session.
+function hasHistory(home) {
+  if (existsSync(path.join(home, 'desktop.json'))) return true;
+  const dir = path.join(home, 'projects');
+  if (!existsSync(dir)) return false;
+  if (readdirSync(dir).some(file => /^[0-9a-f-]{36}\.json$/u.test(file))) return true;
+  for (const name of ['hanser.sqlite', 'taskflow.sqlite']) {
+    const file = path.join(dir, name);
+    if (!existsSync(file)) continue;
+    const db = new DatabaseSync(file, { readOnly: true });
+    try {
+      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='projects'").get()
+        && db.prepare('SELECT 1 FROM projects LIMIT 1').get()) return true;
+    } finally { db.close(); }
+  }
+  return false;
+}
+
+export function desktopHome(appData, env) {
+  const override = env.HANSER_DESKTOP_HOME || env.TASKFLOW_DESKTOP_HOME;
+  if (override) return path.resolve(override);
+  const current = path.join(appData, 'HANSER Desktop');
+  const legacy = path.join(appData, 'Taskflow Desktop');
+  if (!existsSync(legacy) || hasHistory(current)) return current;
+  return hasHistory(legacy) ? legacy : current;
+}
+
+
 function folderKey(dir) {
   const value=path.resolve(dir);
   return process.platform==='win32' ? value.toLowerCase() : value;
