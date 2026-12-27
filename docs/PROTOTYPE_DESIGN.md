@@ -1,5 +1,13 @@
 # 当前实现结构
 
+## 从哪里开始读代码
+
+- 新建应用由[交付入口](../lib/agentic/delivery.mjs)按[节点表](../lib/agentic/nodes/index.mjs)执行。已有仓库由[运行器](../lib/agentic/workflow/brownfield-runner.mjs)启动。它通过[节点表](../lib/agentic/workflow/brownfield-nodes.mjs)分发任务，分别处理[单次尝试](../lib/agentic/workflow/brownfield-runner/attempts.mjs)、[选择返工目标](../lib/agentic/workflow/brownfield-runner/rework-plan.mjs)和[记录恢复进度](../lib/agentic/workflow/brownfield-runner/recovery.mjs)。
+- [仓库编码](../lib/agentic/brownfield.mjs)组合[原生执行](../lib/agentic/brownfield/native.mjs)和[工具执行](../lib/agentic/brownfield/tools.mjs)。只需运行仓库检查的调用方可直接使用[验证入口](../lib/agentic/brownfield/verification.mjs)。[候选证据](../lib/agentic/workflow/brownfield-nodes/candidate-evidence.mjs)和[回滚与微调](../lib/agentic/workflow/candidate-revision.mjs)各自保留相应的失效条件。
+- [任务规划](../lib/agentic/planning.mjs)保留原有导出。规格、估算、依赖分析和阶段状态可直接引用 [spec](../lib/agentic/planning/spec.mjs)、[delphi](../lib/agentic/planning/delphi.mjs)、[task-dag](../lib/agentic/planning/task-dag.mjs) 和 [stages](../lib/agentic/planning/stages.mjs)。
+- [桌面入口](../frontend/desktop/index.tsx)组合会话、面板和对话框。[直接发起开发](../frontend/desktop/useDevelopment.ts)与[手动确认](../frontend/desktop/Actions.tsx)共用[启动服务](../frontend/desktop/startDevelopment.ts)核对需求版本、仓库和票据，各入口分别决定审批和工作流策略。
+- 新测试按层放入 `tests/unit/`、`tests/integration/` 或 `tests/e2e/` 下的业务目录。[发现脚本](../scripts/test-discovery.mjs)递归收集测试，兼容原顶层文件。[模块依赖检查](../tests/unit/module-boundaries.test.mjs)覆盖库中的本地 ESM 导入、再导出和字符串字面量动态导入。
+
 ## 主管调度和候选版本
 
 [分阶段工作流](STAGE_COORDINATION.md)按业务目标组织会话任务。一个工程节点可以有多个开发阶段，多个工程按前件和凭据逐项批准。[会话控制器](../lib/agentic/assistant/development.mjs)核对工程输入与交付，[阶段调度器](../lib/agentic/workflow/stage-coordinator.mjs)持有阶段、执行权和版本指针。模型与工具只接收独立工作副本。

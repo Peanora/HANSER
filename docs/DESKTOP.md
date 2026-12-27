@@ -159,11 +159,14 @@ npm ci
 npm run desktop
 ```
 
-运行桌面端专项测试和真实窗口检查。后者使用临时数据目录、临时 Git 仓库及本机测试服务，模拟目录选择、流式回复和需求会议。测试用本地脚本模拟 Pi，验证原生伪终端的输入、切换、输出回看、退出、角色绑定和主管回复。它会验证未授权请求被拒绝、失败后返工、修订、批准、窗口切换和重启恢复。还会比对桌面提交的模型选择、重启持久化和差异行数。用模拟 agy 验证 Antigravity 原生选项，检测到已登录的 Codex 时也会检查其原生选项，再切回本机模拟服务提交。不会使用真实模型。
+当前工作台用 `npm run desktop:test:workbench` 在隔离的 Electron 会话里检查主题、草稿、工作台切换、文件查看、Git 差异以及窄窗口。设置 `TF_SCREENSHOTS` 可指定截图目录。项目空间另由 `npm run desktop:test:space` 检查运行详情和交接。两者均使用临时数据，不调用真实模型。
+
+旧版 `npm run desktop:test` 仍保留对「对话模式」选择框及早期流程的断言，当前界面已改为「对话 / 工作台」标签。该旧脚本在选择框处停止，后续终端和审批场景需要分别验证。
 
 ```powershell
 node --test tests/desktop*.test.mjs tests/native-coding-stage.test.mjs tests/workflow-repository-*.test.mjs
-npm run desktop:test
+npm run desktop:test:workbench
+npm run desktop:test:space
 npm run desktop:test:assistant
 npm run check
 npm run lint
