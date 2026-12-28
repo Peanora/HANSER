@@ -1,4 +1,4 @@
-export type VerificationProfileKind = 'unity' | 'cli' | 'package' | 'repository' | 'web_api' | 'web';
+export type VerificationProfileKind = 'unity' | 'godot' | 'unreal' | 'cli' | 'package' | 'repository' | 'web_api' | 'web';
 
 export interface NodePresentation {
   id: string;
