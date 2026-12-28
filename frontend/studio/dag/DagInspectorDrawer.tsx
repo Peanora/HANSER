@@ -3,6 +3,7 @@ import { Activity, AlertCircle, ArrowUpRight, Clock, Cpu, FileCode2, FileText, G
 import { linkedChecks } from './flow-model';
 import { formatDuration, formatTime } from '../api';
 import type { AutomaticDeliveryStatus, RunEvent, RunRecord } from '../types';
+import { resolveNodePresentation } from '../../../lib/agentic/workflow/node-presentation.mjs';
 import { KIND_LABELS, STAGE_LABELS, type GraphItem } from './types';
 
 export function DagInspectorDrawer({
@@ -291,7 +292,7 @@ export function DagInspectorDrawer({
               <h4>按需求编号关联的用例</h4>
               {!checks.length && <p className="dag-muted">当前测试记录没有直接引用本任务的需求编号。</p>}
               {checks.map(suite => <details key={suite.id} className="dag-linked-suite">
-                <summary>{suite.id === 'api_test' ? 'HTTP 接口' : 'Playwright 端到端'} · {suite.passed} 通过 · {suite.failed} 失败 · {suite.notRun} 未执行</summary>
+                <summary>{resolveNodePresentation(suite.id, { run }).suiteLabel} · {suite.passed} 通过 · {suite.failed} 失败 · {suite.notRun} 未执行</summary>
                 <ul>{suite.cases.map((c, i) => <li key={i}>{c.name}</li>)}</ul>
                 <button type="button" className="tf-link" onClick={() => onStageSelect(suite.id)}>查看测试脚本与日志</button>
               </details>)}

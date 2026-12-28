@@ -6,6 +6,7 @@
   width: min(760px, 94vw);
   max-width: 100%;
   max-height: calc(100dvh - 56px);
+  overflow-y: auto;
   margin: auto;
   padding: 0;
   border-radius: 18px;
@@ -31,6 +32,18 @@
 .stepRow { display: grid; grid-template-columns: 96px minmax(0,1.1fr) minmax(0,1.35fr) 76px; gap: 12px; align-items: center; min-height: 46px; font-size: 13px; }
 .stepHead { min-height: 32px; font-size: 12px; color: var(--muted); }
 .stepRows .stepRow { border-top: 1px solid var(--line-soft); }
+.stepSubhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.stepSubhead h3 { font-size: 13.5px; font-weight: 600; margin: 0; color: var(--ink); }
+.stepSubhead p { margin: 2px 0 6px; font-size: 12px; color: var(--muted); }
+.stepBody button.clearCaps { font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); flex-shrink: 0; }
 .stepRow select { width: 100%; height: 32px; padding-inline: 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; background: var(--surface); text-overflow: ellipsis; }
 .stepRow select:hover { border-color: var(--line-strong); }
 .stepRow small { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
@@ -44,6 +57,8 @@
 .nodeSummary div { display: grid; grid-template-columns: 84px 1fr 1.3fr; gap: 8px; padding-block: 3px; }
 .nodeSummary div b { color: var(--muted); font-weight: 400; }
 .nodeSummary div span:last-child { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nodeSummary .capDivider { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); }
+.nodeSummary .capRow span:first-child { padding-left: 8px; }
 .nodeSummary p { margin-block: 6px; }
 .usageTable .routeUsage { overflow-wrap: anywhere; }
 @media (max-width: 620px) {

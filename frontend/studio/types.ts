@@ -759,6 +759,7 @@ export interface NodeTrace {
   finishedAt?: string | null;
   durationMs?: number | null;
   summary?: string;
+  testCommand?: string;
   inputContext?: Record<string, unknown> | null;
   promptIndex?: Pick<NodePromptEntry, 'callIndex' | 'purpose' | 'time' | 'model'>[];
   promptCount?: number;

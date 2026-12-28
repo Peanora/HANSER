@@ -13,6 +13,7 @@ import { watchRenderer } from './renderer-recovery.mjs';
 import { controllerRuntime } from './runtime.mjs';
 import { handleMaterials } from './materials.mjs';
 import { handleAssistant } from './assistant.mjs';
+import { supportsNativeTarget } from './cli/executor-registry.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const home = desktopHome(app.getPath('appData'), process.env);
@@ -281,25 +282,33 @@ function applyWindowThemeOverlay(theme) {
   }
 }
 
+function sanitizeOverrideMap(rawMap, pattern) {
+  if (!rawMap || typeof rawMap !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(rawMap)
+      .filter(([id, value]) => pattern.test(id) && value && typeof value === 'object')
+      .map(([id, value]) => [id, sanitizeModelSelection(value, true)]),
+  );
+}
+
+function sanitizeExecutor(executor, targetId) {
+  if (executor === 'managed') return { executor: 'managed' };
+  if (executor === 'native' && supportsNativeTarget(targetId)) return { executor: 'native' };
+  return {};
+}
+
 function sanitizeModelSelection(raw, nested = false) {
   const pick = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const targetId = pick(raw.targetId, 120);
   const model = pick(raw.model, 200);
   const reasoningEffort = pick(raw.reasoningEffort, 20);
-  const overrides = !nested && raw.overrides && typeof raw.overrides === 'object'
-    ? Object.fromEntries(Object.entries(raw.overrides)
-      .filter(([id, value]) => /^(meeting|spec|planning|design_review|coding|api_test|e2e_test|review)$/u.test(id)
-        && value && typeof value === 'object')
-      .map(([id, value]) => [id, sanitizeModelSelection(value, true)]))
-    : {};
+  const overrides = nested ? {} : sanitizeOverrideMap(raw.overrides, /^(meeting|spec|planning|design_review|coding|api_test|e2e_test|review)$/u);
+  const capabilityOverrides = nested ? {} : sanitizeOverrideMap(raw.capabilityOverrides, /^(frontend_visual|backend_systems|asset_pipeline|qa_verification)$/u);
   return {
     ...(Object.keys(overrides).length ? { overrides } : {}),
+    ...(Object.keys(capabilityOverrides).length ? { capabilityOverrides } : {}),
     ...(targetId ? { targetId } : {}),
-    ...(raw.executor === 'managed'
-      ? { executor: 'managed' }
-      : raw.executor === 'native' && ['codex-local', 'cli-agy', 'cli-opencode'].includes(targetId)
-        ? { executor: 'native' }
-        : {}),
+    ...sanitizeExecutor(raw.executor, targetId),
     ...(model ? { model } : {}),
     ...(reasoningEffort ? { reasoningEffort } : {}),
   };

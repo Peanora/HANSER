@@ -188,7 +188,7 @@ export async function createApp(options = {}) {
       if (!desktopModels) throw new Error('请使用桌面端继续这次运行。');
       return desktopModels.resolve(mapped, run.modelSelection, run, scope);
     }
-    return options.agenticLlmForRole ? options.agenticLlmForRole(role) : createAgenticLlm({ config: agentSettings.resolve(mapped) });
+    return options.agenticLlmForRole ? options.agenticLlmForRole(role, scope) : createAgenticLlm({ config: agentSettings.resolve(mapped, scope) });
   };
   const workflowEngine = createWorkflowEngine({
     store,

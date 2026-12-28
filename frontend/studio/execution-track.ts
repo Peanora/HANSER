@@ -1,4 +1,5 @@
 import { executionOrder, stepStatus } from './dag/flow-model';
+import { resolveNodePresentation } from '../../lib/agentic/workflow/node-presentation.mjs';
 import type { AutomaticDeliveryStatus, NodeTrace, RunRecord, StudioViewId } from './types';
 
 export type ExecutionTrackStepKind = 'baseline' | 'stage' | 'human_gate' | 'custom';
@@ -10,6 +11,8 @@ export interface ExecutionTrackStep {
   kind: ExecutionTrackStepKind;
   isCustom: boolean;
   stepNumber: number | null;
+  applicable?: boolean;
+  inapplicableReason?: string;
 }
 
 export const BASELINE_STEP_ID = 'prd';
@@ -79,6 +82,10 @@ export function resolveStageLabel(
   ad?: AutomaticDeliveryStatus | null,
 ): string {
   if (code === BASELINE_STEP_ID) return BASELINE_STEP_LABEL;
+  if (run || ad) {
+    const pres = resolveNodePresentation(code, { run, ad });
+    if (code in BUILTIN_STAGE_LABELS) return pres.label;
+  }
   const traces = ad?.nodeTraces ?? run?.automaticDelivery?.nodeTraces ?? run?.nodeTraces;
   const sourceMode = traces?.meeting?.meetingAudit?.mode === 'source';
   if (sourceMode && code === 'meeting') return '原文登记';
@@ -102,6 +109,7 @@ export function buildTrackSteps(
   return orderedIds.flatMap(id => {
     stepNumber += 1;
     const kind = resolveTrackNodeKind(id, run, ad);
+    const pres = resolveNodePresentation(id, { run, ad });
     const step: ExecutionTrackStep = {
       id,
       label: resolveStageLabel(id, run, ad),
@@ -109,6 +117,8 @@ export function buildTrackSteps(
       kind,
       isCustom: kind === 'human_gate' || kind === 'custom',
       stepNumber,
+      applicable: pres.applicable,
+      inapplicableReason: pres.inapplicableReason || undefined,
     };
     if (includeBaseline && id === 'meeting') {
       return [

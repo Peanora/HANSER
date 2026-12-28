@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { CheckCircle2, ChevronDown, CircleDashed, CircleX, RotateCcw, Search, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, CircleDashed, CircleX, FileCode2, FileText, RotateCcw, Search, Terminal, X } from 'lucide-react';
 import {
   attemptTests, compareTests, currentTests, testLayers,
   type TestChange, type TestLayer, type TestRow, type TestSnapshot,
 } from '../../../lib/agentic/reports/test-results.mjs';
+import { collectTestInventory } from '../../../lib/agentic/workflow/node-presentation.mjs';
 import { stepsForRun, stageNameForRun } from '../ExecutionFlowChart';
 import { isRetryableNodeForRun } from '../failure-diagnosis';
+import { useArtifactContent } from '../useArtifactContent';
 import { useNodeTrace } from '../useNodeTrace';
 import type { ConfirmOptions } from '../ConfirmModal';
 import type { RetryNodeRequest } from '../contracts';
-import type { AutomaticDeliveryStatus, RunRecord } from '../types';
+import type { AutomaticDeliveryStatus, RunArtifact, RunRecord } from '../types';
 import './test-report.css';
 
 export type ReportRetry = (node: string, feedback: string, selection?: RetryNodeRequest['reportSelection']) => Promise<void>;
@@ -76,13 +78,129 @@ function ResultMark({ item }: { item: TestRow | null }) {
 
 function LayerStrip({ layer, active, choose }: { layer: TestLayer; active: boolean; choose: () => void }) {
   const n = total(layer);
-  return <button type="button" className="tr-layer" aria-pressed={active} onClick={choose}>
-    <span><strong>{layer.name}</strong><span>{n ? layer.passed + ' / ' + n : layer.omitted ? '已跳过' : '待测试'}</span></span>
+  const notApplicable = layer.applicable === false;
+  return <button type="button" className={'tr-layer' + (notApplicable ? ' is-na' : '')} aria-pressed={active}
+    title={notApplicable ? layer.inapplicableReason : undefined} onClick={choose}>
+    <span><strong>{layer.name}</strong><span>{n ? layer.passed + ' / ' + n : notApplicable ? '不适用' : layer.omitted ? '已跳过' : '待测试'}</span></span>
     <span className="tr-bar">
       {n > 0 && <><i style={{ flex: layer.passed }} /><i style={{ flex: layer.failed }} /><i style={{ flex: layer.skipped }} /></>}
     </span>
-    <small>{n ? <>{layer.passed} 通过{layer.failed > 0 && <b>　{layer.failed} 失败</b>}{layer.skipped > 0 && '　' + layer.skipped + ' 未执行'}</> : '暂无结果'}</small>
+    <small>{n ? <>{layer.passed} 通过{layer.failed > 0 && <b>　{layer.failed} 失败</b>}{layer.skipped > 0 && '　' + layer.skipped + ' 未执行'}</> : (notApplicable ? (layer.inapplicableReason || '当前技术栈不适用') : '暂无结果')}</small>
   </button>;
+}
+
+function formatBytes(bytes: number) {
+  if (!bytes) return '';
+  if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return bytes + ' B';
+}
+
+function TestWhiteboxOverview({ run, automatic }: { run: RunRecord; automatic: AutomaticDeliveryStatus | null }) {
+  const inventory = collectTestInventory(run, automatic);
+  const [selectedDocName, setSelectedDocName] = useState<string>('');
+  const [showFiles, setShowFiles] = useState(false);
+  const selectedEntry = inventory.testDocuments.find(d => d.name === selectedDocName) ?? null;
+  const selectedArtifact = selectedEntry ? (selectedEntry.artifact as unknown as RunArtifact) : null;
+  const docBody = useArtifactContent(run.projectId, run.id, selectedArtifact, Boolean(selectedArtifact));
+  const hasContent = Boolean(
+    inventory.commands.length
+    || inventory.testDocuments.length
+    || inventory.testSourceFiles.length
+    || inventory.inapplicableNotes.length,
+  );
+  if (!hasContent) return null;
+
+  return (
+    <section className="tr-whitebox" data-testid="test-whitebox-overview" aria-label="测试方式与测试文件">
+      <div className="tr-whitebox-summary">
+        <strong>本轮怎么测的</strong>
+        <p>{inventory.howTestedSummary}</p>
+        {inventory.commands.length > 0 && (
+          <div className="tr-cmd-row">
+            <Terminal size={13} />
+            <span>执行命令：</span>
+            {inventory.commands.map(cmd => <code key={cmd}>{cmd}</code>)}
+          </div>
+        )}
+        {inventory.inapplicableNotes.map(note => (
+          <div key={note.id} className="tr-na-note">
+            <b>{note.label}：</b>{note.reason}
+          </div>
+        ))}
+      </div>
+
+      {inventory.testDocuments.length > 0 && (
+        <div className="tr-whitebox-block">
+          <div className="tr-whitebox-head">
+            <span><FileText size={14} /> 测试文档与执行证物（{inventory.testDocuments.length} 份，点击可原地查阅）</span>
+            {selectedEntry && (
+              <button type="button" className="tr-link" onClick={() => setSelectedDocName('')}>
+                <X size={13} /> 收起预览
+              </button>
+            )}
+          </div>
+          <div className="tr-doc-chips">
+            {inventory.testDocuments.map(doc => (
+              <button
+                type="button"
+                key={doc.key}
+                className={'tr-doc-chip' + (selectedDocName === doc.name ? ' is-active' : '')}
+                aria-pressed={selectedDocName === doc.name}
+                onClick={() => setSelectedDocName(prev => (prev === doc.name ? '' : doc.name))}
+              >
+                <b>{doc.label}</b>
+                <code>{doc.name}</code>
+                {doc.bytes > 0 && <small>{formatBytes(doc.bytes)}</small>}
+              </button>
+            ))}
+          </div>
+          {selectedEntry && (
+            <div className="tr-doc-preview" data-testid="test-doc-preview">
+              <div className="tr-doc-preview-bar">
+                <strong>{selectedEntry.label}</strong>
+                <code>{selectedEntry.name}</code>
+                {selectedEntry.bytes > 0 && <small>{formatBytes(selectedEntry.bytes)}</small>}
+              </div>
+              {docBody.loading && <p className="tr-empty">正在读取文档正文…</p>}
+              {docBody.error && <p className="tr-error">{docBody.error}</p>}
+              {!docBody.loading && !docBody.error && (
+                <pre>{docBody.content || '该工件暂无文本正文。'}</pre>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {inventory.testSourceFiles.length > 0 && (
+        <div className="tr-whitebox-block">
+          <div className="tr-whitebox-head">
+            <span><FileCode2 size={14} /> 涉及的测试源码文件（共 {inventory.testSourceFiles.length} 份）</span>
+            <button type="button" className="tr-link" onClick={() => setShowFiles(v => !v)}>
+              {showFiles ? '收起文件清单' : '展开全部文件'}
+            </button>
+          </div>
+          {showFiles ? (
+            <div className="tr-source-groups">
+              {inventory.testSourceGroups.map(g => (
+                <div key={g.group} className="tr-source-group">
+                  <small>{g.group}（{g.files.length}）</small>
+                  <ul>
+                    {g.files.map((f: string) => <li key={f}><code>{f}</code></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="tr-source-tags">
+              {inventory.testSourceGroups.map(g => (
+                <span key={g.group} className="tr-source-tag">{g.group} · {g.files.length} 份</span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }
 
 function Evidence({ title, item }: { title: string; item: TestRow | null }) {
@@ -191,7 +309,7 @@ function Results(props: Props & { report: TestSnapshot; history: Baseline[] }) {
   const diff = compareTests(base?.before ?? null, report);
   const failures = report.rows.filter(r => r.status === 'failed');
   const [filter, setFilter] = useState(failures.length ? 'failed' : base ? 'changes' : 'all');
-  const layers = report.layers.map(l => run.executionMode === 'brownfield' && l.id === 'api_test' ? { ...l, name: '仓库测试' } : l);
+  const layers = report.layers;
   const count = (status: 'failed' | 'passed' | 'skipped') => layers.reduce((n, l) => n + l[status], 0);
   const changes = diff.filter(d => rank(d) < 2);
   const sum = (change: string) => changes.filter(d => d.change === change).reduce((n, d) => n + rowFor(d).count, 0);
@@ -213,11 +331,12 @@ function Results(props: Props & { report: TestSnapshot; history: Baseline[] }) {
       {report.commit && <small>当前版本 {report.commit.slice(0, 8)}</small>}
     </header>
     <div className="tr-layers">
-      {layers.filter(l => run.executionMode !== 'brownfield' || l.id === 'api_test' || total(l)).map(l =>
+      {layers.filter(l => run.executionMode !== 'brownfield' || l.id === 'api_test' || l.applicable === false || total(l)).map(l =>
         <LayerStrip key={l.id} layer={l} active={layer === l.id} choose={() => {
           setLayer(l.id === layer ? '' : l.id); setFilter('all'); setLimit(10);
         }} />)}
     </div>
+    <TestWhiteboxOverview run={run} automatic={automatic} />
     {base && <div className="tr-comparison" data-testid="report-comparison">
       <div className="tr-head">
         <select aria-label="选择对比基准" value={index} onChange={e => { setIndex(Number(e.target.value)); setFilter('changes'); setLayer(''); }}>

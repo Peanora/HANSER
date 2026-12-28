@@ -57,6 +57,8 @@ export interface Snapshot {
   providers: Provider[];
   roles: Record<string, string>;
   roleDefinitions: { id: string; label: string; description: string }[];
+  codingCapabilities?: Record<string, string>;
+  codingCapabilityDefinitions?: { id: string; label: string; description: string }[];
   environment: { configured: boolean; model: string };
   codex?: { id: 'codex-local'; name: string; model: string; configured: boolean } | null;
 }
@@ -65,6 +67,7 @@ interface SettingsUpdate {
   revision: Snapshot['revision'];
   providers: ProviderInput[];
   roles: Snapshot['roles'];
+  codingCapabilities?: Record<string, string>;
 }
 
 export type StartupReadiness =

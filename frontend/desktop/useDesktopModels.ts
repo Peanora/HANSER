@@ -32,7 +32,7 @@ export function useDesktopModels(
   const assistantSelection = useMemo<ModelSelection | undefined>(() => {
     if (teamSelection) return teamSelection;
     if (modelSelection) {
-      const { overrides, ...defaults } = modelSelection;
+      const { overrides, capabilityOverrides: _caps, ...defaults } = modelSelection;
       const entries = Object.entries(overrides || {}).filter(([key]) => ['spec', 'planning', 'review'].includes(key));
       return entries.length ? { ...defaults, overrides: Object.fromEntries(entries) } : defaults;
     }

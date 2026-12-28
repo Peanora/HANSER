@@ -278,6 +278,7 @@ export function NodeInspector({
         {active === 'evidence' && <div data-testid="inspector-evidence-pane">
           {hydratedSuite && <TestEvidence key={selected} ad={ad} archive={archiveStep === selected} chooseArchive={value => selectArchive(value ? selected : '')}
             suite={hydratedSuite} script={scriptBody.content || undefined}
+            nodeId={selected} run={run} testCommand={node.testCommand}
             historicalNotice={staleTestSuite ? { sourceRound: node.testSuiteAttempt, running: node.status === 'running' } : null}
             openDocument={openDocument} />}
           {node.reviewSeats && <ReviewEvidence review={node.reviewSeats} isHistoricalPriorRound={isHistoricalPriorReview} openDocument={openDocument} />}
