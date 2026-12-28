@@ -1,10 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
+import { inferAppProfile } from '../lib/stacks/infer-profile.mjs';
 import { validateProjectFiles } from '../lib/runtime/project-files.mjs';
 import { getGodotCraftKitFiles } from '../lib/runtime/godot-craft-kit.mjs';
+import { inspectLocalGitRepo } from '../lib/runtime/git-worktree.mjs';
 import { auditGodotAesthetics } from '../lib/agentic/acceptance/godot-aesthetic-audit.mjs';
 import { evaluateDesignEvidenceFeasibility } from '../lib/agentic/design-review.mjs';
+import { parseModelPlanCandidate } from '../lib/agentic/planning/model-plan.mjs';
+import { buildRepositoryProfile } from '../lib/agentic/workflow/repository-profile.mjs';
 
 describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
   const godotProfile = resolveProjectProfile({ archetypeId: 'web-game', stackId: 'godot4-3d-game' });
@@ -26,11 +34,14 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
 
   it('provides valid Godot craft kit files accepted by GODOT_GAME_FILE_POLICY', () => {
     const kit = getGodotCraftKitFiles();
-    assert.equal(kit.length, 2);
+    assert.equal(kit.length, 5);
     const validated = validateProjectFiles(kit, godotProfile.filePolicy);
-    assert.equal(validated.length, 2);
+    assert.equal(validated.length, 5);
     assert.match(validated[0].content, /class_name SdfSculpt/u);
     assert.match(validated[1].content, /class_name TexBaker/u);
+    assert.ok(validated.some(f => f.path === 'shaders/craft/ghibli_painterly.gdshader'));
+    assert.ok(validated.some(f => f.path === 'shaders/craft/cinema_water.gdshader'));
+    assert.ok(validated.some(f => f.path === 'shaders/craft/cinema_sky.gdshader'));
   });
 
   it('rejects lazy primitive-stacking 3D Godot projects lacking SDF/ArrayMesh sculpting, shaders, and ACES', () => {
@@ -92,5 +103,78 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
     const res = auditGodotAesthetics(game2d);
     assert.equal(res.is3d, false);
     assert.equal(res.ok, true);
+  });
+
+  it('auto-infers godot4-3d-game for Godot 4 prompts, allows visual-qa shots, and allows 14-file single-dev Godot plans', () => {
+    const inferred = inferAppProfile('《晴空小帆船》：帮我用 Godot 4 纯代码做一个 3D 海洋帆船游戏');
+    assert.equal(inferred?.archetypeId, 'web-game');
+    assert.equal(inferred?.stackId, 'godot4-3d-game');
+
+    assert.match(godotProfile.stack.promptContract, /msaa_3d = 1/u);
+    const validatedShot = validateProjectFiles(
+      [{ path: 'visual-qa/01_overview.png', content: 'png-placeholder' }],
+      godotProfile.filePolicy,
+    );
+    assert.equal(validatedShot.length, 1);
+
+    const spec = {
+      requirements: [{ id: 'REQ-001', title: '3D 帆船航行与海水着色器' }],
+    };
+    const planJson = JSON.stringify({
+      executionMode: 'single_dev',
+      tasks: [{
+        id: 'TASK-001',
+        title: '完整交付 3D 晴空小帆船',
+        description: '编写主场景、脚本、5 套着色器与测试',
+        requirementIds: ['REQ-001'],
+        dependsOn: [],
+        writePaths: [
+          'project.godot', 'scenes/Main.tscn',
+          'scripts/models.gd', 'scripts/arena.gd', 'scripts/vfx.gd', 'scripts/main.gd',
+          'shaders/ocean_water.gdshader', 'shaders/boat_wake.gdshader', 'shaders/sail_cloth.gdshader',
+          'shaders/sky_ghibli.gdshader', 'shaders/sculpt_craft.gdshader',
+          'tests/bot_playtest.gd', 'tests/shot_probe.gd', '交付说明.md',
+        ],
+      }],
+    });
+    const parsed = parseModelPlanCandidate(planJson, spec, null, godotProfile, null);
+    assert.ok(parsed, 'expected single-dev 14-file Godot 3D plan to parse');
+    assert.equal(parsed.structure.maxWritePathsPerTask, 24);
+    assert.equal(parsed.structure.oversizedTaskIds.length, 0);
+    assert.ok(!godotProfile.verificationEngines.includes('browser'), 'native Godot 4 must not advertise browser E2E engine');
+  });
+});
+
+describe('Godot 4 brownfield incremental repository detection', () => {
+  it('detects existing local Godot 4 Git repositories for brownfield incremental development', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hanser-godot-bf-'));
+    try {
+      await fs.mkdir(path.join(tmpDir, 'tests'), { recursive: true });
+      await fs.writeFile(path.join(tmpDir, 'project.godot'), 'config_version=5\n', 'utf8');
+      await fs.writeFile(path.join(tmpDir, 'tests', 'bot_playtest.gd'), 'extends SceneTree\n', 'utf8');
+      await fs.writeFile(path.join(tmpDir, 'tests', 'shot_probe.gd'), 'extends SceneTree\n', 'utf8');
+      execFileSync('git', ['init', '-b', 'main'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['config', 'user.name', 'Test'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['add', '.'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['commit', '-m', 'init godot'], { cwd: tmpDir, stdio: 'ignore' });
+
+      const inspection = await inspectLocalGitRepo({ repoPath: tmpDir });
+      assert.equal(inspection.techStack, 'godot');
+      assert.equal(inspection.testCommands[0]?.source, 'project.godot');
+      assert.match(inspection.testCommands[0]?.command || '', /godot --headless --script res:\/\/tests\/bot_playtest\.gd/u);
+
+      const repoProfile = buildRepositoryProfile({
+        existingPaths: inspection.existingPaths,
+        requirements: '在现有晴空小帆船里增加海鸥盘旋和暴风雨天气',
+        techStack: inspection.techStack,
+        testCommands: inspection.testCommands,
+      });
+      assert.equal(repoProfile.engine, 'godot');
+      assert.equal(repoProfile.verificationCapabilities.testCommands, true);
+      assert.equal(repoProfile.verificationCapabilities.graphicsCapture, true);
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });
