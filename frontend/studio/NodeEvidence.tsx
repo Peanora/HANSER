@@ -1,4 +1,5 @@
 import { safeTrace } from '../../lib/agentic/diagnostics.mjs';
+import { resolveNodePresentation } from '../../lib/agentic/workflow/node-presentation.mjs';
 import { useState } from 'react';
 import { matchesCase, TestCases } from './TestCases';
 import { CheckCircle2, CircleDashed, Eye, FileCode2, FileText, Search, ChevronRight, XCircle } from 'lucide-react';
@@ -61,7 +62,23 @@ function verifiedArchiveTests(ad: AutomaticDeliveryStatus | null, kind: string) 
 }
 
 type HistoricalNotice = { sourceRound?: number; running?: boolean };
-type EvidenceProps = { suite: NodeTestSuite; script?: string; historicalNotice?: HistoricalNotice | null } & ShowDocument;
+type EvidenceProps = {
+  suite: NodeTestSuite;
+  script?: string;
+  historicalNotice?: HistoricalNotice | null;
+  nodeId?: string;
+  run?: RunRecord | null;
+  testCommand?: string;
+} & ShowDocument;
+
+function resolveSuiteHeading(suite: NodeTestSuite, nodeId?: string, run?: RunRecord | null) {
+  if (suite.kind === 'api_http_sqlite') return 'HTTP 接口用例';
+  if (suite.kind === 'e2e_browser_edge') return 'Playwright 浏览器用例';
+  if (nodeId && nodeId !== 'coding') {
+    return resolveNodePresentation(nodeId, { run }).suiteLabel;
+  }
+  return '开发自测';
+}
 
 export function TestEvidence({ ad, archive, chooseArchive, ...props }: EvidenceProps & {
   ad: AutomaticDeliveryStatus | null; archive: boolean; chooseArchive: (value: boolean) => void;
@@ -80,7 +97,7 @@ export function TestEvidence({ ad, archive, chooseArchive, ...props }: EvidenceP
   </>;
 }
 
-function TestRun({ suite, openDocument, script, historicalNotice = null }: EvidenceProps) {
+function TestRun({ suite, openDocument, script, historicalNotice = null, nodeId, run, testCommand }: EvidenceProps) {
   const [filter, setFilter] = useState<'all' | 'attention'>('all');
   const [query, setQuery] = useState('');
   const samples = suite.cases || [];
@@ -93,7 +110,7 @@ function TestRun({ suite, openDocument, script, historicalNotice = null }: Evide
   return <section className="tf-test" data-testid="test-results">
     <div className="tf-heading-line">
       <h3>
-        {suite.kind === 'api_http_sqlite' ? 'HTTP 接口用例' : suite.kind === 'e2e_browser_edge' ? 'Playwright 浏览器用例' : '开发自测'}
+        {resolveSuiteHeading(suite, nodeId, run)}
         {isHistorical ? '（上轮历史记录）' : ''}
       </h3>
       <div className="st-btn-row">{suite.scriptArtifact && <button type="button" className="st-btn st-btn-sm st-btn-ghost" onClick={() => openDocument(suite.scriptArtifact!)}>
@@ -103,6 +120,7 @@ function TestRun({ suite, openDocument, script, historicalNotice = null }: Evide
         <FileText size={14} />原始日志
       </button>}</div>
     </div>
+    {testCommand && <p className="tf-note">执行命令：<code>{testCommand}</code></p>}
     {historicalNotice && (
       <div className="tfd-stale-banner" data-testid="stale-test-evidence-notice" role="note">
         <strong>{historicalNotice.sourceRound ? `第 ${historicalNotice.sourceRound} 轮的测试记录` : '此前的测试记录'}</strong>

@@ -60,6 +60,7 @@ function modelCatalogView() {
   return {
     specRoleBinding: settings.roles?.spec ?? 'env',
     roles: settings.roles ?? {},
+    codingCapabilities: settings.codingCapabilities ?? {},
     environment: env,
     providers,
     localClis,

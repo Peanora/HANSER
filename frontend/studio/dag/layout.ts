@@ -1,4 +1,5 @@
 import { taskView } from '../task-acceptance';
+import { resolveNodePresentation } from '../../../lib/agentic/workflow/node-presentation.mjs';
 import {
   BookOpenCheck,
   CodeXml,
@@ -105,6 +106,10 @@ function buildStageMetricText(
   const prd = baselineState(run, ad).prd;
   const rv = ad?.releaseVerification;
 
+  const pres = resolveNodePresentation(id, { run, ad });
+  if (!pres.applicable) return pres.inapplicableReason || '当前技术栈不适用';
+  if (pres.profile === 'unity' && id === 'release') return '独立 Windows 构建与首帧冷启';
+  if (pres.profile === 'unity' && id === 'api_test' && !suite) return 'EditMode · PlayMode · Visual QA';
   if (brownfield && id === 'release') return '候选分支与追踪矩阵';
   if (brownfield && id === 'api_test' && !suite) return '目标仓库自带测试';
   if (brownfield && id === 'e2e_test') return '存量模式不执行浏览器验收';
@@ -353,10 +358,14 @@ export function buildFullLifecycleGraph({
 
     const trace = traces[step.id];
     const meta = STAGE_ICON_META[step.id];
+    const pres = resolveNodePresentation(step.id, { run, ad });
     const wfNode = wfNodeMap.get(step.id);
     const rawStatus = step.id === 'prd' ? baseline.status : step.status;
-    const status = normalizeStageStatus(rawStatus);
-    const statusLabel = step.id === 'prd' ? baseline.label : (stateName[rawStatus] || rawStatus);
+    const isNotApplicable = !pres.applicable && (rawStatus === 'pending' || rawStatus === 'skipped');
+    const status = normalizeStageStatus(isNotApplicable ? 'skipped' : rawStatus);
+    const statusLabel = step.id === 'prd'
+      ? baseline.label
+      : (isNotApplicable ? '不适用' : (stateName[rawStatus] || rawStatus));
     const proposals = trace?.meetingAudit?.proposals ?? [];
     const seats: SeatProposalBadge[] | undefined = step.id === 'meeting' && proposals.length
       ? proposals.map(p => ({ seatId: p.seatId, label: SEAT_SHORT[p.seatId] ?? p.title, count: p.proposalCount ?? p.proposals?.length ?? 0 }))
@@ -387,15 +396,15 @@ export function buildFullLifecycleGraph({
       id: step.id,
       stageId: step.id,
       title: step.label,
-      description: meta?.purpose || wfNode?.title || '工作流节点',
-      phase: meta?.phase || (wfNode?.requireHumanApproval ? '人工门禁' : '自定义步骤'),
-      owner: meta?.owner || wfNode?.assignedRole || '平台引擎',
+      description: pres.purpose || meta?.purpose || wfNode?.title || '工作流节点',
+      phase: pres.phase || meta?.phase || (wfNode?.requireHumanApproval ? '人工门禁' : '自定义步骤'),
+      owner: pres.owner || meta?.owner || wfNode?.assignedRole || '平台引擎',
       dependsOn: [...new Set(deps)],
       requirementIds: [],
       kind: 'stage',
       status,
       statusLabel,
-      levelBadge: !brownfield ? meta?.level : undefined,
+      levelBadge: !brownfield ? (pres.level || meta?.level) : undefined,
       metricText,
       seats,
       nodeTrace: trace,

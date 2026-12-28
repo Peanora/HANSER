@@ -87,6 +87,40 @@ function effectiveStepEffort(registry, binding, nodeId, purpose = '') {
   return capReasoningEffort(binding.reasoningEffort, purposeCap, supportedEffortsFor(registry, binding));
 }
 
+function bindRoleCapabilitiesFromSettings(settings, bind, executor) {
+  const configured = settings.view?.()?.codingCapabilities;
+  if (!configured || typeof configured !== 'object') return undefined;
+  const entries = Object.entries(configured).filter(([, providerId]) => typeof providerId === 'string' && providerId);
+  if (!entries.length) return undefined;
+  const bound = {};
+  for (const [cap, providerId] of entries) {
+    if (!CODING_CAPABILITY_KEYS.includes(cap)) continue;
+    let target;
+    try { target = bind(providerId, undefined); }
+    catch { throw new HttpError(409, '有编码内部角色未配置可用模型。请检查「分配角色」或按步骤配置。'); }
+    const native = executor === 'native' && supportsNativeTarget(target.targetId);
+    bound[cap] = {
+      targetId: target.targetId,
+      model: target.model,
+      executor: native ? 'native' : 'managed',
+      ...(target.fingerprint ? { fingerprint: target.fingerprint } : {}),
+    };
+  }
+  return Object.keys(bound).length ? bound : undefined;
+}
+
+function mergeCapabilityMaps(base, bound) {
+  const merged = base.capabilityOverrides || bound
+    ? { ...(base.capabilityOverrides ?? {}), ...(bound ?? {}) }
+    : undefined;
+  if (!merged || !Object.keys(merged).length) {
+    const clean = { ...base };
+    delete clean.capabilityOverrides;
+    return clean;
+  }
+  return { ...base, capabilityOverrides: merged };
+}
+
 // Bind only non-secret identities. Re-resolve credentials on use and reject drift
 // instead of silently falling through to a different model or account endpoint.
 export function createDesktopWorkflows(registry, settings, nativeSessions) {
@@ -118,16 +152,17 @@ export function createDesktopWorkflows(registry, settings, nativeSessions) {
         try { bindings[role] = bind(assigned[role], undefined); }
         catch { throw new HttpError(409, '有研发角色未配置可用模型。请在输入框直接选一个模型，或打开「分配角色」。'); }
       }
-      return { ...selected, bindings };
+      const roleCaps = required.includes('coding') ? bindRoleCapabilitiesFromSettings(settings, bind, selected.executor) : undefined;
+      return { ...selected, bindings, ...(roleCaps ? { capabilityOverrides: roleCaps } : {}) };
     }
     return { ...selected, ...bind(selected.targetId, raw.model, selected.reasoningEffort) };
   }
 
-  const bindCapabilities=capabilityBinder(selectOverride);
-  function select(raw){
-    if(raw?.capabilityOverrides===undefined) return selectNodes(raw);
-    const {capabilityOverrides,...rest}=raw;
-    return {...selectNodes(rest),capabilityOverrides:bindCapabilities(capabilityOverrides)};
+  const bindCapabilities = capabilityBinder(selectOverride, targetId => registry.view().some(item => item.id === targetId));
+  function select(raw) {
+    if (raw?.capabilityOverrides === undefined) return selectNodes(raw);
+    const { capabilityOverrides, ...rest } = raw;
+    return mergeCapabilityMaps(selectNodes(rest), bindCapabilities(capabilityOverrides));
   }
   function selectNodes(raw) {
     if (raw?.overrides === undefined) return selectDefault(raw);
@@ -243,27 +278,36 @@ export function createDesktopWorkflows(registry, settings, nativeSessions) {
   return { select, selectSteps, resolve, resolveDefaultNativeCoding, activity };
 }
 
-function capabilityBinder(selectOverride){
-  return function bindCapabilities(raw){
-    if(raw===undefined) return undefined;
-    const allowed=['frontend_visual','backend_systems','asset_pipeline','qa_verification'];
-    if(!raw || typeof raw!=='object'||Array.isArray(raw)) throw new HttpError(400,'能力配置无效');
-    return Object.fromEntries(Object.entries(raw).map(([key,spec])=>{
-      if(!allowed.includes(key)||!spec?.targetId||!spec.model) throw new HttpError(400,'能力或模型无效');
-      const targetId=spec.targetId==='cli-codex'?'codex-local':spec.targetId;
-      const normalized={...spec,targetId};
+const CODING_CAPABILITY_KEYS = Object.freeze(['frontend_visual', 'backend_systems', 'asset_pipeline', 'qa_verification']);
+
+function capabilityBinder(selectOverride, isCliTarget) {
+  return function bindCapabilities(raw) {
+    if (raw === undefined) return undefined;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new HttpError(400, '能力配置无效');
+    const entries = Object.entries(raw).filter(([, spec]) => spec !== undefined && spec !== null);
+    if (!entries.length) return undefined;
+    return Object.fromEntries(entries.map(([key, spec]) => {
+      if (!CODING_CAPABILITY_KEYS.includes(key) || typeof spec !== 'object' || Array.isArray(spec) || !spec.targetId) {
+        throw new HttpError(400, '能力或模型无效');
+      }
+      const targetId = spec.targetId === 'cli-codex' ? 'codex-local' : spec.targetId;
+      const normalized = { ...spec, targetId };
       request(normalized);
-      if(!supportsNativeTarget(targetId)) delete normalized.model;
-      const binding=bindStep('coding',selectOverride(normalized));
-      if(binding.model!==spec.model) throw new HttpError(400,'能力模型与服务配置不匹配');
-      return [key,binding];
+      const expectedModel = typeof normalized.model === 'string' && normalized.model ? normalized.model : undefined;
+      if (!isCliTarget(targetId)) delete normalized.model;
+      const binding = bindStep('coding', selectOverride(normalized), true);
+      if (expectedModel && binding.model !== expectedModel) {
+        throw new HttpError(400, '能力模型与服务配置不匹配');
+      }
+      return [key, binding];
     }));
-  }
+  };
 }
 
-function capabilityBinding(selection,nodeId,role,scope){
-    return nodeId==='coding' && role==='coding' && Object.hasOwn(selection.capabilityOverrides || selection.nodes?.coding?.capabilityOverrides || {},scope.capability)
-      ? (selection.capabilityOverrides || selection.nodes.coding.capabilityOverrides)[scope.capability] : null;
+function capabilityBinding(selection, nodeId, role, scope) {
+  if (nodeId !== 'coding' || role !== 'coding' || !scope || typeof scope.capability !== 'string') return null;
+  const overrides = selection.capabilityOverrides || selection.nodes?.coding?.capabilityOverrides || {};
+  return Object.hasOwn(overrides, scope.capability) ? overrides[scope.capability] : null;
 }
 
 function chooseBinding(selection,role,nodeId,scope){

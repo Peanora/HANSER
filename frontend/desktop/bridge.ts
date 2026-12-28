@@ -55,6 +55,7 @@ export type Message = {
 export type ModelCatalog = {
   specRoleBinding: string;
   roles: Record<string, string>;
+  codingCapabilities?: Record<string, string>;
   environment: { configured: boolean; model: string; baseUrl?: string; contextWindow?: number | null };
   providers: Array<Provider & { contextWindow?: number | null }>;
   localClis: LocalCli[];

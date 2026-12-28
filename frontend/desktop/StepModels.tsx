@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bot, Check, GitFork, Layers3, X } from 'lucide-react';
-import type { WorkflowModelPlan, WorkflowNodeModel } from '../studio/contracts';
+import { resolveNodePresentation } from '../../lib/agentic/workflow/node-presentation.mjs';
+import type { CodingCapabilityId, WorkflowModelPlan, WorkflowNodeModel } from '../studio/contracts';
 import { stageLabel, stages, type ModelCatalog, type ModelSelection } from './bridge';
 import { EFFORT_META } from './ModelPicker';
 import './step-models.css';
+
+export const CODING_CAPABILITY_ITEMS: ReadonlyArray<{ id: CodingCapabilityId; label: string; hint: string }> = [
+  { id: 'frontend_visual', label: '前端与视觉', hint: '页面组件、样式交互、UI/HUD 与视觉渲染' },
+  { id: 'backend_systems', label: '后端与系统', hint: '服务接口、核心业务、数据存储与系统模块' },
+  { id: 'asset_pipeline', label: '美术与资源', hint: '视觉资产、素材管线、着色器与媒体资源' },
+  { id: 'qa_verification', label: '测试与验证', hint: '单元测试、回归用例与编码阶段自测修复' },
+];
+
+export function codingCapabilityLabel(id: string): string {
+  return CODING_CAPABILITY_ITEMS.find(item => item.id === id)?.label ?? id;
+}
 
 type Source = { id: string; label: string; executor: 'managed' | 'native'; model?: string };
 type Props = {
@@ -26,7 +38,9 @@ const isNativeCli = (item?: WorkflowNodeModel) =>
   Boolean(item?.targetId && NATIVE_CLI_IDS.has(item.targetId)) &&
   item?.executor === 'native';
 const keyOf = (item: WorkflowNodeModel) => (item.executor || 'managed') + '/' + item.targetId;
-const stepName = (id: string, repo?: boolean) => id === 'api_test' && repo ? '仓库测试' : stageLabel(id);
+const stepName = (id: string, repo?: boolean) => (
+  repo ? resolveNodePresentation(id, { repository: true }).label : stageLabel(id)
+);
 
 export function available(catalog: ModelCatalog | null): Source[] {
   if (!catalog) return [];
@@ -52,6 +66,8 @@ export function NodeSummary({ plan, repository, catalog }: {
   plan: WorkflowModelPlan; repository?: boolean; catalog?: ModelCatalog | null;
 }) {
   const entries = Object.entries(plan.nodes ?? {}).filter(([id]) => !repository || id !== 'e2e_test');
+  const capabilityMap = plan.capabilityOverrides ?? plan.nodes?.coding?.capabilityOverrides ?? {};
+  const capabilityEntries = Object.entries(capabilityMap).filter((entry): entry is [string, NonNullable<typeof entry[1]>] => Boolean(entry[1]));
   return <details className="nodeSummary" open>
     <summary>步骤与授权范围</summary>
     {entries.map(([id, node]) => {
@@ -63,6 +79,16 @@ export function NodeSummary({ plan, repository, catalog }: {
         <b>{local ? '运行仓库脚本' : kind}</b>
         <span title={local ? '本机执行' : source}>{local ? '本机执行' : source}</span></div>;
     })}
+    {capabilityEntries.length > 0 && <>
+      <div className="capDivider"><span>编码内部角色</span><b>专长路由</b><span>已覆盖 {capabilityEntries.length} 项</span></div>
+      {capabilityEntries.map(([id, node]) => {
+        const kind = node.executor === 'native' ? '原生 · 副本编辑' : node.fingerprint ? 'API · 托管' : 'CLI · 托管';
+        const source = serviceLabel(catalog, node.targetId) + ' · ' + node.model;
+        return <div key={'cap:' + id} className="capRow"><span>{codingCapabilityLabel(id)}</span>
+          <b>{kind}</b>
+          <span title={source}>{source}</span></div>;
+      })}
+    </>}
     <p>API 按服务商计费，CLI 使用本机登录额度。所选服务会收到相应需求、代码片段和测试结果。原生工具可读取过滤后的项目副本。</p>
     {repository && plan.independentTest && <p>独立对照测试目前支持无依赖的 Node.js 导出函数。其他仓库请让测试步骤跟随默认。</p>}
   </details>;
@@ -138,11 +164,26 @@ export function StepModels({ selection, catalog, onClose, onSelect, usePlan, rep
     if (!Object.keys(overrides).length) delete next.overrides;
     setDraft(next);
   };
+  const applyCapability = (id: CodingCapabilityId, value?: WorkflowNodeModel) => {
+    const capabilityOverrides = { ...(draft.capabilityOverrides ?? {}) };
+    if (value) capabilityOverrides[id] = value;
+    else delete capabilityOverrides[id];
+    const next: ModelSelection = { ...draft, capabilityOverrides };
+    if (!Object.keys(capabilityOverrides).length) delete next.capabilityOverrides;
+    setDraft(next);
+  };
+  const clearCapabilities = () => {
+    const next: ModelSelection = { ...draft };
+    delete next.capabilityOverrides;
+    setDraft(next);
+  };
   const managed = () => {
     const next = { ...draft, executor: 'managed' as const };
     delete next.overrides;
     setDraft(next);
   };
+  const codingDefaultResolved = plan?.nodes?.coding ?? plan?.bindings?.coding ?? plan;
+  const activeCapabilityCount = Object.keys(draft.capabilityOverrides ?? {}).length;
   return createPortal(<dialog ref={dialog} className="stepModels" aria-labelledby="stepModelsTitle"
     onCancel={e => { e.preventDefault(); onClose(); }} onKeyDown={e => e.stopPropagation()}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) onClose(); }}>
@@ -153,9 +194,16 @@ export function StepModels({ selection, catalog, onClose, onSelect, usePlan, rep
       <div className="stepPresets">
         <button aria-pressed={!draft.overrides && draft.executor !== 'native'} onClick={managed}><GitFork />全程托管</button>
         <button disabled={!native || !api} title={!api ? '请先配置 API 服务' : 'API 负责需求和评审，原生 Agent 负责编码'} aria-pressed={hybrid}
-          onClick={() => setDraft({ targetId: api?.id, executor: 'managed', overrides: { coding: nativePreset } })}><Layers3 />混合开发</button>
+          onClick={() => setDraft({
+            targetId: api?.id,
+            executor: 'managed',
+            overrides: { coding: nativePreset },
+            ...(draft.capabilityOverrides ? { capabilityOverrides: draft.capabilityOverrides } : {}),
+          })}><Layers3 />混合开发</button>
         <button disabled={!native} aria-pressed={fullNative} onClick={() => setDraft({
-          ...nativePreset, overrides: Object.fromEntries(stepIds.map(id => [id, nativePreset])),
+          ...nativePreset,
+          overrides: Object.fromEntries(stepIds.map(id => [id, nativePreset])),
+          ...(draft.capabilityOverrides ? { capabilityOverrides: draft.capabilityOverrides } : {}),
         })}><Bot />全流程原生</button>
       </div>
       <div className="stepRow stepHead"><span>工作流步骤</span><span>执行方</span><span>模型</span><span>推理</span></div>
@@ -163,9 +211,23 @@ export function StepModels({ selection, catalog, onClose, onSelect, usePlan, rep
         <SourceRow key={id} id={id} sources={sources} catalog={catalog} repository={repository}
           item={draft.overrides?.[id]} change={value => applyStep(id, value)}
           resolved={plan?.nodes?.[id] ?? plan?.bindings?.[roleFor[id]] ?? plan} />)}</div>
+      <div className="stepSubhead">
+        <div>
+          <h3>编码内部角色分工</h3>
+          <p>按前端视觉、后端系统、美术资源、测试验证分别指定编码模型；未单独指定时跟随「增量开发」模型。</p>
+        </div>
+        {activeCapabilityCount > 0 && (
+          <button type="button" className="clearCaps" onClick={clearCapabilities}>恢复跟随编码</button>
+        )}
+      </div>
+      <div className="stepRows">{CODING_CAPABILITY_ITEMS.map(cap =>
+        <SourceRow key={cap.id} id={cap.id} caption={cap.label} fallback="跟随编码步骤"
+          sources={sources} catalog={catalog} repository={repository}
+          item={draft.capabilityOverrides?.[cap.id]} change={value => applyCapability(cap.id, value)}
+          resolved={plan?.capabilityOverrides?.[cap.id] ?? codingDefaultResolved} />)}</div>
       <div className="stepInfo" aria-live="polite">
         {error ? <p role="alert">{error}</p> : <>
-          <p>只有编码可写副本。原生分析与评审只读，平台独立执行测试。</p>
+          <p>只有编码及其内部角色可写副本。原生分析与评审只读，平台独立执行测试。</p>
           <p>{repository && draft.overrides?.api_test ? '独立对照测试仅支持无依赖 Node.js 导出函数，其他仓库可改为仅仓库脚本。'
             : 'API 服务按用量计费，CLI 使用本机登录。所选服务会收到对应步骤的需求、代码和验证信息。'}</p>
         </>}

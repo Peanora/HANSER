@@ -17,7 +17,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { WorkflowNodeModel } from '../studio/contracts';
+import type { CodingCapabilityId, WorkflowNodeModel } from '../studio/contracts';
 import {
   formatWindowK,
   shortModelName,
@@ -27,7 +27,7 @@ import {
   type ModelSelection,
 } from './bridge';
 import { EFFORT_META, resolveSelectionInfo } from './ModelPicker';
-import { available } from './StepModels';
+import { available, CODING_CAPABILITY_ITEMS } from './StepModels';
 import { limits, type Environment, type QuickChat } from './assistant/quick';
 
 const CLI_STATUS_LABEL: Record<string, string> = {
@@ -113,7 +113,9 @@ export function HarnessToolPicker({
     [sources],
   );
   const teamOverrideCount = Object.keys(teamSelection?.overrides ?? {}).length;
-  const devOverrideCount = Object.keys(devSelection?.overrides ?? {}).length;
+  const devOverrideCount =
+    Object.keys(devSelection?.overrides ?? {}).length +
+    Object.keys(devSelection?.capabilityOverrides ?? {}).length;
   const totalStageCustom = teamOverrideCount + devOverrideCount;
   const isNative =
     teamSelection?.targetId === 'codex-local'
@@ -184,15 +186,19 @@ export function HarnessToolPicker({
       (!q || `环境默认 env ${catalog.environment.model}`.toLowerCase().includes(q)),
   );
 
+  const NATIVE_TOOL_IDS = ['codex-local', 'cli-agy', 'cli-opencode', 'cli-claude', 'cli-pi', 'cli-gemini'];
+
   const chooseMainTool = (next: ModelSelection | null, explicitExecutor?: 'native' | 'managed') => {
-    const supportsNative =
-      next?.targetId === 'codex-local' || next?.targetId === 'cli-agy' || next?.targetId === 'cli-opencode';
+    const supportsNative = Boolean(next?.targetId && NATIVE_TOOL_IDS.includes(next.targetId));
     const executor = explicitExecutor
       ? explicitExecutor
       : supportsNative
         ? 'native'
         : 'managed';
     const keepEffort = next && resolveSelectionInfo(catalog, next).supportedEfforts.includes(activeEffort);
+    const keepDevCaps = devSelection?.capabilityOverrides && Object.keys(devSelection.capabilityOverrides).length > 0
+      ? { capabilityOverrides: devSelection.capabilityOverrides }
+      : {};
     const builtTeam: ModelSelection | null = next
       ? {
           ...next,
@@ -211,6 +217,7 @@ export function HarnessToolPicker({
       ? {
           ...next,
           ...(devSelection?.overrides ? { overrides: devSelection.overrides } : {}),
+          ...keepDevCaps,
           ...(keepEffort ? { reasoningEffort: activeEffort } : {}),
           ...(executor === 'native' && supportsNative
             ? { executor: 'native' }
@@ -218,8 +225,12 @@ export function HarnessToolPicker({
               ? { executor: 'managed' }
               : {}),
         }
-      : devSelection?.overrides
-        ? { targetId: 'spec', overrides: devSelection.overrides }
+      : devSelection?.overrides || Object.keys(keepDevCaps).length
+        ? {
+            targetId: 'spec',
+            ...(devSelection?.overrides ? { overrides: devSelection.overrides } : {}),
+            ...keepDevCaps,
+          }
         : null;
     onSelectTeam(builtTeam);
     onSelectDev(builtDev);
@@ -272,6 +283,17 @@ export function HarnessToolPicker({
     onSelectDev(next);
   };
 
+  const updateDevCapability = (capId: CodingCapabilityId, value?: WorkflowNodeModel) => {
+    const base = devSelection ?? teamSelection ?? { targetId: 'spec' };
+    const nextCaps = { ...(base.capabilityOverrides ?? {}) };
+    if (value) nextCaps[capId] = value;
+    else delete nextCaps[capId];
+    const next: ModelSelection = { ...base };
+    if (Object.keys(nextCaps).length) next.capabilityOverrides = nextCaps;
+    else delete next.capabilityOverrides;
+    onSelectDev(next);
+  };
+
   const applyPreset = (preset: 'unified' | 'hybrid' | 'full-native') => {
     const native =
       sources.find((s) => s.id === teamSelection?.targetId && s.executor === 'native') ??
@@ -283,12 +305,18 @@ export function HarnessToolPicker({
       onSelectTeam(cleanTeam);
       const cleanDev = devSelection ? { ...devSelection } : { ...cleanTeam };
       delete cleanDev.overrides;
+      delete cleanDev.capabilityOverrides;
       onSelectDev(cleanDev);
       return;
     }
     if (preset === 'hybrid' && native && api) {
       const codingNode: WorkflowNodeModel = { targetId: native.id, executor: 'native', model: native.model };
-      onSelectDev({ targetId: api.id, executor: 'managed', overrides: { coding: codingNode } });
+      onSelectDev({
+        targetId: api.id,
+        executor: 'managed',
+        overrides: { coding: codingNode },
+        ...(devSelection?.capabilityOverrides ? { capabilityOverrides: devSelection.capabilityOverrides } : {}),
+      });
       setStageScope('dev');
       return;
     }
@@ -302,6 +330,7 @@ export function HarnessToolPicker({
       onSelectDev({
         ...node,
         overrides: Object.fromEntries(DEV_STAGE_IDS.map((id) => [id, node])),
+        ...(devSelection?.capabilityOverrides ? { capabilityOverrides: devSelection.capabilityOverrides } : {}),
       });
     }
   };
@@ -404,9 +433,7 @@ export function HarnessToolPicker({
 
   const canSwitchNative =
     !resolved.isRoleDefault &&
-    (teamSelection?.targetId === 'codex-local' ||
-      teamSelection?.targetId === 'cli-agy' ||
-      teamSelection?.targetId === 'cli-opencode');
+    Boolean(teamSelection?.targetId && NATIVE_TOOL_IDS.includes(teamSelection.targetId));
 
   const nativeSource = sources.find((s) => s.executor === 'native');
   const apiSource = sources.find((s) => !s.model);
@@ -794,15 +821,29 @@ export function HarnessToolPicker({
                           teamSources,
                         );
                       })
-                    : DEV_STAGE_IDS.filter((id) => !repository || id !== 'e2e_test').map((id) =>
-                        renderStageRow(
-                          id,
-                          id === 'api_test' && repository ? '仓库测试' : stageLabel(id),
-                          devSelection?.overrides?.[id],
-                          repository && id === 'api_test' ? '仅仓库脚本' : '跟随默认',
-                          (val) => updateDevStage(id, val),
-                        ),
-                      )}
+                    : (
+                      <>
+                        {DEV_STAGE_IDS.filter((id) => !repository || id !== 'e2e_test').map((id) =>
+                          renderStageRow(
+                            id,
+                            id === 'api_test' && repository ? '仓库测试' : stageLabel(id),
+                            devSelection?.overrides?.[id],
+                            repository && id === 'api_test' ? '仅仓库脚本' : '跟随默认',
+                            (val) => updateDevStage(id, val),
+                          ),
+                        )}
+                        <div className="htStageSectionLabel">编码内部角色（按任务专长覆盖）</div>
+                        {CODING_CAPABILITY_ITEMS.map((cap) =>
+                          renderStageRow(
+                            cap.id,
+                            cap.label,
+                            devSelection?.capabilityOverrides?.[cap.id],
+                            '跟随编码',
+                            (val) => updateDevCapability(cap.id, val),
+                          ),
+                        )}
+                      </>
+                    )}
                 </div>
 
                 <div className="popFooter">
