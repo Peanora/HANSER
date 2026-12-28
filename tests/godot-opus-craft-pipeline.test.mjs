@@ -1,10 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
+import { inferAppProfile } from '../lib/stacks/infer-profile.mjs';
 import { validateProjectFiles } from '../lib/runtime/project-files.mjs';
 import { getGodotCraftKitFiles } from '../lib/runtime/godot-craft-kit.mjs';
 import { auditGodotAesthetics } from '../lib/agentic/acceptance/godot-aesthetic-audit.mjs';
 import { evaluateDesignEvidenceFeasibility } from '../lib/agentic/design-review.mjs';
+import { parseModelPlanCandidate } from '../lib/agentic/planning/model-plan.mjs';
 
 describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
   const godotProfile = resolveProjectProfile({ archetypeId: 'web-game', stackId: 'godot4-3d-game' });
@@ -92,5 +94,43 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
     const res = auditGodotAesthetics(game2d);
     assert.equal(res.is3d, false);
     assert.equal(res.ok, true);
+  });
+
+  it('auto-infers godot4-3d-game for Godot 4 prompts, allows visual-qa shots, and allows 14-file single-dev Godot plans', () => {
+    const inferred = inferAppProfile('《晴空小帆船》：帮我用 Godot 4 纯代码做一个 3D 海洋帆船游戏');
+    assert.equal(inferred?.archetypeId, 'web-game');
+    assert.equal(inferred?.stackId, 'godot4-3d-game');
+
+    assert.match(godotProfile.stack.promptContract, /msaa_3d = 1/u);
+    const validatedShot = validateProjectFiles(
+      [{ path: 'visual-qa/01_overview.png', content: 'png-placeholder' }],
+      godotProfile.filePolicy,
+    );
+    assert.equal(validatedShot.length, 1);
+
+    const spec = {
+      requirements: [{ id: 'REQ-001', title: '3D 帆船航行与海水着色器' }],
+    };
+    const planJson = JSON.stringify({
+      executionMode: 'single_dev',
+      tasks: [{
+        id: 'TASK-001',
+        title: '完整交付 3D 晴空小帆船',
+        description: '编写主场景、脚本、5 套着色器与测试',
+        requirementIds: ['REQ-001'],
+        dependsOn: [],
+        writePaths: [
+          'project.godot', 'scenes/Main.tscn',
+          'scripts/models.gd', 'scripts/arena.gd', 'scripts/vfx.gd', 'scripts/main.gd',
+          'shaders/ocean_water.gdshader', 'shaders/boat_wake.gdshader', 'shaders/sail_cloth.gdshader',
+          'shaders/sky_ghibli.gdshader', 'shaders/sculpt_craft.gdshader',
+          'tests/bot_playtest.gd', 'tests/shot_probe.gd', '交付说明.md',
+        ],
+      }],
+    });
+    const parsed = parseModelPlanCandidate(planJson, spec, null, godotProfile, null);
+    assert.ok(parsed, 'expected single-dev 14-file Godot 3D plan to parse');
+    assert.equal(parsed.structure.maxWritePathsPerTask, 16);
+    assert.equal(parsed.structure.oversizedTaskIds.length, 0);
   });
 });
