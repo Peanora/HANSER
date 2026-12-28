@@ -1065,6 +1065,421 @@ nav button{padding:6px 12px}
         "presentInPlan": false
       }
     ]
+  },
+  {
+    "v": "V2.2",
+    "label": "合约倒计时",
+    "kind": "存档恢复",
+    "title": "同一份合约，两个存档各自倒计时",
+    "issue": "同一份限时合约在两个槽位保存时，运行编号相同，剩余时间不同。按运行编号缓存倒计时，读回早期进度时可能带入后期的时间。",
+    "fix": "主管将四条相关意见并到 W1-T1。保存时把剩余秒数写入各自的快照，加载时读所选槽位的记录。旧档缺少计时字段和倒计时已归零分开处理。",
+    "outcome": "把同一合约分别存为剩余 90.25 秒和 30 秒。在原会话和新会话中都按 1 → 2 → 2 → 1 的顺序读档，读回和再次生成快照时，秒数都与所选槽位一致。",
+    "tag": "v2.2.0",
+    "events": [
+      {
+        "seq": 73,
+        "type": "node.status",
+        "at": "2026-12-27T20:24:47.721Z",
+        "node": "api_test",
+        "status": "passed"
+      },
+      {
+        "seq": 74,
+        "type": "node.status",
+        "at": "2026-12-27T20:25:00.516Z",
+        "node": "review",
+        "status": "running"
+      },
+      {
+        "seq": 75,
+        "type": "node.status",
+        "at": "2026-12-27T20:32:34.183Z",
+        "node": "review",
+        "status": "failed"
+      },
+      {
+        "seq": 76,
+        "type": "node.status",
+        "at": "2026-12-27T20:33:01.382Z",
+        "node": "coding",
+        "status": "running"
+      },
+      {
+        "seq": 77,
+        "type": "checkpoint.created",
+        "at": "2026-12-27T20:51:20.732Z",
+        "node": "coding",
+        "status": ""
+      },
+      {
+        "seq": 78,
+        "type": "node.status",
+        "at": "2026-12-27T20:51:20.981Z",
+        "node": "coding",
+        "status": "passed"
+      }
+    ],
+    "decisions": [
+      {
+        "step": 30,
+        "action": "add_tasks",
+        "at": "2026-12-27T20:33:01.338Z",
+        "node": "review",
+        "head": "1e238ff9d5a29c27ff1e58c1595e28e7b9fa2084",
+        "reason": "候选 1e238ff9 的宿主记录显示 EditMode 78/78、PlayMode 27/27、MCP 3/3 通过，但独立审查仍有 10 项阻塞。已披露的问题可归并为合约倒计时持久化、战斗命中判定、真实 V2.1 存档兼容性验证三组。审查还存在未完成分片，须补齐。Windows 构建已明确延迟至发布阶段，无需继续修改构建工具。"
+      },
+      {
+        "step": 31,
+        "action": "coding",
+        "at": "2026-12-27T20:33:01.371Z",
+        "node": "coding",
+        "head": "1e238ff9d5a29c27ff1e58c1595e28e7b9fa2084",
+        "reason": "按已记录的返工或恢复决定续跑"
+      }
+    ],
+    "records": [
+      {
+        "file": "progress.json",
+        "task": "W1-T1",
+        "title": "按存档快照持久化并恢复限时合约剩余时间",
+        "description": "合并处理 BUG-R1-01、17、24、34。核对保存和恢复链，将剩余时间绑定到具体持久化快照，消除运行编号缓存对其他槽位及历史快照的覆盖。为缺失该字段的历史存档保留兼容恢复策略。",
+        "commit": "9d348d6784bc0a522d3b099c98835e7af597f786",
+        "files": [
+          "Assets/Scripts/Core/GameDomainSession.cs",
+          "Assets/Scripts/Core/Persistence/SaveSlotEnvelope.cs",
+          "Assets/Scripts/UI/Core/GameRuntimeCoordinator.cs",
+          "Assets/Tests/EditMode/NeonDistrictCoreTests/V22SaveContinuityEditModeTests.cs"
+        ],
+        "status": "passed",
+        "integrationCommit": "10c6895809c900e1d9acdb8fb5638d7824722a4a",
+        "repairCheck": "passed"
+      },
+      {
+        "file": "23052-EditMode.xml",
+        "sha256": "78fab601a8de4b9a9fc9397cd4c97a4a9aa249728d390f3c3d4bdf51b18015b2",
+        "candidate": "58260a9834efb6eb8955793f13a23861c7a05392",
+        "cases": [
+          {
+            "index": 26,
+            "fullname": "NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.MissingTimerKeepsLegacyContractActiveButZeroSettlesFailureOnce",
+            "result": "Passed"
+          },
+          {
+            "index": 27,
+            "fullname": "NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.OverwriteAndTimerTamperingRestoreTheSelectedGeneration",
+            "result": "Passed"
+          },
+          {
+            "index": 28,
+            "fullname": "NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.SameRunRestoresEachSlotInBothOrdersAndAfterRestart",
+            "result": "Passed"
+          }
+        ]
+      }
+    ],
+    "runId": "cde5253d-f81f-4007-96e6-98485d63401b"
+  },
+  {
+    "v": "V2.2",
+    "label": "弹道遮挡",
+    "kind": "战斗反馈",
+    "title": "子弹打在车上，不能算击中车后的目标",
+    "issue": "玩家和车辆可能挂在同一个场景对象下。按整个父对象过滤自身碰撞体，会连同中间的车一起忽略。子弹撞到物体也可能触发命中提示。",
+    "fix": "主管把自身过滤和命中反馈合并到 W1-T2。射击时只排除角色及武器自身的碰撞体，保留车辆遮挡。命中统计与提示依据目标实际受伤结果更新。",
+    "outcome": "车辆挡在射线前时，后方目标不受伤。移开车辆后，有效射击触发命中反馈。目标失效后即使碰撞体仍在，也不能再次计为有效命中。",
+    "tag": "v2.2.0",
+    "events": [
+      {
+        "seq": 73,
+        "type": "node.status",
+        "at": "2026-12-27T20:24:47.721Z",
+        "node": "api_test",
+        "status": "passed"
+      },
+      {
+        "seq": 74,
+        "type": "node.status",
+        "at": "2026-12-27T20:25:00.516Z",
+        "node": "review",
+        "status": "running"
+      },
+      {
+        "seq": 75,
+        "type": "node.status",
+        "at": "2026-12-27T20:32:34.183Z",
+        "node": "review",
+        "status": "failed"
+      },
+      {
+        "seq": 76,
+        "type": "node.status",
+        "at": "2026-12-27T20:33:01.382Z",
+        "node": "coding",
+        "status": "running"
+      },
+      {
+        "seq": 77,
+        "type": "checkpoint.created",
+        "at": "2026-12-27T20:51:20.732Z",
+        "node": "coding",
+        "status": ""
+      },
+      {
+        "seq": 78,
+        "type": "node.status",
+        "at": "2026-12-27T20:51:20.981Z",
+        "node": "coding",
+        "status": "passed"
+      }
+    ],
+    "decisions": [
+      {
+        "step": 30,
+        "action": "add_tasks",
+        "at": "2026-12-27T20:33:01.338Z",
+        "node": "review",
+        "head": "1e238ff9d5a29c27ff1e58c1595e28e7b9fa2084",
+        "reason": "候选 1e238ff9 的宿主记录显示 EditMode 78/78、PlayMode 27/27、MCP 3/3 通过，但独立审查仍有 10 项阻塞。已披露的问题可归并为合约倒计时持久化、战斗命中判定、真实 V2.1 存档兼容性验证三组。审查还存在未完成分片，须补齐。Windows 构建已明确延迟至发布阶段，无需继续修改构建工具。"
+      },
+      {
+        "step": 31,
+        "action": "coding",
+        "at": "2026-12-27T20:33:01.371Z",
+        "node": "coding",
+        "head": "1e238ff9d5a29c27ff1e58c1595e28e7b9fa2084",
+        "reason": "按已记录的返工或恢复决定续跑"
+      }
+    ],
+    "records": [
+      {
+        "file": "progress.json",
+        "task": "W1-T2",
+        "title": "区分弹道遮挡与有效命中并修正自身过滤",
+        "description": "处理 BUG-R1-16、33。按实际玩家角色及武器归属过滤自身碰撞体，保留同宿主下独立车辆的遮挡。将物理碰撞与有效伤害结果分开，统一命中计数及反馈条件。",
+        "commit": "96e331ae87fd492a4c040bc35d31d22c61338931",
+        "files": [
+          "Assets/Scripts/Gameplay/Combat/WeaponCombatController.cs",
+          "Assets/Scripts/Gameplay/Combat/WeaponFeedbackEffects.cs",
+          "Assets/Tests/PlayMode/NeonDistrictExperienceRuntimeTests/WeaponFeedbackPlayModeTests.cs"
+        ],
+        "status": "passed",
+        "integrationCommit": "5200a5478640ba9232170a55ece6a705ff0fdaf5",
+        "repairCheck": "passed"
+      },
+      {
+        "file": "39132-PlayMode.xml",
+        "sha256": "004142a948ea7fea75ed7976c3bfb2f1934944dd646240d35f038878ce042100",
+        "candidate": "58260a9834efb6eb8955793f13a23861c7a05392",
+        "cases": [
+          {
+            "index": 94,
+            "fullname": "NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests.AimFireAndSwitchReflectOnlyAcceptedShotsAndTargetHits",
+            "result": "Passed"
+          },
+          {
+            "index": 95,
+            "fullname": "NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests.ManagedVehicleBlocksFireAndOnlyLethalShotConfirmsOnRetainedCollider",
+            "result": "Passed"
+          }
+        ]
+      }
+    ],
+    "runId": "cde5253d-f81f-4007-96e6-98485d63401b"
+  },
+  {
+    "v": "V2.2",
+    "label": "车位分配",
+    "kind": "车辆状态",
+    "title": "已经占用的车位，不能再分给下一辆车",
+    "issue": "车库与扣押区同步车辆时，如果新到车辆先被遍历，就可能先选中已有车辆的位置。损毁车辆经过重演后也需要保留展位。",
+    "fix": "主管将 BUG-R3-12 和 BUG-R3-25 合为 W2-T1。同步时先登记各区域内已有车辆占用的位置，再给新到车辆分配空位。车辆离开后才能复用原位。",
+    "outcome": "车库和扣押区各测一次。第二辆车到达时，第一辆车保持原位。第一辆离开后，第三辆才能复用原位。另测损毁车辆在重演、购车和维修过程中保留展位。此结论只覆盖车库和扣押区。",
+    "tag": "v2.2.0",
+    "events": [
+      {
+        "seq": 97,
+        "type": "node.status",
+        "at": "2026-12-28T01:20:42.045Z",
+        "node": "review",
+        "status": "running"
+      },
+      {
+        "seq": 98,
+        "type": "node.status",
+        "at": "2026-12-28T01:27:35.621Z",
+        "node": "review",
+        "status": "failed"
+      },
+      {
+        "seq": 99,
+        "type": "node.status",
+        "at": "2026-12-28T01:28:06.539Z",
+        "node": "coding",
+        "status": "running"
+      },
+      {
+        "seq": 100,
+        "type": "checkpoint.created",
+        "at": "2026-12-28T01:41:30.952Z",
+        "node": "coding",
+        "status": ""
+      },
+      {
+        "seq": 101,
+        "type": "node.status",
+        "at": "2026-12-28T01:41:31.082Z",
+        "node": "coding",
+        "status": "failed"
+      },
+      {
+        "seq": 102,
+        "type": "node.status",
+        "at": "2026-12-28T01:41:48.804Z",
+        "node": "coding",
+        "status": "running"
+      },
+      {
+        "seq": 103,
+        "type": "checkpoint.created",
+        "at": "2026-12-28T01:49:33.446Z",
+        "node": "coding",
+        "status": ""
+      },
+      {
+        "seq": 104,
+        "type": "node.status",
+        "at": "2026-12-28T01:49:33.591Z",
+        "node": "coding",
+        "status": "failed"
+      },
+      {
+        "seq": 105,
+        "type": "run.status",
+        "at": "2026-12-28T01:49:33.785Z",
+        "node": null,
+        "status": "failed"
+      },
+      {
+        "seq": 106,
+        "type": "node.status",
+        "at": "2026-12-28T01:50:08.701Z",
+        "node": "coding",
+        "status": "pending"
+      },
+      {
+        "seq": 107,
+        "type": "run.status",
+        "at": "2026-12-28T01:50:08.705Z",
+        "node": null,
+        "status": "running"
+      },
+      {
+        "seq": 108,
+        "type": "node.status",
+        "at": "2026-12-28T01:50:08.844Z",
+        "node": "coding",
+        "status": "running"
+      },
+      {
+        "seq": 109,
+        "type": "checkpoint.created",
+        "at": "2026-12-28T01:55:21.880Z",
+        "node": "coding",
+        "status": ""
+      },
+      {
+        "seq": 110,
+        "type": "node.status",
+        "at": "2026-12-28T01:55:22.243Z",
+        "node": "coding",
+        "status": "passed"
+      },
+      {
+        "seq": 111,
+        "type": "node.status",
+        "at": "2026-12-28T01:55:38.387Z",
+        "node": "api_test",
+        "status": "running"
+      },
+      {
+        "seq": 112,
+        "type": "node.status",
+        "at": "2026-12-28T01:59:27.209Z",
+        "node": "api_test",
+        "status": "passed"
+      },
+      {
+        "seq": 113,
+        "type": "node.status",
+        "at": "2026-12-28T01:59:39.887Z",
+        "node": "review",
+        "status": "running"
+      },
+      {
+        "seq": 114,
+        "type": "node.status",
+        "at": "2026-12-28T02:00:54.911Z",
+        "node": "review",
+        "status": "passed"
+      }
+    ],
+    "decisions": [
+      {
+        "step": 39,
+        "action": "add_tasks",
+        "at": "2026-12-28T01:28:06.498Z",
+        "node": "review",
+        "head": "9cc5959447cd362178821cb1833e6d49d84fb9a1",
+        "reason": "候选 9cc5959447 的宿主记录显示 EditMode 81/81、PlayMode 28/28、MCP 3/3 通过，但复审仍报告 9 项阻塞。BUG-R3-12、BUG-R3-25 指向同一车辆占位分配问题，可合并修复。EXP-08 仍缺少可追溯的 V2.1 原档续玩证据，上一轮同版回归和固定格式样本不足以证明历史兼容性。Windows 独立构建与冷启动已明确延至 release，保留该阶段验收。现有摘录未展示车辆生成器及端到端测试主体，具体实现须由负责人核对源码。"
+      },
+      {
+        "step": 40,
+        "action": "coding",
+        "at": "2026-12-28T01:28:06.528Z",
+        "node": "coding",
+        "head": "9cc5959447cd362178821cb1833e6d49d84fb9a1",
+        "reason": "按已记录的返工或恢复决定续跑"
+      }
+    ],
+    "records": [
+      {
+        "file": "progress.json",
+        "task": "W2-T1",
+        "title": "统一车辆展位占用与跨区域同步分配",
+        "description": "合并处理 BUG-R3-12、BUG-R3-25。核对 VehicleWorldSpawner 的实体复用、损毁状态分类及车库和扣押区分配逻辑。先按实际保留实体建立各区域占位记录，再为新增或迁移车辆分配空位，正确释放已离开区域的占位，避免遍历顺序改变造成重复分配。补充生产同步路径回归。",
+        "commit": "4dc1179d0b01bfadd9857bfd1597d712fd148913",
+        "files": [
+          "Assets/Scripts/Gameplay/Vehicles/VehicleWorldSpawner.cs",
+          "Assets/Tests/PlayMode/NeonDistrictExperienceRuntimeTests/VehicleExperiencePlayModeTests.cs"
+        ],
+        "status": "passed",
+        "integrationCommit": "f4eeb2deea98c6121f4a61fe8c454d9ea7f1e436",
+        "repairCheck": "passed"
+      },
+      {
+        "file": "39132-PlayMode.xml",
+        "sha256": "004142a948ea7fea75ed7976c3bfb2f1934944dd646240d35f038878ce042100",
+        "candidate": "58260a9834efb6eb8955793f13a23861c7a05392",
+        "cases": [
+          {
+            "index": 91,
+            "fullname": "NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays(GarageParked)",
+            "result": "Passed"
+          },
+          {
+            "index": 92,
+            "fullname": "NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays(PoliceImpounded)",
+            "result": "Passed"
+          },
+          {
+            "index": 93,
+            "fullname": "NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ReplayedWreckKeepsShowroomBayThroughPurchaseAndRepair",
+            "result": "Passed"
+          }
+        ]
+      }
+    ],
+    "runId": "cde5253d-f81f-4007-96e6-98485d63401b"
   }
 ]
 </script>
@@ -1095,7 +1510,7 @@ function view(v,index){
   const menu=byId('sections')
   menu.scrollLeft=menu.children[index].offsetLeft-menu.offsetLeft
   byId('source').href='https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/'+encodeURIComponent(tag)
-  byId('intro').innerHTML=`<div><small>交付归档　/　3 个版本　·　10 个实例</small>
+  byId('intro').innerHTML=`<div><small>交付归档　/　${versions.length} 个版本　·　${data.length} 个实例</small>
     <h1>霓虹街区：法外账本</h1><p>从主管派工到复验，按问题查看实际处理过程。</p></div>
     <div class="score"><b>${v}</b><p>本版收录 ${cases.length} 个实例</p></div>`
   const flow=decisions.map(d=>actions[d.action]).join(' → ')
@@ -1109,7 +1524,7 @@ function view(v,index){
     detail('主管决策　#'+decisions[0].step+' – #'+decisions.at(-1).step,decisions.map(d=>pre(d)).join(''))+
     detail('复验依据　·　'+records.length+' 份摘录',proof)+
     detail('审计事件　#'+events[0].seq+' – #'+events.at(-1).seq,'运行编号　'+esc(runId)+pre(audit))+
-    '<small>结论仅覆盖本段，完整版本可能包含中断与恢复。</small><br>'+
+    '<small>时间仅覆盖所列审计事件。V2.2 用例来自最终候选 58260a98，期间有宿主排障和续跑。</small><br>'+
     '<button class="next">下一个　'+next.v+' · '+esc(next.label)+' →</button>'
   byId('panel').querySelector('button').onclick=()=>{
     view(next.v,data.filter(x=>x.v===next.v).indexOf(next))

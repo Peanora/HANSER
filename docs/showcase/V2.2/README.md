@@ -1,6 +1,6 @@
 # V2.2 · 人物战斗与驾驶交易
 
-[四版对照](../README.md) · [需求原文](requirements.md) · [正式源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0) · [版本记录](record.json) · [验收证据](evidence/README.md)
+[四版对照](../README.md) · [需求原文](requirements.md) · [正式源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0) · [版本记录](record.json) · [验收证据](evidence/README.md) · [三个返工实例](../REPLAY.md#v22)
 
 玩家打开车库，花 ¥7,840 买车，驾车穿过雨夜街区。停车后，F9 总账会列出支出、四个账户的余额和交易重放结果。这段操作把驾驶手感和资金守恒放在同一个场景中。
 
