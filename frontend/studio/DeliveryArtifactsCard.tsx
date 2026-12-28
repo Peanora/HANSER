@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Copy, FileArchive, GitBranch, Sparkles, Square } from 'lucide-react';
+import { ChevronRight, Copy, FileArchive, FileCode2, GitBranch, Sparkles, Square } from 'lucide-react';
+import { isNoiseMessage } from '../shared/log-stream';
 import { formatDuration, formatTime, studioApi } from './api';
 import { stageName } from './ExecutionFlowChart';
 import { summarizeRunRounds } from './failure-diagnosis';
@@ -14,6 +15,65 @@ const ROLE_LABELS: Record<string, string> = {
   review: '代码审查 Agent',
 };
 
+function workerStatusMeta(status?: string): { label: string; cls: string } {
+  const s = String(status || '').toLowerCase();
+  if (s === 'passed' || s === 'merged' || s === 'completed') return { label: '已集成', cls: 'st-st-passed' };
+  if (s === 'unchanged_ok' || s === 'unchanged' || s === 'skipped') return { label: '无新增改动', cls: '' };
+  if (s === 'running' || s === 'active') return { label: '进行中', cls: 'st-st-running' };
+  return { label: status || '待处理', cls: 'st-st-failed' };
+}
+
+function shortBranchLabel(branch?: string): string {
+  if (!branch) return '—';
+  const parts = branch.split('/');
+  const tail = parts[parts.length - 1] || branch;
+  return tail.length > 26 ? `${tail.slice(0, 12)}…${tail.slice(-10)}` : tail;
+}
+
+export function BrownfieldMergeStrip({
+  run,
+  busy,
+  onMergeBranch,
+}: {
+  run: RunRecord;
+  busy: boolean;
+  onMergeBranch?: () => Promise<void>;
+}) {
+  const [mergedHere, setMergedHere] = useState(false);
+  if (!run.brownfieldDiff) return null;
+  const merged = Boolean(run.mergedBranchInfo?.mergeCommitSha);
+  const canMerge = !merged && run.status === 'completed' && Boolean(onMergeBranch);
+  if (!canMerge && !(merged && mergedHere)) return null;
+  return (
+    <div className="tf-merge-strip" data-testid="brownfield-merge-strip">
+      <span>
+        <GitBranch size={14} />
+        {merged
+          ? `候选分支已合并至 ${run.mergedBranchInfo!.targetBranch}`
+          : `候选分支已就绪（${run.brownfieldDiff.changedFiles.length} 个文件变更）`}
+      </span>
+      {merged ? (
+        <span className="st-ni-badge st-st-passed" data-testid="brownfield-merged-badge">
+          已合并至 {run.mergedBranchInfo!.targetBranch} ({run.mergedBranchInfo!.mergeCommitSha.slice(0, 8)})
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="st-btn st-btn-emerald st-btn-sm"
+          data-testid="brownfield-merge-btn"
+          disabled={busy}
+          onClick={() => {
+            setMergedHere(true);
+            void onMergeBranch?.();
+          }}
+        >
+          <GitBranch size={13} /> 合并候选分支到主仓库
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function BrownfieldDiffCard({
   run,
   busy,
@@ -24,19 +84,23 @@ export function BrownfieldDiffCard({
   onMergeBranch?: () => Promise<void>;
 }) {
   if (!run.brownfieldDiff) return null;
+  const changedFiles = run.brownfieldDiff.changedFiles || [];
+  const patchText = run.brownfieldDiff.patch || '';
+  const isSmallPatch = changedFiles.length <= 3 && patchText.length > 0 && patchText.length <= 3200;
+
   return (
-    <section className="st-card" data-testid="brownfield-diff-card">
+    <section className="st-card tf-bf-card" data-testid="brownfield-diff-card">
       <header className="st-card-head">
         <div className="tf-inline-row">
-          <h3><GitBranch size={15} /> 存量仓库隔离 Worktree 增量 Diff</h3>
+          <h3><GitBranch size={15} /> 仓库代码变更</h3>
           {run.brownfieldTechStack && <span className="st-ni-badge">{run.brownfieldTechStack}</span>}
           {run.parallelIntegration?.enabled && (
-            <span className="st-ni-badge st-st-passed">多 Worktree 并行 · {run.parallelIntegration.workerCount} 路</span>
+            <span className="st-ni-badge st-st-passed">并行集成 · {run.parallelIntegration.workerCount} 路</span>
           )}
         </div>
         <div className="tf-inline-row">
           <span className="st-mono-muted">
-            分支 <code>{run.gitBranch || '—'}</code> · {run.brownfieldDiff.changedFiles.length} 个文件变更
+            {changedFiles.length} 个文件变更 · 基线 <code>{run.brownfieldDiff.baseCommitSha.slice(0, 8)}</code> → 候选 <code>{run.brownfieldDiff.headCommitSha.slice(0, 8)}</code>
           </span>
           {run.mergedBranchInfo?.mergeCommitSha ? (
             <span className="st-ni-badge st-st-passed" data-testid="brownfield-merged-badge">
@@ -55,32 +119,65 @@ export function BrownfieldDiffCard({
           )}
         </div>
       </header>
-      <div className="st-diff-meta">
-        <span>基线 <code>{run.brownfieldDiff.baseCommitSha.slice(0, 10)}</code> → 候选 <code>{run.brownfieldDiff.headCommitSha.slice(0, 10)}</code></span>
-        <span>{run.brownfieldDiff.statSummary}</span>
-      </div>
-      {run.parallelIntegration?.enabled && (
-        <div className="st-parallel-summary" data-testid="parallel-integration-summary">
-          <div className="st-parallel-head">
-            <strong>多 Worktree 真并行集成摘要</strong>
-            <span>集成分支：<code>{run.parallelIntegration.integrationBranch}</code></span>
-            <span className={`st-ni-badge ${run.parallelIntegration.conflicts.length > 0 ? 'st-st-failed' : 'st-st-passed'}`}>
-              {run.parallelIntegration.conflicts.length > 0 ? `冲突：${run.parallelIntegration.conflicts.join(', ')}` : '无冲突自动合并'}
-            </span>
-          </div>
-          <div className="st-parallel-workers">
-            {run.parallelIntegration.workers.map(w => (
-              <div key={w.taskId} className="st-parallel-worker-chip">
-                <code>{w.taskId}</code>
-                <span>{w.title}</span>
-                <code>{w.branchName}</code>
-                <span className={`st-ni-badge st-st-${w.status === 'passed' || w.status === 'merged' ? 'passed' : 'failed'}`}>{w.status}</span>
-              </div>
+
+      {changedFiles.length > 0 && (
+        <details className="tf-bf-drawer">
+          <summary>
+            <ChevronRight size={14} className="tf-bf-chev" />
+            <FileCode2 size={14} />
+            <span>变更文件清单</span>
+            <small>{changedFiles.length} 个文件</small>
+          </summary>
+          <ul className="tf-bf-file-list">
+            {changedFiles.map(fp => (
+              <li key={fp}><code>{fp}</code></li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </details>
       )}
-      <pre className="st-diff-pre"><code>{run.brownfieldDiff.patch || '# No changes'}</code></pre>
+
+      {run.parallelIntegration?.enabled && (
+        <details className="tf-bf-drawer" data-testid="parallel-integration-summary">
+          <summary>
+            <ChevronRight size={14} className="tf-bf-chev" />
+            <GitBranch size={14} />
+            <span>多分支并行集成记录</span>
+            <small>
+              {run.parallelIntegration.conflicts.length > 0
+                ? `${run.parallelIntegration.conflicts.length} 处冲突`
+                : `无冲突自动合并 · ${run.parallelIntegration.workers.length} 项任务`}
+            </small>
+          </summary>
+          <div className="tf-bf-workers">
+            {run.parallelIntegration.workers.map(w => {
+              const st = workerStatusMeta(w.status);
+              return (
+                <div key={w.taskId} className="tf-bf-worker-row">
+                  <code className="tf-bf-wid">{w.taskId}</code>
+                  <span className="tf-bf-wtitle" title={w.title}>{w.title}</span>
+                  <span className="tf-bf-wbranch mono" title={w.branchName}>{shortBranchLabel(w.branchName)}</span>
+                  <span className={`st-ni-badge ${st.cls}`}>{st.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
+
+      {patchText ? (
+        isSmallPatch ? (
+          <pre className="st-diff-pre"><code>{patchText}</code></pre>
+        ) : (
+          <details className="tf-bf-drawer">
+            <summary>
+              <ChevronRight size={14} className="tf-bf-chev" />
+              <span>展开完整代码补丁（Git Diff）</span>
+              <small>{changedFiles.length} 个文件 · {(patchText.length / 1024).toFixed(0)} KB</small>
+            </summary>
+            <pre className="st-diff-pre"><code>{patchText}</code></pre>
+          </details>
+        )
+      ) : null}
     </section>
   );
 }
@@ -354,18 +451,22 @@ export function RunUsageArchive({
           </p>
         ))}
       </details>
-      {sseEvents.length > 0 && (
-        <details className="tf-run-archive" data-testid="sse-event-feed">
-          <summary>实时事件<span>最近 {sseEvents.length} 条</span></summary>
-          {[...sseEvents].reverse().map((ev, i) => (
-            <div key={i} className="st-sse-row">
-              <span>{formatTime(ev.timestamp, true)}</span>
-              <span>{ev.eventType}</span>
-              <span>{ev.nodeId && stageName(ev.nodeId)}</span>
-            </div>
-          ))}
-        </details>
-      )}
+      {sseEvents.length > 0 && (() => {
+        const cleanEvents = sseEvents.filter(ev => !ev.message || !isNoiseMessage(ev.message));
+        const shown = (cleanEvents.length ? cleanEvents : sseEvents).slice(-30).reverse();
+        return (
+          <details className="tf-run-archive" data-testid="sse-event-feed">
+            <summary>实时事件流<span>最近 {shown.length} 条</span></summary>
+            {shown.map((ev, i) => (
+              <div key={i} className="st-sse-row">
+                <span>{formatTime(ev.timestamp, true)}</span>
+                <span>{ev.nodeId ? stageName(ev.nodeId) : ev.eventType}</span>
+                <span>{ev.message || ev.eventType}</span>
+              </div>
+            ))}
+          </details>
+        );
+      })()}
     </>
   );
 }

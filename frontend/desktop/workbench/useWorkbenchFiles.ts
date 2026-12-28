@@ -85,6 +85,7 @@ export function useWorkbenchFiles(
     if (!openFilePath) return;
     const cleanPath = openFilePath.replace(/^@\//, '');
     const hitChat = chatFiles.find((c) => c.item.path === openFilePath || c.item.path === cleanPath);
+    const hitArtifact = run?.artifacts?.find((a) => a.name === openFilePath || a.name === cleanPath);
     if (hitChat) {
       setFile({
         type: 'chat',
@@ -94,12 +95,15 @@ export function useWorkbenchFiles(
         owner: hitChat.owner,
       });
       setRenderMode('preview');
+    } else if (hitArtifact) {
+      setFile({ type: 'artifact', path: hitArtifact.name });
+      setRenderMode('preview');
     } else if (dir) {
       setFile({ type: 'disk', path: cleanPath });
       setRenderMode('preview');
     }
     onClearOpenFile?.();
-  }, [openFilePath, chatFiles, dir, onClearOpenFile]);
+  }, [openFilePath, chatFiles, run?.artifacts, dir, onClearOpenFile]);
 
   const manifest = useRead([run?.id, automatic?.manifestAvailable, version].join(':'), async () =>
     run && automatic?.manifestAvailable ? (await studioApi.getManifest(run.projectId, run.id)).manifest : null,

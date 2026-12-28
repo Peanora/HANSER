@@ -27,6 +27,7 @@ import './workspace.css';
 import './assistant/assistant.css';
 import './assistant/chat.css';
 import './hanser.css';
+import './workbench-refactor.css';
 
 function App({
   prefs: initial,

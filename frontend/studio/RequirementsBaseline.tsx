@@ -3,8 +3,10 @@ import { ArrowRight, BookOpenCheck, ChevronRight, Download, GitCompareArrows } f
 import { specJson, toRequirementsSpec } from '../../lib/agentic/spec/requirements.mjs';
 import { DesignPreview, download } from './DesignPreview';
 import { EvidenceComparison, EvidenceStatusBadge } from './EvidenceComparison';
+import { cleanInlineMarkdown } from './MeetingVisual';
 import { baselineState } from './dag/flow-model';
 import { formatEvidenceSummaryParts, sortScopeForReview, summarizeEvidenceAudit } from './meeting-evidence';
+import { useArtifactContent } from './useArtifactContent';
 import type { AutomaticDeliveryStatus, MeetingPrd, RunRecord } from './types';
 
 type Props = {
@@ -14,11 +16,14 @@ type Props = {
   select: (id: string) => void;
 };
 
-function readSource({ file, prd, round, hash, audit }: Props['baseline']) {
-  if (file?.content) {
+const SUPPORTED_SRS_SCHEMAS = new Set(['hanser.srs.v1', 'taskflow.srs.v1']);
+
+function readSource({ file, prd, round, hash, audit }: Props['baseline'], hydratedContent?: string) {
+  const raw = hydratedContent || file?.content;
+  if (raw) {
     try {
-      const data = JSON.parse(file.content);
-      if (data?.schema !== 'hanser.srs.v1' || !Array.isArray(data.functional) ||
+      const data = JSON.parse(raw);
+      if (!SUPPORTED_SRS_SCHEMAS.has(data?.schema) || !Array.isArray(data.functional) ||
         (hash && data.source?.prdHash !== hash) || (prd && data.source?.round !== round)) return null;
       return data;
     } catch { return null; }
@@ -53,14 +58,16 @@ export function RequirementsBaseline({ run, ad, baseline, select }: Props) {
   const [unmapped, setUnmapped] = useState(false);
   const [onlyEvidenceIssues, setOnlyEvidenceIssues] = useState(false);
   const { status, label, file, hash, round, audit } = baseline;
-  const source = readSource(baseline);
+  const srsBody = useArtifactContent(run.projectId, run.id, file ?? null, Boolean(file && !file.content));
+  const source = readSource(baseline, srsBody.content || undefined);
   const prd: MeetingPrd | null = baseline.prd ?? (source && {
     inScope: source.functional, executiveSummary: source.summary, scenarios: source.scenarios,
     nonFunctionalRequirements: source.quality, acceptanceCriteria: source.acceptance,
     outOfScope: source.exclusions, openIssues: source.openIssues,
   });
   const docLink = '/api/projects/' + encodeURIComponent(run.projectId) + '/runs/' + encodeURIComponent(run.id) + '/artifacts/prd.md?download=1';
-  const recorded = run.artifacts?.find(f => f.name === 'design-base.json');
+  const recorded = run.artifacts?.find(f => f.name === 'design-base.json') ?? null;
+  const recordedBody = useArtifactContent(run.projectId, run.id, recorded, preview && Boolean(recorded && !recorded.content));
   const designInput = (ad?.nodeTraces ?? run.nodeTraces)?.spec?.inputContext;
   const spec = ad?.spec ?? run.spec;
   const sameRevision = (!file?.sha256 || !designInput?.srsHash || file.sha256 === designInput.srsHash)
@@ -101,12 +108,12 @@ export function RequirementsBaseline({ run, ad, baseline, select }: Props) {
           </div>
           <div className="st-btn-row">
             {run.artifacts?.some(f => f.name === 'prd.md') && <a className="tf-link" href={docLink} download="prd.md">PRD 原文</a>}
-            <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => download('srs.json', file?.content ?? specJson(source))}><Download size={14} /> srs.json</button>
+            <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => download('srs.json', srsBody.content || file?.content || specJson(source))}><Download size={14} /> srs.json</button>
             <button type="button" className="st-btn st-btn-primary st-btn-sm" data-testid="derive-design" onClick={() => showPreview(!preview)} aria-expanded={preview}>
               <GitCompareArrows size={15} />{preview ? '返回需求规格' : '生成设计规格'}</button>
           </div>
         </section>
-        {preview ? <DesignPreview source={source} recorded={recorded?.content} presentationSpec={spec?.presentationSpec} /> : <>
+        {preview ? <DesignPreview source={source} recorded={recordedBody.content || recorded?.content} presentationSpec={spec?.presentationSpec} /> : <>
           <div className="tf-heading-line tf-srs-summary">
             <h3>功能需求（{entries.length}）</h3>
             <div className="tf-spec-filter-row">
@@ -136,7 +143,7 @@ export function RequirementsBaseline({ run, ad, baseline, select }: Props) {
           {!sameRevision && <p role="alert" className="tf-gap-note">设计使用了其他版本的需求，本页不展示跨版本关联。</p>}
           <div className="tf-spec-list">{visibleEntries.map(({ item, evidence, links }) =>
             <details key={item.id} open={evidence.isConflict || onlyEvidenceIssues || undefined} className="tf-spec-row" data-prd-id={item.id} data-evidence-status={evidence.bucket}>
-              <summary><ChevronRight size={14} /><code>{item.id}</code><strong>{item.title}</strong>
+              <summary><ChevronRight size={14} /><code>{item.id}</code><strong>{cleanInlineMarkdown(item.title)}</strong>
                 <span className="tf-spec-meta">
                   {item.priority && <span className="tf-priority">{item.priority}</span>}
                   <EvidenceStatusBadge evidence={evidence} compact />

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Check, ChevronRight, CircleAlert, FileText, History, MessagesSquare, RotateCcw } from 'lucide-react';
 import { formatTime, renderMarkdownHtml } from './api';
 import { EvidenceComparison, EvidenceStatusBadge } from './EvidenceComparison';
+import { cleanInlineMarkdown, MeetingRoundtableVisual } from './MeetingVisual';
 import {
   appendDraftLine,
   buildDecisionDraftSnippet,
@@ -10,13 +11,22 @@ import {
   summarizeEvidenceAudit,
 } from './meeting-evidence';
 import type { ResolvedItemEvidence } from './meeting-evidence';
-import type { ConsensusVote, MeetingAuditInfo, MeetingPrdItem, PrdApprovalState, SeatProposal } from './types';
+import type { ConsensusVote, MeetingAuditInfo, MeetingPrdItem, NodeTraceLog, PrdApprovalState, SeatProposal } from './types';
 
 const people = { product_manager: '产品经理', architect: '架构师', qa_engineer: '测试负责人' } as Record<string, string>;
 const voteText: Record<string, string> = { agree: '同意', reserve: '有保留', oppose: '反对', not_provided: '未投票' };
 const nameOf = (id?: string) => id ? (people[id] || id) : '未记录';
+
+export interface DisputeMeetingPayload {
+  decision?: { reason?: string; blockers?: string[]; round?: number };
+  audit?: MeetingAuditInfo;
+}
+
 type Props = {
   audit: MeetingAuditInfo;
+  disputeMeeting?: DisputeMeetingPayload | null;
+  nodeStatus?: string;
+  nodeLogs?: NodeTraceLog[];
   prdContent?: string;
   comment: string;
   setComment: (value: string) => void;
@@ -156,7 +166,17 @@ function jump(id: string) {
 type ScopeFilter = 'all' | 'conflict' | 'evidence' | 'votes';
 
 export function MeetingRoom(props: Props) {
-  const { audit } = props;
+  const hasRecoveredMeeting = Boolean(
+    props.audit.mode === 'source'
+    && props.disputeMeeting?.audit
+    && (
+      (props.disputeMeeting.audit.proposals?.length ?? 0) > 0
+      || (props.disputeMeeting.audit.prd?.decisions?.length ?? 0) > 0
+    ),
+  );
+  const [viewMode, setViewMode] = useState<'discussion' | 'baseline'>('discussion');
+  const showingRecovered = hasRecoveredMeeting && viewMode === 'discussion';
+  const audit = showingRecovered ? props.disputeMeeting!.audit! : props.audit;
   const { prd, proposals = [], sourceSegments = [], consensusVotes = [], critiques = [], evidenceAudit } = audit;
   const scope = prd?.inScope ?? [];
   const [filter, setFilter] = useState<ScopeFilter>('all');
@@ -187,6 +207,42 @@ export function MeetingRoom(props: Props) {
   };
   return <div className="tf-meeting-grid" data-testid="meeting-room">
     <div className="tf-debate" id="meeting-conclusions" tabIndex={-1}>
+      {hasRecoveredMeeting && (
+        <div className="mv-dispute-banner" data-testid="meeting-dispute-switch">
+          <div>
+            <strong>已还原完整需求会议过程</strong>
+            <p>
+              {props.disputeMeeting?.decision?.reason || '本轮运行因检测到原文争议，主管已按原始需求继续执行；这里默认展示当时的完整会议过程。'}
+            </p>
+          </div>
+          <div className="mv-dispute-tabs" role="tablist" aria-label="切换会议过程与执行基线">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'discussion'}
+              onClick={() => setViewMode('discussion')}
+            >
+              {(props.disputeMeeting?.audit?.proposals?.length ?? 0) > 0 ? '三方圆桌会议' : '综合决策会议'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'baseline'}
+              onClick={() => setViewMode('baseline')}
+            >
+              实际执行基线（{props.audit.prd?.inScope?.length ?? 0} 条）
+            </button>
+          </div>
+        </div>
+      )}
+      <MeetingRoundtableVisual
+        audit={audit}
+        status={props.waiting ? 'awaiting_prd_approval' : (props.nodeStatus || 'passed')}
+        round={props.approval?.round ?? audit.round ?? 1}
+        logs={props.nodeLogs}
+        onSelectSeat={seatId => jump('meeting-seat-' + seatId)}
+        onJumpSection={jump}
+      />
       <nav className="tf-discussion-links" aria-label="会议导览">
         {!fromSource && <>
           {proposals.length > 0 && <span className="tf-people">
@@ -248,7 +304,7 @@ export function MeetingRoom(props: Props) {
             data-evidence-status={evidence.bucket}
           >
             <summary><ChevronRight size={15} /><span className="tf-priority">{item.priority || '—'}</span>
-              <span><b>{item.title}</b><small>{item.id}{item.originalReqId ? ' · ' + item.originalReqId : ''}</small></span>
+              <span><b>{cleanInlineMarkdown(item.title)}</b><small>{item.id}{item.originalReqId ? ' · ' + item.originalReqId : ''}</small></span>
               <span className="tf-scope-tags">
                 <EvidenceStatusBadge evidence={evidence} compact />
                 {!fromSource && <span className={'tf-vote ' + (vote?.hasOpposition ? 'is-oppose' : vote?.reserveCount ? 'is-reserve' : vote?.agreeCount === 3 ? 'is-agree' : '')}>
@@ -273,15 +329,23 @@ export function MeetingRoom(props: Props) {
         <div className="tf-heading-line"><h3>三席交叉质疑</h3>
           <small>{audit.enableCrossCritique === false ? '本次未启用' : critiques.length + ' 条质疑'}{consensusVotes.length > 0 && '，' + unanimous + ' 项全票同意'}</small>
         </div>
-        {critiques.map((c, i) => <details key={i} className="tf-critique">
-          <summary>
-            <span><b>{nameOf(c.fromRole || c.fromSeat)}</b><ArrowRight size={14} />{nameOf(c.targetRole || c.targetSeat)}</span>
-            <span>{c.issue || c.challenge || c.topic || '未记录质疑内容'}</span>
-            <ChevronRight size={15} />
-          </summary>
-          <div className="tf-inset"><b>建议处理方式</b><p>{c.resolution || '尚未记录处理结果。'}</p>
-            <SourceLinks audit={audit} ids={c.sourceIds} /></div>
-        </details>)}
+        {critiques.map((c, i) => {
+          const fromId = c.fromRole || c.fromSeat || '';
+          const targetId = c.targetRole || c.targetSeat || '';
+          return <details key={i} className="tf-critique">
+            <summary>
+              <span className="tf-critique-exchange">
+                <b className={'tf-role-chip is-' + fromId}>{nameOf(fromId)}</b>
+                <ArrowRight size={13} />
+                <span className={'tf-role-chip is-' + targetId}>{nameOf(targetId)}</span>
+              </span>
+              <span>{c.issue || c.challenge || c.topic || '未记录质疑内容'}</span>
+              <ChevronRight size={15} />
+            </summary>
+            <div className="tf-inset"><b>建议处理方式</b><p>{c.resolution || '尚未记录处理结果。'}</p>
+              <SourceLinks audit={audit} ids={c.sourceIds} /></div>
+          </details>;
+        })}
         {!critiques.length && <p>没有记录到交叉质疑。</p>}
         <div className="tf-heading-line"><h3 id="meeting-proposals" tabIndex={-1}>各方提案</h3><small>{proposals.length} 席发言</small></div>
         {proposals.map(s => <Seat key={s.seatId} seat={s} audit={audit} />)}
@@ -316,6 +380,6 @@ export function MeetingRoom(props: Props) {
       </details>}
       <button type="button" className="tf-link tf-back-top" onClick={() => jump('meeting-conclusions')}>回到会议结论 ↑</button>
     </div>
-    <Decision {...props} />
+    <Decision {...props} audit={audit} />
   </div>;
 }

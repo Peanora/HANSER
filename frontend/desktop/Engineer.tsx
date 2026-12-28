@@ -1,4 +1,3 @@
-import { taskView } from '../studio/task-acceptance';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -9,16 +8,17 @@ import {
   GitBranch,
   GitCompare,
   ListChecks,
+  MessagesSquare,
   RotateCw,
 } from 'lucide-react';
 import { createTwoFilesPatch } from 'diff';
 import { CliPanel } from './CliPanel';
 import { useRunContext } from '../studio/RunContext';
-import { studioApi, formatDuration } from '../studio/api';
+import { studioApi } from '../studio/api';
 import type { ArchiveManifest, NodeTrace, WorkbenchInboxItem } from '../studio/types';
 import { AgentMatrixView } from '../studio/AgentMatrixView';
 import { UnifiedInboxPanel } from '../studio/UnifiedInboxPanel';
-import { desktop, labels, reason, stages, stageLabel, stageState, type ModelSelection } from './bridge';
+import { desktop, reason, stages, stageLabel, stageState, type ModelSelection } from './bridge';
 import { PatchViewer } from './PatchViewer';
 import {
   LiveProgressBanner,
@@ -28,6 +28,7 @@ import {
   resolvePreferredSource,
   type LiveGraphSource,
 } from './TaskGraph';
+import { StageDetailPanel } from './StageDetailPanel';
 import { FileWorkbench } from './FileWorkbench';
 import { ResidentBotsPanel } from './ResidentBotsPanel';
 import type { AgentTurn } from './assistant/session';
@@ -121,60 +122,28 @@ function Flow({ dir, focus, setFocus, template, studio, turns = [], onInspectFil
       : undefined,
   );
   const node = detail.value ?? traces?.[focus];
-  const taskState = (id: string) => {
-    const { status: state, label } = taskView(automatic?.taskStatuses?.[id] ?? run?.taskStatuses?.[id]);
-    if (label) return label;
-    if (state) return labels[state] ?? state;
-    return repository && status('coding') === 'passed' ? '编码通过' : '未单列状态';
-  };
+  const hasMeeting = Boolean(
+    run && (traces?.meeting || list.some(([id]) => id === 'meeting') || activeRunStatus === 'awaiting_prd_approval'),
+  );
+  const meetingAwaiting = activeRunStatus === 'awaiting_prd_approval';
 
   if (focus) {
     return (
-      <div className="scroll padded">
-        <button type="button" className="minor" onClick={() => setFocus('')}>
-          <ChevronLeft />
-          返回编排
-        </button>
-        <h3>{list.find(([id]) => id === focus)?.[1] || node?.title || stageLabel(focus)}</h3>
-        <p>
-          {labels[status(focus)] ?? status(focus)} {node?.durationMs ? formatDuration(node.durationMs) : ''}
-        </p>
-        {node?.summary && <p>{node.summary}</p>}
-        {focus === 'intake' && <pre>{project?.source?.content}</pre>}
-        {node?.testSuite && (
-          <p>
-            通过 {node.testSuite.passed} 项，失败 {node.testSuite.failed} 项
-          </p>
-        )}
-        {focus === 'coding' &&
-          run?.tasks?.map((task) => (
-            <details key={task.id}>
-              <summary>
-                {task.title} · {taskState(task.id)}
-              </summary>
-              <p>{task.description}</p>
-              <pre>{task.writePaths?.join('\n')}</pre>
-            </details>
-          ))}
-        {detail.error && <p className="alert">{detail.error}</p>}
-        {(node?.logs ?? []).map((l, i) => (
-          <p className="log" key={i}>
-            {l.message}
-          </p>
-        ))}
-        {sseEvents
-          .filter((e) => e.nodeId === focus && e.message && !node?.logs?.some((l) => l.message === e.message))
-          .slice(-6)
-          .map((e) => (
-            <p key={e.seq} className="log">
-              {e.message}
-            </p>
-          ))}
-        <button type="button" className="minor" onClick={studio}>
-          切换到工作台视图
-          <ArrowUpRight />
-        </button>
-      </div>
+      <StageDetailPanel
+        focus={focus}
+        title={list.find(([id]) => id === focus)?.[1] || node?.title || stageLabel(focus)}
+        stageStatus={status(focus)}
+        node={node}
+        run={run}
+        automatic={automatic}
+        project={project}
+        sseEvents={sseEvents}
+        repository={repository}
+        detailError={detail.error}
+        onBack={() => setFocus('')}
+        onOpenStudio={studio}
+        onInspectFile={onInspectFile}
+      />
     );
   }
 
@@ -214,6 +183,17 @@ function Flow({ dir, focus, setFocus, template, studio, turns = [], onInspectFil
           </button>
         </div>
         <div className="grow" />
+        {hasMeeting && (
+          <button
+            type="button"
+            className={`minor flowMeetingBtn${meetingAwaiting ? ' isAwaiting' : ''}`}
+            title="查看需求会议可视化过程"
+            onClick={() => setFocus('meeting')}
+          >
+            <MessagesSquare />
+            <span>{meetingAwaiting ? '待确认会议' : '需求会议'}</span>
+          </button>
+        )}
         {run && (
           <button
             type="button"

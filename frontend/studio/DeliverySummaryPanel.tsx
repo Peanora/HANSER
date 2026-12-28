@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Cpu, Download, FileStack, FileText, FolderArchive, Layers, ShieldCheck, XCircle } from 'lucide-react';
+import { describeArtifact } from '../shared/artifact-catalog';
 import { formatDuration, renderMarkdownHtml } from './api';
 import { deriveDiagnostics } from './DiagnosticActionCard';
 import { analyzeRunDiagnosis } from './failure-diagnosis';
@@ -150,7 +151,12 @@ export function DeliverySummaryPanel({
   const selectedAppendix = appendixTabs.find(t => t.name === activeAppendix) ?? appendixTabs[0] ?? null;
   const filteredEvidence = useMemo(() => {
     const q = evidenceFilter.trim().toLowerCase();
-    return q ? evidenceFiles.filter(f => `${f.name} ${f.title || ''}`.toLowerCase().includes(q)) : evidenceFiles;
+    return q
+      ? evidenceFiles.filter(f => {
+          const meta = describeArtifact(f.name, f.title);
+          return `${meta.label} ${meta.description} ${f.name} ${f.title || ''}`.toLowerCase().includes(q);
+        })
+      : evidenceFiles;
   }, [evidenceFiles, evidenceFilter]);
   const activeEvidenceFile = evidenceFiles.find(f => f.name === previewEvidence) ?? null;
   const summaryBody = useArtifactContent(run.projectId, run.id, summaryDoc, showSummaryMd);
@@ -325,7 +331,7 @@ export function DeliverySummaryPanel({
       {evidenceFiles.length > 0 && (
         <details className="tf-run-archive tf-evidence-drawer" data-testid="raw-evidence-drawer">
           <summary>
-            <FolderArchive size={14} /> 原始过程证据（按需展开）
+            <FolderArchive size={14} /> 内部过程文件与原始数据（按需展开）
             <span>{evidenceFiles.length} 份底层文件</span>
           </summary>
           <div className="tf-evidence-controls">
@@ -333,22 +339,31 @@ export function DeliverySummaryPanel({
               type="search"
               value={evidenceFilter}
               onChange={e => setEvidenceFilter(e.target.value)}
-              placeholder="按文件名筛选原始证据（如 review、log、plan）…"
+              placeholder="按名称或用途筛选（如 审查、日志、计划）…"
               aria-label="筛选原始过程证据"
             />
             <span className="st-mono-muted">{filteredEvidence.length} / {evidenceFiles.length}</span>
           </div>
           <div className="tf-evidence-chips">
-            {filteredEvidence.map(file => (
-              <div key={file.name} className={`tf-evidence-chip${previewEvidence === file.name ? ' is-active' : ''}`}>
-                <button type="button" onClick={() => setPreviewEvidence(previewEvidence === file.name ? '' : file.name)}>
-                  <FileText size={12} /> <code>{file.name}</code>
-                </button>
-                <a href={artifactHref(file.name)} download={file.name} title={`下载 ${file.name}`} aria-label={`下载 ${file.name}`}>
-                  <Download size={12} />
-                </a>
-              </div>
-            ))}
+            {filteredEvidence.map(file => {
+              const meta = describeArtifact(file.name, file.title);
+              return (
+                <div key={file.name} className={`tf-evidence-chip${previewEvidence === file.name ? ' is-active' : ''}`}>
+                  <button
+                    type="button"
+                    title={`${meta.description}（${file.name}）`}
+                    onClick={() => setPreviewEvidence(previewEvidence === file.name ? '' : file.name)}
+                  >
+                    <FileText size={12} />
+                    <span>{meta.label}</span>
+                    {meta.label !== file.name && <code className="tf-ev-file-raw">{file.name}</code>}
+                  </button>
+                  <a href={artifactHref(file.name)} download={file.name} title={`下载 ${file.name}`} aria-label={`下载 ${file.name}`}>
+                    <Download size={12} />
+                  </a>
+                </div>
+              );
+            })}
           </div>
           {activeEvidenceFile && (
             <div className="st-file-viewer tf-evidence-preview">
