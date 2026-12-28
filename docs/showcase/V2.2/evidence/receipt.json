@@ -1,0 +1,63 @@
+{
+  "commit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "version": "6000.6.5f1",
+  "settingsChanges": [
+    {
+      "file": "Assets/Resources/RealisticAssetCatalog.asset",
+      "before": "7c2a938b6b7ac1fe7831c29e3a5e67ff68777903830c76fb900d7f36785bf0b2",
+      "after": "eed6843cd733f78a9ac6983b1e802753879ca53a8039b1d6b852af36372708b5"
+    },
+    {
+      "file": "Assets/Scenes/NeonDistrict.unity",
+      "before": "0bb6782e5e57e2200ebe0841291a6b226cfd877ee4fbda06871ac93a833d6e2d",
+      "after": "36ecd170d78a90fdf983ce90dc8941dd68eb894896ec8b59f7b25408d01529b2"
+    },
+    {
+      "file": "Assets/Settings/DefaultVolumeProfile.asset",
+      "before": "3ef786c2ba7cff8beb36deffa93f1129f3bb403436bb8950f1ee187efdad0f27",
+      "after": "15c4f3d56db783f295f442fa6682c127bb7276b390d5216676ad3b23a39c680a"
+    },
+    {
+      "file": "Assets/Settings/NeonDistrictDuskSkybox.mat",
+      "before": "21598b9da4d77740fde0a1b7bd01e4990f2aacd9a6fb6be65f49dd1bd9ebec8a",
+      "after": "c3f7f9a32cd293ad321897909a90cfc4dfb5ce4350ff3e0b2e9be54158d9b8fc"
+    },
+    {
+      "file": "Assets/Settings/NeonDistrictRainSkybox.mat",
+      "before": "fb58b1a1d5006f102a01777ea3299a02d4419fe1be4c1046618a429035cd2797",
+      "after": "16d396575b3f8c5963bee4e779774d18ff4fd6f1e13b6186cf515afa6615574d"
+    },
+    {
+      "file": "Assets/Settings/PC_RPAsset.asset",
+      "before": "a6a5734392e29ada24a478555490f9fb4414e6dcde96aca1bc4c2612f9d62741",
+      "after": "f035e26aef174a246baa5ac88d3679533c035a0f82f5a118fad58ba1219c725f"
+    },
+    {
+      "file": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      "before": "f074f70005181226c7614cbfb06b064e692c1032763bef94ccf334d91d0056d0",
+      "after": "5be64915a59aac3d3b40e5aebf2f6d966e6a691c65ee2d295c671f062f06a21f"
+    },
+    {
+      "file": "ProjectSettings/GraphicsSettings.asset",
+      "before": "15ff4127a0f261f15321f24c6a6b5c82e1f5a306ad32fd399eac3e3c46c723c9",
+      "after": "1aabaa3226af3fdfdcd1bf936ff3ebf164870bf04b2fe230138634985ca62b1c"
+    },
+    {
+      "file": "ProjectSettings/UnityConnectSettings.asset",
+      "before": "1e06370b3d2256d4dbc8892f59a8467d9f9785f034a4836a6790380252eb4916",
+      "after": "bfd9b4ad7ba0f6044f0957cd427df1d8e49dcf9453fdfc35dac74c64bbffa8f3"
+    }
+  ],
+  "scenes": [
+    "Assets/Scenes/NeonDistrict.unity"
+  ],
+  "exeSha256": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+  "executionId": "38715de9-7ddc-44b1-a0f8-9d739cfaa5d8",
+  "pid": 19904,
+  "dir": "BUILD",
+  "archiveSha256": "3cdb33cd27e95d4f8c96d6612d28d663bf89059dd5209d69f57fffe75a3459f5",
+  "frameSha256": "e66d92429ab8d1012a41c3485aac9fca8e2b8977761ed41757f2e0f3896de13f",
+  "smoke": "window-rendered",
+  "windowClass": "UnityWndClass",
+  "logIssue": "resolution"
+}

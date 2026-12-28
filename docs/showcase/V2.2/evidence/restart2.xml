@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.3398036">
+  <test-suite type="TestSuite" id="1081" name="MetroViceUnity" fullname="MetroViceUnity" runstate="Runnable" testcasecount="34" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.339804" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1111" name="NeonDistrictExperienceRuntimeTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictExperienceRuntimeTests.dll" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.332545" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21460" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1112" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.331676" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1113" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.331215" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1114" name="Experience" fullname="NeonDistrict.Tests.Experience" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.330753" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1094" name="RestartEvidenceCheck" fullname="NeonDistrict.Tests.Experience.RestartEvidenceCheck" classname="NeonDistrict.Tests.Experience.RestartEvidenceCheck" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.329150" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1095" name="ThroughMainMenu" fullname="NeonDistrict.Tests.Experience.RestartEvidenceCheck.ThroughMainMenu" methodname="ThroughMainMenu" classname="NeonDistrict.Tests.Experience.RestartEvidenceCheck" runstate="Runnable" seed="2012915297" result="Passed" start-time="2026-12-28 02:16:11Z" end-time="2026-12-28 02:16:12Z" duration="1.316193" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=14 实时=0.902s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=14 实时=1.242s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 2 帧=19 实时=1.334s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=19 实时=1.386s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 LoadedPrimary 帧=19 实时=1.392s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[cross] PID=21460 active=2 bank=2660 cash=2500 escrow=1500 car=owned contract=contract_convoy_heist ammo=29
+Saving results to: USER/AppData/LocalLow/Unity Technologies/MetroViceUnity\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

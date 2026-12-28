@@ -1,0 +1,2 @@
+[cross] PID=59208 active=1 bank=2660 cash=2500 escrow=1500 car=owned contract=contract_convoy_heist ammo=30
+[cross] PID=21460 active=2 bank=2660 cash=2500 escrow=1500 car=owned contract=contract_convoy_heist ammo=29

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 02:15:57Z" end-time="2026-12-28 02:15:59Z" duration="1.0911939">
+  <test-suite type="TestSuite" id="1081" name="MetroViceUnity" fullname="MetroViceUnity" runstate="Runnable" testcasecount="34" result="Passed" start-time="2026-12-28 02:15:57Z" end-time="2026-12-28 02:15:59Z" duration="1.091194" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1111" name="NeonDistrictExperienceRuntimeTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictExperienceRuntimeTests.dll" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:15:58Z" end-time="2026-12-28 02:15:59Z" duration="1.084647" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="59208" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1112" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:15:58Z" end-time="2026-12-28 02:15:59Z" duration="1.083984" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1113" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:15:58Z" end-time="2026-12-28 02:15:59Z" duration="1.083642" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1114" name="Experience" fullname="NeonDistrict.Tests.Experience" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-28 02:15:58Z" end-time="2026-12-28 02:15:59Z" duration="1.083325" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1094" name="RestartEvidenceCheck" fullname="NeonDistrict.Tests.Experience.RestartEvidenceCheck" classname="NeonDistrict.Tests.Experience.RestartEvidenceCheck" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 02:15:58Z" end-time="2026-12-28 02:15:59Z" duration="1.081991" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1095" name="ThroughMainMenu" fullname="NeonDistrict.Tests.Experience.RestartEvidenceCheck.ThroughMainMenu" methodname="ThroughMainMenu" classname="NeonDistrict.Tests.Experience.RestartEvidenceCheck" runstate="Runnable" seed="492481137" result="Passed" start-time="2026-12-28 02:15:58Z" end-time="2026-12-28 02:15:59Z" duration="1.071563" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=14 实时=0.663s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=14 实时=0.936s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 1 帧=19 实时=1.016s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=19 实时=1.046s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 LoadedPrimary 帧=19 实时=1.050s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[cross] PID=59208 active=1 bank=2660 cash=2500 escrow=1500 car=owned contract=contract_convoy_heist ammo=30
+[续玩] GameplayHud -> PauseMenu 帧=55 实时=1.138s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入槽位 2 帧=60 实时=1.154s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入完成 True 帧=60 实时=1.170s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+Saving results to: USER/AppData/LocalLow/Unity Technologies/MetroViceUnity\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

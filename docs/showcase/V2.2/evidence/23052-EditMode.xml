@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="81" result="Passed" total="81" passed="81" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:40Z" duration="2.3640407">
+  <test-suite type="TestSuite" id="1000" name="MetroViceUnity" fullname="MetroViceUnity" runstate="Runnable" testcasecount="81" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:40Z" duration="2.364041" total="81" passed="81" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1003" name="BootstrapEditMode.dll" fullname="PROJECT/Library/ScriptAssemblies/BootstrapEditMode.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.024400" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23052" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="BootstrapEditMode" fullname="BootstrapEditMode" classname="BootstrapEditMode" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.023360" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="HasBuildScene" fullname="BootstrapEditMode.HasBuildScene" methodname="HasBuildScene" classname="BootstrapEditMode" runstate="Runnable" seed="1283524097" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.011119" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1059" name="NeonDistrictCoreTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictCoreTests.dll" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:38Z" duration="0.504893" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23052" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1060" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:38Z" duration="0.504440" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1061" name="Core" fullname="NeonDistrict.Core" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:38Z" duration="0.504324" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1062" name="Tests" fullname="NeonDistrict.Core.Tests" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:38Z" duration="0.504185" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1004" name="CityAlertAndGarageHeistTests" fullname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests" classname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.039863" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1005" name="CityAlertService_EscalationMonotonicMetricsRestrictionDecayAndRestore" fullname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests.CityAlertService_EscalationMonotonicMetricsRestrictionDecayAndRestore" methodname="CityAlertService_EscalationMonotonicMetricsRestrictionDecayAndRestore" classname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests" runstate="Runnable" seed="557529753" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.026345" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="GarageHeist_AbortAndVehicleDestroyedFailureBranches_ReuseEscrowRepVehiclePenaltiesIdempotently" fullname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests.GarageHeist_AbortAndVehicleDestroyedFailureBranches_ReuseEscrowRepVehiclePenaltiesIdempotently" methodname="GarageHeist_AbortAndVehicleDestroyedFailureBranches_ReuseEscrowRepVehiclePenaltiesIdempotently" classname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests" runstate="Runnable" seed="1376416756" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.010655" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="GarageHeist_FourStageSequentialProgression_AndInvalidJumpRejected" fullname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests.GarageHeist_FourStageSequentialProgression_AndInvalidJumpRejected" methodname="GarageHeist_FourStageSequentialProgression_AndInvalidJumpRejected" classname="NeonDistrict.Core.Tests.CityAlertAndGarageHeistTests" runstate="Runnable" seed="138547931" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.002002" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1008" name="CombatAndAmmoConservationTests" fullname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests" classname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.006958" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1010" name="PlayerCombatModel_ReloadStrictlyConservesAmmoAcrossEdgeCases" fullname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests.PlayerCombatModel_ReloadStrictlyConservesAmmoAcrossEdgeCases" methodname="PlayerCombatModel_ReloadStrictlyConservesAmmoAcrossEdgeCases" classname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests" runstate="Runnable" seed="1459967541" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.002647" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="PlayerCombatModel_StrictlyClampsHealthArmorAmmoAndWantedBounds" fullname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests.PlayerCombatModel_StrictlyClampsHealthArmorAmmoAndWantedBounds" methodname="PlayerCombatModel_StrictlyClampsHealthArmorAmmoAndWantedBounds" classname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests" runstate="Runnable" seed="1290675729" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.001565" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1011" name="PlayerCombatModel_WantedHeatAndCooldown_DecayOnlyOutOfSightAndLogEvents" fullname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests.PlayerCombatModel_WantedHeatAndCooldown_DecayOnlyOutOfSightAndLogEvents" methodname="PlayerCombatModel_WantedHeatAndCooldown_DecayOnlyOutOfSightAndLogEvents" classname="NeonDistrict.Core.Tests.CombatAndAmmoConservationTests" runstate="Runnable" seed="912752858" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.001824" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1012" name="ContractStateMachineTests" fullname="NeonDistrict.Core.Tests.ContractStateMachineTests" classname="NeonDistrict.Core.Tests.ContractStateMachineTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.003567" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1014" name="ContractStateMachine_AbortAndFail_PerformAtomicCleanupWithoutDeadlock" fullname="NeonDistrict.Core.Tests.ContractStateMachineTests.ContractStateMachine_AbortAndFail_PerformAtomicCleanupWithoutDeadlock" methodname="ContractStateMachine_AbortAndFail_PerformAtomicCleanupWithoutDeadlock" classname="NeonDistrict.Core.Tests.ContractStateMachineTests" runstate="Runnable" seed="1326885325" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.001681" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="ContractStateMachine_FullSuccessLifecycle_EnforcesTransitionsAndIdempotentReward" fullname="NeonDistrict.Core.Tests.ContractStateMachineTests.ContractStateMachine_FullSuccessLifecycle_EnforcesTransitionsAndIdempotentReward" methodname="ContractStateMachine_FullSuccessLifecycle_EnforcesTransitionsAndIdempotentReward" classname="NeonDistrict.Core.Tests.ContractStateMachineTests" runstate="Runnable" seed="731386943" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.001206" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1015" name="DeterministicReplayAndSessionTests" fullname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests" classname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.067069" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1018" name="DeterministicReplayEngine_DetectsAccountVehicleFactionAndSequenceMismatches" fullname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests.DeterministicReplayEngine_DetectsAccountVehicleFactionAndSequenceMismatches" methodname="DeterministicReplayEngine_DetectsAccountVehicleFactionAndSequenceMismatches" classname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests" runstate="Runnable" seed="512148312" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.014613" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="GameDomainSession_FullCrossDomainFlow_AuditSummaryAndReplayAllPass" fullname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests.GameDomainSession_FullCrossDomainFlow_AuditSummaryAndReplayAllPass" methodname="GameDomainSession_FullCrossDomainFlow_AuditSummaryAndReplayAllPass" classname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests" runstate="Runnable" seed="419528340" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.032328" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="GameDomainSession_SaveAndReloadMidContract_PreservesReplayConsistencyAfterMoreActions" fullname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests.GameDomainSession_SaveAndReloadMidContract_PreservesReplayConsistencyAfterMoreActions" methodname="GameDomainSession_SaveAndReloadMidContract_PreservesReplayConsistencyAfterMoreActions" classname="NeonDistrict.Core.Tests.DeterministicReplayAndSessionTests" runstate="Runnable" seed="1724363333" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.018676" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1019" name="LedgerAndConfigTests" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.026314" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1025" name="AccountLedger_CalculateLaunderFee_ScalesWithWantedLevelAndCapsAtMaxRate" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.AccountLedger_CalculateLaunderFee_ScalesWithWantedLevelAndCapsAtMaxRate" methodname="AccountLedger_CalculateLaunderFee_ScalesWithWantedLevelAndCapsAtMaxRate" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="1810287431" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.000669" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="AccountLedger_ConservationAndEventLogReplay_StayExactAcrossFullFlow" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.AccountLedger_ConservationAndEventLogReplay_StayExactAcrossFullFlow" methodname="AccountLedger_ConservationAndEventLogReplay_StayExactAcrossFullFlow" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="1177148644" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.001230" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="AccountLedger_EnforcesErrorCodes_ForInvalidAmountInsufficientFundsAndDirtyMoney" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.AccountLedger_EnforcesErrorCodes_ForInvalidAmountInsufficientFundsAndDirtyMoney" methodname="AccountLedger_EnforcesErrorCodes_ForInvalidAmountInsufficientFundsAndDirtyMoney" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="1366900142" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.000796" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="AccountLedger_EnforcesIdempotency_WithoutDoubleCharge" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.AccountLedger_EnforcesIdempotency_WithoutDoubleCharge" methodname="AccountLedger_EnforcesIdempotency_WithoutDoubleCharge" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="239112213" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.000727" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="DomainEventLog_RejectsNonMonotonicSequenceOnLoad" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.DomainEventLog_RejectsNonMonotonicSequenceOnLoad" methodname="DomainEventLog_RejectsNonMonotonicSequenceOnLoad" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="908507142" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.000975" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="ExternalConfigCatalog_LoadsGameCatalogJson_WithAllRequiredSections" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.ExternalConfigCatalog_LoadsGameCatalogJson_WithAllRequiredSections" methodname="ExternalConfigCatalog_LoadsGameCatalogJson_WithAllRequiredSections" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="859237122" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.000958" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="ExternalConfigCatalog_RejectsMalformedOrInvalidConfig" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.ExternalConfigCatalog_RejectsMalformedOrInvalidConfig" methodname="ExternalConfigCatalog_RejectsMalformedOrInvalidConfig" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="349878914" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.001014" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1022" name="ExternalConfigCatalog_SupportsHotReloadFromDisk" fullname="NeonDistrict.Core.Tests.LedgerAndConfigTests.ExternalConfigCatalog_SupportsHotReloadFromDisk" methodname="ExternalConfigCatalog_SupportsHotReloadFromDisk" classname="NeonDistrict.Core.Tests.LedgerAndConfigTests" runstate="Runnable" seed="358173297" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.018451" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1028" name="SaveTamperRollbackAndMigrationTests" fullname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests" classname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.132041" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1031" name="AtomicSaveSlotStore_CorruptedPrimaryAndBackup_RejectsLoadWithoutMutatingSession" fullname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests.AtomicSaveSlotStore_CorruptedPrimaryAndBackup_RejectsLoadWithoutMutatingSession" methodname="AtomicSaveSlotStore_CorruptedPrimaryAndBackup_RejectsLoadWithoutMutatingSession" classname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests" runstate="Runnable" seed="1395206949" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.032457" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="AtomicSaveSlotStore_MultiSlotSaveAndBackupRotation_MaintainsIsolation" fullname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests.AtomicSaveSlotStore_MultiSlotSaveAndBackupRotation_MaintainsIsolation" methodname="AtomicSaveSlotStore_MultiSlotSaveAndBackupRotation_MaintainsIsolation" classname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests" runstate="Runnable" seed="1876072066" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.031875" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="AtomicSaveSlotStore_TamperedOrTruncatedPrimary_RollsBackToHealthyBackup" fullname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests.AtomicSaveSlotStore_TamperedOrTruncatedPrimary_RollsBackToHealthyBackup" methodname="AtomicSaveSlotStore_TamperedOrTruncatedPrimary_RollsBackToHealthyBackup" classname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests" runstate="Runnable" seed="870463738" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.045215" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="SaveSlotEnvelope_MigratesValidV1SaveToV2_AndRejectsTamperedV1Save" fullname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests.SaveSlotEnvelope_MigratesValidV1SaveToV2_AndRejectsTamperedV1Save" methodname="SaveSlotEnvelope_MigratesValidV1SaveToV2_AndRejectsTamperedV1Save" classname="NeonDistrict.Core.Tests.SaveTamperRollbackAndMigrationTests" runstate="Runnable" seed="1497750733" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:37Z" duration="0.018517" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1033" name="V22SaveContinuityEditModeTests" fullname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" classname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:38Z" duration="0.146371" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1038" name="FailedLoadLeavesSessionIntactAndRepairKeepsHealthyBackup" fullname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.FailedLoadLeavesSessionIntactAndRepairKeepsHealthyBackup" methodname="FailedLoadLeavesSessionIntactAndRepairKeepsHealthyBackup" classname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" runstate="Runnable" seed="2137953454" result="Passed" start-time="2026-12-28 01:53:37Z" end-time="2026-12-28 01:53:38Z" duration="0.032034" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="MissingTimerKeepsLegacyContractActiveButZeroSettlesFailureOnce" fullname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.MissingTimerKeepsLegacyContractActiveButZeroSettlesFailureOnce" methodname="MissingTimerKeepsLegacyContractActiveButZeroSettlesFailureOnce" classname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" runstate="Runnable" seed="1980642474" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.030836" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="OverwriteAndTimerTamperingRestoreTheSelectedGeneration" fullname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.OverwriteAndTimerTamperingRestoreTheSelectedGeneration" methodname="OverwriteAndTimerTamperingRestoreTheSelectedGeneration" classname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" runstate="Runnable" seed="964617519" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.044044" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="SameRunRestoresEachSlotInBothOrdersAndAfterRestart" fullname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.SameRunRestoresEachSlotInBothOrdersAndAfterRestart" methodname="SameRunRestoresEachSlotInBothOrdersAndAfterRestart" classname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" runstate="Runnable" seed="2122021831" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.023003" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1037" name="SchemaTwoProgressSurvivesPlaySaveAndFreshSession" fullname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests.SchemaTwoProgressSurvivesPlaySaveAndFreshSession" methodname="SchemaTwoProgressSurvivesPlaySaveAndFreshSession" classname="NeonDistrict.Core.Tests.V22SaveContinuityEditModeTests" runstate="Runnable" seed="2015338683" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.015087" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1039" name="V2FoundationAndLedgerTests" fullname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" classname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.006821" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1044" name="AccountLedger_ForbidsDirtyMoneyForVehicleUpgradeAndInsurancePremium" fullname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests.AccountLedger_ForbidsDirtyMoneyForVehicleUpgradeAndInsurancePremium" methodname="AccountLedger_ForbidsDirtyMoneyForVehicleUpgradeAndInsurancePremium" classname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" runstate="Runnable" seed="829309391" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.000781" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="AccountLedger_LaunderWithAlertFeeSurcharge_ClampsToChannelBoundsAndConserves" fullname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests.AccountLedger_LaunderWithAlertFeeSurcharge_ClampsToChannelBoundsAndConserves" methodname="AccountLedger_LaunderWithAlertFeeSurcharge_ClampsToChannelBoundsAndConserves" classname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" runstate="Runnable" seed="62704396" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.001597" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1040" name="CoreEnums_HaveExpectedV2DomainEventValues" fullname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests.CoreEnums_HaveExpectedV2DomainEventValues" methodname="CoreEnums_HaveExpectedV2DomainEventValues" classname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" runstate="Runnable" seed="1114043432" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.000155" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="ExternalConfigCatalog_LoadsV2SectionsAndGarageHeistContract" fullname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests.ExternalConfigCatalog_LoadsV2SectionsAndGarageHeistContract" methodname="ExternalConfigCatalog_LoadsV2SectionsAndGarageHeistContract" classname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" runstate="Runnable" seed="480279764" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.001886" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="ExternalConfigCatalog_V1JsonWithoutV2Sections_FallsBackToDefaults" fullname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests.ExternalConfigCatalog_V1JsonWithoutV2Sections_FallsBackToDefaults" methodname="ExternalConfigCatalog_V1JsonWithoutV2Sections_FallsBackToDefaults" classname="NeonDistrict.Core.Tests.V2FoundationAndLedgerTests" runstate="Runnable" seed="134671910" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.001200" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1045" name="V2SaveMigrationAndAuditTests" fullname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests" classname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.054738" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1048" name="GameDomainSession_HighAlertRestrictsStoreEquipment_AndAppliesDynamicBlackMarketFee" fullname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests.GameDomainSession_HighAlertRestrictsStoreEquipment_AndAppliesDynamicBlackMarketFee" methodname="GameDomainSession_HighAlertRestrictsStoreEquipment_AndAppliesDynamicBlackMarketFee" classname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests" runstate="Runnable" seed="325260933" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.002818" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="GameDomainSession_V2FullFlowSaveReloadAndContinue_PassesAllAudits" fullname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests.GameDomainSession_V2FullFlowSaveReloadAndContinue_PassesAllAudits" methodname="GameDomainSession_V2FullFlowSaveReloadAndContinue_PassesAllAudits" classname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests" runstate="Runnable" seed="708392858" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.022401" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="V1FormatSchema2SaveWithoutV2Fields_MigratesCleanlyPassesFullAudit_AndRejectsTampering" fullname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests.V1FormatSchema2SaveWithoutV2Fields_MigratesCleanlyPassesFullAudit_AndRejectsTampering" methodname="V1FormatSchema2SaveWithoutV2Fields_MigratesCleanlyPassesFullAudit_AndRejectsTampering" classname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests" runstate="Runnable" seed="1390783191" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.018195" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="V1Schema1Save_MigratesLosslesslyToV2_AndRejectsTamperedPayloadWithChineseReason" fullname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests.V1Schema1Save_MigratesLosslesslyToV2_AndRejectsTamperedPayloadWithChineseReason" methodname="V1Schema1Save_MigratesLosslesslyToV2_AndRejectsTamperedPayloadWithChineseReason" classname="NeonDistrict.Core.Tests.V2SaveMigrationAndAuditTests" runstate="Runnable" seed="1025920163" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.010295" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1050" name="VehicleAndFactionTests" fullname="NeonDistrict.Core.Tests.VehicleAndFactionTests" classname="NeonDistrict.Core.Tests.VehicleAndFactionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.007660" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1053" name="FactionReputationService_ClampsBoundsRecalculatesPricingHostilityUnlocksAndReplays" fullname="NeonDistrict.Core.Tests.VehicleAndFactionTests.FactionReputationService_ClampsBoundsRecalculatesPricingHostilityUnlocksAndReplays" methodname="FactionReputationService_ClampsBoundsRecalculatesPricingHostilityUnlocksAndReplays" classname="NeonDistrict.Core.Tests.VehicleAndFactionTests" runstate="Runnable" seed="1364746186" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.002413" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="VehicleRegistry_FourStateLifecycle_BlocksDrivingUntilRepairedOrRedeemed" fullname="NeonDistrict.Core.Tests.VehicleAndFactionTests.VehicleRegistry_FourStateLifecycle_BlocksDrivingUntilRepairedOrRedeemed" methodname="VehicleRegistry_FourStateLifecycle_BlocksDrivingUntilRepairedOrRedeemed" classname="NeonDistrict.Core.Tests.VehicleAndFactionTests" runstate="Runnable" seed="1258082463" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.002787" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="VehicleRegistry_PurchaseAndSell_EnforcesUniquenessIdempotencyAndCleanFunds" fullname="NeonDistrict.Core.Tests.VehicleAndFactionTests.VehicleRegistry_PurchaseAndSell_EnforcesUniquenessIdempotencyAndCleanFunds" methodname="VehicleRegistry_PurchaseAndSell_EnforcesUniquenessIdempotencyAndCleanFunds" classname="NeonDistrict.Core.Tests.VehicleAndFactionTests" runstate="Runnable" seed="2043933301" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.001363" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1054" name="VehicleUpgradeAndInsuranceTests" fullname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests" classname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.011647" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1058" name="DeterministicReplayEngine_ReplaysV2Events_AndDetectsUpgradeAlertWeatherDrift" fullname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests.DeterministicReplayEngine_ReplaysV2Events_AndDetectsUpgradeAlertWeatherDrift" methodname="DeterministicReplayEngine_ReplaysV2Events_AndDetectsUpgradeAlertWeatherDrift" classname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests" runstate="Runnable" seed="1369006523" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.002612" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="PurchaseUpgrade_AllThreeUpgrades_EnforcesCleanFundsIdempotencyAndNoDuplicates" fullname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests.PurchaseUpgrade_AllThreeUpgrades_EnforcesCleanFundsIdempotencyAndNoDuplicates" methodname="PurchaseUpgrade_AllThreeUpgrades_EnforcesCleanFundsIdempotencyAndNoDuplicates" classname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests" runstate="Runnable" seed="2065977825" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.001756" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1057" name="RepairAndRedeem_WithoutInsurance_ChargesFullCostWithZeroDiscount" fullname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests.RepairAndRedeem_WithoutInsurance_ChargesFullCostWithZeroDiscount" methodname="RepairAndRedeem_WithoutInsurance_ChargesFullCostWithZeroDiscount" classname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests" runstate="Runnable" seed="649092119" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.004244" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="RepairAndRedeem_WithVehicleInsurance_AppliesClaimDiscountRecordsLedgerAndPreservesConservation" fullname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests.RepairAndRedeem_WithVehicleInsurance_AppliesClaimDiscountRecordsLedgerAndPreservesConservation" methodname="RepairAndRedeem_WithVehicleInsurance_AppliesClaimDiscountRecordsLedgerAndPreservesConservation" classname="NeonDistrict.Core.Tests.VehicleUpgradeAndInsuranceTests" runstate="Runnable" seed="1647718815" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.001758" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1095" name="NeonDistrictExperienceTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictExperienceTests.dll" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:39Z" duration="1.174781" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23052" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1096" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:39Z" duration="1.174502" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1097" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:39Z" duration="1.174409" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1098" name="Experience" fullname="NeonDistrict.Tests.Experience" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:39Z" duration="1.174275" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1063" name="ChineseUiStyleEditModeTests" fullname="NeonDistrict.Tests.Experience.ChineseUiStyleEditModeTests" classname="NeonDistrict.Tests.Experience.ChineseUiStyleEditModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.342838" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1064" name="ReadableFontIsReusableAndCoversMenuAndTerminalLabels" fullname="NeonDistrict.Tests.Experience.ChineseUiStyleEditModeTests.ReadableFontIsReusableAndCoversMenuAndTerminalLabels" methodname="ReadableFontIsReusableAndCoversMenuAndTerminalLabels" classname="NeonDistrict.Tests.Experience.ChineseUiStyleEditModeTests" runstate="Runnable" seed="913907084" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:38Z" duration="0.342289" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1065" name="EntryExperienceEditModeTests" fullname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests" classname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:39Z" duration="0.698653" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1068" name="BakeEntrypointsProtectCatalogSceneAndMetadata" fullname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests.BakeEntrypointsProtectCatalogSceneAndMetadata" methodname="BakeEntrypointsProtectCatalogSceneAndMetadata" classname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests" runstate="Runnable" seed="1538387272" result="Passed" start-time="2026-12-28 01:53:38Z" end-time="2026-12-28 01:53:39Z" duration="0.691333" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1066" name="MissingHandDoesNotCreateAnArtificialMount" fullname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests.MissingHandDoesNotCreateAnArtificialMount" methodname="MissingHandDoesNotCreateAnArtificialMount" classname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests" runstate="Runnable" seed="215974834" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001988" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1067" name="PersistentCatalogRejectsPopulationBeforeMutatingTemplates" fullname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests.PersistentCatalogRejectsPopulationBeforeMutatingTemplates" methodname="PersistentCatalogRejectsPopulationBeforeMutatingTemplates" classname="NeonDistrict.Tests.Experience.EntryExperienceEditModeTests" runstate="Runnable" seed="162314706" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000787" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1069" name="GameplayHintsEditModeTests" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.005397" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1075" name="DrivingExcludesFootActionsAndUsesFiniteSpeed" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests.DrivingExcludesFootActionsAndUsesFiniteSpeed" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.003076" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1071" name="DrivingExcludesFootActionsAndUsesFiniteSpeed(32.5f,32.5f)" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests.DrivingExcludesFootActionsAndUsesFiniteSpeed(32.5f,32.5f)" methodname="DrivingExcludesFootActionsAndUsesFiniteSpeed" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" seed="686446533" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.002015" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1072" name="DrivingExcludesFootActionsAndUsesFiniteSpeed(-1.0f,0.0f)" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests.DrivingExcludesFootActionsAndUsesFiniteSpeed(-1.0f,0.0f)" methodname="DrivingExcludesFootActionsAndUsesFiniteSpeed" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" seed="1361406013" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000165" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1073" name="DrivingExcludesFootActionsAndUsesFiniteSpeed(float.NaN,0.0f)" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests.DrivingExcludesFootActionsAndUsesFiniteSpeed(float.NaN,0.0f)" methodname="DrivingExcludesFootActionsAndUsesFiniteSpeed" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" seed="331967029" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000081" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1074" name="DrivingExcludesFootActionsAndUsesFiniteSpeed(float.PositiveInfinity,0.0f)" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests.DrivingExcludesFootActionsAndUsesFiniteSpeed(float.PositiveInfinity,0.0f)" methodname="DrivingExcludesFootActionsAndUsesFiniteSpeed" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" seed="331454258" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000069" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1070" name="FootHintsDiscardStaleSpeedAndBlankText" fullname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests.FootHintsDiscardStaleSpeedAndBlankText" methodname="FootHintsDiscardStaleSpeedAndBlankText" classname="NeonDistrict.Tests.Experience.GameplayHintsEditModeTests" runstate="Runnable" seed="451415390" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000227" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1076" name="PlayerMotionEditModeTests" fullname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests" classname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.013222" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1079" name="FollowIgnoresInvalidSamplesAndSettlesAfterOneLookDelta" fullname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests.FollowIgnoresInvalidSamplesAndSettlesAfterOneLookDelta" methodname="FollowIgnoresInvalidSamplesAndSettlesAfterOneLookDelta" classname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests" runstate="Runnable" seed="2042616452" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.005022" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="PosePreservesSkeletonAndSolvesEachHandIndependently" fullname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests.PosePreservesSkeletonAndSolvesEachHandIndependently" methodname="PosePreservesSkeletonAndSolvesEachHandIndependently" classname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests" runstate="Runnable" seed="1906148438" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.005658" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1078" name="SideStepPlantsTheStanceFootAndReleasesItInAir" fullname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests.SideStepPlantsTheStanceFootAndReleasesItInAir" methodname="SideStepPlantsTheStanceFootAndReleasesItInAir" classname="NeonDistrict.Tests.Experience.PlayerMotionEditModeTests" runstate="Runnable" seed="447787298" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001510" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1080" name="VehicleResponseEditModeTests" fullname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" classname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.004273" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1084" name="DashboardUsesHorizontalSpeedInEitherDirection" fullname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests.DashboardUsesHorizontalSpeedInEitherDirection" classname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.002218" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1081" name="DashboardUsesHorizontalSpeedInEitherDirection(0.0f,7.0f,0.0f,0.0f)" fullname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests.DashboardUsesHorizontalSpeedInEitherDirection(0.0f,7.0f,0.0f,0.0f)" methodname="DashboardUsesHorizontalSpeedInEitherDirection" classname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" runstate="Runnable" seed="637201396" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001430" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1082" name="DashboardUsesHorizontalSpeedInEitherDirection(3.0f,-5.0f,4.0f,18.0f)" fullname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests.DashboardUsesHorizontalSpeedInEitherDirection(3.0f,-5.0f,4.0f,18.0f)" methodname="DashboardUsesHorizontalSpeedInEitherDirection" classname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" runstate="Runnable" seed="2064376674" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000160" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1083" name="DashboardUsesHorizontalSpeedInEitherDirection(0.0f,0.0f,-10.0f,36.0f)" fullname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests.DashboardUsesHorizontalSpeedInEitherDirection(0.0f,0.0f,-10.0f,36.0f)" methodname="DashboardUsesHorizontalSpeedInEitherDirection" classname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" runstate="Runnable" seed="186202204" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000118" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1085" name="UnboundMountHasNoTargetAndDoesNotConsumeInteraction" fullname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests.UnboundMountHasNoTargetAndDoesNotConsumeInteraction" methodname="UnboundMountHasNoTargetAndDoesNotConsumeInteraction" classname="NeonDistrict.Tests.Experience.VehicleResponseEditModeTests" runstate="Runnable" seed="1192515926" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000848" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1086" name="WeaponPresentationEditModeTests" fullname="NeonDistrict.Tests.Experience.WeaponPresentationEditModeTests" classname="NeonDistrict.Tests.Experience.WeaponPresentationEditModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.003645" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1088" name="CatalogWeaponsHaveTheMeshesAndMaterialsUsedForAlignment" fullname="NeonDistrict.Tests.Experience.WeaponPresentationEditModeTests.CatalogWeaponsHaveTheMeshesAndMaterialsUsedForAlignment" methodname="CatalogWeaponsHaveTheMeshesAndMaterialsUsedForAlignment" classname="NeonDistrict.Tests.Experience.WeaponPresentationEditModeTests" runstate="Runnable" seed="1483757813" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001955" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="MissingWeaponReturnsNoPoseAndCreatesNoAnchors" fullname="NeonDistrict.Tests.Experience.WeaponPresentationEditModeTests.MissingWeaponReturnsNoPoseAndCreatesNoAnchors" methodname="MissingWeaponReturnsNoPoseAndCreatesNoAnchors" classname="NeonDistrict.Tests.Experience.WeaponPresentationEditModeTests" runstate="Runnable" seed="249514699" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000436" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1089" name="WindowsEntryEditModeTests" fullname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" classname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.105433" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1093" name="ExplicitOutputIsRequiredBeforeAnyBuildWork" fullname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests.ExplicitOutputIsRequiredBeforeAnyBuildWork" classname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001278" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1090" name="ExplicitOutputIsRequiredBeforeAnyBuildWork(null)" fullname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests.ExplicitOutputIsRequiredBeforeAnyBuildWork(null)" methodname="ExplicitOutputIsRequiredBeforeAnyBuildWork" classname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" runstate="Runnable" seed="838177759" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000717" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1091" name="ExplicitOutputIsRequiredBeforeAnyBuildWork(&quot;&quot;)" fullname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests.ExplicitOutputIsRequiredBeforeAnyBuildWork(&quot;&quot;)" methodname="ExplicitOutputIsRequiredBeforeAnyBuildWork" classname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" runstate="Runnable" seed="1068435668" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000073" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1092" name="ExplicitOutputIsRequiredBeforeAnyBuildWork(&quot;  &quot;)" fullname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests.ExplicitOutputIsRequiredBeforeAnyBuildWork(&quot;  &quot;)" methodname="ExplicitOutputIsRequiredBeforeAnyBuildWork" classname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" runstate="Runnable" seed="1112096617" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000036" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1094" name="WindowsPreflightUsesOnlyTheVerifiedDistrictAndPreservesBuildSettings" fullname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests.WindowsPreflightUsesOnlyTheVerifiedDistrictAndPreservesBuildSettings" methodname="WindowsPreflightUsesOnlyTheVerifiedDistrictAndPreservesBuildSettings" classname="NeonDistrict.Tests.Experience.WindowsEntryEditModeTests" runstate="Runnable" seed="1312624014" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.102948" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1119" name="NeonDistrictVisualTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictVisualTests.dll" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:40Z" duration="0.653375" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23052" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1120" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:40Z" duration="0.652212" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1121" name="World" fullname="NeonDistrict.World" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:40Z" duration="0.652028" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1122" name="Tests" fullname="NeonDistrict.World.Tests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:40Z" duration="0.651900" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1099" name="BakedDistrictEditModeTests" fullname="NeonDistrict.World.Tests.BakedDistrictEditModeTests" classname="NeonDistrict.World.Tests.BakedDistrictEditModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.436578" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1100" name="SavedDistrictContainsCameraGradingWeatherAndStreetGeometry" fullname="NeonDistrict.World.Tests.BakedDistrictEditModeTests.SavedDistrictContainsCameraGradingWeatherAndStreetGeometry" methodname="SavedDistrictContainsCameraGradingWeatherAndStreetGeometry" classname="NeonDistrict.World.Tests.BakedDistrictEditModeTests" runstate="Runnable" seed="1325247491" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.434858" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[District test] batch=True scenes=1 active= path=''
+[District test] path='' active=True dirty=False roots=[Main Camera, Directional Light]
+[District test] CheckSavedDistrict passed after baking from an empty scene.
+[District test] CheckSavedDistrict passed after rebaking the open district.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1101" name="DistrictLayoutEditModeTests" fullname="NeonDistrict.World.Tests.DistrictLayoutEditModeTests" classname="NeonDistrict.World.Tests.DistrictLayoutEditModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.025680" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1102" name="InvalidArgumentsAndIncompleteProbesAreRejected" fullname="NeonDistrict.World.Tests.DistrictLayoutEditModeTests.InvalidArgumentsAndIncompleteProbesAreRejected" methodname="InvalidArgumentsAndIncompleteProbesAreRejected" classname="NeonDistrict.World.Tests.DistrictLayoutEditModeTests" runstate="Runnable" seed="324392472" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001679" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1103" name="LotsKeepRoadsGarageAndAnchorsClearAndLampsStandOnPavement" fullname="NeonDistrict.World.Tests.DistrictLayoutEditModeTests.LotsKeepRoadsGarageAndAnchorsClearAndLampsStandOnPavement" methodname="LotsKeepRoadsGarageAndAnchorsClearAndLampsStandOnPavement" classname="NeonDistrict.World.Tests.DistrictLayoutEditModeTests" runstate="Runnable" seed="154055880" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.022160" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1104" name="DistrictRefinementEditModeTests" fullname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests" classname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.007188" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1105" name="MissingInputsAreReportedWithoutChangingTheRoot" fullname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests.MissingInputsAreReportedWithoutChangingTheRoot" methodname="MissingInputsAreReportedWithoutChangingTheRoot" classname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests" runstate="Runnable" seed="1641749788" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000434" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1108" name="UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource" fullname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests.UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource" classname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.005193" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1106" name="UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource(&quot;asphalt_05_diff_2k&quot;,16)" fullname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests.UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource(&quot;asphalt_05_diff_2k&quot;,16)" methodname="UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource" classname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests" runstate="Runnable" seed="11681460" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.002581" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1107" name="UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource(&quot;Oversized&quot;,2049)" fullname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests.UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource(&quot;Oversized&quot;,2049)" methodname="UnsafeSharedMapsAreReplacedOnceWithoutEditingTheSource" classname="NeonDistrict.World.Tests.DistrictRefinementEditModeTests" runstate="Runnable" seed="2061997623" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001510" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1109" name="VisualSetupEditModeTests" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.126044" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1115" name="AuditImportedStreetCandidates" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests.AuditImportedStreetCandidates" methodname="AuditImportedStreetCandidates" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" seed="604800059" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.118407" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[prefab_Cine_Mark1_Building_geo meshes=True materials=True LOD=False textures=8 oversized=
+prefab_Cine_Mark2_Building_geo meshes=True materials=False LOD=False textures=17 oversized=
+prefab_FillerBuilding02_Lods meshes=True materials=True LOD=False textures=8 oversized=
+prefab_FillerBuilding03 meshes=True materials=True LOD=False textures=8 oversized=
+prefab_Ruths_Lods meshes=True materials=True LOD=False textures=10 oversized=
+Missing model: Assets/ExternalAssets/Realistic/Buildings/DowntownCity/Building_Large_2.fbx
+Missing model: Assets/ExternalAssets/Realistic/Buildings/DowntownCity/Building_Medium_2_001.fbx
+Missing model: Assets/ExternalAssets/Realistic/Buildings/DowntownCity/Building_Small_1.fbx
+A23_Building10 meshes=True materials=True LOD=False textures=7 oversized=
+ModularApartment_Complete_LOD0 meshes=True materials=False LOD=False textures=10 oversized=
+street_lamp_01_2k meshes=True materials=True LOD=False textures=2 oversized=
+concrete_road_barrier_2k meshes=True materials=True LOD=True textures=2 oversized=
+fire_hydrant_2k meshes=True materials=True LOD=False textures=4 oversized=
+metal_trash_can_2k meshes=True materials=True LOD=False textures=4 oversized=
+modular_chainlink_fence_2k meshes=True materials=True LOD=False textures=4 oversized=
+old_military_crate_2k meshes=True materials=True LOD=False textures=2 oversized=
+utility_box_02_2k meshes=True materials=True LOD=False textures=2 oversized=
+]]></output>
+              </test-case>
+              <test-case id="1111" name="CameraReusesOnlyTheTargetWorldGlobalVolume" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests.CameraReusesOnlyTheTargetWorldGlobalVolume" methodname="CameraReusesOnlyTheTargetWorldGlobalVolume" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" seed="607809561" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001262" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1113" name="ExistingRegionWithoutProbeGetsComponentInPlace" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests.ExistingRegionWithoutProbeGetsComponentInPlace" methodname="ExistingRegionWithoutProbeGetsComponentInPlace" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" seed="418989169" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000340" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1114" name="InvalidProbesLeaveWorldUntouched" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests.InvalidProbesLeaveWorldUntouched" methodname="InvalidProbesLeaveWorldUntouched" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" seed="192778648" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001707" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1110" name="PcPipelineAndProfileHaveActiveOverrides" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests.PcPipelineAndProfileHaveActiveOverrides" methodname="PcPipelineAndProfileHaveActiveOverrides" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" seed="1618158499" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.001334" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="ProbesAreUpdatedByRegion" fullname="NeonDistrict.World.Tests.VisualSetupEditModeTests.ProbesAreUpdatedByRegion" methodname="ProbesAreUpdatedByRegion" classname="NeonDistrict.World.Tests.VisualSetupEditModeTests" runstate="Runnable" seed="386292683" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:39Z" duration="0.000872" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1116" name="WeatherEnvironmentEditModeTests" fullname="NeonDistrict.World.Tests.WeatherEnvironmentEditModeTests" classname="NeonDistrict.World.Tests.WeatherEnvironmentEditModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:40Z" duration="0.055947" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1117" name="GradingAndSkyFollowBlendAcrossRebindReversalAndImmediateChange" fullname="NeonDistrict.World.Tests.WeatherEnvironmentEditModeTests.GradingAndSkyFollowBlendAcrossRebindReversalAndImmediateChange" methodname="GradingAndSkyFollowBlendAcrossRebindReversalAndImmediateChange" classname="NeonDistrict.World.Tests.WeatherEnvironmentEditModeTests" runstate="Runnable" seed="956624074" result="Passed" start-time="2026-12-28 01:53:39Z" end-time="2026-12-28 01:53:40Z" duration="0.052613" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1118" name="RejectsMissingInputsDuplicateRegionsAndIncompleteProfile" fullname="NeonDistrict.World.Tests.WeatherEnvironmentEditModeTests.RejectsMissingInputsDuplicateRegionsAndIncompleteProfile" methodname="RejectsMissingInputsDuplicateRegionsAndIncompleteProfile" classname="NeonDistrict.World.Tests.WeatherEnvironmentEditModeTests" runstate="Runnable" seed="380930888" result="Passed" start-time="2026-12-28 01:53:40Z" end-time="2026-12-28 01:53:40Z" duration="0.001826" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: USER/AppData/LocalLow/Unity Technologies/MetroViceUnity\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

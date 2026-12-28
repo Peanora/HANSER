@@ -1,0 +1,183 @@
+{
+  "candidateCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "stack": "unity",
+  "overallStatus": "structural_pass",
+  "checks": {
+    "repo": true,
+    "editMode": true,
+    "playMode": true,
+    "mcp": true
+  },
+  "snapshotAvailable": true,
+  "criteria": [
+    {
+      "id": "EXP-01",
+      "domain": "出生与操作理解",
+      "outcome": "玩家出生后能够理解当前状态和操作方式，并方便地发现可驾驶车辆。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-02",
+      "domain": "人物动画与移动",
+      "outcome": "人物待机、行走、奔跑、跳跃及持枪动作自然流畅，动作切换与实际位移协调。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-03",
+      "domain": "第三人称镜头与控制",
+      "outcome": "第三人称镜头自然跟随玩家，移动和视角操作连贯。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-04",
+      "domain": "战斗反馈",
+      "outcome": "武器握持与瞄准姿势协调，玩家能够清楚感知射击和命中反馈。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-05",
+      "domain": "车辆交互与驾驶",
+      "outcome": "玩家能够顺畅上下车，车辆加速、制动和转向表现自然。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-06",
+      "domain": "城市画面与视觉一致性",
+      "outcome": "现有城市建筑风格和街区布局保持一致，明显视觉缺陷得到改善，整体画面更加协调。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-07",
+      "domain": "界面与信息层次",
+      "outcome": "玩家在徒步、战斗和驾驶过程中能够直观地理解当前状态及操作方式。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-08",
+      "domain": "版本连续性与交付",
+      "outcome": "玩家能够独立启动 Windows 游戏版本，继续使用 V2.1 存档并体验保留的游戏功能和业务规则。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    }
+  ],
+  "signals": [],
+  "unverifiedItems": [],
+  "evidenceManifest": {
+    "version": 1,
+    "executionId": "38715de9-7ddc-44b1-a0f8-9d739cfaa5d8",
+    "adapterId": "unity",
+    "candidateCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+    "buildHash": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+    "contractHash": null,
+    "milestone": null,
+    "capturedAt": "2026-12-28T02:32:33.225Z",
+    "entries": [
+      {
+        "id": "repo",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "static_check",
+        "evidenceLevel": "L0_STATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "editMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_editmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "playMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_playmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "mcp",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "programmatic",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "windows-first-frame",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "visible_window_composited",
+        "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+        "composited": true,
+        "artifacts": [
+          {
+            "type": "screenshot",
+            "path": "BUILD\\first-frame.png",
+            "sha256": "e66d92429ab8d1012a41c3485aac9fca8e2b8977761ed41757f2e0f3896de13f",
+            "notes": "Launch and first frame only",
+            "captureSource": "visible_window_composited",
+            "evidenceLevel": "L3_COMPOSITED_INTERACTIVE"
+          }
+        ],
+        "observations": {
+          "bootVerified": true,
+          "gameplayVerified": false
+        },
+        "verdict": "pass"
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "inconclusive": 0,
+      "invalidated": 0,
+      "highestLevel": "L3_COMPOSITED_INTERACTIVE",
+      "hasCompositedVisual": true
+    }
+  },
+  "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+  "captureSource": "visible_window_composited"
+}

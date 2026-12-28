@@ -1,0 +1,36 @@
+{
+  "projectId": "e65e452c-8c52-4670-a8fb-8543bdf3204b",
+  "runId": "cde5253d-f81f-4007-96e6-98485d63401b",
+  "baseCommit": "8a403144166a7db57af76aad195a97f4a6c5bcbc",
+  "candidateCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "sourceTree": "c961cc02191787b940a7d2f6c5b47b3ba3a56209",
+  "releaseTag": "v2.2.0",
+  "publicSnapshot": "0c9152c995ba60c1ad767f50372d71698c82b6af",
+  "createdAt": "2026-12-27T15:37:47.304Z",
+  "recordedAt": "2026-12-28T02:32:33.491Z",
+  "elapsedMs": 39286157,
+  "pausedForQuota": {
+    "heldLocal": "2026-12-28T05:37:29+08:00",
+    "resumedLocal": "2026-12-28T09:20:13.9446960+08:00"
+  },
+  "status": "completed",
+  "unityVersion": "6000.6.5f1",
+  "platformCommit": "e0e17dfeb317fee874f942b772d18fbd61076fe0",
+  "executionId": "38715de9-7ddc-44b1-a0f8-9d739cfaa5d8",
+  "modelReceipts": 114,
+  "modelStarts": 117,
+  "unknownUsageCalls": 1,
+  "knownModelRequests": 1177,
+  "inputTokens": 75816498,
+  "outputTokens": 557531,
+  "sealedCards": 24,
+  "requirementsSha256": "e2d433a7a65c6f076f42e2d4bf7f66f2ebae1fa63694c0bd83bf725876d514a5",
+  "windowsZipSha256": "3cdb33cd27e95d4f8c96d6612d28d663bf89059dd5209d69f57fffe75a3459f5",
+  "editModePassed": 81,
+  "playModePassed": 32,
+  "releaseVerdict": "passed",
+  "videosSha256": {
+    "V2.2-combat.mp4": "9bd8ee413e6bc72d4b63f8b25868e6e383c8188062733704db5dd21ee5bbdef5",
+    "V2.2-driving.mp4": "45d91885ac3280696258e62158c7223c16aee4eb920e1e4fc51905df5624925f"
+  }
+}

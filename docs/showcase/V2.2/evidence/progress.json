@@ -1,0 +1,205 @@
+{
+  "runId": "cde5253d-f81f-4007-96e6-98485d63401b",
+  "candidateCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "fd4c2e6d5a810fb2294ad1ff2288912cb596ea08"
+    },
+    {
+      "id": "TASK-002",
+      "title": "优化武器装配、瞄准姿态与真实命中反馈",
+      "status": "passed",
+      "commit": "242533e7c677b2b6f970c00fad03a52d026f85a4"
+    },
+    {
+      "id": "TASK-003",
+      "title": "优化车辆发现、上下车控制切换和连续驾驶",
+      "status": "passed",
+      "commit": "3d4958522aa82b6b7f6d6d0e7fa8704535b57568"
+    },
+    {
+      "id": "TASK-004",
+      "title": "复用现有城市资产并修复实机可见的画面问题",
+      "status": "passed",
+      "commit": "feb378aae097c5d2e1f9389b9960d2e5630ef04c"
+    },
+    {
+      "id": "TASK-005",
+      "title": "改善中文界面样式、点击反馈和焦点恢复",
+      "status": "passed",
+      "commit": "2da6951d97f52afdb74ff6b3f0b1d5b882e4eaed"
+    },
+    {
+      "id": "TASK-006",
+      "title": "整合全身动作、持枪姿势与阻尼第三人称镜头",
+      "status": "passed",
+      "commit": "462727063a11ee78dadf8af18ed5ea4e35496bc4"
+    },
+    {
+      "id": "TASK-007",
+      "title": "整合中文 HUD、出生引导及分状态操作提示",
+      "status": "passed",
+      "commit": "82ba497578b9a4348d104637cf36ad88eaade120"
+    },
+    {
+      "id": "TASK-008",
+      "title": "完成旧档持续游玩、Windows 独立构建与全流程交付",
+      "status": "passed",
+      "commit": "2204d3907da4a0e8da0e1c034a4feaec2a093543"
+    },
+    {
+      "id": "R1-T1",
+      "title": "修复 打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "9601b132871e47f3bae9085f876a287b279352fb"
+    },
+    {
+      "id": "R2-T1",
+      "title": "修复 打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "d93a6ccee8750f81d21d502c9db2b1ed3e4f5822"
+    },
+    {
+      "id": "R2-T2",
+      "title": "修复 整合中文 HUD、出生引导及分状态操作提示",
+      "status": "passed",
+      "commit": "a20e426e8b256c75cffb99ce536216aa850f0569"
+    },
+    {
+      "id": "R3-T1",
+      "title": "修复 打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "903daabda9aa427d6de11e9d230b1fda6a63e54b"
+    },
+    {
+      "id": "R3-T2",
+      "title": "修复 改善中文界面样式、点击反馈和焦点恢复",
+      "status": "passed",
+      "commit": "1ca3e08671324ff0f2f790a4c65cac2e9a433e76"
+    },
+    {
+      "id": "R3-T3",
+      "title": "修复 整合中文 HUD、出生引导及分状态操作提示",
+      "status": "passed",
+      "commit": "cbfa7258f9139e61a46a7d902be4f668df1ca821"
+    },
+    {
+      "id": "R4-T1",
+      "title": "修复 打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "48adc90c6a58c7ab5a47f1990fac2149c4421b82"
+    },
+    {
+      "id": "R5-T1",
+      "title": "修复 完成旧档持续游玩、Windows 独立构建与全流程交付",
+      "status": "passed",
+      "commit": "ee29569d4cc3f8f1f60a79243c714d5314b6bc13"
+    },
+    {
+      "id": "R6-T1",
+      "title": "修复 完成旧档持续游玩、Windows 独立构建与全流程交付",
+      "status": "passed",
+      "commit": "9e9507815fee277048a270affe165b259165d4ba"
+    },
+    {
+      "id": "W1-T1",
+      "title": "按存档快照持久化并恢复限时合约剩余时间",
+      "status": "passed",
+      "commit": "9d348d6784bc0a522d3b099c98835e7af597f786"
+    },
+    {
+      "id": "W1-T2",
+      "title": "区分弹道遮挡与有效命中并修正自身过滤",
+      "status": "passed",
+      "commit": "96e331ae87fd492a4c040bc35d31d22c61338931"
+    },
+    {
+      "id": "W1-T3",
+      "title": "使用可追溯的真实 V2.1 存档补齐 EXP-08",
+      "status": "passed",
+      "commit": "fa4e81ff51e0a4bddc7ccd9021ea247e5f57bfaf"
+    },
+    {
+      "id": "R7-T1",
+      "title": "修复 打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "dc2d48640ea7fc50e55b5c4e5a461afe0261afac"
+    },
+    {
+      "id": "R8-T1",
+      "title": "修复 打通生产入口、真实输入与可见角色的最小可玩流程",
+      "status": "passed",
+      "commit": "91b01657b4f39e43e57c681fad3418e284034d2d"
+    },
+    {
+      "id": "W2-T1",
+      "title": "统一车辆展位占用与跨区域同步分配",
+      "status": "passed",
+      "commit": "4dc1179d0b01bfadd9857bfd1597d712fd148913"
+    },
+    {
+      "id": "W2-T2",
+      "title": "将可追溯的 V2.1 原档续玩纳入 EXP-08 通过条件",
+      "status": "passed",
+      "commit": "f70f98d7d60021849c7889d1d1911e61c18e0d09"
+    }
+  ],
+  "layerCheckpoints": [
+    {
+      "layer": 0,
+      "taskIds": [
+        "W2-T2",
+        "W2-T1"
+      ],
+      "headCommitSha": "58260a9834efb6eb8955793f13a23861c7a05392",
+      "commitSha": "58260a9834efb6eb8955793f13a23861c7a05392",
+      "command": "node scripts/run-unity-tests.mjs",
+      "durationMs": 314142,
+      "ok": false,
+      "repaired": false,
+      "repairRounds": 0
+    }
+  ],
+  "lastTestedCandidate": {
+    "commitSha": "58260a9834efb6eb8955793f13a23861c7a05392",
+    "treeSha": "c961cc02191787b940a7d2f6c5b47b3ba3a56209",
+    "command": "node scripts/run-unity-tests.mjs",
+    "executedAt": "2026-12-28T01:55:21.849Z",
+    "branch": "hanser/cde5253d-f81f-4007-96e6-98485d63401b-integrated"
+  },
+  "gates": [
+    {
+      "id": "design_review",
+      "label": "前置设计评审",
+      "status": "passed",
+      "detail": "前置设计评审通过（pass），识别 5 项风险。"
+    },
+    {
+      "id": "coding",
+      "label": "隔离 Worktree 编码",
+      "status": "passed",
+      "detail": "动态集成（2 项任务 → hanser/cde5253d-f81f-4007-96e6-98485d63401b-integrated）修改 55 文件，集成测试通过。"
+    },
+    {
+      "id": "api_test",
+      "label": "仓库自有测试",
+      "status": "passed",
+      "detail": "node scripts/run-unity-tests.mjs (exit 0)"
+    },
+    {
+      "id": "review",
+      "label": "独立代码审查",
+      "status": "passed",
+      "detail": "变更审查 pass，阻塞 0 项，允许提交候选分支。"
+    },
+    {
+      "id": "release",
+      "label": "候选分支放行",
+      "status": "passed",
+      "detail": "存量仓库增量改造完成，候选分支 hanser/cde5253d-f81f-4007-96e6-98485d63401b-integrated 已就绪。 Unity 结构与体验检查 structural_pass，structural_pass EXP-01,EXP-02,EXP-03,EXP-04,EXP-05,EXP-06,EXP-07,EXP-08。Windows 首帧仅证明启动渲染，真人试玩需单独验证。"
+    }
+  ]
+}

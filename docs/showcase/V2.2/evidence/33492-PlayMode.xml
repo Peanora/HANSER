@@ -1,0 +1,939 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="32" result="Passed" total="32" passed="31" failed="0" inconclusive="1" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:49:28Z" duration="173.3055261">
+  <test-suite type="TestSuite" id="1077" name="MetroViceUnity" fullname="MetroViceUnity" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:49:28Z" duration="173.305526" total="32" passed="31" failed="0" inconclusive="1" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1080" name="BootstrapPlayMode.dll" fullname="PROJECT/Library/ScriptAssemblies/BootstrapPlayMode.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:46:35Z" duration="0.080425" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33492" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1078" name="BootstrapPlayMode" fullname="BootstrapPlayMode" classname="BootstrapPlayMode" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:46:35Z" duration="0.076566" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1079" name="LoadsEntryScene" fullname="BootstrapPlayMode.LoadsEntryScene" methodname="LoadsEntryScene" classname="BootstrapPlayMode" runstate="Runnable" seed="1489279714" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:46:35Z" duration="0.050887" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1103" name="NeonDistrictExperienceRuntimeTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictExperienceRuntimeTests.dll" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:48:35Z" duration="120.119504" total="13" passed="12" failed="0" inconclusive="1" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33492" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1104" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:48:35Z" duration="120.091000" total="13" passed="12" failed="0" inconclusive="1" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1105" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:48:35Z" duration="120.088940" total="13" passed="12" failed="0" inconclusive="1" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1106" name="Experience" fullname="NeonDistrict.Tests.Experience" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:48:35Z" duration="120.088107" total="13" passed="12" failed="0" inconclusive="1" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1081" name="EntryExperiencePlayModeTests" fullname="NeonDistrict.Tests.Experience.EntryExperiencePlayModeTests" classname="NeonDistrict.Tests.Experience.EntryExperiencePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:46:38Z" duration="2.742215" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1082" name="ProductionEntryAcceptsPointerMovementLookAndVehicleInput" fullname="NeonDistrict.Tests.Experience.EntryExperiencePlayModeTests.ProductionEntryAcceptsPointerMovementLookAndVehicleInput" methodname="ProductionEntryAcceptsPointerMovementLookAndVehicleInput" classname="NeonDistrict.Tests.Experience.EntryExperiencePlayModeTests" runstate="Runnable" seed="1495329962" result="Passed" start-time="2026-12-28 01:46:35Z" end-time="2026-12-28 01:46:38Z" duration="2.738142" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=22 实时=1.698s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=22 实时=2.339s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=27 实时=2.510s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=29 实时=2.645s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] PauseMenu -> GameplayHud 帧=36 实时=2.691s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=42 实时=2.723s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=54 实时=2.857s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=77 实时=2.968s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+[续玩] 下车 帧=112 实时=3.092s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1083" name="OnboardingHudPlayModeTests" fullname="NeonDistrict.Tests.Experience.OnboardingHudPlayModeTests" classname="NeonDistrict.Tests.Experience.OnboardingHudPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:46:38Z" end-time="2026-12-28 01:46:40Z" duration="2.105508" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1085" name="AimAndFeedbackDistinguishObstacleFromTarget" fullname="NeonDistrict.Tests.Experience.OnboardingHudPlayModeTests.AimAndFeedbackDistinguishObstacleFromTarget" methodname="AimAndFeedbackDistinguishObstacleFromTarget" classname="NeonDistrict.Tests.Experience.OnboardingHudPlayModeTests" runstate="Runnable" seed="772160596" result="Passed" start-time="2026-12-28 01:46:38Z" end-time="2026-12-28 01:46:39Z" duration="1.043908" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=116 实时=3.579s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=116 实时=3.731s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=121 实时=3.767s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 命中 帧=171 实时=4.052s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+              <test-case id="1084" name="GuideTracksLookApproachDrivingAndExit" fullname="NeonDistrict.Tests.Experience.OnboardingHudPlayModeTests.GuideTracksLookApproachDrivingAndExit" methodname="GuideTracksLookApproachDrivingAndExit" classname="NeonDistrict.Tests.Experience.OnboardingHudPlayModeTests" runstate="Runnable" seed="1000702563" result="Passed" start-time="2026-12-28 01:46:39Z" end-time="2026-12-28 01:46:40Z" duration="1.055789" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=201 实时=4.563s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=201 实时=4.730s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=206 实时=4.756s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=216 实时=4.844s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=228 实时=4.934s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=252 实时=5.039s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+[续玩] 下车 帧=302 实时=5.206s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1086" name="PlayerMotionExperiencePlayModeTests" fullname="NeonDistrict.Tests.Experience.PlayerMotionExperiencePlayModeTests" classname="NeonDistrict.Tests.Experience.PlayerMotionExperiencePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:46:40Z" end-time="2026-12-28 01:46:41Z" duration="1.200772" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1087" name="WalkSprintJumpLookAndFireMoveTheProductionSkeleton" fullname="NeonDistrict.Tests.Experience.PlayerMotionExperiencePlayModeTests.WalkSprintJumpLookAndFireMoveTheProductionSkeleton" methodname="WalkSprintJumpLookAndFireMoveTheProductionSkeleton" classname="NeonDistrict.Tests.Experience.PlayerMotionExperiencePlayModeTests" runstate="Runnable" seed="1222043433" result="Passed" start-time="2026-12-28 01:46:40Z" end-time="2026-12-28 01:46:41Z" duration="1.196262" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=307 实时=5.676s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=307 实时=5.823s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=312 实时=5.866s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1088" name="UiInteractionExperiencePlayModeTests" fullname="NeonDistrict.Tests.Experience.UiInteractionExperiencePlayModeTests" classname="NeonDistrict.Tests.Experience.UiInteractionExperiencePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:46:41Z" end-time="2026-12-28 01:46:42Z" duration="1.187014" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1089" name="PointerCommandsAndNestedAuditRestoreGameplayFocus" fullname="NeonDistrict.Tests.Experience.UiInteractionExperiencePlayModeTests.PointerCommandsAndNestedAuditRestoreGameplayFocus" methodname="PointerCommandsAndNestedAuditRestoreGameplayFocus" classname="NeonDistrict.Tests.Experience.UiInteractionExperiencePlayModeTests" runstate="Runnable" seed="1730941725" result="Passed" start-time="2026-12-28 01:46:41Z" end-time="2026-12-28 01:46:42Z" duration="1.182109" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=474 实时=6.860s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=474 实时=7.006s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=489 实时=7.074s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> SafehouseTerminal 帧=491 实时=7.125s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] SafehouseTerminal -> GameplayHud 帧=511 实时=7.221s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> TacticalMapAndContracts 帧=513 实时=7.246s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] TacticalMapAndContracts -> GameplayHud 帧=523 实时=7.308s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=525 实时=7.321s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=535 实时=7.398s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> BlackMarketAndFactions 帧=537 实时=7.413s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] BlackMarketAndFactions -> GameplayHud 帧=547 实时=7.471s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=549 实时=7.486s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] PauseMenu -> GameplayHud 帧=561 实时=7.567s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1090" name="V22EndToEndExperiencePlayModeTests" fullname="NeonDistrict.Tests.Experience.V22EndToEndExperiencePlayModeTests" classname="NeonDistrict.Tests.Experience.V22EndToEndExperiencePlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:46:42Z" end-time="2026-12-28 01:48:34Z" duration="111.406620" total="2" passed="1" failed="0" inconclusive="1" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1092" name="ContinueDriveFightSaveAndReloadFromProductionMenu" fullname="NeonDistrict.Tests.Experience.V22EndToEndExperiencePlayModeTests.ContinueDriveFightSaveAndReloadFromProductionMenu" methodname="ContinueDriveFightSaveAndReloadFromProductionMenu" classname="NeonDistrict.Tests.Experience.V22EndToEndExperiencePlayModeTests" runstate="Runnable" seed="1413285887" result="Inconclusive" start-time="2026-12-28 01:46:42Z" end-time="2026-12-28 01:48:34Z" duration="111.400252" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <reason>
+                  <message><![CDATA[缺少 V2.1 原档或采集凭据，需宿主提供 TestData/V21/slot.save.json、TestData/V21/manifest.json 和独立校验值 NEON_V21_MANIFEST_SHA256]]></message>
+                </reason>
+                <output><![CDATA[[续玩] 初始化开始 帧=571 实时=8.106s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=571 实时=8.305s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 1 帧=576 实时=8.343s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=576 实时=8.363s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 LoadedPrimary 帧=576 实时=8.369s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=595 实时=76.562s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=607 实时=76.674s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=630 实时=76.794s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+帧=657 归属=VehicleDriver 位移=0.60 车=(1.50, 0.79, -8.34) 镜头=(1.50, 2.40, -15.05) 朝向=(0.00, -0.10, 0.99) 投影=(0.50, 0.39, 6.83) 车身/街景边缘=539/320 保存=True
+[续玩] GameplayHud -> PauseMenu 帧=725 实时=118.506s 时间倍率=0 输入=False 归属=VehicleDriver 车速=0.0
+[续玩] 读取槽位 2 帧=730 实时=118.520s 时间倍率=0 输入=False 归属=VehicleDriver 车速=0.0
+[续玩] 读取完成 CorruptedNoBackup 帧=730 实时=118.522s 时间倍率=0 输入=False 归属=VehicleDriver 车速=0.0
+[续玩] PauseMenu -> GameplayHud 帧=735 实时=118.528s 时间倍率=1 输入=False 归属=VehicleDriver 车速=0.0
+[续玩] 下车 帧=737 实时=118.533s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 命中 帧=757 实时=118.559s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=760 实时=118.658s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入槽位 1 帧=765 实时=118.667s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入完成 True 帧=765 实时=118.682s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 初始化开始 帧=768 实时=118.892s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=768 实时=118.956s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 1 帧=773 实时=118.971s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=773 实时=118.977s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 LoadedPrimary 帧=773 实时=118.979s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+V2.2 采集 commit=58260a9834efb6eb8955793f13a23861c7a05392 execution=967ef866-c5c2-4d32-985c-32aea6bb7118 flows=EXP-01,EXP-03,EXP-06,EXP-02,EXP-05,EXP-04,EXP-07,EXP-08 boot=True build=False sameVersion=True v21=False ok=False
+]]></output>
+              </test-case>
+              <test-case id="1091" name="SameVersionSuccessCannotCertifyMissingV21Capture" fullname="NeonDistrict.Tests.Experience.V22EndToEndExperiencePlayModeTests.SameVersionSuccessCannotCertifyMissingV21Capture" methodname="SameVersionSuccessCannotCertifyMissingV21Capture" classname="NeonDistrict.Tests.Experience.V22EndToEndExperiencePlayModeTests" runstate="Runnable" seed="620373515" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.002130" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1098" name="VehicleExperiencePlayModeTests" fullname="NeonDistrict.Tests.Experience.VehicleExperiencePlayModeTests" classname="NeonDistrict.Tests.Experience.VehicleExperiencePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.580249" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1099" name="StreetPickupDriveBrakeReverseAndReturnToFoot" fullname="NeonDistrict.Tests.Experience.VehicleExperiencePlayModeTests.StreetPickupDriveBrakeReverseAndReturnToFoot" methodname="StreetPickupDriveBrakeReverseAndReturnToFoot" classname="NeonDistrict.Tests.Experience.VehicleExperiencePlayModeTests" runstate="Runnable" seed="679555348" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.575392" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=779 实时=119.212s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=779 实时=119.269s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=784 实时=119.284s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=786 实时=119.311s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=798 实时=119.357s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=820 实时=119.397s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] PauseMenu -> GameplayHud 帧=825 实时=119.411s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=827 实时=119.418s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+[续玩] 下车 帧=936 实时=119.552s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1093" name="VehicleParkingPlayModeTests" fullname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests" classname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.023793" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1097" name="ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays" fullname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays" classname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.012965" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1095" name="ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays(GarageParked)" fullname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays(GarageParked)" methodname="ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays" classname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests" runstate="Runnable" seed="1002847203" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.008155" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1096" name="ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays(PoliceImpounded)" fullname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays(PoliceImpounded)" methodname="ArrivalsRespectLaterOccupantsAndReuseOnlyVacatedBays" classname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests" runstate="Runnable" seed="1711221557" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.002730" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1094" name="ReplayedWreckKeepsShowroomBayThroughPurchaseAndRepair" fullname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests.ReplayedWreckKeepsShowroomBayThroughPurchaseAndRepair" methodname="ReplayedWreckKeepsShowroomBayThroughPurchaseAndRepair" classname="NeonDistrict.Tests.Experience.VehicleParkingPlayModeTests" runstate="Runnable" seed="540246851" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:34Z" duration="0.005263" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1100" name="WeaponFeedbackPlayModeTests" fullname="NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests" classname="NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:35Z" duration="0.840247" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1101" name="AimFireAndSwitchReflectOnlyAcceptedShotsAndTargetHits" fullname="NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests.AimFireAndSwitchReflectOnlyAcceptedShotsAndTargetHits" methodname="AimFireAndSwitchReflectOnlyAcceptedShotsAndTargetHits" classname="NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests" runstate="Runnable" seed="355056693" result="Passed" start-time="2026-12-28 01:48:34Z" end-time="2026-12-28 01:48:35Z" duration="0.364608" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=967 实时=119.809s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=967 实时=119.870s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=972 实时=119.891s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 命中 帧=992 实时=119.948s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+              <test-case id="1102" name="ManagedVehicleBlocksFireAndOnlyLethalShotConfirmsOnRetainedCollider" fullname="NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests.ManagedVehicleBlocksFireAndOnlyLethalShotConfirmsOnRetainedCollider" methodname="ManagedVehicleBlocksFireAndOnlyLethalShotConfirmsOnRetainedCollider" classname="NeonDistrict.Tests.Experience.WeaponFeedbackPlayModeTests" runstate="Runnable" seed="1777267798" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:35Z" duration="0.467836" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=1014 实时=120.173s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=1014 实时=120.228s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=1019 实时=120.268s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=1021 实时=120.291s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=1033 实时=120.327s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 命中 帧=1076 实时=120.411s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1122" name="NeonDistrictPlayModeTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictPlayModeTests.dll" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:49Z" duration="13.634023" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33492" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1123" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:49Z" duration="13.631931" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1124" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:49Z" duration="13.630106" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1125" name="PlayMode" fullname="NeonDistrict.Tests.PlayMode" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:49Z" duration="13.628433" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1107" name="CombatWantedAndContractPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.CombatWantedAndContractPlayModeTests" classname="NeonDistrict.Tests.PlayMode.CombatWantedAndContractPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:38Z" duration="2.235229" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1108" name="CombatWantedContractsAndTerminals_EndToEnd" fullname="NeonDistrict.Tests.PlayMode.CombatWantedAndContractPlayModeTests.CombatWantedContractsAndTerminals_EndToEnd" methodname="CombatWantedContractsAndTerminals_EndToEnd" classname="NeonDistrict.Tests.PlayMode.CombatWantedAndContractPlayModeTests" runstate="Runnable" seed="1281505389" result="Passed" start-time="2026-12-28 01:48:35Z" end-time="2026-12-28 01:48:38Z" duration="2.233400" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1109" name="DynamicWeatherVisualPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.DynamicWeatherVisualPlayModeTests" classname="NeonDistrict.Tests.PlayMode.DynamicWeatherVisualPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:38Z" end-time="2026-12-28 01:48:38Z" duration="0.440033" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1110" name="WeatherTransition_ClearDuskToNeonRainyNight_UpdatesLightingSkyboxNeonRainWetnessAudioAndScreenshots" fullname="NeonDistrict.Tests.PlayMode.DynamicWeatherVisualPlayModeTests.WeatherTransition_ClearDuskToNeonRainyNight_UpdatesLightingSkyboxNeonRainWetnessAudioAndScreenshots" methodname="WeatherTransition_ClearDuskToNeonRainyNight_UpdatesLightingSkyboxNeonRainWetnessAudioAndScreenshots" classname="NeonDistrict.Tests.PlayMode.DynamicWeatherVisualPlayModeTests" runstate="Runnable" seed="1736565325" result="Passed" start-time="2026-12-28 01:48:38Z" end-time="2026-12-28 01:48:38Z" duration="0.333165" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+]]></output>
+              </test-case>
+              <test-case id="1111" name="WeatherTransition_MidTransitionInterruption_ReversesSmoothlyWithoutSnapping" fullname="NeonDistrict.Tests.PlayMode.DynamicWeatherVisualPlayModeTests.WeatherTransition_MidTransitionInterruption_ReversesSmoothlyWithoutSnapping" methodname="WeatherTransition_MidTransitionInterruption_ReversesSmoothlyWithoutSnapping" classname="NeonDistrict.Tests.PlayMode.DynamicWeatherVisualPlayModeTests" runstate="Runnable" seed="1370960522" result="Passed" start-time="2026-12-28 01:48:38Z" end-time="2026-12-28 01:48:38Z" duration="0.104635" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_Cine_Mark1_Building_geo') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding02_Lods') is missing!
+The referenced script on this Behaviour (Game Object '<null>') is missing!
+The referenced script on this Behaviour (Game Object 'prefab_FillerBuilding03') is missing!
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1112" name="GarageHeistContractPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.GarageHeistContractPlayModeTests" classname="NeonDistrict.Tests.PlayMode.GarageHeistContractPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:38Z" end-time="2026-12-28 01:48:40Z" duration="2.196998" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1113" name="ColdStartBootstrap_DisableSceneReloadIdempotent_AssemblesV2SystemsAndRendersReadableFrame" fullname="NeonDistrict.Tests.PlayMode.GarageHeistContractPlayModeTests.ColdStartBootstrap_DisableSceneReloadIdempotent_AssemblesV2SystemsAndRendersReadableFrame" methodname="ColdStartBootstrap_DisableSceneReloadIdempotent_AssemblesV2SystemsAndRendersReadableFrame" classname="NeonDistrict.Tests.PlayMode.GarageHeistContractPlayModeTests" runstate="Runnable" seed="1169276396" result="Passed" start-time="2026-12-28 01:48:38Z" end-time="2026-12-28 01:48:38Z" duration="0.170337" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1114" name="GarageHeist_FourStagesSuccess_VehicleDestroyedFailure_AndMidMissionAbort_EndToEnd" fullname="NeonDistrict.Tests.PlayMode.GarageHeistContractPlayModeTests.GarageHeist_FourStagesSuccess_VehicleDestroyedFailure_AndMidMissionAbort_EndToEnd" methodname="GarageHeist_FourStagesSuccess_VehicleDestroyedFailure_AndMidMissionAbort_EndToEnd" classname="NeonDistrict.Tests.PlayMode.GarageHeistContractPlayModeTests" runstate="Runnable" seed="974880056" result="Passed" start-time="2026-12-28 01:48:38Z" end-time="2026-12-28 01:48:40Z" duration="2.019408" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1115" name="RoadblockAndVehicleUpgradePlayModeTests" fullname="NeonDistrict.Tests.PlayMode.RoadblockAndVehicleUpgradePlayModeTests" classname="NeonDistrict.Tests.PlayMode.RoadblockAndVehicleUpgradePlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:40Z" end-time="2026-12-28 01:48:42Z" duration="1.551425" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1116" name="RoadblocksPatrolDensityAndVehicleUpgrades_EndToEnd" fullname="NeonDistrict.Tests.PlayMode.RoadblockAndVehicleUpgradePlayModeTests.RoadblocksPatrolDensityAndVehicleUpgrades_EndToEnd" methodname="RoadblocksPatrolDensityAndVehicleUpgrades_EndToEnd" classname="NeonDistrict.Tests.PlayMode.RoadblockAndVehicleUpgradePlayModeTests" runstate="Runnable" seed="1416612735" result="Passed" start-time="2026-12-28 01:48:40Z" end-time="2026-12-28 01:48:42Z" duration="1.548009" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1117" name="VehicleAndTrafficPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.VehicleAndTrafficPlayModeTests" classname="NeonDistrict.Tests.PlayMode.VehicleAndTrafficPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:42Z" end-time="2026-12-28 01:48:45Z" duration="3.365864" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1118" name="VehiclesMountDriveDamageRejectAndUrbanAiEcosystem_EndToEnd" fullname="NeonDistrict.Tests.PlayMode.VehicleAndTrafficPlayModeTests.VehiclesMountDriveDamageRejectAndUrbanAiEcosystem_EndToEnd" methodname="VehiclesMountDriveDamageRejectAndUrbanAiEcosystem_EndToEnd" classname="NeonDistrict.Tests.PlayMode.VehicleAndTrafficPlayModeTests" runstate="Runnable" seed="983587734" result="Passed" start-time="2026-12-28 01:48:42Z" end-time="2026-12-28 01:48:45Z" duration="3.363709" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1119" name="WalkingSkeletonPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.WalkingSkeletonPlayModeTests" classname="NeonDistrict.Tests.PlayMode.WalkingSkeletonPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:45Z" end-time="2026-12-28 01:48:49Z" duration="3.837237" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1120" name="ResourcesLoad_BakedRealisticAssetCatalog_IsPopulatedWithCompleteTemplatesWithoutEditorFallback" fullname="NeonDistrict.Tests.PlayMode.WalkingSkeletonPlayModeTests.ResourcesLoad_BakedRealisticAssetCatalog_IsPopulatedWithCompleteTemplatesWithoutEditorFallback" methodname="ResourcesLoad_BakedRealisticAssetCatalog_IsPopulatedWithCompleteTemplatesWithoutEditorFallback" classname="NeonDistrict.Tests.PlayMode.WalkingSkeletonPlayModeTests" runstate="Runnable" seed="1895831986" result="Passed" start-time="2026-12-28 01:48:45Z" end-time="2026-12-28 01:48:45Z" duration="0.003358" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1121" name="WalkingSkeleton_EndToEnd_WorldPlayerCameraFocusAudioAndScreenshots" fullname="NeonDistrict.Tests.PlayMode.WalkingSkeletonPlayModeTests.WalkingSkeleton_EndToEnd_WorldPlayerCameraFocusAudioAndScreenshots" methodname="WalkingSkeleton_EndToEnd_WorldPlayerCameraFocusAudioAndScreenshots" classname="NeonDistrict.Tests.PlayMode.WalkingSkeletonPlayModeTests" runstate="Runnable" seed="1583439381" result="Passed" start-time="2026-12-28 01:48:45Z" end-time="2026-12-28 01:48:49Z" duration="3.830897" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1138" name="NeonDistrictUiIntegrationTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictUiIntegrationTests.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:57Z" duration="8.111670" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33492" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1139" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:57Z" duration="8.104989" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1140" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:57Z" duration="8.104121" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1141" name="PlayMode" fullname="NeonDistrict.Tests.PlayMode" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:57Z" duration="8.100777" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1142" name="UI" fullname="NeonDistrict.Tests.PlayMode.UI" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:57Z" duration="8.100266" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1126" name="FullEndToEndLoopPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.UI.FullEndToEndLoopPlayModeTests" classname="NeonDistrict.Tests.PlayMode.UI.FullEndToEndLoopPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:53Z" duration="4.266858" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1127" name="FullEndToEndLoop_ColdStartToF9Audit_AllSystemsIntegrated" fullname="NeonDistrict.Tests.PlayMode.UI.FullEndToEndLoopPlayModeTests.FullEndToEndLoop_ColdStartToF9Audit_AllSystemsIntegrated" methodname="FullEndToEndLoop_ColdStartToF9Audit_AllSystemsIntegrated" classname="NeonDistrict.Tests.PlayMode.UI.FullEndToEndLoopPlayModeTests" runstate="Runnable" seed="188551747" result="Passed" start-time="2026-12-28 01:48:49Z" end-time="2026-12-28 01:48:53Z" duration="4.262853" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[续玩] 初始化开始 帧=20370 实时=134.271s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=20370 实时=134.329s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=20373 实时=134.347s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> TacticalMapAndContracts 帧=21115 实时=135.082s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] TacticalMapAndContracts -> GameplayHud 帧=21118 实时=135.112s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> SafehouseTerminal 帧=21153 实时=135.152s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] SafehouseTerminal -> GameplayHud 帧=21156 实时=135.166s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=21204 实时=135.206s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=21207 实时=135.218s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> BlackMarketAndFactions 帧=21254 实时=135.259s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] BlackMarketAndFactions -> GameplayHud 帧=21257 实时=135.276s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=21307 实时=135.317s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] PauseMenu -> GameplayHud 帧=21310 实时=135.329s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> SafehouseTerminal 帧=21363 实时=135.373s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] SafehouseTerminal -> GameplayHud 帧=21365 实时=135.383s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> TacticalMapAndContracts 帧=21411 实时=135.421s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] TacticalMapAndContracts -> GameplayHud 帧=21415 实时=135.448s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> TacticalMapAndContracts 帧=21774 实时=135.728s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] TacticalMapAndContracts -> GameplayHud 帧=21778 实时=135.750s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> TacticalMapAndContracts 帧=21819 实时=135.800s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] TacticalMapAndContracts -> GameplayHud 帧=21823 实时=135.823s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 命中 帧=21943 实时=135.984s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 命中 帧=22026 实时=136.089s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> SafehouseTerminal 帧=22686 实时=136.923s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] SafehouseTerminal -> GameplayHud 帧=22690 实时=136.945s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=22738 实时=136.986s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=22743 实时=137.011s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=22798 实时=137.071s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+[续玩] 下车 帧=24090 实时=138.090s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=24138 实时=138.131s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=24143 实时=138.146s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=24189 实时=138.186s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入槽位 1 帧=24191 实时=138.194s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入完成 True 帧=24191 实时=138.212s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入槽位 1 帧=24192 实时=138.214s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入完成 True 帧=24192 实时=138.230s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 1 帧=24193 实时=138.245s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] PauseMenu -> GameplayHud 帧=24193 实时=138.252s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 RolledBackToBackup 帧=24193 实时=138.255s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 写入槽位 2 帧=24194 实时=138.261s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 写入完成 True 帧=24194 实时=138.278s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+旧写入 commit=58260a9834efb6eb8955793f13a23861c7a05392 execution=967ef866-c5c2-4d32-985c-32aea6bb7118 flows=EXP-01,EXP-02,EXP-03,EXP-04 ok=True
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1128" name="TerminalsAndF9AuditPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.UI.TerminalsAndF9AuditPlayModeTests" classname="NeonDistrict.Tests.PlayMode.UI.TerminalsAndF9AuditPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:53Z" end-time="2026-12-28 01:48:53Z" duration="0.245532" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1129" name="FourTerminals_AndF9AuditInspector_FullDomainIntegration_EndToEnd" fullname="NeonDistrict.Tests.PlayMode.UI.TerminalsAndF9AuditPlayModeTests.FourTerminals_AndF9AuditInspector_FullDomainIntegration_EndToEnd" methodname="FourTerminals_AndF9AuditInspector_FullDomainIntegration_EndToEnd" classname="NeonDistrict.Tests.PlayMode.UI.TerminalsAndF9AuditPlayModeTests" runstate="Runnable" seed="3678786" result="Passed" start-time="2026-12-28 01:48:53Z" end-time="2026-12-28 01:48:53Z" duration="0.242853" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1130" name="UiFocusAndHudPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.UI.UiFocusAndHudPlayModeTests" classname="NeonDistrict.Tests.PlayMode.UI.UiFocusAndHudPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:53Z" end-time="2026-12-28 01:48:54Z" duration="0.143949" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1132" name="GameplayHud_ContextPromptDynamicLayout_AndFourQuadrantDistrictMapping" fullname="NeonDistrict.Tests.PlayMode.UI.UiFocusAndHudPlayModeTests.GameplayHud_ContextPromptDynamicLayout_AndFourQuadrantDistrictMapping" methodname="GameplayHud_ContextPromptDynamicLayout_AndFourQuadrantDistrictMapping" classname="NeonDistrict.Tests.PlayMode.UI.UiFocusAndHudPlayModeTests" runstate="Runnable" seed="671010418" result="Passed" start-time="2026-12-28 01:48:53Z" end-time="2026-12-28 01:48:53Z" duration="0.040765" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1131" name="SevenStates_F9AuditOverlay_FocusSync_AndHudTelemetry_EndToEnd" fullname="NeonDistrict.Tests.PlayMode.UI.UiFocusAndHudPlayModeTests.SevenStates_F9AuditOverlay_FocusSync_AndHudTelemetry_EndToEnd" methodname="SevenStates_F9AuditOverlay_FocusSync_AndHudTelemetry_EndToEnd" classname="NeonDistrict.Tests.PlayMode.UI.UiFocusAndHudPlayModeTests" runstate="Runnable" seed="1749541912" result="Passed" start-time="2026-12-28 01:48:53Z" end-time="2026-12-28 01:48:54Z" duration="0.101162" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1133" name="V2EndToEndLoopPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.UI.V2EndToEndLoopPlayModeTests" classname="NeonDistrict.Tests.PlayMode.UI.V2EndToEndLoopPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:54Z" end-time="2026-12-28 01:48:57Z" duration="3.140026" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1134" name="V2EndToEndLoop_AllExperienceCriteria_WeatherCompare_V1Migration_AndF9Audit" fullname="NeonDistrict.Tests.PlayMode.UI.V2EndToEndLoopPlayModeTests.V2EndToEndLoop_AllExperienceCriteria_WeatherCompare_V1Migration_AndF9Audit" methodname="V2EndToEndLoop_AllExperienceCriteria_WeatherCompare_V1Migration_AndF9Audit" classname="NeonDistrict.Tests.PlayMode.UI.V2EndToEndLoopPlayModeTests" runstate="Runnable" seed="1880576142" result="Passed" start-time="2026-12-28 01:48:54Z" end-time="2026-12-28 01:48:57Z" duration="3.136679" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[续玩] 初始化开始 帧=24340 实时=138.941s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=24340 实时=138.996s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=24341 实时=139.007s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> SafehouseTerminal 帧=24375 实时=139.229s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] SafehouseTerminal -> GameplayHud 帧=24378 实时=139.252s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> BlackMarketAndFactions 帧=24398 实时=139.282s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] BlackMarketAndFactions -> GameplayHud 帧=24401 实时=139.299s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GarageAndLoadout 帧=24438 实时=139.339s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GarageAndLoadout -> GameplayHud 帧=24446 实时=139.376s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> PauseMenu 帧=24471 实时=139.416s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] PauseMenu -> GameplayHud 帧=24475 实时=139.430s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> TacticalMapAndContracts 帧=24812 实时=139.850s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] TacticalMapAndContracts -> GameplayHud 帧=24816 实时=139.883s 时间倍率=1 输入=False 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=24970 实时=140.124s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+[续玩] 下车 帧=26037 实时=141.690s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 3 帧=26045 实时=141.763s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] GameplayHud -> GameplayHud 帧=26045 实时=141.775s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 LoadedPrimary 帧=26045 实时=141.777s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 读取槽位 3 帧=26046 实时=141.786s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 读取完成 CorruptedNoBackup 帧=26046 实时=141.794s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 写入槽位 1 帧=26047 实时=141.798s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 写入完成 True 帧=26047 实时=141.811s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+旧写入 commit=58260a9834efb6eb8955793f13a23861c7a05392 execution=967ef866-c5c2-4d32-985c-32aea6bb7118 flows=EXP-01,EXP-02,EXP-03,EXP-04,EXP-05 ok=True
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1135" name="V2UiTerminalsAndWeatherControlsTests" fullname="NeonDistrict.Tests.PlayMode.UI.V2UiTerminalsAndWeatherControlsTests" classname="NeonDistrict.Tests.PlayMode.UI.V2UiTerminalsAndWeatherControlsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:48:57Z" duration="0.302678" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1137" name="V2Ui_AlertTaxRestriction_GarageUpgradesInsurance_SafehouseRest_AndGarageHeist" fullname="NeonDistrict.Tests.PlayMode.UI.V2UiTerminalsAndWeatherControlsTests.V2Ui_AlertTaxRestriction_GarageUpgradesInsurance_SafehouseRest_AndGarageHeist" methodname="V2Ui_AlertTaxRestriction_GarageUpgradesInsurance_SafehouseRest_AndGarageHeist" classname="NeonDistrict.Tests.PlayMode.UI.V2UiTerminalsAndWeatherControlsTests" runstate="Runnable" seed="216522230" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:48:57Z" duration="0.209667" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1136" name="V2Ui_F6WeatherToggle_PauseWeatherButtons_FocusLockSync_AndDefaultCollapsedF9" fullname="NeonDistrict.Tests.PlayMode.UI.V2UiTerminalsAndWeatherControlsTests.V2Ui_F6WeatherToggle_PauseWeatherButtons_FocusLockSync_AndDefaultCollapsedF9" methodname="V2Ui_F6WeatherToggle_PauseWeatherButtons_FocusLockSync_AndDefaultCollapsedF9" classname="NeonDistrict.Tests.PlayMode.UI.V2UiTerminalsAndWeatherControlsTests" runstate="Runnable" seed="892492044" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:48:57Z" duration="0.090181" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1147" name="NeonDistrictVisualRuntimeTests.dll" fullname="PROJECT/Library/ScriptAssemblies/NeonDistrictVisualRuntimeTests.dll" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:49:28Z" duration="31.345902" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33492" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1148" name="NeonDistrict" fullname="NeonDistrict" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:49:28Z" duration="31.343835" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1149" name="Tests" fullname="NeonDistrict.Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:49:28Z" duration="31.343187" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1150" name="PlayMode" fullname="NeonDistrict.Tests.PlayMode" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:49:28Z" duration="31.342598" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1143" name="DistrictRefinementPlayModeTests" fullname="NeonDistrict.Tests.PlayMode.DistrictRefinementPlayModeTests" classname="NeonDistrict.Tests.PlayMode.DistrictRefinementPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:49:00Z" duration="2.727363" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1144" name="StreetAndGarageStayRegisteredThroughWeatherInput" fullname="NeonDistrict.Tests.PlayMode.DistrictRefinementPlayModeTests.StreetAndGarageStayRegisteredThroughWeatherInput" methodname="StreetAndGarageStayRegisteredThroughWeatherInput" classname="NeonDistrict.Tests.PlayMode.DistrictRefinementPlayModeTests" runstate="Runnable" seed="1112468331" result="Passed" start-time="2026-12-28 01:48:57Z" end-time="2026-12-28 01:49:00Z" duration="2.726259" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[续玩] 初始化开始 帧=26165 实时=142.361s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=26165 实时=142.420s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1145" name="VisualDistrictRuntimeTests" fullname="NeonDistrict.Tests.PlayMode.VisualDistrictRuntimeTests" classname="NeonDistrict.Tests.PlayMode.VisualDistrictRuntimeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-28 01:49:00Z" end-time="2026-12-28 01:49:28Z" duration="28.614460" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1146" name="ProductionSceneReusesWorldAndRespondsToMovementLookAndWeatherInput" fullname="NeonDistrict.Tests.PlayMode.VisualDistrictRuntimeTests.ProductionSceneReusesWorldAndRespondsToMovementLookAndWeatherInput" methodname="ProductionSceneReusesWorldAndRespondsToMovementLookAndWeatherInput" classname="NeonDistrict.Tests.PlayMode.VisualDistrictRuntimeTests" runstate="Runnable" seed="564823140" result="Passed" start-time="2026-12-28 01:49:00Z" end-time="2026-12-28 01:49:28Z" duration="28.611458" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[EXP-06 PlayMode before coordinator: commit=58260a9834efb6eb8955793f13a23861c7a05392, execution=967ef866-c5c2-4d32-985c-32aea6bb7118, platform=WindowsEditor, scene=Assets/Scenes/NeonDistrict.unity, bakedWorldId=29593:16128
+[续玩] 初始化开始 帧=28928 实时=145.091s 时间倍率=1 输入= 归属= 车速=
+[续玩] 初始化完成 帧=28928 实时=145.143s 时间倍率=0 输入=False 归属=PlayerOnFoot 车速=
+[续玩] MainMenu -> GameplayHud 帧=28932 实时=145.170s 时间倍率=1 输入=True 归属=PlayerOnFoot 车速=
+[续玩] 上车 帧=63831 实时=171.148s 时间倍率=1 输入=True 归属=VehicleDriver 车速=0.0
+EXP-06 driving E=True, W=True, from=(4.00, 0.06, -26.00), to=(3.99, 0.00, -7.98)
+EXP-06 PlayMode after input: scene=Assets/Scenes/NeonDistrict.unity, worldId=29593:16128, buildings=97, W=True, meters=1.367999, mouseX=220, turnDegrees=35.18088, F6=True, toggles=1, weather=NeonRainyNight, blend=1, failures=0
+Saving results to: USER/AppData/LocalLow/Unity Technologies/MetroViceUnity\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

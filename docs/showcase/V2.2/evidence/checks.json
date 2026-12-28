@@ -1,0 +1,81 @@
+{
+  "runId": "cde5253d-f81f-4007-96e6-98485d63401b",
+  "projectId": "e65e452c-8c52-4670-a8fb-8543bdf3204b",
+  "status": "completed",
+  "verdict": "passed",
+  "sourceBranch": "hanser/cde5253d-f81f-4007-96e6-98485d63401b-integrated",
+  "sourceCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "baseline": "8a403144166a7db57af76aad195a97f4a6c5bcbc",
+  "platformCommit": "e0e17dfeb317fee874f942b772d18fbd61076fe0",
+  "executionId": "38715de9-7ddc-44b1-a0f8-9d739cfaa5d8",
+  "recordedAt": "2026-12-28T02:32:33.491Z",
+  "elapsedMs": 39286157,
+  "pausedForQuota": {
+    "heldLocal": "2026-12-28T05:37:29+08:00",
+    "resumedLocal": "2026-12-28T09:20:13.9446960+08:00"
+  },
+  "sealedCards": 24,
+  "tests": "[unity-tests] EditMode total=81 passed=81 failed=0 skipped=0\n[unity-tests] PlayMode total=32 passed=32 failed=0 skipped=0",
+  "testCount": 113,
+  "review": [
+    {
+      "seat": "code_maintainability",
+      "verdict": "pass"
+    },
+    {
+      "seat": "business_consistency",
+      "verdict": "pass"
+    },
+    {
+      "seat": "security_architecture",
+      "verdict": "pass"
+    },
+    {
+      "seat": "test_ux_adequacy",
+      "verdict": "pass"
+    }
+  ],
+  "reviewNotes": [
+    "历史存档的预期状态仍依赖候选版本解析器",
+    "历史存档的预期状态仍由候选版本解析器生成",
+    "独立进程启动与重启恢复仍须在发布阶段验收",
+    "独立进程启动与重启恢复仍需在 release 阶段验收",
+    "Windows 独立进程验收仍需在发布阶段完成"
+  ],
+  "artifactSmoke": "window-rendered",
+  "logIssue": "resolution",
+  "archiveSha256": "3cdb33cd27e95d4f8c96d6612d28d663bf89059dd5209d69f57fffe75a3459f5",
+  "exeSha256": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+  "frameSha256": "e66d92429ab8d1012a41c3485aac9fca8e2b8977761ed41757f2e0f3896de13f",
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "receipts": 114,
+  "usageUnknown": 1,
+  "knownModelRequests": 1177,
+  "fixtureManifestSha256": "090be993132d81591ca8d7c4e34f62593bf8aa09c1449293b24cf8f95a41f154",
+  "finalProof": {
+    "status": "passed",
+    "ok": true,
+    "blockers": [],
+    "missingFlowIds": [],
+    "verifiedFlowIds": [
+      "EXP-01",
+      "EXP-02",
+      "EXP-03",
+      "EXP-04",
+      "EXP-05",
+      "EXP-06",
+      "EXP-07",
+      "EXP-08"
+    ],
+    "binding": {
+      "runtime": "unity",
+      "target": "Assets/Scenes/NeonDistrict.unity",
+      "commitSha": "58260a9834efb6eb8955793f13a23861c7a05392",
+      "executionId": "38715de9-7ddc-44b1-a0f8-9d739cfaa5d8",
+      "workspacePath": "PROJECT",
+      "policyFingerprint": "e8bde75ca39e706285a1a93ac955acf9882aa66c8369e76b098019cb264652de"
+    }
+  }
+}

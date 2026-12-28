@@ -18,7 +18,7 @@
 <p align="center"><strong>在本机组织多 Agent 开发，从一句需求到可复验的交付。</strong></p>
 
 <p align="center">
-  <a href="#快速启动">快速启动</a> · <a href="#本机-cli">本机 CLI</a> · <a href="#api-服务">API 服务</a> · <a href="docs/GUIDE.md">使用手册</a> · <a href="#送审与验收">送审与验收</a>
+  <a href="#快速启动">快速启动</a> · <a href="#本机-cli">本机 CLI</a> · <a href="#api-服务">API 服务</a> · <a href="docs/GUIDE.md">使用手册</a> · <a href="#送审与验收">V2.2 实机演示与验收</a>
 </p>
 
 ## 工作台能做什么
@@ -84,7 +84,18 @@ npm run desktop
 
 ## 送审与验收
 
-**《霓虹街区：法外账本》**　[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.1.0) · [自动返工实例](docs/showcase/REPLAY.md) · [三版对照](docs/showcase/README.md) · [送审核对表](docs/showcase/REVIEW.md)
+### 《霓虹街区：法外账本》V2.2
+
+同一份 Unity 工程从 V1 的合约和总账，迭代到 V2.2 的人物动作、驾驶与旧档兼容。想看业务规则如何落到游戏里，可从第二段的 **第 17 秒** 看 F9 如何核对购车支出。
+
+| [▶ 人物战斗 · 14.5 秒](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-combat.mp4) | [▶ 驾驶交易 · 21.4 秒](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-driving.mp4) |
+| --- | --- |
+| [![冲刺、起跳与射击](https://raw.githubusercontent.com/Peanora/Neon-District-Outlaw-Ledger/6e999a2107ef974104a00cf4991cb410badf1e46/docs/combat.gif)](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-combat.mp4) | [![轿车驶入雨夜街区](https://raw.githubusercontent.com/Peanora/Neon-District-Outlaw-Ledger/6e999a2107ef974104a00cf4991cb410badf1e46/docs/driving.gif)](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-driving.mp4) |
+| 冲刺起跳、横移射击，弹匣从 30 发降到 18 发，换弹后回到 30 发。 | 购车出库、雨夜驾驶、刹停后按 F9，核对购车款和余额。 |
+
+点击动图下载完整 MP4。两段均在 Unity PlayMode 中运行正式版场景，通过模拟键鼠输入录制。视频为 1080p、30 帧、无声，顶部操作提示和金额标注为后期添加。
+
+**[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0)** · [V2.2 的 113 项 Unity 测试与验收范围](docs/showcase/V2.2/evidence/README.md) · [四版对照](docs/showcase/README.md) · [自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
 
 **辅助材料**　[工程笔记](docs/engineering/HANSER-工程笔记.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
 

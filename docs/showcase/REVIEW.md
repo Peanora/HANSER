@@ -1,6 +1,6 @@
 # 《霓虹街区：法外账本》送审核对表
 
-[三版迭代](README.md) · [自动返工实例](REPLAY.md) · [工程笔记](../engineering/HANSER-工程笔记.md) · [返回 HANSER](../../README.md)
+[四版迭代](README.md) · [自动返工实例](REPLAY.md) · [工程笔记](../engineering/HANSER-工程笔记.md) · [返回 HANSER](../../README.md)
 
 ## 最终候选的 Unity 测试
 
@@ -9,10 +9,17 @@
 | [V1](V1/README.md) | 86b96ef1 → c046588f | 24 | 9 | [33 项通过](V1/evidence/brownfield-test.log.txt) | [终审](V1/evidence/review-report-r1.md) · [回执](V1/evidence/RELEASE-RECEIPT.json) · [体验](V1/evidence/release-unity-experience.json) |
 | [V2](V2/README.md) | 8474d5e2 → b9f56bae | 40 | 17 | [57 项通过](V2/evidence/brownfield-test.log.txt) | [终审](V2/evidence/review-report-r1.md) · [回执](V2/evidence/RELEASE-RECEIPT.json) · [体验](V2/evidence/release-unity-experience.json) |
 | [V2.1](V2.1/README.md) | e8b52dd8 → d584632b | 51 | 18 | [69 项通过](V2.1/evidence/brownfield-test.log.txt) | [终审](V2.1/evidence/review-report-r1.md) · [回执](V2.1/evidence/RELEASE-RECEIPT.json) · [体验](V2.1/evidence/release-unity-experience.json) |
+| [V2.2](V2.2/README.md) | 58260a98 → 0c9152c9 | 81 | 32 | [113 项通过](V2.2/evidence/cases.md) | [核对](V2.2/evidence/checks.json) · [回执](V2.2/evidence/RELEASE-RECEIPT.json) · [体验](V2.2/evidence/release-unity-experience.json) |
 
-每版只统计最终候选。三版的 Unity 测试均无失败或跳过，终审均无开放阻塞项。体验报告单独记录仍需人工核验的项目。
+每版只统计最终候选。四版最终复验的 Unity 测试均无失败或跳过，终审均无开放阻塞项。体验报告单独记录仍需人工核验的项目。
 
 原始需求追踪矩阵按测试编号核对证据。当时的[已有工程发布流程](../../lib/agentic/workflow/brownfield-nodes.mjs#L1640-L1651)只向矩阵传入整轮测试结果，缺少逐项映射。因此附录中的零值表示未匹配到逐项通过记录，无法用来计算需求通过率。
+
+## 如何复核 V2.2
+
+1. 对照[测试矩阵](V2.2/evidence/appendix-verification-rtm.md)和[用例索引](V2.2/evidence/cases.md)。矩阵 17 项均要求 browser 通道，自动匹配为 0/17，需求验证为 0/11。索引只供人工查阅。
+2. 查看[前后两次 PlayMode 结果与存档准备](V2.2/evidence/README.md)，核对未判定项如何关闭。独立进程复验另计。
+3. 对照[版本记录](V2.2/record.json)与 [Windows 构建记录](V2.2/evidence/receipt.json)。再看[驾驶交易演示](V2.2/README.md)约第 17 秒的总账，核对银行、现金和购车支出。
 
 ## 如何复核 V2.1
 
@@ -22,10 +29,10 @@
 
 ## 复核源码与文件
 
-在游戏仓库中执行以下命令，可核对导入提交说明中的原始候选和运行编号，并与 [V2.1 版本记录](V2.1/record.json)的 `sourceTree` 对照。
+在游戏仓库中执行以下命令，可核对导入提交说明中的原始候选和运行编号，并与 [V2.2 版本记录](V2.2/record.json)的 `sourceTree` 对照。
 
 ```powershell
-git show -s --format="%H%n%T%n%B" v2.1.0
+git show -s --format="%H%n%T%n%B" v2.2.0
 ```
 
 在 HANSER 仓库根目录执行以下命令，按各版 `SHA256SUMS.txt` 校验 Git 中保存的证据。读取已提交的字节可避免 Windows 检出时自动转换换行符造成误报。
@@ -35,7 +42,7 @@ git show -s --format="%H%n%T%n%B" v2.1.0
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 let count = 0;
-for (const v of ['V1', 'V2', 'V2.1']) {
+for (const v of ['V1', 'V2', 'V2.1', 'V2.2']) {
   const read = name => execFileSync('git', ['show', 'HEAD:docs/showcase/' + v + '/evidence/' + name], { maxBuffer: 20000000 });
   for (const line of read('SHA256SUMS.txt').toString().trim().split(/\r?\n/)) {
     const [hash, file] = line.split('  ');

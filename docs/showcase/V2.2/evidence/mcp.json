@@ -1,0 +1,30 @@
+{
+  "candidateCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "executed": 3,
+  "passedCount": 3,
+  "failedCount": 0,
+  "editorVersion": "6000.6.5f1",
+  "results": [
+    {
+      "id": "unity-editor-ready",
+      "tool": "editor.status",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "summary": "Unity 编辑器已就绪（6000.6.5f1）"
+    },
+    {
+      "id": "unity-compile-clean",
+      "tool": "script.recompile_status",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "summary": "Unity 脚本编译干净（0 错误）"
+    },
+    {
+      "id": "unity-console-clean",
+      "tool": "console.status",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "summary": "Unity 控制台无错误（0 error）"
+    }
+  ]
+}

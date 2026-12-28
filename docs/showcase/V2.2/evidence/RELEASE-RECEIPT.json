@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-28T02:32:33.491Z",
+  "reverified": false,
+  "projectId": "e65e452c-8c52-4670-a8fb-8543bdf3204b",
+  "runId": "cde5253d-f81f-4007-96e6-98485d63401b",
+  "executionMode": "brownfield",
+  "verdict": "passed",
+  "status": "completed",
+  "phase": "completed",
+  "candidateCommit": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "sourceHash": null,
+  "archiveSha256": null,
+  "archiveBytes": null,
+  "overallPassed": true,
+  "releaseVerificationStatus": "checks_passed",
+  "coldStartPassed": null,
+  "error": null
+}
