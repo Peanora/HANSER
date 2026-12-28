@@ -130,7 +130,8 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
     });
     const parsed = parseModelPlanCandidate(planJson, spec, null, godotProfile, null);
     assert.ok(parsed, 'expected single-dev 14-file Godot 3D plan to parse');
-    assert.equal(parsed.structure.maxWritePathsPerTask, 16);
+    assert.equal(parsed.structure.maxWritePathsPerTask, 24);
     assert.equal(parsed.structure.oversizedTaskIds.length, 0);
+    assert.ok(!godotProfile.verificationEngines.includes('browser'), 'native Godot 4 must not advertise browser E2E engine');
   });
 });
