@@ -26,7 +26,7 @@ import { DeliverySummaryPanel } from './DeliverySummaryPanel';
 import { UniversalDeliveryCard } from './UniversalDeliveryCard';
 import { VisualQaGallery } from './VisualQaGallery';
 import { TestReportPanel, type ReportRetry } from './panels/TestReportPanel';
-import { ArchiveManifestCard, BrownfieldDiffCard, IterateCard, PreviewBanner, RunUsageArchive } from './DeliveryArtifactsCard';
+import { ArchiveManifestCard, BrownfieldDiffCard, BrownfieldMergeStrip, IterateCard, PreviewBanner, RunUsageArchive } from './DeliveryArtifactsCard';
 import { analyzeRunDiagnosis, stagePhrase, type RunDiagnosisModel } from './failure-diagnosis';
 import { resolveActiveGateChallengeId } from './useStudioActions';
 import type { ConfirmOptions } from './ConfirmModal';
@@ -617,6 +617,9 @@ export function ExecutionView({
     </>
   );
 
+  const showFullDiffCard = view === 'delivery' || view === 'execution';
+  const showDeliveryExtras = view === 'delivery' || (!detailOnly && view === 'execution');
+
   return (
     <div className="st-scroll-pane tf-execution">
       {view !== 'testing' && runPanels}
@@ -624,6 +627,7 @@ export function ExecutionView({
         afterProgress={view === 'testing' ? runPanels : null}
         run={run}
         automatic={ad}
+        sseEvents={sseEvents}
         view={view}
         pinnedStage={pinnedStage}
         preferredInspectorTab={preferredInspectorTab}
@@ -637,16 +641,20 @@ export function ExecutionView({
         suppressDuplicateErrorSummary={showDiagnosis}
       />
 
-      <BrownfieldDiffCard run={run} busy={busy} onMergeBranch={onMergeBranch} />
-      <UniversalDeliveryCard projectId={project.id} run={run} />
+      {showFullDiffCard ? (
+        <BrownfieldDiffCard run={run} busy={busy} onMergeBranch={onMergeBranch} />
+      ) : (
+        <BrownfieldMergeStrip run={run} busy={busy} onMergeBranch={onMergeBranch} />
+      )}
+      {view === 'delivery' && <UniversalDeliveryCard projectId={project.id} run={run} />}
 
       {previewActive && previewUrl && (
         <PreviewBanner previewUrl={previewUrl} busy={busy} onStop={() => onTogglePreview(false)} />
       )}
 
-      {!detailOnly && <RunUsageArchive run={run} ad={ad} sseEvents={sseEvents} onToast={onToast} />}
-      {!detailOnly && canIterate && <IterateCard busy={busy} onIterate={onIterate} />}
-      {!detailOnly && meta.downloadReady && ad?.engine === 'agentic' && (
+      {showDeliveryExtras && <RunUsageArchive run={run} ad={ad} sseEvents={sseEvents} onToast={onToast} />}
+      {showDeliveryExtras && canIterate && <IterateCard busy={busy} onIterate={onIterate} />}
+      {showDeliveryExtras && meta.downloadReady && ad?.engine === 'agentic' && (
         <ArchiveManifestCard projectId={project.id} runId={run.id} busy={busy} />
       )}
     </div>

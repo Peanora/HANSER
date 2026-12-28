@@ -91,6 +91,7 @@ function latestLogPreview(run: RunRecord | null, ad: AutomaticDeliveryStatus | n
 }
 
 function OuterFloatingCorners({
+  embedded = false,
   projects,
   project,
   sortedRuns,
@@ -112,6 +113,7 @@ function OuterFloatingCorners({
   onStartDelivery,
   onStopDelivery,
 }: {
+  embedded?: boolean;
   projects: ProjectSummary[];
   project: ProjectDetail | null;
   sortedRuns: RunRecord[];
@@ -161,7 +163,7 @@ function OuterFloatingCorners({
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(v => !v)}
             >
-              <BrandMark />
+              {!embedded && <BrandMark />}
               <span className="fl-proj-pill-name">{project?.name || 'HANSER'}</span>
               <ChevronsUpDown size={13} className="fl-muted-icon" />
             </button>
@@ -280,24 +282,26 @@ function OuterFloatingCorners({
             </button>
           )}
 
-          <div className="fl-settings-wrap" ref={settingsRef}>
-            <button
-              type="button"
-              className="fl-float-pill fl-icon-pill"
-              title="模型与系统设置"
-              aria-label="模型与系统设置"
-              onClick={() => setSettingsOpen(v => !v)}
-            >
-              <Settings2 size={14} />
-            </button>
-            {settingsOpen && (
-              <div className="fl-float-popover fl-settings-pop">
-                <a href="/agent-settings.html">Agent 角色</a>
-                <a href="/api-settings.html">API 服务</a>
-                <a href="/factory.html?view=mcp">MCP 工具</a>
-              </div>
-            )}
-          </div>
+          {!embedded && (
+            <div className="fl-settings-wrap" ref={settingsRef}>
+              <button
+                type="button"
+                className="fl-float-pill fl-icon-pill"
+                title="模型与系统设置"
+                aria-label="模型与系统设置"
+                onClick={() => setSettingsOpen(v => !v)}
+              >
+                <Settings2 size={14} />
+              </button>
+              {settingsOpen && (
+                <div className="fl-float-popover fl-settings-pop">
+                  <a href="/agent-settings.html">Agent 角色</a>
+                  <a href="/api-settings.html">API 服务</a>
+                  <a href="/factory.html?view=mcp">MCP 工具</a>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
@@ -482,6 +486,7 @@ function FluidGenesisEmpty({
 }
 
 export function FluidFlowCanvas({
+  embedded = false,
   projects,
   project,
   sortedRuns,
@@ -509,6 +514,7 @@ export function FluidFlowCanvas({
   onOpenPalette,
   onTogglePreview,
 }: {
+  embedded?: boolean;
   projects: ProjectSummary[];
   project: ProjectDetail | null;
   sortedRuns: RunRecord[];
@@ -611,6 +617,7 @@ export function FluidFlowCanvas({
 
   const headerNode = (
     <OuterFloatingCorners
+      embedded={embedded}
       projects={projects}
       project={project}
       sortedRuns={sortedRuns}
@@ -636,7 +643,7 @@ export function FluidFlowCanvas({
 
   if (!project || !run) {
     return (
-      <div className="fl-outer-shell">
+      <div className={`fl-outer-shell${embedded ? ' is-desktop-embedded' : ''}`}>
         {headerNode}
         <FluidGenesisEmpty
           project={project}
@@ -695,7 +702,7 @@ export function FluidFlowCanvas({
   const completedTasksCount = passedTasks;
 
   return (
-    <div className="fl-outer-shell">
+    <div className={`fl-outer-shell${embedded ? ' is-desktop-embedded' : ''}`}>
       {headerNode}
       <div
         ref={viewportRef}
@@ -805,39 +812,37 @@ export function FluidFlowCanvas({
           {/* 02 · 三方共识与分期规划 */}
           <article className={`fl-node fl-ceramic fl-node-roundtable fl-pos-meeting is-${meetingTone}`} data-testid="fluid-node-meeting" onClick={() => onOpenView('meeting')}>
             <div className="fl-node-top">
-              <span className="fl-node-kicker is-sky">02 · 共识规格与分期</span>
+              <span className="fl-node-kicker is-sky">02 · 需求会议与规格</span>
               <span className={`fl-status-badge is-${meetingTone}`}>
-                {awaitingPrd ? '等你拍板' : meetingTone === 'passed' ? '已批准 PRD' : meetingTone === 'skipped' ? '快速跳过' : meetingTone === 'running' ? '讨论中' : '待执行'}
+                {awaitingPrd ? '等你拍板' : meetingTone === 'passed' ? '已批准 PRD' : meetingTone === 'skipped' ? '快速跳过' : meetingTone === 'running' ? '圆桌讨论中' : '待执行'}
               </span>
             </div>
             <div className="fl-constellation">
               <div className="fl-constellation-core">
-                <strong>{run.spec?.requirements?.length ? `${run.spec.requirements.length} 条` : (traces.meeting?.meetingAudit?.prd?.inScope?.length ? `${traces.meeting.meetingAudit.prd.inScope.length} 条` : 'PRD')}</strong>
-                <small>{hasSpec ? (hasSubtasks ? `${completedTasksCount}/${tasks.length} 任务` : '规格已生成') : '范围共识'}</small>
+                <strong>{run.spec?.requirements?.length ? `${run.spec.requirements.length} 条` : (traces.meeting?.meetingAudit?.prd?.inScope?.length ? `${traces.meeting.meetingAudit.prd.inScope.length} 条` : '圆桌')}</strong>
+                <small>{hasSpec ? (hasSubtasks ? `${completedTasksCount}/${tasks.length} 任务` : '规格已生成') : (meetingTone === 'running' ? '三席讨论中' : '需求共识')}</small>
               </div>
-              <span className="fl-seat-bubble is-top">产品 · MVP 与分期</span>
-              <span className="fl-seat-bubble is-bl">架构 · 契约与分支边界</span>
-              <span className="fl-seat-bubble is-br">测试 · 阶段验收矩阵</span>
+              <span className={`fl-seat-bubble is-top${traces.meeting?.meetingAudit?.proposals?.some(p => p.seatId === 'product_manager') ? ' is-ready' : ''}`}>产品经理 · 业务与范围</span>
+              <span className={`fl-seat-bubble is-bl${traces.meeting?.meetingAudit?.proposals?.some(p => p.seatId === 'architect') ? ' is-ready' : ''}`}>架构师 · 契约与分层</span>
+              <span className={`fl-seat-bubble is-br${traces.meeting?.meetingAudit?.proposals?.some(p => p.seatId === 'qa_engineer') ? ' is-ready' : ''}`}>测试负责人 · 验收标准</span>
             </div>
             <div className="fl-node-foot">
               <div className="fl-chip-row">
+                <button type="button" className="fl-file-chip is-strong" onClick={e => { e.stopPropagation(); onOpenView('meeting'); }}>
+                  进入会议室
+                </button>
                 {hasPrd && (
                   <button type="button" className="fl-file-chip" onClick={e => { e.stopPropagation(); onOpenView('prd'); }}>
-                    prd.md
+                    需求文档
                   </button>
                 )}
                 {hasSpec && (
                   <button type="button" className="fl-file-chip" onClick={e => { e.stopPropagation(); onOpenView('spec'); }}>
-                    spec.md
-                  </button>
-                )}
-                {hasTaskDoc && (
-                  <button type="button" className="fl-file-chip" onClick={e => { e.stopPropagation(); onOpenTaskDag(); }}>
-                    task.md
+                    设计规格
                   </button>
                 )}
               </div>
-              <span className="fl-enter-link is-sky">详情 →</span>
+              <span className="fl-enter-link is-sky">查看会议 →</span>
             </div>
           </article>
 
@@ -943,21 +948,25 @@ export function FluidFlowCanvas({
           </article>
         </div>
 
-        {/* Bottom Prominent Quick Files & Live Logs Dock */}
-        <div className="fl-bottom-dock fl-ceramic" data-testid="fluid-quick-dock" role="navigation" aria-label="关键文件与实时日志直达">
-          <span className="fl-dock-label">显眼直达</span>
-          <button type="button" className="fl-dock-pill" onClick={() => onOpenView(hasPrd ? 'prd' : 'meeting')}>
-            <FileText size={12} /> prd.md
+        {/* Bottom Clean Quick Navigation & Live Logs Dock */}
+        <div className="fl-bottom-dock fl-ceramic" data-testid="fluid-quick-dock" role="navigation" aria-label="关键文档与实时日志直达">
+          <button type="button" className="fl-dock-pill" onClick={() => onOpenView('meeting')}>
+            <FileText size={12} /> 需求会议
           </button>
+          {hasPrd && (
+            <button type="button" className="fl-dock-pill" onClick={() => onOpenView('prd')}>
+              <FileText size={12} /> 需求文档
+            </button>
+          )}
           <button type="button" className="fl-dock-pill" onClick={() => onOpenView('spec')}>
-            <FileText size={12} /> spec.md
+            <FileText size={12} /> 设计规格
           </button>
           <button type="button" className="fl-dock-pill is-highlight" onClick={() => onOpenTaskDag()}>
-            <GitBranch size={12} /> task.md · DAG
+            <GitBranch size={12} /> {hasTaskDoc ? '任务编排图' : '任务拆解'}
           </button>
           {hasRtm && (
             <button type="button" className="fl-dock-pill" onClick={() => onOpenView('trace')}>
-              RTM · 度量
+              追踪与度量
             </button>
           )}
           <span className="fl-dock-sep" aria-hidden="true" />

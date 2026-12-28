@@ -217,7 +217,7 @@ function WorkspaceMain({
 }
 
 function StudioShell({
-  view, pinnedStage, preferredInspectorTab, setView, selectStage, openLogs, toastMsg, showToast, error, setError,
+  view, pinnedStage, preferredInspectorTab, setView, selectStage, openLogs, toastMsg, showToast, error, setError, embedded = false,
 }: {
   view: StudioViewId;
   pinnedStage: string;
@@ -229,6 +229,7 @@ function StudioShell({
   showToast: (msg: string) => void;
   error: string;
   setError: (msg: string) => void;
+  embedded?: boolean;
 }) {
   const ctx = useRunContext();
   const { busy, runMutation } = useRunMutation(showToast);
@@ -388,6 +389,7 @@ function StudioShell({
     return (
       <>
         <FluidFlowCanvas
+          embedded={embedded}
           projects={ctx.projects}
           project={ctx.project}
           sortedRuns={ctx.sortedRuns}
@@ -428,7 +430,7 @@ function StudioShell({
 
   // L2: 100% Original Unchanged Workbench UI (+ single ← 主流程图 return button)
   return (
-    <div className="st-app">
+    <div className={`st-app${embedded ? ' is-desktop-embedded' : ''}`}>
       <Sidebar
         projects={ctx.projects}
         project={ctx.project}
@@ -556,7 +558,7 @@ function StudioShell({
   );
 }
 
-export function StudioEmbedded({ initialView = 'overview' }: { initialView?: StudioViewId }) {
+export function StudioEmbedded({ initialView = 'overview', embedded = true }: { initialView?: StudioViewId; embedded?: boolean }) {
   const [{ view, pinnedStage, preferredInspectorTab }, locate] = useState<{
     view: StudioViewId;
     pinnedStage: string;
@@ -580,6 +582,7 @@ export function StudioEmbedded({ initialView = 'overview' }: { initialView?: Stu
 
   return (
     <StudioShell
+      embedded={embedded}
       view={view}
       pinnedStage={pinnedStage}
       preferredInspectorTab={preferredInspectorTab}

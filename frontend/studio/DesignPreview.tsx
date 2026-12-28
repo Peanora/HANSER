@@ -172,6 +172,7 @@ export function DesignPreview({ source, recorded, presentationSpec }: {
   );
   const markdown = renderDerivedDesign(design);
   const json = specJson(design);
+  const normalizedRecorded = recorded?.replace(/"schema": "taskflow\.design\.v1"/u, '"schema": "hanser.design.v1"');
   return <section className="tf-derived" data-testid="derived-design">
     <div className="tf-heading-line">
       <h3><Blocks size={17} /> 程序生成的设计规格</h3>
@@ -180,7 +181,7 @@ export function DesignPreview({ source, recorded, presentationSpec }: {
         <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={() => download('design-base.md', markdown)}><Download size={14} /> Markdown</button>
       </div>
     </div>
-    <p role="status">{recorded ? (recorded === json ? '与本轮归档的逻辑设计一致。' : '与本轮归档存在差异，请核对需求版本。') :
+    <p role="status">{normalizedRecorded ? (normalizedRecorded === json ? '与本轮归档的逻辑设计一致。' : '与本轮归档存在差异，请核对需求版本。') :
       '根据当前需求在本机生成，仅供预览。'}本次生成未调用模型，未改动运行记录。</p>
     <PresentationSpecPanel spec={resolvedPresentation} />
     <ServiceView design={design} />

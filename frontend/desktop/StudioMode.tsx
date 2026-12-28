@@ -33,7 +33,7 @@ export function StudioMode({
   return (
     <div className="deskStudioHost" data-testid="desktop-studio-mode">
       <StudioBoundary onFallback={onFallback}>
-        <StudioEmbedded initialView={initialView} />
+        <StudioEmbedded initialView={initialView} embedded />
       </StudioBoundary>
     </div>
   );

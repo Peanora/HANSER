@@ -1,0 +1,842 @@
+/* ==========================================================================
+ * Desktop Workbench Refactor — StageDetailPanel, Clean File Explorer &
+ * Seamless Embedded Studio (Light + Dark)
+ * ========================================================================== */
+
+/* ---------- Quick Meeting Shortcut Button in Flow Header ---------- */
+.flowMeetingBtn {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.flowMeetingBtn.isAwaiting {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* ---------- Stage Detail Panel (Desktop Inspector Focus View) ---------- */
+.sdRoot {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.sdHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--rail);
+}
+
+.sdBackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px 0 4px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 560;
+  cursor: pointer;
+}
+.sdBackBtn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.sdTitleBlock {
+  flex: none;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.sdTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sdTitleRow h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 660;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.sdStatusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--elevated);
+  color: var(--muted);
+}
+.sdStatusPill.is-passed { background: var(--green-soft); color: var(--green); }
+.sdStatusPill.is-failed { background: var(--warn-soft); color: var(--warn); }
+.sdStatusPill.is-running { background: var(--blue-soft); color: var(--blue-ink); }
+.sdStatusPill.is-waiting { background: var(--amber-soft); color: var(--amber); }
+
+.sdDuration {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sdSummary {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.sdError {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+}
+
+/* Stage Detail Sub-Tabs */
+.sdTabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.sdTabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 540;
+  cursor: pointer;
+}
+.sdTabs button:hover { color: var(--ink); }
+.sdTabs button.isActive {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  font-weight: 620;
+}
+
+.sdTabBadge {
+  font-style: normal;
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--elevated);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sdTabs button.isActive .sdTabBadge {
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+
+/* Scrollable Stage Body */
+.sdBody {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sdSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sdSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sdSectionHead strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 640;
+  color: var(--ink);
+}
+
+.sdSectionHead small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.sdMoreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.sdMoreLink:hover { text-decoration: underline; }
+
+.sdEmptyNote {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Compact Scope List in Meeting Focus */
+.sdScopeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sdScopeList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.sdPrio {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 660;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+  margin-top: 2px;
+}
+
+.sdScopeList li > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sdScopeList li b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sdScopeList li small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Source Excerpt */
+.sdSourceExcerpt {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow: auto;
+  color: var(--ink-soft);
+}
+
+/* Test / Review Stat Strip */
+.sdStatStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--rail);
+  font-size: 12.5px;
+  font-weight: 560;
+}
+.sdStatStrip .is-pass { color: var(--green); }
+.sdStatStrip .is-fail { color: var(--warn); }
+
+.sdFailures {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sdFailureItem {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+}
+.sdFailureItem b { font-size: 12px; color: var(--warn); display: block; }
+.sdFailureItem p { margin: 3px 0 0; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+
+/* Coding Tasks */
+.sdTaskCards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sdTaskCard {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.sdTaskCard summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12.5px;
+}
+.sdTaskCard summary::-webkit-details-marker { display: none; }
+.sdTaskCard summary:hover { background: var(--hover); }
+.sdTaskCard summary b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 580;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sdTaskId {
+  font-size: 11px;
+  color: var(--muted);
+  flex: none;
+}
+
+.sdTaskBadge {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--elevated);
+  color: var(--muted);
+}
+.sdTaskBadge.is-passed { background: var(--green-soft); color: var(--green); }
+.sdTaskBadge.is-running { background: var(--blue-soft); color: var(--blue-ink); }
+.sdTaskBadge.is-failed { background: var(--warn-soft); color: var(--warn); }
+
+.sdTaskBody {
+  padding: 0 10px 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.sdTaskBody p {
+  margin: 7px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.sdTaskPaths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Structured Log Timeline */
+.sdLogsPane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sdLogToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sdFilterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sdFilterPills button {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.sdFilterPills button[aria-pressed='true'] {
+  background: var(--blue-soft);
+  border-color: var(--blue-line);
+  color: var(--blue-ink);
+  font-weight: 620;
+}
+
+.sdLogSearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+.sdLogSearch input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  outline: none;
+}
+
+.sdLogList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sdLogRow {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--line-strong);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sdLogRow.is-success { border-left-color: var(--green); }
+.sdLogRow.is-warn { border-left-color: var(--amber); background: var(--amber-soft); }
+.sdLogRow.is-error { border-left-color: var(--warn); background: var(--warn-soft); }
+
+.sdLogMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sdLogCat {
+  font-weight: 620;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--elevated);
+  color: var(--ink-soft);
+}
+.sdLogCat.is-success { background: var(--green-soft); color: var(--green); }
+.sdLogCat.is-warn { background: var(--amber-soft); color: var(--amber); }
+.sdLogCat.is-error { background: var(--warn-soft); color: var(--warn); }
+
+.sdLiveDot {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.sdLogMsg {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sdLogDetail {
+  margin-top: 2px;
+}
+.sdLogDetail summary {
+  font-size: 11.5px;
+  color: var(--blue);
+  cursor: pointer;
+}
+.sdLogDetail pre {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  font-size: 11px;
+  line-height: 1.5;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Curated Stage Docs & File Explorer Clean Drawers */
+.sdFilesPane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sdDocList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sdDocRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.sdDocRow:hover {
+  border-color: var(--blue-line);
+  background: var(--hover);
+}
+.sdDocRow.is-internal {
+  background: var(--rail);
+}
+
+.sdDocMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sdDocNameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sdDocNameRow b {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sdDocNameRow code {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sdDocMeta small {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sdDocBadge,
+.fwDocPill {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--elevated);
+  color: var(--muted);
+}
+
+.sdDocArrow {
+  flex: none;
+  color: var(--muted);
+}
+
+.sdInternalDrawer,
+.fwGroupDrawer,
+.fwInternalDrawer {
+  margin-top: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: var(--rail);
+  overflow: hidden;
+}
+
+.sdInternalDrawer > summary,
+.fwGroupDrawer > summary,
+.fwInternalDrawer > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 580;
+  color: var(--ink-soft);
+  cursor: pointer;
+  list-style: none;
+}
+.sdInternalDrawer > summary::-webkit-details-marker,
+.fwGroupDrawer > summary::-webkit-details-marker,
+.fwInternalDrawer > summary::-webkit-details-marker {
+  display: none;
+}
+.sdInternalDrawer > summary:hover,
+.fwGroupDrawer > summary:hover,
+.fwInternalDrawer > summary:hover {
+  background: var(--hover);
+}
+.sdInternalDrawer > summary small,
+.fwGroupDrawer > summary small,
+.fwInternalDrawer > summary small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sdInternalDrawer[open] .sdDocList,
+.fwGroupBody {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fwInternalRow {
+  opacity: 0.88;
+}
+.fwInternalRow:hover {
+  opacity: 1;
+}
+
+/* ---------- Seamless Embedded Desktop Studio Host (Light + Dark) ---------- */
+.deskStudioHost {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.deskStudioHost .fl-outer-shell.is-desktop-embedded,
+.deskStudioHost .st-app.is-desktop-embedded {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Shield embedded Studio buttons from desktop/styles.css global button alignment */
+.deskStudioHost .st-proj-trigger,
+.deskStudioHost .st-nav-item,
+.deskStudioHost .st-project-btn,
+.deskStudioHost .st-foot-btn {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.deskStudioHost .st-proj-trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.deskStudioHost .tf-subnav-tab {
+  flex: none;
+}
+
+.deskStudioHost .tf-scope-row > summary,
+.deskStudioHost .tf-seat > summary,
+.deskStudioHost .tf-critique > summary {
+  white-space: normal;
+}
+
+:root[data-theme='dark'] .deskStudioHost {
+  --tf-canvas: #111317;
+  --tf-rail: #161920;
+  --tf-surface: #1b1f27;
+  --tf-subtle: #232833;
+  --tf-hover: #2a303d;
+  --tf-active: #303848;
+  --tf-border: #292f3b;
+  --tf-border-strong: #394152;
+  --tf-border-subtle: #202530;
+  --tf-ink: #eef1f6;
+  --tf-ink-secondary: #c5ccd8;
+  --tf-ink-muted: #8b95a6;
+  --tf-ink-faint: #677285;
+  --tf-accent: #6b8cff;
+  --tf-accent-hover: #839fff;
+  --tf-accent-soft: rgb(107 140 255 / 16%);
+  --tf-accent-line: rgb(107 140 255 / 38%);
+  --tf-pass: #34d399;
+  --tf-pass-soft: rgb(52 211 153 / 14%);
+  --tf-pass-line: rgb(52 211 153 / 36%);
+  --tf-warn: #f5b547;
+  --tf-warn-soft: rgb(245 181 71 / 14%);
+  --tf-warn-line: rgb(245 181 71 / 38%);
+  --tf-fail: #f87171;
+  --tf-fail-soft: rgb(248 113 113 / 14%);
+  --tf-fail-line: rgb(248 113 113 / 38%);
+  --bg-app: var(--tf-canvas);
+  --bg-sidebar: var(--tf-rail);
+  --bg-surface: var(--tf-surface);
+  --bg-subtle: var(--tf-subtle);
+  --bg-hover: var(--tf-hover);
+  --border: var(--tf-border);
+  --border-strong: var(--tf-border-strong);
+  --ink: var(--tf-ink);
+  --ink-secondary: var(--tf-ink-secondary);
+  --ink-muted: var(--tf-ink-muted);
+  --accent: var(--tf-accent);
+}
+
+:root[data-theme='dark'] .deskStudioHost .fl-outer-shell {
+  --fl-bg: #111317;
+  --fl-subtle: #1b1f27;
+  --fl-hover: rgb(255 255 255 / 6%);
+  --fl-border: #292f3b;
+  --fl-border-strong: #394152;
+  --fl-ink: #eef1f6;
+  --fl-ink-2: #c5ccd8;
+  --fl-muted: #8b95a6;
+  --fl-faint: #677285;
+  --fl-indigo: #6b8cff;
+  --fl-indigo-soft: rgb(107 140 255 / 16%);
+  --fl-pass: #34d399;
+  --fl-pass-soft: rgb(52 211 153 / 15%);
+  --fl-warn: #f5b547;
+  --fl-warn-soft: rgb(245 181 71 / 15%);
+  --fl-fail: #f87171;
+  --fl-fail-soft: rgb(248 113 113 / 15%);
+}
+
+:root[data-theme='dark'] .deskStudioHost .fl-cta-btn,
+:root[data-theme='dark'] .deskStudioHost .fl-cta-pill {
+  background: #6b8cff;
+  border-color: #6b8cff;
+  color: #0e1320;
+}
+
+:root[data-theme='dark'] .deskStudioHost .fl-cta-btn:hover:not(:disabled),
+:root[data-theme='dark'] .deskStudioHost .fl-cta-pill:hover:not(:disabled) {
+  background: #839fff;
+  border-color: #839fff;
+  color: #0e1320;
+}
+
+:root[data-theme='dark'] .deskStudioHost .fl-ceramic,
+:root[data-theme='dark'] .deskStudioHost .fl-float-pill,
+:root[data-theme='dark'] .deskStudioHost .fl-tool-pill,
+:root[data-theme='dark'] .deskStudioHost .fl-float-popover {
+  background: rgba(27, 31, 39, 0.92);
+  border-color: #2e3645;
+  color: #eef1f6;
+}
+
+:root[data-theme='dark'] .deskStudioHost .fl-composer textarea {
+  color: #eef1f6;
+}
+
+:root[data-theme='dark'] .deskStudioHost .fl-composer textarea::placeholder {
+  color: #7c8799;
+}
+
+:root[data-theme='dark'] .deskStudioHost .tf-code,
+:root[data-theme='dark'] .deskStudioHost .tf-handoff {
+  background: #141820;
+  color: #d6dde8;
+}
+
+:root[data-theme='dark'] .deskStudioHost .tf-inspector select,
+:root[data-theme='dark'] .deskStudioHost .tf-checkpoint {
+  background: #1b1f27;
+  color: #eef1f6;
+  border-color: #394152;
+}
+
+/* Keep Flow header compact on narrow inspector widths */
+.flowHead.isGraphBar {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.flowHead.isGraphBar .flowSegment {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.flowHead.isGraphBar .flowSegment button {
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+
+.flowHead.isGraphBar .flowStudioBtn,
+.flowHead.isGraphBar .flowMeetingBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

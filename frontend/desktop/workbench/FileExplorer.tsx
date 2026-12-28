@@ -3,8 +3,10 @@ import {
   ArrowUpRight,
   ChevronRight,
   Eye,
+  FileCode2,
   FileText,
   Folder,
+  FolderArchive,
   FolderOpen,
   Globe,
   MonitorPlay,
@@ -14,6 +16,7 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react';
+import { partitionArtifacts } from '../../shared/artifact-catalog';
 import { useRunContext } from '../../studio/RunContext';
 import { desktop } from '../bridge';
 import { fileIcon, fmtSize } from './assets';
@@ -109,6 +112,26 @@ export function FileExplorer({
   const showDocs = category === 'all' || category === 'docs';
   const q = filter.trim().toLowerCase();
   const filteredChatFiles = q ? chatFiles.filter((c) => c.item.path.toLowerCase().includes(q)) : chatFiles;
+
+  const { primaryDocs, internalDocs } = useMemo(() => {
+    const raw = (run?.artifacts ?? []).filter((a) => !a.versionOf);
+    const { primary, code, internal } = partitionArtifacts(raw);
+    const match = (label: string, name: string) =>
+      !q || label.toLowerCase().includes(q) || name.toLowerCase().includes(q);
+    return {
+      primaryDocs: [...primary, ...code].filter(({ item, meta }) => match(meta.label, item.name)),
+      internalDocs: internal.filter(({ item, meta }) => match(meta.label, item.name)),
+    };
+  }, [run?.artifacts, q]);
+
+  const { archiveSourceFiles, archiveInternalFiles } = useMemo(() => {
+    const all = manifest.value?.files ?? [];
+    const match = (p: string) => !q || p.toLowerCase().includes(q);
+    return {
+      archiveSourceFiles: all.filter((f) => f.category === 'source' && match(f.path)),
+      archiveInternalFiles: all.filter((f) => f.category !== 'source' && match(f.path)),
+    };
+  }, [manifest.value?.files, q]);
 
   return (
     <div className="scroll padded fwExplorer">
@@ -299,61 +322,130 @@ export function FileExplorer({
         </section>
       )}
 
-      {/* Project Docs & Delivery Archive */}
+      {/* Project Docs & Delivery Archive — Human-Readable First, Internal Files Collapsed */}
       {showDocs && project && (
         <section className="fileSection">
           <div className="subhead">
-            <strong>项目与交付</strong>
+            <strong>项目文档</strong>
+            <small>{primaryDocs.length + 1}</small>
           </div>
-          <button
-            type="button"
-            className="row"
-            onClick={() => {
-              setRenderMode('preview');
-              setFile({ type: 'source', path: project.source?.filename ?? '需求.md' });
-            }}
-          >
-            <FileText />
-            <span>{project.source?.filename ?? '需求原文'}</span>
-          </button>
-          {run?.artifacts
-            ?.filter((a) => !q || a.name.toLowerCase().includes(q))
-            .map((a) => {
-              const Icon = fileIcon(a.name);
+          <div className="chatFileList">
+            <button
+              type="button"
+              className="row chatFileRow"
+              onClick={() => {
+                setRenderMode('preview');
+                setFile({ type: 'source', path: project.source?.filename ?? '需求.md' });
+              }}
+            >
+              <FileText />
+              <span className="chatFileMeta">
+                <b>原始需求文档</b>
+                <small>{project.source?.filename ?? 'requirements.md'}</small>
+              </span>
+            </button>
+            {primaryDocs.map(({ item, meta }) => {
+              const Icon = fileIcon(item.name);
               return (
                 <button
-                  key={a.name}
+                  key={item.name}
                   type="button"
-                  className="row"
+                  className="row chatFileRow"
+                  title={`${meta.label}（${item.name}）`}
                   onClick={() => {
                     setRenderMode('preview');
-                    setFile({ type: 'artifact', path: a.name });
+                    setFile({ type: 'artifact', path: item.name });
                   }}
                 >
                   <Icon />
-                  <span>{a.name}</span>
+                  <span className="chatFileMeta">
+                    <b>{meta.label}</b>
+                    <small>{meta.description}</small>
+                  </span>
+                  <span className="fwDocPill">{meta.badge}</span>
                 </button>
               );
             })}
-          {manifest.value?.files
-            .filter((f) => !q || f.path.toLowerCase().includes(q))
-            .map((f) => {
-              const Icon = fileIcon(f.path);
-              return (
-                <button
-                  key={f.path}
-                  type="button"
-                  className="row"
-                  onClick={() => {
-                    setRenderMode('preview');
-                    setFile({ type: 'zip', path: f.path });
-                  }}
-                >
-                  <Icon />
-                  <span>{f.path}</span>
-                </button>
-              );
-            })}
+          </div>
+
+          {archiveSourceFiles.length > 0 && (
+            <details className="fwGroupDrawer" open={Boolean(q) || archiveSourceFiles.length <= 8}>
+              <summary>
+                <FileCode2 size={13} />
+                <span>交付业务源码</span>
+                <small>{archiveSourceFiles.length}</small>
+              </summary>
+              <div className="fwGroupBody">
+                {archiveSourceFiles.map((f) => {
+                  const Icon = fileIcon(f.path);
+                  return (
+                    <button
+                      key={f.path}
+                      type="button"
+                      className="row"
+                      onClick={() => {
+                        setRenderMode('preview');
+                        setFile({ type: 'zip', path: f.path });
+                      }}
+                    >
+                      <Icon />
+                      <span>{f.path}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </details>
+          )}
+
+          {(internalDocs.length > 0 || archiveInternalFiles.length > 0) && (
+            <details className="fwInternalDrawer" open={Boolean(q)}>
+              <summary>
+                <FolderArchive size={13} />
+                <span>内部过程文件与原始数据</span>
+                <small>{internalDocs.length + archiveInternalFiles.length}</small>
+              </summary>
+              <div className="fwGroupBody">
+                {internalDocs.map(({ item, meta }) => {
+                  const Icon = fileIcon(item.name);
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      className="row fwInternalRow"
+                      title={item.name}
+                      onClick={() => {
+                        setRenderMode('preview');
+                        setFile({ type: 'artifact', path: item.name });
+                      }}
+                    >
+                      <Icon />
+                      <span className="chatFileMeta">
+                        <b>{meta.label}</b>
+                        <small className="mono">{item.name}</small>
+                      </span>
+                    </button>
+                  );
+                })}
+                {archiveInternalFiles.map((f) => {
+                  const Icon = fileIcon(f.path);
+                  return (
+                    <button
+                      key={f.path}
+                      type="button"
+                      className="row fwInternalRow"
+                      onClick={() => {
+                        setRenderMode('preview');
+                        setFile({ type: 'zip', path: f.path });
+                      }}
+                    >
+                      <Icon />
+                      <span>{f.path}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </details>
+          )}
         </section>
       )}
     </div>

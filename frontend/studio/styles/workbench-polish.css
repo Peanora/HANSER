@@ -1,0 +1,316 @@
+/* ==========================================================================
+ * Studio Workbench Polish — Clean Structured Logs, Readable Artifacts &
+ * Embedded Desktop Harmony
+ * ========================================================================== */
+
+/* Clean Structured Log Console in NodeRecords */
+.tf-log-clean {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tf-log-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tf-border);
+}
+
+.tf-log-filters {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tf-log-filters button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--tf-border);
+  background: var(--tf-surface);
+  color: var(--tf-ink-muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.tf-log-filters button:hover {
+  border-color: var(--tf-accent-line);
+  color: var(--tf-accent);
+}
+
+.tf-log-filters button[aria-pressed="true"] {
+  background: var(--tf-accent-soft);
+  border-color: var(--tf-accent-line);
+  color: var(--tf-accent);
+  font-weight: 620;
+}
+
+.tf-log-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--tf-border);
+  background: var(--tf-surface);
+  color: var(--tf-ink-muted);
+  width: min(100%, 240px);
+}
+
+.tf-log-search input {
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font-size: 12.5px;
+  width: 100%;
+  outline: none;
+}
+
+.tf-log.tf-log-clean > div.tf-log-row {
+  display: grid;
+  grid-template-columns: 92px 84px minmax(0, 1fr);
+  gap: 10px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-border-subtle);
+  border-left: 3px solid var(--tf-border-strong);
+  border-radius: 8px;
+  background: var(--tf-surface);
+  align-items: baseline;
+  font-size: 13.5px;
+}
+
+.tf-log.tf-log-clean > div.tf-log-row.is-lvl-success {
+  border-left-color: var(--tf-pass);
+}
+
+.tf-log.tf-log-clean > div.tf-log-row.is-lvl-warn {
+  border-left-color: var(--tf-warn);
+  background: var(--tf-warn-soft);
+}
+
+.tf-log.tf-log-clean > div.tf-log-row.is-lvl-error {
+  border-left-color: var(--tf-fail);
+  background: var(--tf-fail-soft);
+}
+
+.tf-log-clean .tf-log-row time {
+  font-family: var(--tf-font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--tf-ink-muted);
+}
+
+.tf-log-cat {
+  display: inline-flex;
+  justify-content: center;
+  width: fit-content;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--tf-subtle);
+  color: var(--tf-ink-secondary);
+}
+
+.tf-log-cat.is-success {
+  background: var(--tf-pass-soft);
+  color: var(--tf-pass);
+}
+
+.tf-log-cat.is-warn {
+  background: var(--tf-warn-soft);
+  color: var(--tf-warn);
+}
+
+.tf-log-cat.is-error {
+  background: var(--tf-fail-soft);
+  color: var(--tf-fail);
+}
+
+.tf-log-detail {
+  margin-top: 6px;
+}
+
+.tf-log-detail summary {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--tf-accent);
+  cursor: pointer;
+}
+
+/* Raw evidence drawer filename hint */
+.tf-ev-file-raw {
+  margin-left: 4px;
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+/* Fluid Canvas Seat Ready Indicator */
+.fl-seat-bubble.is-ready {
+  border-color: var(--fl-pass-line, rgba(5, 150, 105, 0.35));
+  color: var(--fl-pass, #059669);
+}
+
+/* Embedded Desktop Studio Height Harmony */
+.fl-outer-shell.is-desktop-embedded {
+  height: 100%;
+}
+
+.fl-outer-shell.is-desktop-embedded .fl-float-header {
+  height: 50px;
+  padding: 0 14px;
+}
+
+/* Prevent right-side clipping of MeetingRoom decision sidebar inside desktop window */
+.st-app.is-desktop-embedded .tf-meeting-grid {
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 24%, 280px);
+  gap: 20px;
+}
+
+@media (max-width: 1120px) {
+  .st-app.is-desktop-embedded .tf-meeting-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .st-app.is-desktop-embedded .tf-decision {
+    position: static;
+  }
+}
+
+/* Clean Collapsible Brownfield Diff Card & Compact Merge Strip */
+.tf-merge-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: var(--tf-radius-lg);
+  border: 1px solid var(--tf-pass-line);
+  background: var(--tf-pass-soft);
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--tf-pass);
+}
+
+.tf-merge-strip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tf-bf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tf-bf-drawer {
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-rail);
+  overflow: hidden;
+}
+
+.tf-bf-drawer > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 580;
+  color: var(--tf-ink-secondary);
+  cursor: pointer;
+  list-style: none;
+}
+.tf-bf-drawer > summary::-webkit-details-marker { display: none; }
+.tf-bf-drawer > summary:hover { background: var(--tf-hover); }
+.tf-bf-drawer > summary small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--tf-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tf-bf-drawer[open] .tf-bf-chev { transform: rotate(90deg); }
+
+.tf-bf-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--tf-border-subtle);
+  max-height: 240px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px 12px;
+}
+
+.tf-bf-file-list li code {
+  font-size: 12px;
+  color: var(--tf-ink-secondary);
+  word-break: break-all;
+}
+
+.tf-bf-workers {
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--tf-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tf-bf-worker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--tf-border-subtle);
+  background: var(--tf-surface);
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+.tf-bf-wid {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 640;
+  color: var(--tf-ink-muted);
+}
+
+.tf-bf-wtitle {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--tf-ink);
+}
+
+.tf-bf-wbranch {
+  flex: none;
+  font-size: 11px;
+  color: var(--tf-ink-muted);
+}
+
+.tf-bf-drawer > .st-diff-pre {
+  margin: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--tf-border);
+}
+
+@media (max-width: 760px) {
+  .tf-log.tf-log-clean > div.tf-log-row {
+    grid-template-columns: auto 1fr;
+  }
+  .tf-log.tf-log-clean > div.tf-log-row > div {
+    grid-column: 1 / -1;
+  }
+}

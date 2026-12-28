@@ -9,6 +9,13 @@ function levelTone(level?: string): string {
   return 'is-idle';
 }
 
+function levelLabel(level?: string): string {
+  if (level === 'L3_DOMAIN_ACCEPTANCE') return 'L3 域级实测验收';
+  if (level === 'L2_ENGINEERING') return 'L2 工程级验证';
+  if (level === 'L1_PROGRAMMATIC') return 'L1 静态与单测验证';
+  return level || '验证等级';
+}
+
 export function UniversalDeliveryCard({ projectId, run }: { projectId: string; run: RunRecord }) {
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [entries, setEntries] = useState<ProjectMemoryEntry[]>([]);
@@ -39,11 +46,11 @@ export function UniversalDeliveryCard({ projectId, run }: { projectId: string; r
           {vl ? (
             <span className={`st-chip ${levelTone(vl.level)}`} data-testid="verification-level-badge">
               {vl.level === 'L3_DOMAIN_ACCEPTANCE' ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
-              {' '}{vl.level}
+              {' '}{levelLabel(vl.level)}
             </span>
           ) : null}
           {run.workflowGraph?.workflowPreset === 'single_dev_mvp' && (
-            <span className="st-chip is-live">single_dev_mvp</span>
+            <span className="st-chip is-live">单席 MVP 模式</span>
           )}
           {run.topologyDecision?.mode && (
             <span className="st-chip is-idle">拓扑：{run.topologyDecision.mode}</span>

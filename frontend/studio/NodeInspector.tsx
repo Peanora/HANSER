@@ -7,7 +7,8 @@ import { currentStage, ExecutionFlowChart, stepsForRun, preferredStage, stageNam
 import { normalizeTrackStateClass } from './execution-track';
 import { RequirementsBaseline } from './RequirementsBaseline';
 import { baselineState } from './dag/flow-model';
-import { MeetingRoom } from './MeetingRoom';
+import { MeetingRoom, type DisputeMeetingPayload } from './MeetingRoom';
+import { MeetingRoundtableVisual } from './MeetingVisual';
 import { PresentationSpecPanel } from './DesignPreview';
 import { ExperienceEvidenceSection, ReleaseEvidence, ReviewEvidence, TestEvidence } from './NodeEvidence';
 import { NodeReceiptDetails } from './NodeReceiptDetails';
@@ -15,13 +16,14 @@ import { ContextPane, Documents, NodeLogs } from './NodeRecords';
 import { isRetryableNodeForRun, isStaleTestSuite } from './failure-diagnosis';
 import { useArtifactContent } from './useArtifactContent';
 import { useNodeTrace } from './useNodeTrace';
-import type { AutomaticDeliveryStatus, NodeTrace, RunArtifact, RunRecord, StudioViewId } from './types';
+import type { AutomaticDeliveryStatus, NodeTrace, RunArtifact, RunRecord, SseEventFrame, StudioViewId } from './types';
 
 type Tab = 'logs' | 'artifacts' | 'context' | 'evidence' | 'discussion';
 type Props = {
   afterProgress?: ReactNode;
   run: RunRecord;
   automatic: AutomaticDeliveryStatus | null;
+  sseEvents?: SseEventFrame[];
   view: StudioViewId;
   pinnedStage: string;
   preferredInspectorTab?: Tab | null;
@@ -37,7 +39,9 @@ type Props = {
 
 function makeTabs(node: NodeTrace, files: RunArtifact[], repository: boolean, staleTestSuite: boolean) {
   const items: { id: Tab; icon: typeof FileText; label: string }[] = [];
-  if (node.nodeId === 'meeting' && node.meetingAudit) items.push({ id: 'discussion', icon: MessagesSquare, label: '讨论与结论' });
+  if (node.nodeId === 'meeting' && (node.meetingAudit || node.status === 'running' || node.status === 'queued' || node.status === 'pending')) {
+    items.push({ id: 'discussion', icon: MessagesSquare, label: node.meetingAudit ? '讨论与结论' : '会议过程' });
+  }
   const preferLogsFirst = staleTestSuite && Boolean(node.logs?.length);
   if (preferLogsFirst) items.push({ id: 'logs', icon: History, label: '执行日志' });
   if (node.testSuite || node.reviewSeats || node.evidenceManifest || node.experienceEvaluation || (node.nodeId === 'release' && !repository)) {
@@ -94,7 +98,7 @@ function filesForNode(node: NodeTrace, run: RunRecord) {
 }
 
 export function NodeInspector({
-  run, automatic, busy, prdDraft, onPrdDraftChange, onPrdDecision, view, pinnedStage, preferredInspectorTab = null, onStageSelect, onRetryNode,
+  run, automatic, sseEvents = [], busy, prdDraft, onPrdDraftChange, onPrdDecision, view, pinnedStage, preferredInspectorTab = null, onStageSelect, onRetryNode,
   suppressPrimaryRetryNodeId = null, suppressDuplicateErrorSummary = false, afterProgress,
 }: Props) {
   const ad = automatic ?? run.automaticDelivery ?? null;
@@ -175,9 +179,22 @@ export function NodeInspector({
     setTab('artifacts');
   };
   const prdArtifact = files.find(f => f.name === 'prd.md') ?? null;
+  const disputeArtifact = selected === 'meeting' && node.meetingAudit?.mode === 'source'
+    ? (files.find(f => f.name === 'meeting-dispute.json') ?? run.artifacts?.find(f => f.name === 'meeting-dispute.json') ?? null)
+    : null;
   const scriptArtifact = node.testSuite?.scriptArtifact ? (files.find(f => f.name === node.testSuite?.scriptArtifact) ?? null) : null;
   const logArtifact = node.testSuite?.logArtifact ? (files.find(f => f.name === node.testSuite?.logArtifact) ?? null) : null;
   const prdBody = useArtifactContent(run.projectId, run.id, prdArtifact, active === 'discussion' && Boolean(prdArtifact));
+  const disputeBody = useArtifactContent(run.projectId, run.id, disputeArtifact, active === 'discussion' && Boolean(disputeArtifact));
+  const disputeMeeting: DisputeMeetingPayload | null = (() => {
+    if (!disputeBody.content) return null;
+    try {
+      const parsed = JSON.parse(disputeBody.content) as DisputeMeetingPayload;
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  })();
   const scriptBody = useArtifactContent(run.projectId, run.id, scriptArtifact, active === 'evidence' && Boolean(scriptArtifact));
   const logBody = useArtifactContent(
     run.projectId,
@@ -223,10 +240,36 @@ export function NodeInspector({
         </button>)}
       </div>
       <div className="tf-tab-content">
-        {active === 'discussion' && node.meetingAudit && <MeetingRoom key={approval?.prdHash ?? node.meetingAudit.round}
-          prdContent={prdBody.content || undefined} comment={comment} setComment={setComment}
-          audit={node.meetingAudit} approval={approval} busy={busy} waiting={waiting} onDecision={onPrdDecision} openDocument={openDocument} />}
-        {active === 'logs' && <NodeLogs node={node} />}
+        {active === 'discussion' && (
+          node.meetingAudit ? (
+            <MeetingRoom
+              key={`${approval?.prdHash ?? node.meetingAudit.round}:${Boolean(disputeMeeting?.audit)}`}
+              disputeMeeting={disputeMeeting}
+              nodeStatus={node.status}
+              nodeLogs={node.logs}
+              prdContent={prdBody.content || undefined}
+              comment={comment}
+              setComment={setComment}
+              audit={node.meetingAudit}
+              approval={approval}
+              busy={busy}
+              waiting={waiting}
+              onDecision={onPrdDecision}
+              openDocument={openDocument}
+            />
+          ) : (
+            <div data-testid="meeting-live-stage">
+              <MeetingRoundtableVisual
+                status={node.status}
+                round={approval?.round ?? 1}
+                logs={node.logs}
+                sseEvents={sseEvents}
+              />
+              <NodeLogs node={node} sseEvents={sseEvents} />
+            </div>
+          )
+        )}
+        {active === 'logs' && <NodeLogs node={node} sseEvents={sseEvents} />}
         {active === 'context' && <ContextPane key={run.id + selected} run={run} node={node} traces={traces} select={select} />}
         {active === 'artifacts' && <>
           {selected === 'spec' && <PresentationSpecPanel spec={(ad?.spec ?? run.spec)?.presentationSpec} />}

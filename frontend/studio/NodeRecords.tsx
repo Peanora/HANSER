@@ -1,9 +1,11 @@
 import { safeTrace } from '../../lib/agentic/diagnostics.mjs';
-import { useEffect, useState } from 'react';
-import { ArrowRight, Download, History } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Download, History, Search } from 'lucide-react';
+import { describeArtifact } from '../shared/artifact-catalog';
+import { buildCleanLogRows } from '../shared/log-stream';
 import { studioApi, formatDuration, formatTime, renderMarkdownHtml } from './api';
 import { useArtifactContent } from './useArtifactContent';
-import type { NodePromptEntry, NodeHandoffContract, NodeTrace, RunArtifact, RunRecord } from './types';
+import type { NodePromptEntry, NodeHandoffContract, NodeTrace, RunArtifact, RunRecord, SseEventFrame } from './types';
 import { stageName } from './ExecutionFlowChart';
 
 const pretty = (value: unknown) => safeTrace(JSON.stringify(value, null, 2));
@@ -98,18 +100,74 @@ export function ContextPane({ run, node, traces, select }: { run: RunRecord; nod
   </div>;
 }
 
-export function NodeLogs({ node }: { node: NodeTrace }) {
-  return <div data-testid="inspector-logs-pane" className="tf-log">
-    {!node.logs?.length && (
+export function NodeLogs({ node, sseEvents = [] }: { node: NodeTrace; sseEvents?: SseEventFrame[] }) {
+  const [filter, setFilter] = useState<'all' | 'milestones' | 'issues'>('all');
+  const [query, setQuery] = useState('');
+  const cleanRows = useMemo(
+    () => buildCleanLogRows(node.logs ?? [], sseEvents, node.nodeId),
+    [node.logs, sseEvents, node.nodeId],
+  );
+  const milestoneCount = useMemo(() => cleanRows.filter(r => r.isMilestone).length, [cleanRows]);
+  const issueCount = useMemo(() => cleanRows.filter(r => r.level === 'error' || r.level === 'warn').length, [cleanRows]);
+  const visibleRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...cleanRows]
+      .reverse()
+      .filter(row => {
+        if (filter === 'milestones' && !row.isMilestone) return false;
+        if (filter === 'issues' && row.level !== 'error' && row.level !== 'warn') return false;
+        if (!q) return true;
+        return `${row.categoryLabel} ${row.message} ${row.detail || ''}`.toLowerCase().includes(q);
+      });
+  }, [cleanRows, filter, query]);
+
+  return <div data-testid="inspector-logs-pane" className="tf-log tf-log-clean">
+    {cleanRows.length > 0 && (
+      <div className="tf-log-toolbar">
+        <div className="tf-log-filters" role="group" aria-label="日志筛选">
+          <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
+            全部 {cleanRows.length}
+          </button>
+          <button type="button" aria-pressed={filter === 'milestones'} onClick={() => setFilter('milestones')}>
+            关键进度 {milestoneCount}
+          </button>
+          {issueCount > 0 && (
+            <button type="button" aria-pressed={filter === 'issues'} onClick={() => setFilter('issues')}>
+              告警与错误 {issueCount}
+            </button>
+          )}
+        </div>
+        {cleanRows.length > 8 && (
+          <label className="tf-log-search">
+            <Search size={13} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="搜索日志内容…"
+              aria-label="搜索节点日志"
+            />
+          </label>
+        )}
+      </div>
+    )}
+    {!cleanRows.length && (
       <p className="tf-note">
         {node.status === 'failed'
           ? '此节点未记录过程日志；请展开上方失败诊断中的原始报错，或查看「交接与提示词」排查。'
           : '此节点还没有日志。'}
       </p>
     )}
-    {[...(node.logs ?? [])].reverse().map((entry, i) => <div key={i}>
-      <time>{formatTime(entry.time, true)}</time><span className={'is-' + entry.level}>{entry.category}</span>
-      <div>{safeTrace(entry.message)}{entry.detail && <details><summary>详情</summary><pre className="tf-code">{safeTrace(entry.detail)}</pre></details>}</div>
+    {cleanRows.length > 0 && !visibleRows.length && (
+      <p className="tf-note">没有符合当前筛选条件的日志条目。</p>
+    )}
+    {visibleRows.map(entry => <div key={entry.id} className={'tf-log-row is-lvl-' + entry.level}>
+      <time>{entry.time ? formatTime(entry.time, true) : '—'}</time>
+      <span className={'tf-log-cat is-' + entry.level}>{entry.categoryLabel}</span>
+      <div>
+        {entry.message}
+        {entry.detail && <details className="tf-log-detail"><summary>详情</summary><pre className="tf-code">{entry.detail}</pre></details>}
+      </div>
     </div>)}
   </div>;
 }
@@ -128,21 +186,40 @@ function classify(files: RunArtifact[]) {
       seen.add(family);
     }
   }
-  return { previous, latest };
+  const readable: RunArtifact[] = [];
+  const internal: RunArtifact[] = [];
+  for (const f of latest) {
+    const meta = describeArtifact(f.name, f.title);
+    if (meta.tier === 'internal') internal.push(f);
+    else readable.push(f);
+  }
+  readable.sort((a, b) => describeArtifact(a.name, a.title).order - describeArtifact(b.name, b.title).order);
+  internal.sort((a, b) => describeArtifact(a.name, a.title).order - describeArtifact(b.name, b.title).order);
+  return { readable, internal, previous };
 }
 
 export function Documents({ run, files, chosen, onChoose }: {
   run: RunRecord; files: RunArtifact[]; chosen: string; onChoose: (name: string) => void;
 }) {
-  const { latest, previous } = classify(files);
-  const file = files.find(f => f.name === chosen) ?? latest.find(f => f.name.endsWith('.md')) ?? latest[0] ?? previous[0];
+  const { readable, internal, previous } = classify(files);
+  const file = files.find(f => f.name === chosen)
+    ?? readable.find(f => f.name.endsWith('.md'))
+    ?? readable[0]
+    ?? internal[0]
+    ?? previous[0];
   const body = useArtifactContent(run.projectId, run.id, file, Boolean(file));
   if (!file) return <p className="tf-note" data-testid="inspector-artifacts-pane">此节点尚未提交文件。</p>;
-  const option = (f: RunArtifact) => <option key={f.name} value={f.name}>{f.title || f.name}</option>;
+  const fileMeta = describeArtifact(file.name, file.title);
+  const option = (f: RunArtifact) => {
+    const meta = describeArtifact(f.name, f.title);
+    const display = meta.label === f.name ? f.name : `${meta.label}（${f.name}）`;
+    return <option key={f.name} value={f.name}>{display}</option>;
+  };
   return <div className="tf-files" data-testid="inspector-artifacts-pane">
     <div className="tf-file-tools">
       <select aria-label="选择节点文件" value={file.name} onChange={e => onChoose(e.target.value)}>
-        <optgroup label="当前版本">{latest.map(option)}</optgroup>
+        {readable.length > 0 && <optgroup label="核心可读文档">{readable.map(option)}</optgroup>}
+        {internal.length > 0 && <optgroup label="内部数据与日志">{internal.map(option)}</optgroup>}
         {previous.length > 0 && <optgroup label="此前轮次">{previous.map(option)}</optgroup>}
       </select>
       <a className="st-btn st-btn-ghost st-btn-sm" download={file.name}
@@ -150,8 +227,12 @@ export function Documents({ run, files, chosen, onChoose }: {
         <Download size={14} />下载文件
       </a>
     </div>
-    <div className="tf-meta"><span>{file.name}</span>{file.sha256 && <span title={file.sha256}>SHA-256　{file.sha256.slice(0, 12)}</span>}
-      {previous.includes(file) && <span><History size={13} /> 历史版本</span>}</div>
+    <div className="tf-meta">
+      <span>{fileMeta.description}</span>
+      <span><code>{file.name}</code></span>
+      {file.sha256 && <span title={file.sha256}>指纹 {file.sha256.slice(0, 10)}</span>}
+      {previous.includes(file) && <span><History size={13} /> 历史版本</span>}
+    </div>
     {body.loading ? <p className="tf-note">正在按需加载文件内容…</p> :
       body.error ? <p className="tf-note" role="alert">{body.error}</p> :
       file.name.endsWith('.md') ? <article className="st-md tf-document" dangerouslySetInnerHTML={{ __html: renderMarkdownHtml(body.content || '') }} />

@@ -149,3 +149,10 @@ test('the repository workflow consumes the same versioned logical design before 
   await assert.rejects(executeBrownfieldNode('spec', {}, ctx), /需求规格与当前会议基线不符/u);
   assert.equal(calls, 1, 'a changed baseline is detected before a model can be called');
 });
+
+test('deriveDesign remains backward-compatible with pre-rename taskflow.srs.v1 archives', () => {
+  const legacySrs = { ...toRequirementsSpec(meeting()), schema: 'taskflow.srs.v1' };
+  const design = deriveDesign(legacySrs);
+  assert.equal(design.schema, 'hanser.design.v1');
+  assert.deepEqual(design.modules.map(m => m.prdId), ['PRD-008', 'PRD-003']);
+});
