@@ -1,12 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { inferAppProfile } from '../lib/stacks/infer-profile.mjs';
 import { validateProjectFiles } from '../lib/runtime/project-files.mjs';
 import { getGodotCraftKitFiles } from '../lib/runtime/godot-craft-kit.mjs';
+import { inspectLocalGitRepo } from '../lib/runtime/git-worktree.mjs';
 import { auditGodotAesthetics } from '../lib/agentic/acceptance/godot-aesthetic-audit.mjs';
 import { evaluateDesignEvidenceFeasibility } from '../lib/agentic/design-review.mjs';
 import { parseModelPlanCandidate } from '../lib/agentic/planning/model-plan.mjs';
+import { buildRepositoryProfile } from '../lib/agentic/workflow/repository-profile.mjs';
 
 describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
   const godotProfile = resolveProjectProfile({ archetypeId: 'web-game', stackId: 'godot4-3d-game' });
@@ -136,5 +142,39 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
     assert.equal(parsed.structure.maxWritePathsPerTask, 24);
     assert.equal(parsed.structure.oversizedTaskIds.length, 0);
     assert.ok(!godotProfile.verificationEngines.includes('browser'), 'native Godot 4 must not advertise browser E2E engine');
+  });
+});
+
+describe('Godot 4 brownfield incremental repository detection', () => {
+  it('detects existing local Godot 4 Git repositories for brownfield incremental development', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hanser-godot-bf-'));
+    try {
+      await fs.mkdir(path.join(tmpDir, 'tests'), { recursive: true });
+      await fs.writeFile(path.join(tmpDir, 'project.godot'), 'config_version=5\n', 'utf8');
+      await fs.writeFile(path.join(tmpDir, 'tests', 'bot_playtest.gd'), 'extends SceneTree\n', 'utf8');
+      await fs.writeFile(path.join(tmpDir, 'tests', 'shot_probe.gd'), 'extends SceneTree\n', 'utf8');
+      execFileSync('git', ['init', '-b', 'main'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['config', 'user.name', 'Test'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['add', '.'], { cwd: tmpDir, stdio: 'ignore' });
+      execFileSync('git', ['commit', '-m', 'init godot'], { cwd: tmpDir, stdio: 'ignore' });
+
+      const inspection = await inspectLocalGitRepo({ repoPath: tmpDir });
+      assert.equal(inspection.techStack, 'godot');
+      assert.equal(inspection.testCommands[0]?.source, 'project.godot');
+      assert.match(inspection.testCommands[0]?.command || '', /godot --headless --script res:\/\/tests\/bot_playtest\.gd/u);
+
+      const repoProfile = buildRepositoryProfile({
+        existingPaths: inspection.existingPaths,
+        requirements: '在现有晴空小帆船里增加海鸥盘旋和暴风雨天气',
+        techStack: inspection.techStack,
+        testCommands: inspection.testCommands,
+      });
+      assert.equal(repoProfile.engine, 'godot');
+      assert.equal(repoProfile.verificationCapabilities.testCommands, true);
+      assert.equal(repoProfile.verificationCapabilities.graphicsCapture, true);
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });
