@@ -28,11 +28,14 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
 
   it('provides valid Godot craft kit files accepted by GODOT_GAME_FILE_POLICY', () => {
     const kit = getGodotCraftKitFiles();
-    assert.equal(kit.length, 2);
+    assert.equal(kit.length, 5);
     const validated = validateProjectFiles(kit, godotProfile.filePolicy);
-    assert.equal(validated.length, 2);
+    assert.equal(validated.length, 5);
     assert.match(validated[0].content, /class_name SdfSculpt/u);
     assert.match(validated[1].content, /class_name TexBaker/u);
+    assert.ok(validated.some(f => f.path === 'shaders/craft/ghibli_painterly.gdshader'));
+    assert.ok(validated.some(f => f.path === 'shaders/craft/cinema_water.gdshader'));
+    assert.ok(validated.some(f => f.path === 'shaders/craft/cinema_sky.gdshader'));
   });
 
   it('rejects lazy primitive-stacking 3D Godot projects lacking SDF/ArrayMesh sculpting, shaders, and ACES', () => {
