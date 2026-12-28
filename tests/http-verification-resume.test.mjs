@@ -19,15 +19,27 @@ const plan = {
     owner: '后端', dependsOn: [], requirementIds: ['REQ-001'], acceptance: ['GET /tools 返回 issue.get'],
     writePaths: ['src/server.mjs', 'tests/app.test.mjs'], inputs: [], outputs: ['src/server.mjs'] }],
 };
-const testMatrix = ['positive', 'negative', 'boundary'].map((inputType, i) => ({ id: 'TM-00' + (i + 1), reqId: 'REQ-001',
-  dimension: '工具', scenario: '查询工单服务', expectedResult: '检查结果', inputType, viewport: 'api' }));
-const request = { id: 'BIZ-001', path: '/tools', method: 'GET', expectedStatus: 200, reqIds: ['REQ-001'],
-  matrixIds: testMatrix.map(row => row.id) };
-const review = { verdict: 'pass', summary: '通过', testPlan: { testMatrix, businessCases: [request] } };
+const testMatrix = [
+  ['positive', '查询工单服务', '返回 issue.get'],
+  ['negative', '查询工单服务，数量为负', '返回 400'],
+  ['boundary', '查询工单服务，数量为零', '返回空列表'],
+].map(([inputType, scenario, expectedResult], i) => ({ id: 'TM-00' + (i + 1), reqId: 'REQ-001',
+  dimension: '工具', scenario, expectedResult, inputType, viewport: 'api' }));
+// Keep the positive case incomplete until the resumed QA repair. The other
+// two rows must have distinct inputs and their own observable outcomes.
+const request = { id: 'BIZ-001', path: '/tools', method: 'GET', expectedStatus: 200, reqIds: ['REQ-001'], matrixIds: ['TM-001'] };
+const businessCases = [
+  request,
+  { ...request, id: 'BIZ-002', path: '/tools?limit=-1', matrixIds: ['TM-002'], expectedStatus: 400, expectContains: 'invalid limit' },
+  { ...request, id: 'BIZ-003', path: '/tools?limit=0', matrixIds: ['TM-003'], expectJson: [{ path: 'tools', length: 0 }] },
+];
+const review = { verdict: 'pass', summary: '通过', testPlan: { testMatrix, businessCases } };
 const server = `import { createServer } from 'node:http';
 export const tools = () => ['issue.get'];
 if (process.env.PORT) createServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
+  if (req.url === '/tools?limit=-1') { res.statusCode = 400; return res.end(JSON.stringify({error:'invalid limit'})); }
+  if (req.url === '/tools?limit=0') return res.end(JSON.stringify({ tools: [] }));
   res.end(JSON.stringify(req.url === '/tools' ? tools() : {ok:true}));
 }).listen(Number(process.env.PORT), '127.0.0.1');`;
 const unit = `import test from 'node:test';
@@ -82,6 +94,7 @@ test('HTTP-32 unresolved QA retains the actual candidate, resume verifies and re
   assert.equal(result.status, 'completed', result.error);
   assert.equal(result.releaseVerification.status, 'checks_passed');
   assert.ok(result.zipBytes.length);
+  assert.equal(result.releaseVerification.http.cases.filter(c => c.evidencePurpose === 'business' && c.passed).length, 3);
   assert.equal(result.designReview.httpVerification.status, 'ready');
   assert.deepEqual(resumed, ['http_qa_business_repair', 'http_qa_test_plan_audit', 'independent_review']);
   assert.equal(checkpoint.greenfieldSnapshot.execution.candidate.candidateCommit, commit);
