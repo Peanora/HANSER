@@ -18,7 +18,7 @@
 ## 如何复核 V2.2
 
 1. 对照[测试矩阵](V2.2/evidence/appendix-verification-rtm.md)和[用例索引](V2.2/evidence/cases.md)。矩阵 17 项均要求 browser 通道，自动匹配为 0/17，需求验证为 0/11。索引只供人工查阅。
-2. 查看[前后两次 PlayMode 结果与存档准备](V2.2/evidence/README.md)，核对未判定项如何关闭。独立进程复验另计。
+2. 对照[早期 PlayMode](V2.2/evidence/33492-PlayMode.xml)与[最终 PlayMode](V2.2/evidence/39132-PlayMode.xml)，搜索 `ContinueDriveFightSaveAndReloadFromProductionMenu` 核对续玩用例的结果。独立进程复验另计。
 3. 对照[版本记录](V2.2/record.json)与 [Windows 构建记录](V2.2/evidence/receipt.json)。再看[驾驶交易演示](V2.2/README.md)约第 17 秒的总账，核对银行、现金和购车支出。
 
 ## 如何复核 V2.1
