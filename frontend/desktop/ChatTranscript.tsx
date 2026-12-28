@@ -46,7 +46,7 @@ export function ChatTranscript({
   const source = project?.source?.content ?? project?.source?.text ?? '';
 
   return (
-    <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+    <div className="transcriptHost">
       <TranscriptNavigator messages={visibleMessages} turns={agent.turns} onInspectFile={inspectFile} />
       <div
         className="scroll transcript"
