@@ -315,6 +315,15 @@ export interface HumanDecisionRequest {
   challengeId?: string | null;
 }
 
+export const CODING_CAPABILITY_IDS = [
+  'frontend_visual',
+  'backend_systems',
+  'asset_pipeline',
+  'qa_verification',
+] as const;
+
+export type CodingCapabilityId = (typeof CODING_CAPABILITY_IDS)[number];
+
 export interface WorkflowNodeModel {
   targetId?: string;
   model?: string;
@@ -324,11 +333,21 @@ export interface WorkflowNodeModel {
 
 export interface WorkflowModelSelection extends WorkflowNodeModel {
   overrides?: Record<string, WorkflowNodeModel>;
+  capabilityOverrides?: Partial<Record<CodingCapabilityId, WorkflowNodeModel>>;
+}
+
+export interface ResolvedWorkflowNodeModel extends WorkflowNodeModel {
+  model: string;
+  targetId: string;
+  fingerprint?: string;
 }
 
 export interface WorkflowModelPlan extends WorkflowModelSelection {
   bindings?: Record<string, { targetId: string; model: string }>;
-  nodes?: Record<string, WorkflowNodeModel & { model: string; targetId: string; fingerprint?: string }>;
+  nodes?: Record<string, ResolvedWorkflowNodeModel & {
+    capabilityOverrides?: Partial<Record<CodingCapabilityId, ResolvedWorkflowNodeModel>>;
+  }>;
+  capabilityOverrides?: Partial<Record<CodingCapabilityId, ResolvedWorkflowNodeModel>>;
   independentTest?: boolean;
 }
 

@@ -93,9 +93,10 @@ export function ExecutionFlowChart({ selected, steps, onSelect, baseline }: {
   const rail = useActiveRail(`${selected === 'prd' ? 'meeting' : selected}:${steps.length}`);
   return <div className="tf-path-wrap">
     <nav className="tf-path" aria-label="交付进度" ref={rail}>
-      {steps.map(({ id, label, icon: Icon, status, kind, stepNumber }) => {
-        const description = stateName[status] || status;
-        const statusClass = normalizeTrackStateClass(status);
+      {steps.map(({ id, label, icon: Icon, status, kind, stepNumber, applicable, inapplicableReason }) => {
+        const isNotApplicable = applicable === false && (status === 'pending' || status === 'skipped');
+        const description = isNotApplicable ? `不适用 · ${inapplicableReason || '当前技术栈不适用'}` : (stateName[status] || status);
+        const statusClass = normalizeTrackStateClass(isNotApplicable ? 'skipped' : status);
         const Symbol = ({
           passed: Check,
           skipped: SkipForward,
@@ -104,7 +105,7 @@ export function ExecutionFlowChart({ selected, steps, onSelect, baseline }: {
           awaiting_human: Clock3,
           waiting_human: Clock3,
           running: Loader2,
-        } as Record<string, typeof Icon>)[status] || Icon;
+        } as Record<string, typeof Icon>)[isNotApplicable ? 'skipped' : status] || Icon;
         return <button type="button" key={id} data-testid={'pipeline-node-' + id} data-node-kind={kind}
           data-step-index={stepNumber ?? undefined} aria-current={selected === id ? 'step' : undefined}
           className={'tf-waypoint is-' + statusClass} title={label + '　' + description}

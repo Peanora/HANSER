@@ -25,15 +25,18 @@ const roleNames: Record<string, string> = {
 
 export function planTitle(plan?: WorkflowModelPlan) {
   if (!plan) return '沿用本轮角色配置';
+  const capModels = Object.values(plan.capabilityOverrides ?? plan.nodes?.coding?.capabilityOverrides ?? {}).filter(Boolean);
   if (plan.nodes) {
     const list = Object.values(plan.nodes);
-    return list.every(node => node.executor === 'native' && node.targetId === 'codex-local')
-      ? '全流程 Codex' : '按步骤配置 · ' + new Set(list.map(node => node.model)).size + ' 个模型';
+    const allModels = [...list, ...capModels];
+    return allModels.every(node => node.executor === 'native' && node.targetId === 'codex-local')
+      ? '全流程 Codex' : '按步骤配置 · ' + new Set(allModels.map(node => node.model)).size + ' 个模型';
   }
   const effort = plan.reasoningEffort && EFFORT_META[plan.reasoningEffort]?.label;
   const executor = plan.executor === 'native' ? '原生 Agent' : 'HANSER';
   const name = plan.bindings ? '按角色分配' : plan.model;
-  return [executor, name, effort && '推理强度 ' + effort].filter(Boolean).join(' · ');
+  const capSuffix = capModels.length ? `编码内部 ${capModels.length} 角色` : '';
+  return [executor, name, effort && '推理强度 ' + effort, capSuffix].filter(Boolean).join(' · ');
 }
 
 export function useModelPlan(active: boolean, selection?: ModelSelection, catalog?: ModelCatalog | null, assistant = false) {
@@ -56,7 +59,8 @@ export function PlanDetail({ plan, error, repository, catalog }: {
 }) {
   if (error) return <p className="planAlert" role="alert"><Unplug />{error}</p>;
   if (!plan) return <p className="planHint"><LoaderCircle className="spin" />正在检查本轮模型…</p>;
-  if (plan.nodes) return <NodeSummary plan={plan} repository={repository} catalog={catalog} />;
+  const hasCaps = Object.keys(plan.capabilityOverrides ?? plan.nodes?.coding?.capabilityOverrides ?? {}).length > 0;
+  if (plan.nodes || hasCaps) return <NodeSummary plan={plan} repository={repository} catalog={catalog} />;
   if (plan.bindings) return (
     <div className="roleBindings">
       {Object.entries(plan.bindings).map(([id, value]) => (
@@ -90,7 +94,7 @@ function ExecutorMenu({ catalog, selection, onSelect, onRefresh, busy, repositor
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [configuring, setConfiguring] = useState(false);
-  const custom = Boolean(selection?.overrides);
+  const custom = Boolean(selection?.overrides || Object.keys(selection?.capabilityOverrides ?? {}).length);
   const native = !custom && selection?.executor === 'native';
   const providers = [
     { id: 'codex-local', name: 'Codex', login: '请安装 Codex 并用 ChatGPT 登录。' },
@@ -134,6 +138,7 @@ function ExecutorMenu({ catalog, selection, onSelect, onRefresh, busy, repositor
   const select = (cli?: ModelCatalog['localClis'][number]) => {
     const base = { ...selection };
     delete base.overrides;
+    delete base.capabilityOverrides;
     if (cli?.configured) {
       const current = selection?.targetId === cli.id ? base : {};
       onSelect({ ...current, targetId: cli.id, model: current.model || cli.defaultModel || cli.model, executor: 'native' });

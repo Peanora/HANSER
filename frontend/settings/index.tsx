@@ -18,6 +18,7 @@ function Settings({ view }: { view: SettingsView }) {
   const title = isServicePage ? 'API 服务' : 'Agent 角色';
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [roles, setRoles] = useState<Snapshot['roles']>({});
+  const [codingCapabilities, setCodingCapabilities] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<Phase>('loading');
   const [editor, setEditor] = useState<Editor | null>(null);
   const [editorDirty, setEditorDirty] = useState(false);
@@ -33,12 +34,17 @@ function Settings({ view }: { view: SettingsView }) {
   const navigationApproved = useRef(false);
   const busy = phase !== 'idle';
   const saving = phase === 'saving';
-  const rolesDirty = snapshot !== null && Object.keys(roles).some(role => roles[role] !== snapshot.roles[role]);
+  const capabilityIds = snapshot?.codingCapabilityDefinitions?.map(item => item.id) ?? [];
+  const rolesDirty = snapshot !== null && (
+    Object.keys(roles).some(role => roles[role] !== snapshot.roles[role])
+    || capabilityIds.some(id => (codingCapabilities[id] ?? '') !== (snapshot.codingCapabilities?.[id] ?? ''))
+  );
   const hasDraft = rolesDirty || editorDirty;
 
   function accept(next: Snapshot) {
     setSnapshot(next);
     setRoles(next.roles);
+    setCodingCapabilities(next.codingCapabilities ?? {});
     setRowErrors({});
   }
 
@@ -71,11 +77,27 @@ function Settings({ view }: { view: SettingsView }) {
     });
   }
 
-  function save(providers: ProviderInput[], assignments: Snapshot['roles'], onSuccess: () => void, onFailure: (message: string) => void) {
+  function save(
+    providers: ProviderInput[],
+    assignments: Snapshot['roles'],
+    onSuccess: () => void,
+    onFailure: (message: string) => void,
+    capabilities?: Record<string, string>,
+  ) {
     if (!snapshot) return;
     const revision = snapshot.revision;
     setNotice('');
-    return perform('saving', () => requestSettings({ revision, providers, roles: assignments }), onSuccess, onFailure);
+    return perform(
+      'saving',
+      () => requestSettings({
+        revision,
+        providers,
+        roles: assignments,
+        ...(capabilities !== undefined ? { codingCapabilities: capabilities } : {}),
+      }),
+      onSuccess,
+      onFailure,
+    );
   }
 
   useEffect(() => { void load(); }, []);
@@ -134,8 +156,13 @@ function Settings({ view }: { view: SettingsView }) {
     event.preventDefault();
     if (!snapshot || busy) return;
     setError('');
-    void save(snapshot.providers.map(providerFields), roles,
-      () => setNotice('角色分配已保存并应用。后续调用将使用所选服务。'), setError);
+    void save(
+      snapshot.providers.map(providerFields),
+      roles,
+      () => setNotice('角色分配已保存并应用。后续调用将使用所选服务。'),
+      setError,
+      codingCapabilities,
+    );
   }
 
   function openProvider(provider: Provider | undefined, trigger: HTMLElement, preset?: ProviderPreset) {
@@ -185,7 +212,10 @@ function Settings({ view }: { view: SettingsView }) {
     }
 
     showRowError('');
-    const assigned = snapshot.roleDefinitions.filter(role => snapshot.roles[role.id] === provider.id);
+    const assigned = [
+      ...snapshot.roleDefinitions.filter(role => snapshot.roles[role.id] === provider.id),
+      ...(snapshot.codingCapabilityDefinitions ?? []).filter(cap => snapshot.codingCapabilities?.[cap.id] === provider.id),
+    ];
     if (assigned.length > 0) {
       showRowError(`此服务仍用于${assigned.map(role => role.label).join('、')}。请先在「Agent 角色」更换服务并保存，再删除。`);
       return;
@@ -233,11 +263,21 @@ function Settings({ view }: { view: SettingsView }) {
             : <RolesPanel
                 snapshot={snapshot}
                 roles={roles}
+                codingCapabilities={codingCapabilities}
                 dirty={rolesDirty}
                 busy={busy}
                 saving={saving}
                 onChange={(role, value) => {
                   setRoles(current => ({ ...current, [role]: value }));
+                  setNotice('');
+                }}
+                onCapabilityChange={(capability, value) => {
+                  setCodingCapabilities(current => {
+                    const next = { ...current };
+                    if (value) next[capability] = value;
+                    else delete next[capability];
+                    return next;
+                  });
                   setNotice('');
                 }}
                 onApplyAll={value => {

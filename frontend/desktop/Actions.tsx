@@ -410,7 +410,8 @@ export function Control({ req, dir, template, modelSummary, controls, busy, dism
           <p className="planHint">沿用本轮配置 · {planTitle(run?.modelSelection)}</p>
         )}
         {['resume','retry'].includes(action) && (run?.modelSelection?.executor === 'native'
-          || Object.values(run?.modelSelection?.nodes ?? {}).some(n => n.executor === 'native')) && (
+          || Object.values(run?.modelSelection?.nodes ?? {}).some(n => n.executor === 'native')
+          || Object.values(run?.modelSelection?.capabilityOverrides ?? {}).some(n => n?.executor === 'native')) && (
           <p className="planHint">原生会话仅在执行期间保留。继续时会从检查点重建任务，返工会重新调用所选模型。请先核对已保存的变更和用量。</p>
         )}
         {stale ? (

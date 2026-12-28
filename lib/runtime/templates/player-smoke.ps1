@@ -39,7 +39,7 @@ public static class HANSERFrame {
 $root = (Get-Location).Path
 $exe = Join-Path $root 'Windows\Game.exe'
 $log = Join-Path $root 'player.log'
-$player = Start-Process -FilePath $exe -WindowStyle Hidden -WorkingDirectory (Split-Path $exe) -PassThru -ArgumentList ('-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "' + $log + '"')
+$player = Start-Process -FilePath $exe -WindowStyle Hidden -WorkingDirectory (Split-Path $exe) -PassThru -ArgumentList ('-popupwindow -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "' + $log + '"')
 try {
   $until = [DateTime]::UtcNow.AddSeconds(100)
   do {
@@ -52,7 +52,7 @@ try {
     if (![HANSERFrame]::CanCapture($window,$player.Id)) { [HANSERFrame]::RevealPlayer($player.Id); continue }
     if (!$player.Responding) { continue }
     if (!(Test-Path -LiteralPath $log) -or !(Select-String -LiteralPath $log -Pattern 'UnloadTime:|first frame' -Quiet)) { continue }
-    Start-Sleep -Milliseconds 1000
+    Start-Sleep -Milliseconds 5000
     $player.Refresh()
     if ($player.HasExited -or $player.MainWindowHandle -ne $window -or ![HANSERFrame]::CanCapture($window,$player.Id)) { continue }
     $rect = New-Object HANSERFrame+Rect

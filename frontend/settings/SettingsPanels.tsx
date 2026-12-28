@@ -46,6 +46,10 @@ const ROLE_VISUALS: Record<string, { icon: typeof FileText; tone: string }> = {
   verification: { icon: FlaskConical, tone: 'emerald' },
   coding: { icon: Code2, tone: 'violet' },
   review: { icon: ShieldCheck, tone: 'amber' },
+  frontend_visual: { icon: Sparkles, tone: 'sky' },
+  backend_systems: { icon: Code2, tone: 'indigo' },
+  asset_pipeline: { icon: Workflow, tone: 'amber' },
+  qa_verification: { icon: FlaskConical, tone: 'emerald' },
 };
 
 export function SettingsNavigation({ view }: { view: SettingsView }) {
@@ -159,8 +163,7 @@ export function SettingsOverview({ snapshot, view }: { snapshot: Snapshot; view:
   );
 }
 
-function savedRoleBinding(snapshot: Snapshot, roleId: string) {
-  const providerId = snapshot.roles[roleId];
+function savedProviderBinding(snapshot: Snapshot, providerId: string | undefined) {
   if (providerId === 'env') {
     return snapshot.environment.configured
       ? { name: '环境默认', model: snapshot.environment.model, status: 'configured' }
@@ -184,21 +187,41 @@ function savedRoleBinding(snapshot: Snapshot, roleId: string) {
     : { name: '映射未核对', model: '重新载入配置后核对', status: 'unknown' };
 }
 
+function savedRoleBinding(snapshot: Snapshot, roleId: string) {
+  return savedProviderBinding(snapshot, snapshot.roles[roleId]);
+}
+
+function savedCapabilityBinding(snapshot: Snapshot, capabilityId: string) {
+  const override = snapshot.codingCapabilities?.[capabilityId];
+  if (!override) {
+    const fallback = savedRoleBinding(snapshot, 'coding');
+    return { name: '跟随编码 Agent', model: `${fallback.name} · ${fallback.model}`, status: fallback.status };
+  }
+  return savedProviderBinding(snapshot, override);
+}
+
 interface RoleProps {
   snapshot: Snapshot;
   roles: Snapshot['roles'];
+  codingCapabilities: Record<string, string>;
   dirty: boolean;
   busy: boolean;
   saving: boolean;
   onChange: (role: string, value: string) => void;
+  onCapabilityChange: (capability: string, value: string) => void;
   onApplyAll: (value: string) => void;
   onSave: (event: FormEvent<HTMLFormElement>) => void;
 }
 
-export function RolesPanel({ snapshot, roles, dirty, busy, saving, onChange, onApplyAll, onSave }: RoleProps) {
-  const options = snapshot.localClis?.filter(item => item.installed || Object.values(snapshot.roles).includes(item.id));
+export function RolesPanel({ snapshot, roles, codingCapabilities, dirty, busy, saving, onChange, onCapabilityChange, onApplyAll, onSave }: RoleProps) {
+  const options = snapshot.localClis?.filter(
+    item => item.installed
+      || Object.values(snapshot.roles).includes(item.id)
+      || Object.values(snapshot.codingCapabilities ?? {}).includes(item.id),
+  );
   const active = options?.filter(item => item.configured) ?? [];
   const [batchTarget, setBatchTarget] = useState<string>(snapshot.providers[0]?.id ?? active[0]?.id ?? 'env');
+  const capabilityDefs = snapshot.codingCapabilityDefinitions ?? [];
 
   return (
     <form id="agent-settings-form" className="settings-paper" onSubmit={onSave}>
@@ -287,6 +310,56 @@ export function RolesPanel({ snapshot, roles, dirty, busy, saving, onChange, onA
             );
           })}
         </div>
+        {capabilityDefs.length > 0 && (
+          <div className="settings-subroles">
+            <div className="settings-subroles-heading">
+              <h3>编码 Agent 内部角色分工（可选覆盖）</h3>
+              <p className="settings-paper-sub">按前端视觉、后端系统、美术资源、测试验证分别指定不同模型；未单独指定时沿用上方「编码 Agent」配置。</p>
+            </div>
+            <div id="agent-coding-capability-bindings">
+              {capabilityDefs.map(cap => {
+                const applied = savedCapabilityBinding(snapshot, cap.id);
+                const visual = ROLE_VISUALS[cap.id] ?? { icon: Code2, tone: 'violet' };
+                const CapIcon = visual.icon;
+                const currentValue = codingCapabilities[cap.id] ?? '';
+                const savedValue = snapshot.codingCapabilities?.[cap.id] ?? '';
+                return (
+                  <div className="settings-role" key={cap.id}>
+                    <div className="settings-role-identity">
+                      <span className={`settings-role-ico settings-tone-${visual.tone}`} aria-hidden="true">
+                        <CapIcon size={15} />
+                      </span>
+                      <label htmlFor={`agent-coding-capability-${cap.id}`}>{cap.label}</label>
+                    </div>
+                    <p className="settings-role-description" id={`agent-coding-capability-description-${cap.id}`}>{cap.description}</p>
+                    <p className="settings-role-applied" data-status={applied.status}>
+                      <span className="settings-mobile-label">已应用</span>
+                      <strong>{applied.name}</strong>
+                      <small>{applied.model}</small>
+                    </p>
+                    <select
+                      id={`agent-coding-capability-${cap.id}`}
+                      data-coding-capability={cap.id}
+                      data-changed={currentValue !== savedValue}
+                      aria-describedby={`agent-coding-capability-description-${cap.id}`}
+                      value={currentValue}
+                      onChange={event => onCapabilityChange(cap.id, event.currentTarget.value)}
+                    >
+                      <option value="">跟随编码 Agent（默认）</option>
+                      <option value="env">{snapshot.environment.configured ? `环境默认 / ${snapshot.environment.model}` : '环境默认（尚未配置）'}</option>
+                      {options?.map(item => (
+                        <option key={item.id} value={item.id} disabled={!item.configured}>
+                          CLI · {item.name}{!item.installed ? '（未安装）' : !item.configured ? '（需登录）' : item.status === 'unknown' ? '（登录待核实）' : ''}
+                        </option>
+                      ))}
+                      {snapshot.providers.map(provider => <option key={provider.id} value={provider.id}>{provider.name} / {provider.model}</option>)}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </fieldset>
       <footer className="settings-save">
         <p id="agent-settings-save-state" data-dirty={dirty}>{dirty ? '有未保存的角色分配' : `已应用配置版本 ${snapshot.revision}`}</p>
@@ -381,7 +454,7 @@ function ServiceRow({ provider, assignments, busy, error, onEdit, onDelete }: {
 }
 
 export function ServicesPanel({ snapshot, busy, rowErrors, onSelectPreset, onEdit, onDelete }: ServiceProps) {
-  const assignments = Object.values(snapshot.roles);
+  const assignments = [...Object.values(snapshot.roles), ...Object.values(snapshot.codingCapabilities ?? {})];
   return (
     <div className="settings-services-stack">
       <section className="settings-paper settings-catalog-card" aria-label="主流大模型快捷接入">

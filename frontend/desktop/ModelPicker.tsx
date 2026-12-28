@@ -248,15 +248,21 @@ export function ModelPicker({
   const activeEffort = selection?.reasoningEffort || '';
   const efforts = resolved.isRoleDefault ? [] : resolved.supportedEfforts;
 
+  const hasCustom = Boolean(selection?.overrides || (!chat && Object.keys(selection?.capabilityOverrides ?? {}).length));
+
   const choose = (next: ModelSelection | null) => {
     const supportsNative =
-      next?.targetId === 'codex-local' || (!chat && (next?.targetId === 'cli-agy' || next?.targetId === 'cli-opencode'));
+      next?.targetId === 'codex-local' || (!chat && ['cli-agy', 'cli-opencode', 'cli-claude', 'cli-pi', 'cli-gemini'].includes(next?.targetId || ''));
     const keepManaged = selection?.executor === 'managed' && selection?.targetId === next?.targetId;
     const native = supportsNative && !keepManaged;
     const keepEffort = next && resolveSelectionInfo(catalog, next).supportedEfforts.includes(activeEffort);
-    onSelect(next || selection?.overrides ? {
+    const keepCaps = !chat && selection?.capabilityOverrides && Object.keys(selection.capabilityOverrides).length > 0
+      ? { capabilityOverrides: selection.capabilityOverrides }
+      : {};
+    onSelect(next || selection?.overrides || Object.keys(keepCaps).length ? {
       ...(next ?? { targetId: 'spec' }),
       ...(selection?.overrides ? { overrides: selection.overrides } : {}),
+      ...keepCaps,
       ...(keepEffort ? { reasoningEffort: activeEffort } : {}),
       ...(native ? { executor: 'native' } : {}),
     } : null);
@@ -298,14 +304,14 @@ export function ModelPicker({
         aria-label="选择模型"
         aria-haspopup="listbox"
         aria-expanded={open}
-        title={(selection?.overrides ? '主管与未单独指定的步骤使用此默认模型 · ' : '') + triggerTitle}
+        title={(hasCustom ? '主管与未单独指定的步骤使用此默认模型 · ' : '') + triggerTitle}
         onClick={() => {
           setQuery('');
           setOpen((v) => !v);
         }}
       >
         <span className={'modelDot kind-' + (resolved.cliKey || resolved.kind)} aria-hidden="true" />
-        <span className="modelPillLabel">{!chat&&selection?.overrides && '默认 · '}{!chat&&resolved.isRoleDefault && resolved.kind !== 'unset' ? '按角色分配' : resolved.shortLabel}</span>
+        <span className="modelPillLabel">{!chat && hasCustom && '默认 · '}{!chat&&resolved.isRoleDefault && resolved.kind !== 'unset' ? '按角色分配' : resolved.shortLabel}</span>
         {activeEffort && EFFORT_META[activeEffort] && (
           <span className="modelEffortBadge">{EFFORT_META[activeEffort].label}</span>
         )}

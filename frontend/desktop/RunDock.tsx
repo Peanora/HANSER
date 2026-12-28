@@ -1,6 +1,7 @@
 import { Check, Download, GitCompare, GitFork, Pause, RotateCcw } from 'lucide-react';
+import { resolveNodePresentation } from '../../lib/agentic/workflow/node-presentation.mjs';
 import { useRunContext } from '../studio/RunContext';
-import { labels, stageLabel } from './bridge';
+import { labels } from './bridge';
 import { Elapsed } from './RunActivity';
 import type { Development } from './useDevelopment';
 import type { DesktopLayout } from './useDesktopLayout';
@@ -23,8 +24,10 @@ export function RunDock({
       ? ['review', 'e2e_test', 'api_test'].find((id) => traces[id]?.status === 'failed')
       : undefined;
   const active = failedTest ?? phase;
-  const activeStageTitle =
-    run?.workflowGraph?.nodes?.find((n) => n.id === active)?.title || (active ? stageLabel(active) : '');
+  const activeStageTitle = active
+    ? (run?.workflowGraph?.nodes?.find((n) => n.id === active)?.title
+      || resolveNodePresentation(active, { run, ad }).label)
+    : '';
   const latestSseMsg = [...ctx.sseEvents]
     .reverse()
     .find((e) => e.runId === run?.id && e.message && e.message !== '节点白盒轨迹已更新')?.message;
