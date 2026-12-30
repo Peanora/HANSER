@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { minimalEnv, runProcess } from '../../lib/runtime/managed-process.mjs';
 import { CODEX_MODEL_ENDPOINT, selectModelFetch } from '../../lib/core/codex-provider.mjs';
+import { estimateTokens } from '../../lib/agentic/context-budget.mjs';
 import { knownContextWindowForModel, normalizeEffort } from './discovery-meta.mjs';
 import { runAntigravity } from './antigravity.mjs';
 import { ManagedReplyError, parseVirtualReply, validateManagedArguments } from '../../lib/core/managed-reply.mjs';
@@ -348,7 +349,11 @@ async function invoke(item, body, signal, run, onChunk, reportLength = false) {
         reasoningEffort: body.reasoning_effort || item.reasoningEffort,
         prompt: input, signal, run, onChunk,
       });
-      return { text, usage: counts(usage.inputTokens, usage.outputTokens, { cacheRead: usage.cachedInputTokens }) };
+      return { text, usage: {
+        ...counts(usage.inputTokens, usage.outputTokens, { cacheRead: usage.cachedInputTokens }),
+        hanser_prompt_bytes: Buffer.byteLength(input),
+        hanser_estimated_prompt_tokens: estimateTokens(input),
+      } };
     }
     const args = await argumentsFor(item, cwd, { reasoningEffort: body.reasoning_effort });
     signal?.throwIfAborted();

@@ -1037,6 +1037,9 @@ export interface DeliveryGateRow {
 }
 
 export interface ContextTelemetry {
+  diagnosticsPartial?: boolean;
+  missingNativePeaks?: number;
+  incomparableCacheCalls?: number;
   requestPeaks?: boolean;
   matchedReceipts?: number;
   totalCalls?: number;
@@ -1049,7 +1052,11 @@ export interface ContextTelemetry {
   shardedCalls?: number;
   duplicatePrefixRatio?: number | null;
   droppedItems?: { slot?: string; reason?: string; savedTokens?: number }[];
-  byPurpose?: Record<string, { calls: number; estimatedInputTokens: number; actualInputTokens: number; peakTokens: number }>;
+  byPurpose?: Record<string, {
+    calls: number; estimatedInputTokens: number; actualInputTokens: number; peakTokens: number;
+    comparedCalls: number; comparedInputTokens: number; measuredCalls: number; reportedToEstimate: number | null;
+    cliPromptBytes: number; cliPromptEstimatedTokens: number; cliMeasuredCalls: number;
+  }>;
 }
 
 export interface DeliverySummary {

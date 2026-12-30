@@ -139,11 +139,29 @@ test('an embedded PlayMode process timeout keeps the correct log tail and routes
   assert.equal(result.timedOut,true);
   assert.match(result.stderr,/last frame 41/u);
   assert.doesNotMatch(result.stderr,/foreign log/u);
+  assert.equal(result.stderr.match(/last frame 41/gu)?.length,1);
+  assert.equal(result.diagnostics.match(/last frame 41/gu)?.length,1);
+  assert.doesNotMatch(result.diagnostics,/foreign log/u);
   const state={brownfield:{testResult:result},recoveryLog:[]};
   const err=Object.assign(Error(result.stderr),{code:'coding_verification_failed'});
   const decision=recoveryDecision({state,run:{enableAutoRework:true},graph:{}},'coding',err,{targetNodeId:'coding',maxRounds:3});
   assert.equal(decision.action,'diagnose');
   assert.equal(infrastructureAction(state,'EBUSY cache lock timeout'),'recheck');
+});
+
+test('Unity timeout without an owned log cannot borrow another runner’s tail',async t=>{
+  const {root,put}=await fixture(t);
+  await put('scripts/run-unity-tests.mjs',[
+    "import fs from 'node:fs';",
+    "fs.mkdirSync('Logs/hanser-verify',{recursive:true});",
+    "fs.writeFileSync('Logs/hanser-verify/unity-editmode-'+Date.now()+'-'+(process.pid+1)+'.log','foreign evidence');",
+    "console.error('Error: spawnSync C:/Editor/Unity.exe ETIMEDOUT');process.exitCode=1;",
+  ].join('\n'));
+  const result=await runRepoVerifyCommand(root,'node scripts/run-unity-tests.mjs',{skipFastUnityCompile:true});
+  assert.equal(result.timedOut,true);
+  assert.match(result.stderr,/ETIMEDOUT/u);
+  assert.doesNotMatch(result.stderr,/foreign evidence|unity-timeout-log-tail/u);
+  assert.doesNotMatch(result.diagnostics || '',/foreign evidence|unity-timeout-log-tail/u);
 });
 
 test('an EditMode timeout before the first suite summary still requests diagnosis',()=>{

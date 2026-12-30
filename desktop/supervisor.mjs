@@ -81,7 +81,16 @@ function details(run) {
   };
 }
 
-function summarizeAssistantTotals(assistantMessages, modelId) {
+function comparableAssistantCache(usage, provider) {
+  return usage.cacheReadTokens <= usage.inputTokens && !/Antigravity|Claude|OpenCode|^Pi$/iu.test(provider);
+}
+
+function assistantCacheRate(comparable, calls, knownInput, knownCache, input, cached) {
+  if (!comparable || knownCache !== calls || knownInput !== calls || !(input > 0)) return null;
+  return Math.round(cached / input * 100);
+}
+
+function summarizeAssistantTotals(assistantMessages, modelId, providerName) {
   let totalInput = 0;
   let totalOutput = 0;
   let totalCacheRead = 0;
@@ -89,10 +98,12 @@ function summarizeAssistantTotals(assistantMessages, modelId) {
   let knownInput = 0;
   let knownCache = 0;
   let knownWrite = 0;
+  let comparable = true;
 
   for (const m of assistantMessages) {
     if (!m.usage) continue;
     const u = normalizeUsageObject(m.usage, m.model || modelId);
+    if (!comparableAssistantCache(u,m.providerName || providerName)) comparable = false;
     if (u.inputTokens !== null) {
       totalInput += u.inputTokens;
       knownInput += 1;
@@ -108,10 +119,7 @@ function summarizeAssistantTotals(assistantMessages, modelId) {
     }
   }
 
-  const cacheHitRate =
-    knownCache > 0 && (totalInput > 0 || totalCacheRead > 0)
-      ? Math.min(100, Math.round((totalCacheRead / Math.max(totalInput, totalCacheRead)) * 100))
-      : null;
+  const cacheHitRate = assistantCacheRate(comparable,assistantMessages.length,knownInput,knownCache,totalInput,totalCacheRead);
 
   return {
     calls: assistantMessages.length,
@@ -285,7 +293,7 @@ export function buildContextSnapshot({
       history: { tokens: historyTokens, chars: historyChars, includedTurns: includedMessages.length, totalTurns: chatMessages.length },
     },
     lastUsage,
-    sessionTotals: summarizeAssistantTotals(assistantMessages, modelId),
+    sessionTotals: summarizeAssistantTotals(assistantMessages, modelId, resolvedProv),
     previewItems: buildContextPreviewItems({
       project, run, rawSource, includedSource, sourceTokens, fullContext, runSerialized, runTokens,
       includedMessages, chatMessages, historyTokens, historyChars, sysChars, sysTokens,

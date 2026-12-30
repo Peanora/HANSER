@@ -1,4 +1,5 @@
 import { taskView } from './task-acceptance';
+import { measuredCacheRatio } from '../shared/cache-rate';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -599,12 +600,10 @@ export function FluidFlowCanvas({
   const releaseTone = resolveTone(downloadReady ? 'passed' : traces.release?.status);
 
   const cacheHitPct = useMemo(() => {
-    const ratio = run?.deliverySummary?.governance?.cacheHitRatio
-      ?? ad?.deliverySummary?.governance?.cacheHitRatio
-      ?? run?.contextTelemetry?.cacheHitRatio
-      ?? ad?.contextTelemetry?.cacheHitRatio;
+    const ratio = measuredCacheRatio(run?.contextTelemetry ?? ad?.contextTelemetry,
+      run?.deliverySummary?.governance ?? ad?.deliverySummary?.governance, ad?.usage);
     return ratio != null && Number.isFinite(ratio) ? `${Math.round(ratio * 100)}%` : null;
-  }, [run?.deliverySummary, ad?.deliverySummary, run?.contextTelemetry, ad?.contextTelemetry]);
+  }, [run?.deliverySummary, ad?.deliverySummary, run?.contextTelemetry, ad?.contextTelemetry, ad?.usage]);
 
   const apiSuite = traces.api_test?.testSuite;
   const e2eSuite = traces.e2e_test?.testSuite;

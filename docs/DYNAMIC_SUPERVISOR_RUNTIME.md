@@ -12,6 +12,14 @@
 - 同一用例反复失败时，[进展判断](../lib/agentic/workflow/recovery-progress.mjs)只接受当前提交在干净隔离目录中的新执行。比较同一命令、基线、夹具和套件规模，失败数低于可比历史最佳，或同一组失败中主用例的明确 Unity 断言阶段超过旧记录，才允许继续诊断。定向快检、跳过用例、复用旧结果、重复提交和失败数来回波动均不能自动续跑。无进展时保留熔断。诊断本身不会把失败改为通过。
 - 独立审查只剩已核实的 Unity 测试缺口时，[补测检查](../lib/agentic/workflow/review-test-repair.mjs)核对提交、树、完整测试结果、引文及原任务归属。只有本轮新增且原本获准写入的测试能定点派回原负责人。不得因此开放旧测试、正式代码或保护目录。新候选仍需重新验证和独立审查。
 
+## 主管如何查证
+
+主管开局按 4,200 字符预算组织[事实与待查项](../lib/agentic/workflow/supervisor-context.mjs)。先缩短静态分工，优先保留故障、来源和版本。查询先应用运行、任务、有效状态和指定的提交约束，再排序取页。没有匹配记录时返回 `missing_evidence`。
+
+- [查事实](../lib/agentic/workflow/supervisor-fact-pages.mjs)可用 `{"name":"query_facts","mode":"index","kinds":["test_case"]}` 浏览目录，用 `ids` 读取原文或用 `testIds` 查关联用例。跟随 `nextCursor` 时将返回值作为下一次的 `cursor`。显式 `limit` 限制整个请求的记录数，省略时可继续读取所有匹配项。每页是至多 3,200 字符的完整 JSON。目录、未完整展示的长记录片段和发送失败的请求均不产生已读编号。
+- [查看故障](../lib/agentic/workflow/supervisor-failure-snapshot.mjs)用 `inspect_failure` 汇总当前候选的失败断言、变更路径、任务归属和可定位的冻结源码。日志先脱敏。需要细节时用 `test_log` 或 `read`。诊断结果不能替代验收回执。
+- [取回旧结果](../lib/agentic/workflow/supervisor-tool-context.mjs)时调用 `recall_observation` 并传入 `handle`。大段只读结果折叠后，句柄只在同一主管会话与候选有效。句柄移出可见历史后，可重新查询对应只读内容。执行命令与有副作用的操作保留重复调用保护。剩余工具轮数在用户消息末尾，耗尽后只接受最终交接。
+
 ## 统一协议
 
 `lib/agentic/workflow/contracts/runtime-contracts.mjs` 提供版本化的纯校验器。

@@ -148,6 +148,7 @@ export type AgentTurn = {
   }[];
   calls: {
     model: string;
+    target?: string;
     actualModel?: string;
     agent: string;
     status: string;

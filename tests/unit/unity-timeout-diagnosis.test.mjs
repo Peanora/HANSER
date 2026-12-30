@@ -45,6 +45,17 @@ test('non-test network ETIMEDOUT still classifies as infra_or_runtime_fault', ()
   assert.equal(classified.failureClass, 'infra_or_runtime_fault');
 });
 
+test('a legacy timeout lookup cannot claim a PID-bound report from another process', async t => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'hanser-unity-foreign-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const logs = path.join(dir, 'Logs', 'hanser-verify');
+  mkdirSync(logs, { recursive: true });
+  writeFileSync(path.join(logs, 'unity-playmode-12345-6789.log'), 'another process');
+  const result = await attachUnityTimeoutLogTail(dir, { ok: false, timedOut: true, stderr: 'ETIMEDOUT' });
+  assert.equal(result.stderr, 'ETIMEDOUT');
+  assert.equal(result.diagnostics, undefined);
+});
+
 test('attachUnityTimeoutLogTail captures newest Unity log tail before ephemeral workspace cleanup', async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'hanser-unity-timeout-tail-'));
   try {

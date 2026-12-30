@@ -1,5 +1,5 @@
 import { StringDecoder } from 'node:string_decoder';
-import { mkdir } from 'node:fs/promises';
+import { lstat, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -21,7 +21,13 @@ function piModelArgs(model) {
 function isSafeExternalSessionPath(sessionFile, cwd) {
   if (!sessionFile || typeof sessionFile !== 'string' || !path.isAbsolute(sessionFile)) return false;
   const rel = path.relative(path.resolve(cwd), path.resolve(sessionFile));
-  return rel.startsWith('..') || path.isAbsolute(rel);
+  return rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel);
+}
+
+export async function canResumePi(sessionFile, cwd) {
+  if (!isSafeExternalSessionPath(sessionFile, cwd)) return false;
+  const info = await lstat(sessionFile).catch(() => null);
+  return Boolean(info?.isFile() && info.size > 0);
 }
 
 async function resolveSessionFile({ cwd, native, persistThread, resumeConversationId, sessionStoreDir }) {

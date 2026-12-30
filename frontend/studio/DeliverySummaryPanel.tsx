@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Cpu, Download, FileStack, FileText, FolderArchive, Layers, ShieldCheck, XCircle } from 'lucide-react';
 import { describeArtifact } from '../shared/artifact-catalog';
+import { measuredCacheRatio } from '../shared/cache-rate';
 import { formatDuration, renderMarkdownHtml } from './api';
 import { deriveDiagnostics } from './DiagnosticActionCard';
 import { analyzeRunDiagnosis } from './failure-diagnosis';
@@ -39,6 +40,7 @@ function formatNum(val: number | null | undefined) {
 export function ContextGovernanceCard({
   summary,
   telemetry,
+  usage,
   durationMs,
   tracedTotalMs,
   allAttempts,
@@ -49,6 +51,7 @@ export function ContextGovernanceCard({
 }: {
   summary: DeliverySummary | null;
   telemetry: ContextTelemetry | null;
+  usage?: AutomaticDeliveryStatus['usage'];
   durationMs?: number | null;
   tracedTotalMs?: number | null;
   allAttempts?: boolean;
@@ -63,7 +66,7 @@ export function ContextGovernanceCard({
   const unknownUsage = gov?.unknownUsageCalls ?? unknownCalls ?? 0;
   const inTok = gov?.inputTokens ?? inputTokens ?? telemetry?.totalActualInputTokens ?? null;
   const cachedTok = gov?.cachedInputTokens ?? telemetry?.totalCachedInputTokens ?? null;
-  const cacheHitRatio = gov?.cacheHitRatio ?? telemetry?.cacheHitRatio ?? null;
+  const cacheHitRatio = measuredCacheRatio(telemetry, gov, usage);
   const outTok = gov?.outputTokens ?? outputTokens ?? null;
   const peakTok = gov?.peakCallTokens ?? telemetry?.peakCallTokens ?? null;
   const compacted = gov?.compactedCalls ?? telemetry?.compactedCount ?? 0;
@@ -88,14 +91,14 @@ export function ContextGovernanceCard({
           <span>Token 消耗（入 / 出）</span>
           <strong>{formatNum(inTok)} / {formatNum(outTok)}</strong>
           <small>
-            单次峰值 {formatNum(peakTok)} tokens
-            {cachedTok != null ? ` · 缓存命中 ${formatNum(cachedTok)}${cacheHitRatio != null ? ` (${Math.round(cacheHitRatio * 100)}%)` : ''}` : ''}
+            已知峰值 {formatNum(peakTok)} tokens
+            {cachedTok != null ? ` · 缓存读取 ${formatNum(cachedTok)}${cacheHitRatio != null ? ` (${Math.round(cacheHitRatio * 100)}%)` : '（命中率未知）'}` : ''}
           </small>
         </div>
         <div className="tf-gov-metric">
           <span>上下文压缩与分片</span>
           <strong>压缩 {compacted} 次 · 分片 {sharded} 次</strong>
-          <small>前缀复用比 {dupRatio != null ? `${Math.round(dupRatio * 100)}%` : '—'}</small>
+          <small>前缀复用比 {dupRatio != null ? `${Math.round(dupRatio * 100)}%` : '—'}{telemetry?.diagnosticsPartial ? ' · 历史记录不完整' : ''}</small>
         </div>
       </div>
     </section>
@@ -247,6 +250,7 @@ export function DeliverySummaryPanel({
         <ContextGovernanceCard
           summary={summary}
           telemetry={telemetry}
+          usage={ad?.usage}
           durationMs={ad?.durationMs}
           allAttempts={Boolean(run.psp?.timing ?? ad?.psp?.timing)}
           tracedTotalMs={run.psp?.effort?.tracedTotalMs ?? ad?.psp?.effort?.tracedTotalMs}
