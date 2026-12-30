@@ -30,6 +30,16 @@ node .hanser-tmp/unity-check.cjs test EditMode Game.InventoryTests.Sell
 | `diagnosticOnly`、`probeMode`、`sessionReused`、`refreshedFiles` | 区分诊断结果、运行方式、会话复用和本次刷新的文件数。 |
 | `verificationReused`、`mcpHostReused`、`mcpUnityBootMs` | 分开判断完整测试与独立宿主检查是否复用，以及实际启动耗时。 |
 
+## 最终验证前补齐新增脚本的元数据
+
+采用 `node scripts/run-unity-tests.mjs` 的 Unity 仓库，在串行编码、并行集成和恢复集成候选时，由宿主比较基线和已提交候选。只有新增 C# 脚本或其新父目录缺少配套文件时才启动一次隔离 Unity 批处理导入。中间 Worker 和延后测试的里程碑不执行这一步。
+
+- [规划与收集](../lib/agentic/brownfield/unity-meta-plan.mjs)仅接受对应新增脚本和目录的标准 `.meta`，核对来源内容、路径权限、文件类型、GUID 格式和唯一性。保留已有文件，历史缺口不批量补写。改名时须保留原 GUID。受保护路径、链接、忽略规则和未跟踪的同名文件会阻止自动写入。
+- [提交](../lib/agentic/brownfield/unity-meta-commit.mjs)前核对工作区、暂存区和候选版本，提交内容只允许是本次新增的配套文件。宿主记录 `unity-metadata.json`，可查原提交、新提交、文件清单及耗时。元数据写入失败会停止，避免派发模型重试。
+- [隔离导入](../lib/agentic/brownfield/unity-metadata.mjs)只获取 Unity 生成的文件。正式测试随后在新的隔离目录中验证新提交，沿用原有快检与全量验收策略。再次处理同一已补齐提交时不会重启导入。独立验收、同提交重验、回滚和审查环节无权补交。
+
+首次导入会增加一次编辑器启动和资源导入耗时。V2.3 实测见[验证记录](VERIFICATION.md)。自定义验证命令、非 C# 资源、非默认导入设置及历史缺失的 GUID 仍需单独处理。
+
 ## 失败排查
 
 - 已执行的 Unity 测试出现进程超时，主管先诊断。优先检查对应进程和时间范围内的日志尾部。缓存锁等基础设施问题仍可重验。
