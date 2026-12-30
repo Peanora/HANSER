@@ -26,7 +26,9 @@ function fileLabel(cwd, name) {
   return relative.startsWith('..') || path.isAbsolute(relative) ? '' : relative.slice(0, 240);
 }
 
-const DEFAULT_SEAT_CONTEXT_SOFT_CAP = 200_000;
+// Context rotation is opt-in. Provider context-window and transport limits
+// remain authoritative when no explicit seat cap is supplied.
+const DEFAULT_SEAT_CONTEXT_SOFT_CAP = Infinity;
 
 function trimHandoffSummary(text) {
   const clean = String(text ?? '').replace(/\s+/gu, ' ').trim();
@@ -157,7 +159,12 @@ export function createNativeSessions({ memoryStore = null, persistCodex = false,
       readOnly: Boolean(task.readOnly), nodeId: task.nodeId || 'coding', failedCommands: 0 };
     const slot = { info, projectId: run?.projectId, runId: run?.id, ac };
     active.set(id, slot);
-    const maxCommands = !task.readOnly ? (task.maxCommands ?? 80) : 0;
+    // An explicit task.maxCommands remains available for callers that want a
+    // deliberate per-task budget.  A missing value is unlimited.  The host
+    // still owns cancellation, timeouts and write-scope enforcement.
+    const maxCommands = !task.readOnly
+      ? (Number.isSafeInteger(task.maxCommands) && task.maxCommands > 0 ? task.maxCommands : Infinity)
+      : 0;
     function onEvent(item) {
       if (item.type === 'commandExecution') {
         info.commands++;

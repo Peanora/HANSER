@@ -52,7 +52,7 @@
 
 默认通用会话使用桌面主窗口的 `assistant` 进程间调用。主进程从当前项目关联取得目录，控制器按项目校验访问，未增加任意路径读取的 HTTP 路由。具体操作见[控制器](../lib/agentic/assistant/hub.mjs)和[会话指南](UNIFIED_AGENT.md)。
 
-桌面 `modelPlan` 的 `assistant: true` 只解析通用会话的四个协作角色，返回服务标识、模型、执行方和可选推理强度，不启动模型。偏好中的 `assistantSelection` 与软件流程的 `modelSelection` 分开保存。首次使用通用会话时可沿用已有模型和对应角色。默认发送上限用 `chatLimit` 保存，支持 1、3、6、10、20，缺省为 6。
+桌面 `modelPlan` 的 `assistant: true` 只解析通用会话的四个协作角色，返回服务标识、模型、执行方和可选推理强度，不启动模型。偏好中的 `assistantSelection` 与软件流程的 `modelSelection` 分开保存。首次使用通用会话时可沿用已有模型和对应角色。`chatLimit` 用于保存用户选择的显式发送上限，支持 1、3、6、10、20，缺省为不限。
 
 | 操作 | 参数与约束 |
 | --- | --- |
@@ -144,9 +144,9 @@
 | `maxReviewInputTokens` | 审查累计输入上限，默认不限。派发前按消息预估，收到用量后校正。 |
 | `maxReviewOutputTokens` | 审查累计输出上限，默认不限。派发前按单次请求上限预留，收到用量后校正。 |
 | `maxReviewConcurrency` | 并发审查席位数，限 1 至 4，默认 2。 |
-| `maxReviewToolRounds` | 每个审查分片的补读轮数，限 0 至 2。Unity 按风险分派时默认 1，其余默认 2。 |
+| `maxReviewToolRounds` | 每个审查分片的补读轮数，默认不限。调用方可按需显式设置。 |
 
-默认仓库工作流在 `dispatchPolicy: "supervisor-v1"` 和持续返工模式下，不预设编码后的累计返工和追加派工轮数。希望设限时可传 `{"repairLimits":{"maxRepairRounds":5,"maxReviewCalls":80}}`。顶层 `maxAutoReworkRounds` 也是显式累计限制，省略它才使用持续返工。旧脚本传入的 3 或 30 仍然生效。指定固定轮次的工作流和快速失败模式保留原策略。
+默认仓库工作流在 `dispatchPolicy: "supervisor-v1"` 和持续返工模式下，不预设编码后的累计返工、追加派工、审查补读和原生命令轮数。希望设限时可传 `{"repairLimits":{"maxRepairRounds":5,"maxReviewCalls":80}}` 或显式的 `maxAutoReworkRounds`。省略这些字段表示不设工作流轮数上限。指定固定轮次的工作流和快速失败模式仍按显式配置执行。
 
 显式累计上限为 0 时禁止相应操作。重试或恢复同一运行不会重置累计用量。已耗尽时保留候选提交和诊断记录，调用方可查看失败原因。[预算实现](../lib/agentic/workflow/repair-budget.mjs)
 

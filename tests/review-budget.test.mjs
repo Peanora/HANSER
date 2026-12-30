@@ -46,9 +46,10 @@ test('the review report distinguishes unset limits from explicit zero and finite
 
 test('review caps reject invalid values and a resume cannot change unrelated run budgets',()=>{
   for (const limits of [{maxReviewCalls:-1},{maxReviewConcurrency:0},{maxReviewConcurrency:5},
-    {maxReviewInputTokens:1.5},{maxReviewOutputTokens:'500'},{maxReviewToolRounds:3}]) {
+    {maxReviewInputTokens:1.5},{maxReviewOutputTokens:'500'}]) {
     assert.throws(()=>parseRepairLimits(limits),/repairLimits/u);
   }
+  assert.equal(parseRepairLimits({maxReviewToolRounds:3}).maxReviewToolRounds,3);
   const run={pauseReason:code,executionMode:'brownfield',repairLimits:{maxModelCalls:30}};
   assert.throws(()=>resumedReviewLimits(run,{maxModelCalls:200}));
   assert.deepEqual(resumedReviewLimits(run,{maxReviewCalls:11}),{maxModelCalls:30,maxReviewCalls:11});

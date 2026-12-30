@@ -21,7 +21,7 @@ export type Brief = {
   runtime?: Environment;
   stamp: string;
   targets: Target[];
-  allowance: number;
+  allowance: number | null;
   remaining: boolean;
   servers: string[];
   readOnly: boolean;
@@ -39,17 +39,17 @@ type Params = {
   catalog: ModelCatalog | null;
   selection?: ModelSelection;
   uploads: Upload[];
-  initialLimit?: number;
+  initialLimit?: number | null;
   setError: (s: string) => void;
 };
-export const limits = [1, 3, 6, 10, 20];
+export const limits: Array<number | null> = [null, 1, 3, 6, 10, 20];
 type Delivery = {
   inspectRuntime?: boolean;
   id?: string;
   selection?: ModelSelection;
   folder?: string;
   runId?: string;
-  limit: number;
+  limit: number | null;
   readOnly: boolean;
   workers: boolean;
   compute: boolean;
@@ -88,7 +88,7 @@ export function useQuickChat({
   initialLimit,
   setError,
 }: Params) {
-  const [cap, setCap] = useState(initialLimit && limits.includes(initialLimit) ? initialLimit : 6);
+  const [cap, setCap] = useState<number | null>(initialLimit !== undefined && limits.includes(initialLimit) ? initialLimit : null);
   const [readOnly, toggleReadOnly] = useState(false);
   const [execute, toggleExecute] = useState(true);
   const [workers, toggleWorkers] = useState(true);
@@ -133,7 +133,7 @@ export function useQuickChat({
     save(undefined);
     bump((v) => v + 1);
   };
-  function changeLimit(n: number) {
+  function changeLimit(n: number | null) {
     setCap(n);
     void desktop<Preferences>('setPrefs', { chatLimit: n }).catch((e) => setError(reason(e)));
   }
@@ -154,7 +154,7 @@ export function useQuickChat({
       if (
         !brief ||
         JSON.stringify(info.targets) !== JSON.stringify(brief.targets) ||
-        info.allowance !== cap ||
+        (cap != null && info.allowance !== cap) ||
         info.servers.length ||
         info.readOnly !== brief.readOnly ||
         info.workers !== brief.workers ||

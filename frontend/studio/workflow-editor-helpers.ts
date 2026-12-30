@@ -447,12 +447,13 @@ export function runClientLiveChecks(draft: WorkflowGraphDraft): LiveCheckIssue[]
   const byId = new Map(nodes.map(n => [n.id, n]));
   const { layers, cycleNodes } = topologicalLayers(byId);
 
-  if (draft.maxReworkRounds !== undefined && (!Number.isInteger(draft.maxReworkRounds) || draft.maxReworkRounds < 1 || draft.maxReworkRounds > 5)) {
+  if (draft.maxReworkRounds != null && draft.maxReworkRounds !== Infinity
+    && (!Number.isInteger(draft.maxReworkRounds) || draft.maxReworkRounds < 1)) {
     issues.push({
       id: 'live-rework-bounds',
       level: 'error',
       nodeId: null,
-      message: `全局返工轮次上限（${draft.maxReworkRounds}）必须在 1~5 之间`,
+      message: `全局返工轮次上限（${draft.maxReworkRounds}）必须是正整数或无限`,
     });
   }
 
@@ -624,7 +625,6 @@ export function createCustomNodeTemplate(
       requireHumanApproval: true,
       dependsOn,
       writePaths: [],
-      maxRetries: 1,
     };
   }
   if (kind === 'checkpoint') {
@@ -637,7 +637,6 @@ export function createCustomNodeTemplate(
       requireHumanApproval: false,
       dependsOn,
       writePaths: [],
-      maxRetries: 1,
     };
   }
   return {
@@ -649,7 +648,6 @@ export function createCustomNodeTemplate(
     requireHumanApproval: false,
     dependsOn,
     writePaths: [],
-    maxRetries: 2,
   };
 }
 

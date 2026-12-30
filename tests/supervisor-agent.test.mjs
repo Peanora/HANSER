@@ -279,7 +279,7 @@ test('runSupervisorAgent bounds outer tool turns for native agents and strips ca
   assert.equal(answer.action, 'planning');
   assert.equal(turn, 3);
   assert.match(prompts[0], /原生只读沙箱/u);
-  assert.match(prompts[2], /严禁再返回 tools 字段/u);
+  assert.doesNotMatch(prompts[2], /严禁再返回 tools 字段/u);
 
   let extraTurn = 0;
   const runaway = {

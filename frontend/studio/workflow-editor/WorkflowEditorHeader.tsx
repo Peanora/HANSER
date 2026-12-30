@@ -135,9 +135,12 @@ export function WorkflowEditorToolbar({
           <input
             type="number"
             min={1}
-            max={5}
-            value={draft.maxReworkRounds}
-            onChange={e => onPatchDraft({ maxReworkRounds: Number(e.target.value) || 3 })}
+            placeholder="不限"
+            value={draft.maxReworkRounds === Infinity || draft.maxReworkRounds == null ? '' : draft.maxReworkRounds}
+            onChange={e => {
+              const value = e.target.value.trim();
+              onPatchDraft({ maxReworkRounds: value ? Number(value) : Infinity });
+            }}
           />
         </label>
       </div>
