@@ -110,7 +110,8 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
     assert.equal(inferred?.archetypeId, 'web-game');
     assert.equal(inferred?.stackId, 'godot4-3d-game');
 
-    assert.match(godotProfile.stack.promptContract, /msaa_3d = 1/u);
+    assert.match(godotProfile.stack.promptContract, /msaa_3d = 2/u);
+    assert.match(godotProfile.stack.promptContract, /ssao_enabled = true/u);
     const validatedShot = validateProjectFiles(
       [{ path: 'visual-qa/01_overview.png', content: 'png-placeholder' }],
       godotProfile.filePolicy,
