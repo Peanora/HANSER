@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { inferAppProfile } from '../lib/stacks/infer-profile.mjs';
 import { validateProjectFiles } from '../lib/runtime/project-files.mjs';
+import { captureGodotVisualShots } from '../lib/runtime/blender-godot.mjs';
 import { getGodotCraftKitFiles } from '../lib/runtime/godot-craft-kit.mjs';
 import { inspectLocalGitRepo } from '../lib/runtime/git-worktree.mjs';
 import { auditGodotAesthetics } from '../lib/agentic/acceptance/godot-aesthetic-audit.mjs';
@@ -112,6 +113,9 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
 
     assert.match(godotProfile.stack.promptContract, /msaa_3d = 2/u);
     assert.match(godotProfile.stack.promptContract, /ssao_enabled = true/u);
+    assert.match(godotProfile.stack.promptContract, /NEVER launch non-headless GUI `godot --script res:\/\/tests\/shot_probe\.gd`/u);
+    assert.doesNotMatch(godotProfile.stack.promptContract, /60-FPS Mac\/Laptop/u);
+    assert.doesNotMatch(godotProfile.stack.promptContract, /msaa_3d = 1/u);
     const validatedShot = validateProjectFiles(
       [{ path: 'visual-qa/01_overview.png', content: 'png-placeholder' }],
       godotProfile.filePolicy,
@@ -143,6 +147,38 @@ describe('Godot 4 Opus-grade SDF craft kit and 3D aesthetic audit', () => {
     assert.equal(parsed.structure.maxWritePathsPerTask, 24);
     assert.equal(parsed.structure.oversizedTaskIds.length, 0);
     assert.ok(!godotProfile.verificationEngines.includes('browser'), 'native Godot 4 must not advertise browser E2E engine');
+  });
+});
+
+describe('Godot 4 visual QA shot probe defaults', () => {
+  it('defaults captureGodotVisualShots timeout to 45_000 ms', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hanser-godot-shot-timeout-'));
+    const savedEnv = { CI: process.env.CI, GITHUB_ACTIONS: process.env.GITHUB_ACTIONS, DISPLAY: process.env.DISPLAY };
+    let capturedTimeout = null;
+    try {
+      await fs.mkdir(path.join(tmpDir, 'tests'), { recursive: true });
+      await fs.writeFile(path.join(tmpDir, 'tests', 'shot_probe.gd'), 'extends SceneTree\n', 'utf8');
+      delete process.env.CI;
+      delete process.env.GITHUB_ACTIONS;
+      process.env.DISPLAY = ':99';
+      const res = await captureGodotVisualShots({
+        projectDir: tmpDir,
+        godotPath: '/fake/godot',
+        exec: async (_bin, _args, opts) => {
+          capturedTimeout = opts?.timeout ?? null;
+          return { stdout: 'ok', stderr: '' };
+        },
+      });
+      assert.equal(res.ran, true);
+      assert.equal(res.ok, true);
+      assert.equal(capturedTimeout, 45_000);
+    } finally {
+      for (const [key, val] of Object.entries(savedEnv)) {
+        if (val === undefined) delete process.env[key];
+        else process.env[key] = val;
+      }
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });
 
