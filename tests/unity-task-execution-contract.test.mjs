@@ -35,6 +35,66 @@ test('runtime verification artifacts in acceptance criteria do not require stati
   assert.equal(result.tasks.length, 1);
 });
 
+test('Unity StreamingAssets and Resources references fall back to canonical Assets paths without aliasing root directories', () => {
+  const unityProfile = { engine: 'unity', techStack: 'Unity 6 URP' };
+  const resolvedExisting = validateTaskExecutionContracts({
+    tasks: [{
+      id: 'TASK-008',
+      milestone: 'M1',
+      acceptance: ['验证 StreamingAssets/Config/game_catalog.json 与 Resources/RealisticAssetCatalog.asset 可读取'],
+      writePaths: ['Assets/Editor/NeonDistrictBuildTool.cs'],
+    }],
+    existingPaths: [
+      'Assets/StreamingAssets/Config/game_catalog.json',
+      'Assets/Resources/RealisticAssetCatalog.asset',
+      'Assets/Editor/NeonDistrictBuildTool.cs',
+    ],
+    repositoryProfile: unityProfile,
+  });
+  assert.equal(resolvedExisting.tasks.length, 1);
+
+  const resolvedPlanned = validateTaskExecutionContracts({
+    tasks: [
+      { id: 'TASK-001', milestone: 'M1', writePaths: ['Assets/StreamingAssets/Config/v23_catalog.json'] },
+      {
+        id: 'TASK-002',
+        milestone: 'M2',
+        dependsOn: ['TASK-001'],
+        acceptance: ['验证 StreamingAssets/Config/v23_catalog.json 加载正常'],
+        writePaths: ['Assets/Scripts/CatalogCheck.cs'],
+      },
+    ],
+    existingPaths: [],
+    repositoryProfile: unityProfile,
+  });
+  assert.equal(resolvedPlanned.tasks.length, 2);
+
+  // Root-level paths like scripts/helper.mjs must NOT alias with Assets/scripts/helper.mjs.
+  const noRootAlias = validateTaskExecutionContracts({
+    tasks: [{
+      id: 'TASK-003',
+      milestone: 'M1',
+      acceptance: ['运行 scripts/helper.mjs 校验构建'],
+      writePaths: ['Assets/Scripts/App.cs'],
+    }],
+    existingPaths: ['scripts/helper.mjs', 'Assets/scripts/helper.mjs', 'Assets/Scripts/App.cs'],
+    repositoryProfile: unityProfile,
+  });
+  assert.equal(noRootAlias.tasks.length, 1);
+
+  // Missing Assets/Scripts/Foo.cs referenced as Scripts/Foo.cs still requires an owner.
+  assert.throws(() => validateTaskExecutionContracts({
+    tasks: [{
+      id: 'TASK-004',
+      milestone: 'M1',
+      acceptance: ['检查 Scripts/Unowned.cs'],
+      writePaths: ['Assets/Scripts/App.cs'],
+    }],
+    existingPaths: ['Assets/Scripts/App.cs'],
+    repositoryProfile: unityProfile,
+  }), { code: 'planning_contract_error' });
+});
+
 test('fast coverage ignores metadata and distinguishes numeric and behavioral intent',()=>{
   const display={category:'presentation',title:'HUD 显示移动按键控制交互',metadata:'权限'};
   assert.deepEqual(requiredCoverage(display,true),['positive']);
