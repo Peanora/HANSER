@@ -18,6 +18,16 @@
 - [测试计划补全](../lib/agentic/review/coverage-repair.mjs)只追加能匹配具体缺口的行。设计评审对最终计划重新执行覆盖检查、通道检查和独立 QA 投票。
 - [工具回执解析](../lib/core/managed-reply.mjs)在执行前校验整批请求。[开发轮次](../lib/agentic/coder/reply-correction.mjs)仅接受受控入口确认的零执行错误。[主管交接](../lib/agentic/workflow/stage-corrections.mjs)处理重复拒收和可辨认的停滞，沿用写入范围、父版本和轮次余量。用量台账保留拒收事件的已知用量。
 
+### 存量仓库主管的自主排障
+
+在 `supervisor-v1` 的自动返工中，主管可以按故障证据改变排查路径。以下能力沿用原有的模型调用、时间、输入和返工预算。
+
+- [取证](../lib/agentic/workflow/supervisor-agent.mjs)支持用 `test_log` 搜索、分页或查看同版测试日志末尾，用 `compare_source` 对照冻结基线和候选提交中的同一文件。日志仅限已留存的字段，单字段上限为 131,072 个字符。版本对照每侧限 1 MiB 的 UTF-8 文本。两者都不提供验收凭据。
+- [诊断](../lib/agentic/workflow/supervisor-diagnosis.mjs)期间，主管可用 `consult` 向独立诊断席提问。每次诊断只取一次独立意见，包括已自动发起的联合诊断。缺少任务编号、重复指派和范围申请被拒等可纠正的交接问题共用一次补正机会。补正保留查证内容，明确暂停时停止派工。
+- [按文件召回](../lib/agentic/workflow/supervisor-recall.mjs)允许主管在初筛范围之外找到负责实现的原卡。主管必须提供当前候选中查证过的文件和修复依据。平台检查唯一归属、冻结路径和测试保护，再按原负责人建立新修复卡。重试和修复仍须经过独立验收。
+
+[离线集成测试](../tests/supervisor-recall-integration.test.mjs)用固定模型回复和临时 Git 仓库验证交接纠错、版本对照、限定文件、复验和交付。[故障用例](../tests/supervisor-recall.test.mjs)另覆盖 Unity 断言定位与权限拒绝。真实模型应对未知故障的成功率需单独实测。
+
 ## 通用会话与执行层
 
 [分工、上下文与返工](AGENT_CONTEXT.md)列出桌面确认、交付上下文、工具回执、版本绑定和独立验收的衔接。

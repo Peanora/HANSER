@@ -14,6 +14,7 @@ import { createAgenticLlm } from './lib/agentic/llm.mjs';
 import { openProjectMemoryStore } from './lib/agentic/memory/project-memory-store.mjs';
 import { openCommandTrustStore } from './lib/runtime/command-trust.mjs';
 import { openMergeQueueStore } from './lib/agentic/workflow/merge-queue.mjs';
+import { openTaskQueueRuntime } from './lib/agentic/workflow/task-queue-runtime.mjs';
 import { openAutomationHub } from './lib/integrations/automation-hub.mjs';
 import { createMicroIterationService } from './lib/agentic/workflow/micro-iterate.mjs';
 import { createWorkflowEngine } from './lib/agentic/workflow-engine.mjs';
@@ -163,15 +164,30 @@ function resolveMemoryStore(options, store) {
   return { memoryStore: owned, ownedMemoryStore: owned };
 }
 
+function resolveAuxStores(options, store) {
+  const commandTrustStore = options.commandTrustStore ?? openCommandTrustStore(path.join(store.directory, 'command-trust.json'));
+  const ownedMergeQueue = options.mergeQueue === undefined ? openMergeQueueStore(path.join(store.directory, 'merge-queue.sqlite')) : null;
+  const ownedAutomationHub = options.automationHub === undefined ? openAutomationHub(path.join(store.directory, 'automation.sqlite')) : null;
+  const ownedTaskQueue = options.taskQueueRuntime === undefined ? openTaskQueueRuntime(path.join(store.directory, 'task-queue.sqlite')) : null;
+  return {
+    commandTrustStore,
+    ownedMergeQueue,
+    mergeQueue: options.mergeQueue ?? ownedMergeQueue,
+    ownedAutomationHub,
+    automationHub: options.automationHub ?? ownedAutomationHub,
+    ownedTaskQueue,
+    taskQueueRuntime: options.taskQueueRuntime ?? ownedTaskQueue,
+    microIteration: options.microIteration ?? createMicroIterationService(),
+  };
+}
+
 export async function createApp(options = {}) {
   const { store, agentSettings, mcpStore, teamAccess, sourceChangeService } = await initCoreServices(options);
   const { memoryStore, ownedMemoryStore } = resolveMemoryStore(options, store);
-  const commandTrustStore = options.commandTrustStore ?? openCommandTrustStore(path.join(store.directory, 'command-trust.json'));
-  const ownedMergeQueue = options.mergeQueue === undefined ? openMergeQueueStore(path.join(store.directory, 'merge-queue.sqlite')) : null;
-  const mergeQueue = options.mergeQueue ?? ownedMergeQueue;
-  const ownedAutomationHub = options.automationHub === undefined ? openAutomationHub(path.join(store.directory, 'automation.sqlite')) : null;
-  const automationHub = options.automationHub ?? ownedAutomationHub;
-  const microIteration = options.microIteration ?? createMicroIterationService();
+  const {
+    commandTrustStore, ownedMergeQueue, mergeQueue, ownedAutomationHub,
+    automationHub, ownedTaskQueue, taskQueueRuntime, microIteration,
+  } = resolveAuxStores(options, store);
   const sseBroker = createSseBroker({ store });
   const desktopModels = resolveDesktopWorkflowModels(options, agentSettings, teamAccess);
   const deliveryOptions = {
@@ -197,6 +213,8 @@ export async function createApp(options = {}) {
     memoryStore,
     commandTrustStore,
     mcpStore,
+    taskQueueRuntime,
+    taskQueueMode: options.taskQueueMode ?? null,
     resolveLlm: resolveWorkflowLlm,
     agenticDelivery,
   });
@@ -254,13 +272,14 @@ export async function createApp(options = {}) {
         ownedMemoryStore?.close?.();
         ownedMergeQueue?.close?.();
         ownedAutomationHub?.close?.();
+        ownedTaskQueue?.close?.();
         store.close?.();
       })();
     }
     return closing;
   };
 
-  return { server, store, memoryStore, commandTrustStore, sseBroker, workflowEngine, sourceChangeService, teamAccess, agentSettings, mcpStore, agenticDelivery, close };
+  return { server, store, memoryStore, commandTrustStore, taskQueueRuntime, sseBroker, workflowEngine, sourceChangeService, teamAccess, agentSettings, mcpStore, agenticDelivery, close };
 }
 
 export async function startServer(options = {}) {
