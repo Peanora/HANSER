@@ -1,6 +1,8 @@
 import { codingBudget } from '../../lib/runtime/native-budget.mjs';
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { withUnityCheckCli } from './unity-check-cli.mjs';
 import { createUnityQuickCheckBridge } from '../../lib/runtime/unity-quick-check.mjs';
 import { isWindowsUnitySandbox, runAppServer } from './app-server.mjs';
 import { withNativeCopy, withReadOnlyCopy } from './native-workspace.mjs';
@@ -216,8 +218,11 @@ function nativePrompt({ messages, nativeTask }, resumed = false, handoffSummary 
   ].filter(Boolean).join('\n\n');
 }
 
-function draftReceipt(meta) {
-  return meta.draft ? { draft:meta.draft } : {};
+function workerEvidence(meta) {
+  return {
+    ...(meta.draft ? { draft:meta.draft } : {}),
+    ...(meta.unityDiagnostics?.length ? { unityDiagnostics:meta.unityDiagnostics } : {}),
+  };
 }
 
 function checkpointTask(nativeTask,hostDataDir,run,meta) {
@@ -234,7 +239,7 @@ function makeReceipt(meta, purpose, error = null) {
   const outputTokens = count(usage.outputTokens);
   const optional = {
     ...(meta.isolationLevel ? { isolationLevel: meta.isolationLevel } : {}),
-    ...draftReceipt(meta),
+    ...workerEvidence(meta),
     ...(meta.commit ? { snapshotCommit: meta.commit } : {}),
   };
   return {
@@ -333,13 +338,32 @@ function resolveNativeAdapter(launch, execute, readOnly = false, textOnly = fals
 }
 
 
-function diagnosticTools(tools, workspace, dataDir) {
-  if (!tools.toolBridge) return tools;
-  const bridge = tools.toolBridge;
-  return {...tools,toolBridge:{...bridge,async invoke(args,context) {
-    await workspace.saveDraft?.();
-    return bridge.invoke(args,{...context,dataDir});
-  }}};
+function recordDiagnostic(meta, result, started) {
+  const {mode, platform, testFilter, probeMode, sessionReused} = result;
+  if (!['compile','test'].includes(mode)) return;
+  const entries = meta.unityDiagnostics ??= [];
+  if (entries.length >= 6) return;
+  const details = mode === 'test' && ['EditMode','PlayMode'].includes(platform) &&
+    typeof testFilter === 'string' && testFilter.length <= 200 && /^[\w.+;-]+$/u.test(testFilter)
+    ? {platform, testFilter, probeMode:probeMode === 'hot' ? 'hot' : 'cold', sessionReused:sessionReused === true}
+    : {};
+  entries.push({mode, ...details, ok:result.ok === true && !result.skipped, skipped:Boolean(result.skipped),
+    durationMs: Date.now() - started});
+}
+
+function checkedBridge(bridge, workspace, dataDir, meta) {
+  return {...bridge,async invoke(args,context) {
+    // Before any host work, enforce the same path, runner and write checks
+    // as at import. An optional draft capture alone is not a policy check.
+    const started = Date.now();
+    let changes;
+    try { changes = await workspace.validateChanges(); }
+    catch { return {ok:false,diagnosticOnly:true,error:'Check blocked by workspace policy. Verify your write scope.'}; }
+    await workspace.saveDraft?.(changes);
+    const result = await bridge.invoke(args,{...context,dataDir});
+    recordDiagnostic(meta,result,started);
+    return result;
+  }};
 }
 
 function shouldUseStreamingWorkspace(nativeTask) {
@@ -350,15 +374,25 @@ function shouldUseStreamingWorkspace(nativeTask) {
   );
 }
 
-function unityTools(adapter, task, cwd, signal,run) {
-  if (adapter.executor !== 'codex' || task.readOnly || process.env.HANSER_UNITY_QUICK_CHECK === '0'
-    || !isWindowsUnitySandbox(cwd)) return {};
-  const compileOnly=run?.brownfieldState?.repositoryProfile?.minimalPrototype===true;
-  return {toolBridge:createUnityQuickCheckBridge({cwd,repoPath:task.repoPath || task.workspace,signal,compileOnly})};
+async function withUnityDiagnostics({adapter,task,cwd,signal,run,workspaceMeta,createQuickCheck,meta}, invoke) {
+  const codex = adapter.executor === 'codex';
+  const unity = codex ? isWindowsUnitySandbox(cwd) : existsSync(path.join(cwd,'ProjectSettings','ProjectVersion.txt'));
+  if (task.readOnly || !unity || process.env.HANSER_UNITY_QUICK_CHECK === '0') return invoke({},'');
+  const compileOnly = run?.brownfieldState?.repositoryProfile?.minimalPrototype === true;
+  const bridge = createQuickCheck({
+    cwd, repoPath:task.repoPath || task.workspace, signal, compileOnly, repairCard:task.repairCard === true,
+  });
+  try {
+    const toolBridge = checkedBridge(bridge,workspaceMeta,task.hostDataDir,meta);
+    if (codex) return await invoke({toolBridge},'');
+    return await withUnityCheckCli(cwd,toolBridge,signal,note => invoke({},'\n'+note));
+  } finally {
+    await bridge.dispose?.();
+  }
 }
 
 export function createNativeCoder({ launch, model, reasoningEffort, run, nativeSessions = createNativeSessions(), execute,
-  seatContextSoftCap = DEFAULT_SEAT_CONTEXT_SOFT_CAP }) {
+  createQuickCheck = createUnityQuickCheckBridge, seatContextSoftCap = DEFAULT_SEAT_CONTEXT_SOFT_CAP }) {
   const adapter = resolveNativeAdapter(launch, execute, false);
   return {
     model, nativeAgent: true,
@@ -390,16 +424,18 @@ export function createNativeCoder({ launch, model, reasoningEffort, run, nativeS
             ? 'An unverified draft from this exact task was restored. Inspect it and re-run the relevant checks before reporting success.\n' : '';
           const runSignal = signal ? AbortSignal.any([signal, session.signal]) : session.signal;
           try {
-            const tools = unityTools(adapter,nativeTask,cwd,runSignal,run);
-            const response = await invokeWithSeat(adapter.invoke, seat, (resumeConversationId, handoff) => ({
-              ...diagnosticTools(tools,workspaceMeta,task.hostDataDir), ...(adapter.executor === 'codex' ? codingBudget() : {}),
-              launch, cwd, model, reasoningEffort, prompt: recovery + nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || ''),
+            const invoke = (tools, note) => invokeWithSeat(adapter.invoke, seat, (resumeConversationId, handoff) => ({
+              ...tools, ...(adapter.executor === 'codex' ? codingBudget() : {}),
+              launch, cwd, model, reasoningEffort, prompt: recovery + nativePrompt(opts, Boolean(resumeConversationId), handoff, seat.memoryContext || '') + note,
               ...(readOnlyExternalDirs.length ? { readOnlyExternalDirs } : {}),
               ...(resumeConversationId ? { resumeConversationId } : {}),
               ...(seat.persistThread ? { persistThread: true } : {}),
               signal: runSignal,
               onEvent: session.onEvent, onReady: session.onReady, onUsage: update => Object.assign(meta, update),
             }), runSignal, seatContextSoftCap);
+            const response = await withUnityDiagnostics({
+              adapter,task,cwd,signal:runSignal,run,workspaceMeta,createQuickCheck,meta,
+            },invoke);
             Object.assign(meta, {
               model: response.model || model,
               peakContextTokens: response.peakContextTokens,

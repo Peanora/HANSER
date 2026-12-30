@@ -326,7 +326,10 @@ export async function withNativeCopy(task, signal, execute) {
     }
     try {
       return await withDraftCapture(draft, () => delta(undefined), async saveDraft => {
-        const result = await execute(cwd, { readOnlyExternalDirs, saveDraft, restored:restored.length });
+        const result = await execute(cwd, {
+          readOnlyExternalDirs, saveDraft, restored:restored.length,
+          validateChanges: () => delta(signal),
+        });
         signal?.throwIfAborted();
         const changes = await delta(signal);
         const current = await snapshot(root, { source: true, signal, allowedLinks: allowedSourceLinks });
