@@ -623,11 +623,13 @@ export function createCliConfig(item, run = runProcess) {
     const body = parse(init.body);
     if (body.model !== item.model || !Array.isArray(body.messages)) throw invalid();
     const { text, usage, truncated } = await invoke(item, body, init.signal, run, undefined, true);
-    if (truncated)
+    // Do not decode or authorize over-budget tool actions.
+    if (truncated || (body.tools?.length && usage?.completion_tokens > body.max_tokens))
       return Response.json({ choices: [{ message: { content: '' }, finish_reason: 'length' }], usage });
     const message = body.tools?.length ? decodeTools(text, body, usage ?? {}) : { content: text };
-    const finishReason =
-      usage?.completion_tokens > body.max_tokens ? 'length' : message.tool_calls ? 'tool_calls' : 'stop';
+    // Local CLIs may count hidden reasoning or additional steps in usage.
+    // Preserve the measured overrun in the receipt, separate from a cut reply.
+    const finishReason = message.tool_calls ? 'tool_calls' : 'stop';
     return Response.json({ choices: [{ message, finish_reason: finishReason }], usage });
   };
   const cliStream =

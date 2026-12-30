@@ -140,8 +140,15 @@
 | `maxRepairRounds` | 主管调度的返工、里程碑就地修复、任务级重试的累计上限。与显式传入的 `maxAutoReworkRounds` 同时生效时取较小值。 |
 | `maxPerMilestone` | 每个里程碑可消耗的返工次数。没有里程碑归属的修复归入 `integration`。 |
 | `maxPerDefect` | 同一缺陷可消耗的返工次数。失败用例按名称和参数识别，更换提交或同批其他用例发生变化不会重置计数。 |
+| `maxReviewCalls` | 同一运行的仓库独立审查累计请求上限，默认 100 次。包含补读、阻塞项复核和失败请求。 |
+| `maxReviewInputTokens` | 审查累计输入上限，默认 4,000,000。派发前按消息预估，收到用量后校正。 |
+| `maxReviewOutputTokens` | 审查累计输出上限，默认 600,000。派发前按单次请求上限预留，收到用量后校正。 |
+| `maxReviewConcurrency` | 并发审查席位数，限 1 至 4，默认 2。 |
+| `maxReviewToolRounds` | 每个审查分片的补读轮数，限 0 至 2。Unity 按风险分派时默认 1，其余默认 2。 |
 
 显式上限为 0 时禁止相应操作。重试或恢复同一运行不会重置显式上限。已耗尽时保留候选提交和诊断记录，调用方可查看失败原因。省略字段时沿用工作流原有设置。[预算实现](../lib/agentic/workflow/repair-budget.mjs)
+
+仅当仓库运行因 `review_budget_exhausted` 暂停时，`POST /api/projects/:projectId/runs/:runId/control/resume` 可传 `{"reviewLimits":{"maxReviewCalls":120}}`。这里只能修改上表五个审查字段。例中的 120 是本次运行累计总上限，原用量继续计入。未传则保持现有上限。其他暂停原因或混入非审查字段会返回 422。详见[审查成本与恢复](REVIEW_COST_CONTROL.md)。
 
 运行详情中的 `brownfieldState.taskLedger` 记录已集成的卡，原编号不再派工。自动修复卡编号为 `R批次-T序号`，主管新增卡为 `W批次-T序号`。用 `sourceTaskIds`、`baseCommit`、`writtenFiles`、`integrationCommit` 追溯来源与改动。增量批次的 `status: "completed"` 表示已集成。修复结论另看 `taskStatuses[id].verificationStatus` 和 `brownfieldState.repairChecks`。
 

@@ -64,8 +64,27 @@ async function fixture(t,repairLimits,serial=false) {
   const run=await app.workflowEngine.startBrownfieldRun(project.id,{targetRepoPath:repo,repairLimits,sourceCommit:git('rev-parse','HEAD'),
     modelSelection:{executor:'native',model:'stub',targetId:'codex-local'},requirePrdApproval:false,awaitCompletion:true});
   const retry=feedback=>app.workflowEngine.retryNode(project.id,run.id,{nodeId:'coding',awaitCompletion:true,modelUsageConfirmed:true,feedback});
-  return {seen,calls,run,retry};
+  const resume=reviewLimits=>app.workflowEngine.resumeRun(project.id,run.id,{awaitCompletion:true,reviewLimits});
+  return {seen,calls,run,retry,resume};
 }
+
+test('a zero review allowance stops before any seat, then an explicit increase resumes the same candidate',async t=>{
+  const {calls,run,resume}=await fixture(t,{maxReviewCalls:0},true);
+  const count=()=>calls.filter(p=>p.startsWith('review_seat_') || p==='independent_review').length;
+  assert.equal(run.status,'paused',run.automaticDelivery?.error);
+  assert.equal(run.pauseReason,'review_budget_exhausted');
+  assert.equal(run.currentNodeId,'review');
+  assert.equal(run.brownfieldState.reviewBudgetLedger.blockedBy,'maxReviewCalls');
+  assert.ok(run.brownfieldState.reviewBudgetLedger.estimate.initialCalls>0);
+  assert.equal(count(),0);
+  assert.ok(run.artifacts.some(a=>a.name==='review-budget.json'));
+  const commit=run.brownfieldState.brownfield.headCommitSha;
+  const resumed=await resume({maxReviewCalls:12});
+  assert.equal(resumed.status,'completed',resumed.automaticDelivery?.error);
+  assert.equal(resumed.brownfieldState.brownfield.headCommitSha,commit);
+  assert.ok(count()>0);
+  assert.equal(resumed.brownfieldState.reviewBudgetLedger.used.calls,count());
+});
 
 test('test failure then review failure create distinct targeted repairs through the live controller',async t=>{
   const {seen,calls,run}=await fixture(t);
