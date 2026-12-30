@@ -1,3 +1,4 @@
+import { GameArtBoard } from './GameArtBoard';
 import { useState } from 'react';
 import { ArrowRight, Blocks, Download, FileJson, Layers, Sparkles, UserRound } from 'lucide-react';
 import { deriveDesign, renderDerivedDesign, specJson } from '../../lib/agentic/spec/requirements.mjs';
@@ -114,6 +115,7 @@ export function PresentationSpecPanel({ spec }: { spec?: PresentationSpec | null
         {!!bindings.length && <span className="tf-pres-pill">{bindings.length} 条状态绑定</span>}
       </div>
     </div>
+    <GameArtBoard visual={visual} />
     <div className="tf-pres-grid">
       {visual && (visual.direction || visual.consistencyRules?.length) && (
         <div className="tf-pres-box" data-testid="presentation-visual-system">
