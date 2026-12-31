@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -7,10 +8,15 @@ import { buildBrownfieldMessages } from '../../../lib/agentic/brownfield/message
 import { runVisualCritiqueLoop } from '../../../lib/agentic/acceptance/visual-critic.mjs';
 import { createNativeCoder } from '../../../desktop/cli/native-coder.mjs';
 import { normalizeWorkflowGraphDraft } from '../../../lib/agentic/workflow-validator.mjs';
+import { planRepairCards } from '../../../lib/agentic/workflow/company-routing.mjs';
+import { classifyFailure } from '../../../lib/agentic/workflow/failure-policy.mjs';
 import { migrateLegacyDefaultBudgets, repositoryDefaultsForRetry } from '../../../lib/agentic/workflow/repository-defaults.mjs';
+import { evaluateScopeAmendment } from '../../../lib/agentic/workflow/scope-amendment.mjs';
 import { diagnose } from '../../../lib/agentic/workflow/supervisor-diagnosis.mjs';
+import { infrastructureAction, recoveryDecision } from '../../../lib/agentic/workflow/supervisor-recovery.mjs';
 import { createTeamTaskQueueAdapter } from '../../../lib/agentic/workflow/task-queue-adapter.mjs';
 import { openTaskQueueRuntime } from '../../../lib/agentic/workflow/task-queue-runtime.mjs';
+import { assertUnityRepairScope } from '../../../lib/agentic/workflow/unity-repair-scope.mjs';
 import { createDefaultWorkflowGraphDraft } from '../../../lib/core/contracts.mjs';
 
 const HEAD = 'a'.repeat(40);
@@ -295,4 +301,178 @@ test('team task queue keeps maxAttempts unlimited when workerRounds is omitted e
   adapter.initialize([{ id: 'T-retry', owner: 'dev-a', attempts: 2, writePaths: ['src/a.mjs'] }]);
   assert.equal(runtime.getTask('run-unlimited', 'T-retry').maxAttempts, Infinity);
   adapter.stopAllHeartbeats();
+});
+
+test('supervisor-diagnosed repair of newly added candidate tests is allowed while baseline and frozen tests stay blocked', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-new-test-repair-'));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 4 }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@local.invalid', ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    windowsHide: true,
+  }).trim();
+  git('init', '-q');
+  await mkdir(path.join(dir, 'Assets/Tests/PlayMode'), { recursive: true });
+  await mkdir(path.join(dir, 'Assets/Scripts'), { recursive: true });
+  await writeFile(path.join(dir, 'Assets/Tests/PlayMode/BaselineTests.cs'), 'void Base() {}');
+  await writeFile(path.join(dir, 'Assets/Scripts/Core.cs'), 'class Core {}');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  await writeFile(path.join(dir, 'Assets/Tests/PlayMode/NewV23Tests.cs'), 'void NewCase() {}');
+  git('add', '.');
+  git('commit', '-qm', 'candidate');
+  const head = git('rev-parse', 'HEAD');
+
+  const newTest = 'Assets/Tests/PlayMode/NewV23Tests.cs';
+  const baseTest = 'Assets/Tests/PlayMode/BaselineTests.cs';
+  const coreFile = 'Assets/Scripts/Core.cs';
+  const tasks = [
+    { id: 'T-QA', owner: 'qa', writePaths: [newTest, baseTest], dependsOn: [] },
+    { id: 'T-CORE', owner: 'dev', writePaths: [coreFile], dependsOn: [] },
+  ];
+  const makeCtx = (selectedPath, frozenTestPaths = []) => ({
+    run: { dispatchPolicy: 'supervisor-v1', frozenTestPaths },
+    graph: { targetRepoPath: dir },
+    ac: new AbortController(),
+    tracer: { log() {} },
+    state: {
+      repositoryProfile: { engine: 'unity' },
+      brownfield: {
+        worktreePath: dir,
+        headCommitSha: head,
+        inspection: { existingPaths: [baseTest, coreFile] },
+      },
+      taskPlan: { tasks },
+      taskLedger: structuredClone(tasks),
+    },
+    resolveSupervisor: () => ({
+      chat: async () => ({
+        content: JSON.stringify({
+          action: 'repair',
+          taskIds: ['T-QA'],
+          reason: '已核实生产逻辑正确，问题在测试前置条件',
+          assignments: [{ taskId: 'T-QA', owner: 'qa', writePaths: [selectedPath], instruction: '修复测试前置条件，保留断言' }],
+        }),
+      }),
+    }),
+  });
+
+  // 1) Newly added non-frozen candidate test diagnosed by supervisor -> ALLOWED
+  const okCards = await planRepairCards(makeCtx(newTest), tasks, `${newTest}:10 Expected empty`, head);
+  assert.equal(okCards.length, 1);
+  assert.deepEqual(okCards[0].writePaths, [newTest]);
+
+  // 2) Pre-existing baseline test -> STILL BLOCKED
+  await assert.rejects(
+    planRepairCards(makeCtx(baseTest), tasks, `${baseTest}:10 Expected empty`, head),
+    { code: 'team_blocked' },
+  );
+
+  // 3) Explicitly frozen test -> STILL BLOCKED
+  await assert.rejects(
+    planRepairCards(makeCtx(newTest, [newTest]), tasks, `${newTest}:10 Expected empty`, head),
+    { code: 'team_blocked' },
+  );
+});
+
+test('candidate test failure text with domain words like 授权/权限/预算 does not trigger false host hold', () => {
+  const testResult = {
+    ok: false,
+    actualExecuted: true,
+    exitCode: 1,
+    stdout: '[unity-tests] EditMode total=90 passed=88 failed=2 skipped=0',
+    stderr: [
+      '- FAIL NeonDistrict.Tests.Experience.WindowsEntryEditModeTests.WindowsPreflight:',
+      'UnityEditor.Build.BuildFailedException : [RealisticAssetCatalogBaker] 只读校验失败。校验入口没有写入授权，已停止烘焙或构建。',
+      'Error: EditMode 未全部通过，退出码 2',
+    ].join('\n'),
+  };
+  const state = {
+    brownfield: { headCommitSha: HEAD, testResult },
+    recoveryLog: [],
+  };
+  const err = Object.assign(Error('集成测试失败 校验入口没有写入授权'), { code: 'coding_verification_failed' });
+
+  assert.equal(infrastructureAction(state, err.message), null);
+  assert.equal(classifyFailure({ error: Error('集成测试失败 校验入口没有写入授权'), nodeId: 'api_test', testResult }).failureClass, 'code_or_asset_defect');
+
+  const decision = recoveryDecision({ state, run: { enableAutoRework: true }, graph: {} }, 'coding', err, { targetNodeId: 'coding', maxRounds: Infinity });
+  assert.notEqual(decision.action, 'hold');
+  assert.equal(decision.failureClass, 'code_or_asset_defect');
+
+  // Genuine host license/permission errors without candidate test failures still hold.
+  assert.equal(infrastructureAction({ brownfield: { testResult: { ok: false, stdout: '0 tests', stderr: 'license denied' } } }, 'failed'), 'hold');
+  assert.equal(infrastructureAction({ brownfield: { testResult: { ok: true } }, mcpVerification: { ok: false } }, '权限不足'), 'hold');
+});
+
+test('assertUnityRepairScope allows approvedAmendmentPaths and Assets json data while keeping protected dirs blocked', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-unity-scope-'));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 4 }));
+  await mkdir(path.join(dir, 'Assets/Resources/Data'), { recursive: true });
+  await mkdir(path.join(dir, 'Assets/Scripts'), { recursive: true });
+  await writeFile(path.join(dir, 'Assets/Resources/Data/game_catalog.json'), '{}');
+  await writeFile(path.join(dir, 'Assets/Scripts/Shop.cs'), 'class Shop {}');
+
+  const ctx = {
+    run: {},
+    state: {
+      brownfield: { worktreePath: dir },
+      frozenTestPaths: ['Assets/Tests/Frozen.cs'],
+    },
+  };
+  assert.doesNotThrow(() => assertUnityRepairScope(ctx, [{
+    id: 'R1-T1',
+    unityRepair: true,
+    writePaths: ['Assets/Scripts/Shop.cs'],
+    approvedAmendmentPaths: ['Assets/Resources/Data/game_catalog.json'],
+    repairPaths: ['Assets/Scripts/Shop.cs', 'Assets/Resources/Data/game_catalog.json'],
+  }]));
+  assert.throws(() => assertUnityRepairScope(ctx, [{
+    id: 'R1-T2',
+    unityRepair: true,
+    writePaths: ['ProjectSettings/GraphicsSettings.asset'],
+    repairPaths: ['ProjectSettings/GraphicsSettings.asset'],
+  }]), { code: 'team_blocked' });
+});
+
+test('scope amendment accepts up to 8 unowned paths and diagnosis allows up to 3 inspect rounds', async t => {
+  const paths = Array.from({ length: 8 }, (_, i) => `src/mod-${i}.mjs`);
+  const evalOk = evaluateScopeAmendment({
+    task: { id: 'T1', owner: 'dev', writePaths: ['src/index.mjs'] },
+    allTasks: [{ id: 'T1', owner: 'dev', writePaths: ['src/index.mjs'] }],
+    addPaths: paths,
+    rationale: '跨模块修复',
+    evidence: '测试日志定位 8 个文件',
+    state: {},
+  });
+  assert.equal(evalOk.approved, true);
+  assert.equal(evalOk.approvedPaths.length, 8);
+
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-multi-inspect-'));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 4 }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@local.invalid', ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    windowsHide: true,
+  }).trim();
+  git('init', '-q');
+  await writeFile(path.join(dir, 'a.mjs'), 'export const a = 1;');
+  await writeFile(path.join(dir, 'b.mjs'), 'export const b = 2;');
+  git('add', '.');
+  git('commit', '-qm', 'init');
+  const head = git('rev-parse', 'HEAD');
+  let calls = 0;
+  const res = await diagnose(
+    { state: { brownfield: { worktreePath: dir, headCommitSha: head } }, ac: new AbortController(), tracer: { log() {} } },
+    [{ id: 'T1', owner: 'dev', writePaths: ['a.mjs', 'b.mjs'] }],
+    'b.mjs failed',
+    async () => {
+      calls += 1;
+      if (calls === 1) return { action: 'inspect', paths: ['a.mjs'] };
+      if (calls === 2) return { action: 'inspect', paths: ['b.mjs'] };
+      return { action: 'repair', taskIds: ['T1'], reason: '查证两轮后定位', assignments: [{ taskId: 'T1', writePaths: ['b.mjs'] }] };
+    },
+  );
+  assert.equal(calls, 3);
+  assert.deepEqual(res.selected[0].repairPaths, ['b.mjs']);
 });
