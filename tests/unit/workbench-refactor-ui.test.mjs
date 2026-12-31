@@ -42,6 +42,10 @@ test('log normalizer drops heartbeat noise, translates categories, and merges SS
   assert.equal(isNoiseMessage('产品经理提交 3 项提案'), false);
   assert.equal(translateCategory('meeting'), '会议');
   assert.equal(translateCategory('api_test'), '接口测试');
+  assert.equal(translateCategory('native_model_activity'), '模型推理');
+  assert.equal(translateCategory('native_tool_activity'), '工具执行');
+  assert.equal(translateCategory('native_file_activity'), '文件活动');
+  assert.equal(translateCategory('native_heartbeat'), 'Agent 心跳');
 
   const rows = buildCleanLogRows(
     [

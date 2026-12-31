@@ -206,6 +206,13 @@ test('long requirements preserve the current repair handoff through the native w
   await writeFile(path.join(root,'README.md'),'project');
   const worker=planned(fixture());
   const request=workerMessages(worker,head,'长需求示例\n'.repeat(10000));
+  const repairInput=JSON.parse(request[1].content);
+  assert.ok(repairInput.repairPacket);
+  assert.equal(repairInput.incrementalRequirements,undefined);
+  assert.equal(repairInput.specSummary,undefined);
+  assert.equal(repairInput.experienceContract,undefined);
+  assert.deepEqual(repairInput.repairPacket.writePaths,worker.writePaths);
+  assert.deepEqual(repairInput.repairPacket.acceptance,worker.acceptance);
   const toolState={worktreePath:root,hostVerification:true,repairCard:true,allowUnchanged:true,allowedWritePaths:worker.writePaths};
   await runNativeBrownfield({llm:createNativeCoder({launch:cli,model,run,nativeSessions:createNativeSessions()}),
     messages:request,receipts:[],toolState,taskId:worker.id,owner:worker.owner});

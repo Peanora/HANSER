@@ -151,14 +151,16 @@ function createRoleMemory(memoryStore = null, persistCodex = false) {
 
 // HANSER owns routing and cancellation. No renderer access to the process,
 // raw command stream, server thread IDs, account or absolute workspace paths.
-export function createNativeSessions({ memoryStore = null, persistCodex = false, dataDir = undefined } = {}) {
+export function createNativeSessions({ memoryStore = null, persistCodex = false, dataDir = undefined, heartbeatMs = 15_000 } = {}) {
   const active = new Map();
   const memory = createRoleMemory(memoryStore,persistCodex);
   function open(run, task, model, cwd, provider) {
     const id = randomUUID();
     const ac = new AbortController();
-    const info = { id, taskId: task.taskId, provider, model, startedAt: Date.now(), commands: 0, files: [], canSteer: false,
-      readOnly: Boolean(task.readOnly), nodeId: task.nodeId || 'coding', failedCommands: 0 };
+    const startedAt = Date.now();
+    const info = { id, taskId: task.taskId, provider, model, startedAt, commands: 0, files: [], canSteer: false,
+      readOnly: Boolean(task.readOnly), nodeId: task.nodeId || 'coding', failedCommands: 0,
+      activityPhase: 'model', lastActivityAt: startedAt, lastFileActivityAt: null };
     const slot = { info, projectId: run?.projectId, runId: run?.id, ac };
     active.set(id, slot);
     // An explicit task.maxCommands remains available for callers that want a
@@ -168,6 +170,9 @@ export function createNativeSessions({ memoryStore = null, persistCodex = false,
       ? (Number.isSafeInteger(task.maxCommands) && task.maxCommands > 0 ? task.maxCommands : Infinity)
       : 0;
     function onEvent(item) {
+      const type = String(item?.type || 'model');
+      info.lastActivityAt = Date.now();
+      info.activityPhase = type === 'fileChange' ? 'file' : /command|tool/iu.test(type) ? 'tool' : 'model';
       if (item.type === 'commandExecution') {
         info.commands++;
         if (item.status === 'failed' || item.exitCode > 0) info.failedCommands++;
@@ -179,17 +184,30 @@ export function createNativeSessions({ memoryStore = null, persistCodex = false,
         }
       }
       if (item.type === 'fileChange') {
+        info.lastFileActivityAt = info.lastActivityAt;
         if (task.readOnly) info.writeAttempted = true;
         const files = (item.changes ?? []).map(change => fileLabel(cwd, change.path)).filter(Boolean);
         info.files = [...new Set([...info.files, ...files])].slice(-40);
       }
-      task.onActivity?.({ commands: info.commands, files: [...info.files], type: item.type });
+      task.onActivity?.({ commands: info.commands, files: [...info.files], type, phase: info.activityPhase,
+        lastActivityAt: info.lastActivityAt, lastFileActivityAt: info.lastFileActivityAt });
     }
     function onReady(steer) {
       slot.steer = steer;
       info.canSteer = true;
     }
-    return { onEvent, onReady, info, close: () => active.delete(id), signal: ac.signal };
+    const interval = Math.max(100, Number(heartbeatMs) || 15_000);
+    const heartbeat = setInterval(() => {
+      if (ac.signal.aborted) return;
+      task.onActivity?.({ commands: info.commands, files: [...info.files], type: 'heartbeat', phase: info.activityPhase,
+        lastActivityAt: info.lastActivityAt, lastFileActivityAt: info.lastFileActivityAt });
+    }, interval);
+    heartbeat.unref?.();
+    return {
+      onEvent, onReady, info,
+      close: () => { clearInterval(heartbeat); active.delete(id); },
+      signal: ac.signal,
+    };
   }
   const matches = (item, projectId, runId) => Boolean(projectId && runId && item?.projectId === projectId && item.runId === runId);
   return {

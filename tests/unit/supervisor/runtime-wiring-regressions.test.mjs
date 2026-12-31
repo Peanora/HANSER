@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 import { buildHandoffContract } from '../../../lib/agentic/context.mjs';
 import { compactRunForWire } from '../../../lib/core/run-projection.mjs';
@@ -124,6 +125,23 @@ test('shadow queue contention settles the mirrored task instead of leaving it re
   const completed = adapter.complete(tasks[1], second.lease, { ok: true });
   assert.equal(completed.status, 'completed');
   assert.equal(runtime.getTask('run-shadow', 'B').status, 'completed');
+});
+
+test('team queue sweeps an expired lease while the controller is still alive', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-lease-sweep-'));
+  const runtime = openTaskQueueRuntime(path.join(dir, 'queue.sqlite'));
+  t.after(async () => {
+    runtime.close();
+    await rm(dir, { recursive: true, force: true, maxRetries: 4 });
+  });
+  const adapter = createTeamTaskQueueAdapter({ runtime, runId: 'run-sweep', mode: 'enforced', leaseMs: 100 });
+  const task = { id: 'stale', owner: 'worker', writePaths: ['src/stale.mjs'] };
+  adapter.initialize([task]);
+  const claimed = runtime.claimTask({ runId: 'run-sweep', taskId: 'stale', workerId: 'dead-worker', leaseMs: 100 });
+  assert.equal(claimed.ok, true);
+  await delay(350);
+  assert.equal(runtime.getTask('run-sweep', 'stale').status, 'ready');
+  adapter.stopAllHeartbeats();
 });
 
 test('recoverable 429 errors persist a paused run instead of converting it to failed', async () => {

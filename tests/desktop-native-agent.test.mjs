@@ -59,6 +59,20 @@ test('native agent uses a filtered copy and reports real file deltas, usage and 
   assert.deepEqual(nativeSessions.list('p1','run1'), []);
 });
 
+test('native sessions emit a real heartbeat with the latest activity phase', async () => {
+  const events = [];
+  const sessions = createNativeSessions({ heartbeatMs: 100 });
+  const session = sessions.open({ id: 'run1', projectId: 'p1' }, {
+    taskId: 't1', onActivity: item => events.push(item),
+  }, 'test-model', process.cwd(), 'codex');
+  session.onEvent({ type: 'commandExecution' });
+  await new Promise(resolve => setTimeout(resolve, 140));
+  assert.ok(events.some(item => item.type === 'heartbeat' && item.phase === 'tool'));
+  assert.equal(sessions.list('p1', 'run1')[0].activityPhase, 'tool');
+  session.close();
+  assert.deepEqual(sessions.list('p1', 'run1'), []);
+});
+
 test('native rejects out-of-scope files, links, deletion, protected paths, binary input and aborts without touching original', async t => {
   const workspace = await fixture(t);
   for (const mutate of [
