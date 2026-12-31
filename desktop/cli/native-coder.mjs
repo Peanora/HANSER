@@ -687,13 +687,14 @@ async function invokeValidReaderReply(adapter, args, body, runSignal) {
     throw Error('原生只读续聊未返回有效结果，重建干净会话重试。');
   }
   const suffix = body.response_format && !body.tools?.length
-    ? '\n\n[FORMAT REPAIR] Your previous reply was empty or not a valid JSON object. Return ONLY one strictly valid JSON object matching the schema — no prose, no commentary, no trailing text.'
-    : '\n\n[RETRY] Previous reply was empty. Provide the complete response now.';
+    ? '\n\n[FORMAT REPAIR] Your previous reply was empty or not a valid JSON object. Do NOT call any tools. Return ONLY one strictly valid JSON object matching the schema — no prose, no commentary, no trailing text.'
+    : '\n\n[RETRY] Previous reply was empty. Do NOT call any tools. Provide the complete response now.';
+  const basePrompt = args.textOnlyPrompt || args.prompt;
   const retry = await adapter.invoke({
     ...args,
     resumeConversationId: null,
     textOnlyRetry: true,
-    prompt: args.prompt + suffix,
+    prompt: basePrompt + suffix,
   });
   return mergeReaderResponses(first, retry);
 }
@@ -720,8 +721,9 @@ export function createNativeReader({ launch, model, reasoningEffort, run, role, 
       try {
         const result = await withReadOnlyCopy(scope, signal, async (cwd, files) => {
           const skipEvidence = PRE_CODING_READER_NODES.has(scope.nodeId) && !scope.repoPath && !scope.files?.length;
-          const evidence = !skipEvidence && adapter.executor === 'codex' && scope.nodeId !== 'meeting'
+          const inlineEvidence = !skipEvidence && scope.nodeId !== 'meeting'
             ? readerEvidence(files, body, scope.requestedSources, scope.evidencePaths) : '';
+          const evidence = adapter.executor === 'codex' ? inlineEvidence : '';
           const session = nativeSessions.open(run, task, model, cwd, adapter.provider);
           meta.session = session.info;
           const runSignal = signal ? AbortSignal.any([signal, session.signal]) : session.signal;
@@ -733,6 +735,7 @@ export function createNativeReader({ launch, model, reasoningEffort, run, role, 
               ...(resumeConversationId ? { resumeConversationId } : {}),
               ...(seat.persistThread ? { persistThread: true } : {}),
               prompt: readerPrompt(scope, body, Boolean(resumeConversationId), seat.memoryContext || '', textOnly || skipEvidence, evidence, handoff),
+              textOnlyPrompt: readerPrompt(scope, body, false, seat.memoryContext || '', true, inlineEvidence, handoff),
               signal: runSignal,
               onEvent: session.onEvent, onReady: session.onReady, onUsage: update => Object.assign(meta, update),
             }), runSignal);

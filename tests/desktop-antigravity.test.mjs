@@ -184,7 +184,9 @@ test('createNativeReader recovers from empty resumed and fresh replies via clean
   assert.equal(calls[2].textOnlyRetry, false);
   assert.equal(calls[3].resume, null);
   assert.equal(calls[3].textOnlyRetry, true);
-  assert.match(calls[3].prompt, /\[FORMAT REPAIR\]/u);
+  assert.match(calls[3].prompt, /^Text-only analysis mode: do NOT call any tools/u);
+  assert.doesNotMatch(calls[3].prompt, /Inspect the relevant files in this snapshot/u);
+  assert.match(calls[3].prompt, /\[FORMAT REPAIR\].*Do NOT call any tools/u);
 });
 
 test('runAntigravity automatically retries premature empty [] responses without file edits and strips --resume on retry', async () => {
