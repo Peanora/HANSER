@@ -447,16 +447,6 @@ export function runClientLiveChecks(draft: WorkflowGraphDraft): LiveCheckIssue[]
   const byId = new Map(nodes.map(n => [n.id, n]));
   const { layers, cycleNodes } = topologicalLayers(byId);
 
-  if (draft.maxReworkRounds != null && draft.maxReworkRounds !== Infinity
-    && (!Number.isInteger(draft.maxReworkRounds) || draft.maxReworkRounds < 1)) {
-    issues.push({
-      id: 'live-rework-bounds',
-      level: 'error',
-      nodeId: null,
-      message: `全局返工轮次上限（${draft.maxReworkRounds}）必须是正整数或无限`,
-    });
-  }
-
   if (cycleNodes.length > 0) {
     issues.push({
       id: 'live-cycle',

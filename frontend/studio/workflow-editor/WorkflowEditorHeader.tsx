@@ -130,19 +130,7 @@ export function WorkflowEditorToolbar({
             <span>主管持续返工</span>
           </label>
         )}
-        <label className="wf-tb-num" title="含首次执行，设为 1 时首错停止">
-          <span>{draft.continuousRework ? '同一故障轮次' : '返工上限'}</span>
-          <input
-            type="number"
-            min={1}
-            placeholder="不限"
-            value={draft.maxReworkRounds === Infinity || draft.maxReworkRounds == null ? '' : draft.maxReworkRounds}
-            onChange={e => {
-              const value = e.target.value.trim();
-              onPatchDraft({ maxReworkRounds: value ? Number(value) : Infinity });
-            }}
-          />
-        </label>
+        <span className="wf-unlimited-note">返工持续执行，保留完整用量与证据记录</span>
       </div>
 
       <div className="wf-ide-toolbar-right">
