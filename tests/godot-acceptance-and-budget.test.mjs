@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveProjectProfile } from '../lib/stacks/registry.mjs';
 import { incrementalCoderBudget } from '../lib/agentic/coder.mjs';
-import { hasVerifiedArchive } from '../lib/agentic/delivery/release-policy.mjs';
+import { hasVerifiedArchive, releaseBlocker } from '../lib/agentic/delivery/release-policy.mjs';
 import { buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
 import { parseGodotBotCases } from '../lib/runtime/blender-godot.mjs';
 
@@ -181,11 +181,20 @@ describe('Godot 4 release quality gate (godot_engine_verified)', () => {
     const cases = [
       ['wrong engine', { contract: { engine: 'cli' } }],
       ['passed=0', { contract: { passed: 0 } }],
+      ['passed=1.5 non-integer', { contract: { passed: 1.5 } }],
+      ['failed missing', { contract: { failed: undefined } }],
+      ['notRun missing', { contract: { notRun: undefined } }],
+      ['empty cases array', { contract: { cases: [] } }],
       ['failed=1 with ok=true', { contract: { failed: 1, ok: true } }],
       ['notRun=1', { contract: { notRun: 1 } }],
+      ['attempt commit missing', { contract: { candidateCommit: '' } }],
+      ['attempt hash missing', { contract: { sourceHash: '' } }],
       ['suite-level contractStale', { contract: { candidateCommit: 'commit-old' } }],
       ['case-level contractStale', { contract: { cases: [{ name: 'REQ-001.scene | stale', passed: true, candidateCommit: 'commit-old', sourceHash: 'hash-1' }] } }],
       ['archive wrong engine', { releaseContract: { engine: 'cli' } }],
+      ['archive cases empty', { releaseContract: { cases: [] } }],
+      ['archive commit missing', { releaseContract: { candidateCommit: '' } }],
+      ['archive hash missing', { releaseContract: { sourceHash: '' } }],
       ['archive suite commit stale', { releaseContract: { candidateCommit: 'commit-old' } }],
       ['archive suite hash stale', { releaseContract: { sourceHash: 'hash-old' } }],
       ['archive case commit stale', { releaseContract: { cases: [{ name: 'REQ-001.scene', passed: true, candidateCommit: 'commit-old', sourceHash: 'hash-1' }] } }],
@@ -203,12 +212,15 @@ describe('Godot 4 release quality gate (godot_engine_verified)', () => {
     const verifiedRtm = makeVerifiedRtmRows();
     const validShot = { path: 'visual-qa/01_overview.png', valid: true, isBlankOrUniform: false, bytes: 842502 };
     const blankShot = { path: 'visual-qa/02_closeup.png', valid: true, isBlankOrUniform: true, bytes: 1200 };
+    const missingBlankFlagShot = { path: 'visual-qa/02_closeup.png', valid: true, bytes: 842502 };
     const zeroByteShot = { path: 'visual-qa/03_action.png', valid: true, isBlankOrUniform: false, bytes: 0 };
     const visualCases = [
       ['missing attempt visualQa', { attemptVisualQa: null }],
       ['missing release visualQa', { releaseVisualQa: null }],
       ['zero valid screenshots', { attemptVisualQa: validVisualQa({ screenshots: [] }) }],
-      ['invalid screenshot only', { releaseVisualQa: validVisualQa({ screenshots: [{ path: 'a.png', valid: false, bytes: 0 }] }) }],
+      ['invalid screenshot only', { releaseVisualQa: validVisualQa({ screenshots: [{ path: 'a.png', valid: false, isBlankOrUniform: false, bytes: 0 }] }) }],
+      ['missing isBlankOrUniform in attempt', { attemptVisualQa: validVisualQa({ screenshots: [missingBlankFlagShot] }) }],
+      ['missing isBlankOrUniform in archive', { releaseVisualQa: validVisualQa({ screenshots: [missingBlankFlagShot] }) }],
       ['mixed blank screenshot in attempt', { attemptVisualQa: validVisualQa({ screenshots: [validShot, blankShot] }) }],
       ['mixed zero-byte screenshot in archive', { releaseVisualQa: validVisualQa({ screenshots: [validShot, zeroByteShot] }) }],
       ['blankCount=1 only', { attemptVisualQa: validVisualQa({ blankCount: 1 }) }],
@@ -236,11 +248,11 @@ describe('Godot 4 release quality gate (godot_engine_verified)', () => {
     }
   });
 
-  it('keeps non-Godot web-canvas-game and python-cli behavior unchanged', () => {
+  it('keeps non-Godot web-canvas-game and python-cli behavior unchanged and omits godot_engine_verified', () => {
     const webReport = buildIntegrationTestReport(makeGodotIntegrationInput({
       appProfile: { archetypeId: 'web-game', stackId: 'web-canvas-game' },
     }));
-    assert.equal(webReport.exitCriteria.godot_engine_verified, false);
+    assert.equal(Object.hasOwn(webReport.exitCriteria, 'godot_engine_verified'), false);
     assert.equal(webReport.exitCriteria.e2e_not_skipped, false);
     assert.equal(webReport.exitCriteria.p0_verified, false);
     assert.equal(webReport.overallPassed, false);
@@ -248,15 +260,21 @@ describe('Godot 4 release quality gate (godot_engine_verified)', () => {
     const cliProfile = resolveProjectProfile({ archetypeId: 'cli-tool', stackId: 'python-cli' });
     assert.ok(cliProfile.releaseGates.includes('p0_verified'));
     assert.ok(!cliProfile.releaseGates.includes('godot_engine_verified'));
-    const cliReport = buildIntegrationTestReport(makeGodotIntegrationInput({
+    const cliInput = makeGodotIntegrationInput({
       appProfile: { archetypeId: 'cli-tool', stackId: 'python-cli' },
       contract: { engine: 'cli', runner: 'cli', passed: 2, failed: 0, ok: true, cases: [{ name: '[REQ-001] ok', passed: true, assertions: 1, observations: { outputAssertions: 1 } }] },
       releaseContract: { engine: 'cli', passed: 2, failed: 0, ok: true, skipped: false, notRun: 0 },
       rtmRows: makeVerifiedRtmRows(),
-    }));
-    assert.equal(cliReport.exitCriteria.godot_engine_verified, false);
+    });
+    const cliReport = buildIntegrationTestReport(cliInput);
+    assert.equal(Object.hasOwn(cliReport.exitCriteria, 'godot_engine_verified'), false);
     assert.equal(cliReport.exitCriteria.p0_verified, true);
     assert.equal(cliReport.exitCriteria.contract_passed, true);
     assert.equal(cliReport.overallPassed, true);
+
+    cliInput.attempts[0].review.verdict = 'fail';
+    const failedCliReport = buildIntegrationTestReport(cliInput);
+    assert.equal(failedCliReport.overallPassed, false);
+    assert.doesNotMatch(releaseBlocker(failedCliReport), /Godot/iu);
   });
 });
