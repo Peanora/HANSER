@@ -159,6 +159,20 @@ test('resumed Codex turns account for new work only, including multiple tool ste
   assert.equal(out.modelRequests,2);
 });
 
+test('native turn requests a context checkpoint before its history reaches the provider window', async () => {
+  const events = [];
+  const out = await runAppServer({
+    cwd: process.cwd(), prompt: 'test', timeoutMs: 5000, contextSoftCapTokens: 100,
+    onEvent: item => events.push(item.type),
+    boot: boot(
+      "if(method==='turn/start'){reply({turn:{id:'tr'}});event('turn/started',{turn:{id:'tr'}});setTimeout(()=>event('thread/tokenUsage/updated',{tokenUsage:{total:{inputTokens:120,outputTokens:2},last:{inputTokens:120,outputTokens:2}}}),0);}" +
+      "if(method==='turn/steer'){reply({turnId:'tr'});event('turn/completed',{turn:{id:'tr',status:'completed'}});}"
+    ),
+  });
+  assert.ok(events.includes('contextCheckpoint'));
+  assert.equal(out.usage.contextTokens, 120);
+});
+
 test('peak precedes the final step and duplicated notifications do not count as model requests',async()=>{
   const event=n=>"event('thread/tokenUsage/updated',{tokenUsage:{total:{inputTokens:"+n+"},last:{inputTokens:"+(n===90000?90000:8000)+"}}});";
   const result=await runAppServer({cwd:process.cwd(),prompt:'test',timeoutMs:5000,

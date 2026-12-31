@@ -26,9 +26,10 @@ function fileLabel(cwd, name) {
   return relative.startsWith('..') || path.isAbsolute(relative) ? '' : relative.slice(0, 240);
 }
 
-// Context rotation is opt-in. Provider context-window and transport limits
-// remain authoritative when no explicit seat cap is supplied.
-const DEFAULT_SEAT_CONTEXT_SOFT_CAP = Infinity;
+// This is a per-thread rotation threshold. It never limits total calls or
+// repair rounds. Once a native thread reaches it, the host asks the worker to
+// finish a focused checkpoint and starts the next turn with a short handoff.
+const DEFAULT_SEAT_CONTEXT_SOFT_CAP = 100_000;
 
 function trimHandoffSummary(text) {
   const clean = String(text ?? '').replace(/\s+/gu, ' ').trim();
@@ -38,7 +39,8 @@ function trimHandoffSummary(text) {
 
 function physicalSeat(run,role,meta){
   if(!meta?.executor || !meta.model) return role;
-  return JSON.stringify([role,meta.executor,meta.model,...(meta.reuseSession?[run.id]:[])]);
+  return JSON.stringify([role,meta.executor,meta.model,
+    ...(meta.sessionScope ? [meta.sessionScope] : meta.reuseSession ? [run.id] : [])]);
 }
 function resolvePersistedSeat(memoryStore, run, seatKey, meta) {
   if (!memoryStore || !run?.projectId || !seatKey) return null;
@@ -104,7 +106,7 @@ function createRoleMemory(memoryStore = null, persistCodex = false) {
   const busy = new Set();
   const quiet = meta => !persistCodex && meta?.executor === 'codex';
   const makeKey = (run, seatKey, meta) => run?.projectId && run?.id && seatKey
-    ? JSON.stringify([run.projectId,run.id,seatKey,meta?.executor,meta?.model]) : null;
+    ? JSON.stringify([run.projectId,run.id,seatKey,meta?.executor,meta?.model,meta?.sessionScope || null]) : null;
   return {
     acquire(run, seatKey, meta = null) {
       const fullKey = makeKey(run, seatKey, meta);
@@ -454,8 +456,11 @@ export function createNativeCoder({ launch, model, reasoningEffort, run, nativeS
         requireExplicitHostRiskConsent: Boolean(nativeTask.requireExplicitHostRiskConsent),
       });
       const meta = { start: Date.now(), model, transport: adapter.transport, isolationLevel: isolation.isolationLevel };
-      const seatKey = 'dev:' + (nativeTask.owner || nativeTask.taskId || 'coding');
-      const seat = nativeSessions.acquireSeat?.(run, seatKey, { executor: adapter.executor, model, paths: nativeTask.writePaths, reuseSession:nativeTask.reuseSession===true })
+      const seatKey = 'dev:' + (nativeTask.sessionScope || nativeTask.owner || nativeTask.taskId || 'coding');
+      const seat = nativeSessions.acquireSeat?.(run, seatKey, {
+        executor: adapter.executor, model, paths: nativeTask.writePaths,
+        reuseSession:nativeTask.reuseSession===true, sessionScope:nativeTask.sessionScope || null,
+      })
         ?? { conversationId: null, handoffSummary: '', memoryContext: '', persistThread: false, release() {} };
       const runInWorkspace = shouldUseStreamingWorkspace(nativeTask)
         ? withProjectedExecutionWorkspace

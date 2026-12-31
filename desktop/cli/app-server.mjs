@@ -268,18 +268,37 @@ function applyTokenUsage(state, tokenUsage) {
   if (Number.isSafeInteger(modelContextWindow) && modelContextWindow > 0) state.contextWindow = modelContextWindow;
 }
 
+function maybeRequestContextCheckpoint(state, onEvent) {
+  if (state.contextCheckpointSent || state.contextSoftCapTokens <= 0
+    || state.lastUsage?.inputTokens < state.contextSoftCapTokens || !state.turnId || state.completed) return;
+  state.contextCheckpointSent = true;
+  state.checkpointPromise = state.rpc?.request('turn/steer', {
+    threadId: state.threadId,
+    expectedTurnId: state.turnId,
+    input: [{ type: 'text', text: '上下文已接近自动轮换阈值。请立即停止无关探索，保留当前可导入修改，完成一个最小定向检查，然后用简短摘要结束本轮。不要继续读取无关文件。', text_elements: [] }],
+  }).catch(() => null);
+  onEvent?.({ type: 'contextCheckpoint', contextTokens: state.lastUsage.inputTokens });
+}
+
 function consume(state, method, params, onEvent) {
   if (!state.threadId || params.threadId !== state.threadId || state.completed) return;
   const turnId = params.turnId ?? params.turn?.id;
   if (!turnId || (state.turnId && turnId !== state.turnId)) return;
   if (method === 'turn/started') state.turnId = turnId;
   if (method === 'item/agentMessage/delta') streamMessage(state, params);
-  if (method === 'thread/tokenUsage/updated') applyTokenUsage(state, params.tokenUsage);
+  if (method === 'thread/tokenUsage/updated') {
+    applyTokenUsage(state, params.tokenUsage);
+    maybeRequestContextCheckpoint(state, onEvent);
+  }
   if (method === 'item/completed') consumeItem(state, params.item, onEvent);
   if (method === 'turn/completed') {
     state.completed = true;
     state.done.resolve(params.turn);
   }
+}
+
+function resolveContextSoftCap(options) {
+  return Number.isSafeInteger(options.contextSoftCapTokens) ? options.contextSoftCapTokens : 0;
 }
 
 function executionDeadline(signal, timeoutMs) {
@@ -384,6 +403,7 @@ export async function runAppServer(options) {
   const { launch, cwd, signal, onEvent = () => {}, boot = serverProcess, timeoutMs = limits.turn } = options;
   signal?.throwIfAborted();
   const state = { done: Promise.withResolvers(), completed: false,
+    contextSoftCapTokens: resolveContextSoftCap(options),
     resumed: Boolean(options.resumeConversationId || options.resumeThreadId || options.forkFromThreadId) };
   const controller = new AbortController();
   const active = signal ? AbortSignal.any([signal,controller.signal]) : controller.signal;
@@ -392,7 +412,10 @@ export async function runAppServer(options) {
   const deadline = clock ?? executionDeadline(signal, timeoutMs);
   const notify = turnNotifier(state, clock, onEvent);
   let rpc;
-  try { rpc = connect(boot(launch, cwd, options.readOnly), notify, onTool); }
+  try {
+    rpc = connect(boot(launch, cwd, options.readOnly), notify, onTool);
+    state.rpc = rpc;
+  }
   catch (error) { deadline.dispose(); throw error; }
   const wait = promise => Promise.race([promise, rpc.failed, deadline.promise]);
   try {
