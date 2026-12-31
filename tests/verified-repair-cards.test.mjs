@@ -71,7 +71,7 @@ test('a failing assertion alone cannot grant a test-only Unity patch',async()=>{
   ctx.run.tasks[0].writePaths=[testPath];
   await assert.rejects(plan(ctx,testPath+':14\n'+fault),{code:'team_blocked'});
 });
-test('zero budget disables otherwise hidden in-place milestone repairs',async()=>{
+test('legacy zero budget is ignored and in-place milestone repairs remain available',async()=>{
   const ctx=setup();
   ctx.run.maxAutoReworkRounds=0;
   let calls=0;
@@ -81,7 +81,7 @@ test('zero budget disables otherwise hidden in-place milestone repairs',async()=
       calls++;
       return {headCommitSha:next,ok:false,testResult:{ok:false,stderr:shared+':12'}};
     }});
-  assert.equal(calls,1);
+  assert.equal(calls,2);
 });
 test('conflicting and duplicate dispatch of an already integrated id fails closed',async()=>{
   const ctx=setup();

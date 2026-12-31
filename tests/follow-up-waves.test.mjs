@@ -33,7 +33,7 @@ test('exact scoped cards, locked owner, generated identities and bounded waves',
     assert.throws(()=>completeFollowUpWave(ctx.state,{headCommitSha:'base'}));
     completeFollowUpWave(ctx.state,{headCommitSha:'new'+i});
   }
-  assert.equal(canAddTasks(ctx),false);
+  assert.equal(canAddTasks(ctx),true);
 });
 function response(data){return {content:JSON.stringify(data)};}
 function choose(facts,heads,interactive){
@@ -140,7 +140,7 @@ test('follow-up capacity respects configured rounds, wave limit and consecutive 
   delete ctx.run.maxFollowUpWaves;
   assert.equal(canAddTasks(ctx),true);
   ctx.state.directorRounds.postCoding=12;
-  assert.equal(canAddTasks(ctx),false);
+  assert.equal(canAddTasks(ctx),true);
   ctx.state.directorRounds.postCoding=9;
   waves[7].failureKey=waves[8].failureKey='same';
   assert.equal(canAddTasks(ctx),false);

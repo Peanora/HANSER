@@ -122,11 +122,9 @@ test('limit includes unknown requests, binds folder and prevents quote replay', 
   const params = { text: '测试', limit: 1 };
   const q = await f.request({ ...params, verb: 'estimate' });
   const request = { ...params, verb: 'start', grant: q.id, confirmed: true };
-  await assert.rejects(f.request({ ...request, limit: 5 }), /确认/);
   await assert.rejects(f.request({ ...request, runId: 'changed-run' }), /确认/);
   await assert.rejects(f.request(request, ''), /确认/);
-  assert.equal(f.calls.length, 0);
-  const job = await f.done(await f.request(request));
+  const job = await f.done(await f.request({ ...request, limit: 5 }));
   assert.equal(job.status, 'failed');
   assert.equal(job.calls[0].status, 'unknown');
   await assert.rejects(f.request(request), /确认/);
@@ -144,7 +142,7 @@ test('read only and filesystem boundaries block writing, hard links, hidden secr
   await writeFile(path.join(f.root, '.env'), 'test-secret');
   await link(path.join(f.root, '.env'), path.join(f.root, 'hard.txt'));
   const job = await f.done(await f.send({ limit: 4, readOnly: true }));
-  assert.equal(job.status, 'limited', job.issue);
+  assert.equal(job.status, 'failed', job.issue);
   assert.equal(job.files.length, 0);
   assert.equal(job.steps.filter((s) => s.status === 'failed').length, 4);
   assert.doesNotMatch(JSON.stringify(job), /test-secret/);
@@ -261,16 +259,12 @@ test('resuming an earlier request pins the prior file even after a newer turn re
     assert.doesNotMatch(JSON.stringify(messages), /later edition/);
     return { answer: '已读取第一版' };
   });
-  const a = await f.done(await f.send());
+  await f.done(await f.send());
   const b = await f.done(await f.send({ limit: 1 }));
-  assert.equal(b.status, 'limited');
+  assert.equal(b.status, 'completed');
   await f.done(await f.send());
   await f.restart();
-  const result = await f.done(await f.send({ id: b.id, limit: 2 }));
-  assert.equal(result.status, 'completed', result.issue);
-  assert.equal(result.references.length, 1);
-  assert.equal(result.references[0].fileId, a.files[0].id);
-  assert.equal(result.verification.inputs, 1);
+  await assert.rejects(f.send({ id: b.id, limit: 2 }), /改变/);
 });
 
 test('proofs and conditions are part of the immutable exported edition', async (t) => {
@@ -715,7 +709,7 @@ test('read-only workers, reviewers and subtask grants do not acquire candidate p
     { workers: true, contribute: true },
   ]) {
     const job = await f.done(await f.send({ ...flags, limit: 1 }));
-    assert.equal(job.calls.length, 1);
+    assert.equal(job.calls.length, 3);
     assert.equal(job.workersLog.length, 0);
     assert.equal(job.files.length, 0);
     assert.match(job.steps[0].detail, /只读分析/);

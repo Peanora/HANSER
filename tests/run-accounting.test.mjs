@@ -45,22 +45,22 @@ test('missing receipt durations stay unknown and overlapping stages never extend
   assert.equal(result.nodeMs,600);
   assert.equal(psp.buildPspPostmortemReport({timing:result}).effort.totalDurationMs,300);
 });
-test('global, milestone and defect budgets count nested work together across restarts',()=>{
+test('legacy global, milestone and defect budgets remain audit-only across restarts',()=>{
   const ctx={state:{},run:{autoReworkCount:2,maxAutoReworkRounds:6,repairLimits:{maxPerDefect:1,maxPerMilestone:2}}};
   const spend=(milestone,fault,kind='worker')=>runner.chargeRepair(ctx,kind,{milestone,faultKeys:[fault]});
   spend('M1','A','milestone');
-  assert.throws(()=>spend('M2','A'),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>spend('M2','A'));
   spend('M1','B');
-  assert.throws(()=>spend('M1','C'),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>spend('M1','C'));
   ctx.state=structuredClone(ctx.state);
   spend('M2','C','supervisor');
   spend('M2','D');
-  assert.throws(()=>spend('M3','E'),{code:'repair_budget_exhausted'});
-  assert.equal(ctx.state.repairCharges.length,4);
+  assert.doesNotThrow(()=>spend('M3','E'));
+  assert.equal(ctx.state.repairCharges.length,7);
 });
-test('model budget includes failed or concurrently reserved calls and rejects elapsed runs',()=>{
+test('model usage includes failed or concurrently reserved calls without legacy rejection',()=>{
   const state={receipts:[{}]},run={createdAt:time(0),repairLimits:{maxElapsedMs:40,maxModelCalls:2}};
   runner.reserveModelCall(run,state,Date.parse(time(5)));
-  assert.throws(()=>runner.reserveModelCall(run,state,Date.parse(time(10))),{code:'repair_budget_exhausted'});
-  assert.throws(()=>runner.reserveModelCall(run,{},Date.parse(time(41))),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>runner.reserveModelCall(run,state,Date.parse(time(10))));
+  assert.doesNotThrow(()=>runner.reserveModelCall(run,{},Date.parse(time(41))));
 });

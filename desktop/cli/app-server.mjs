@@ -269,15 +269,17 @@ function applyTokenUsage(state, tokenUsage) {
 }
 
 function maybeRequestContextCheckpoint(state, onEvent) {
+  const inputTokens = state.lastUsage?.inputTokens;
   if (state.contextCheckpointSent || state.contextSoftCapTokens <= 0
-    || state.lastUsage?.inputTokens < state.contextSoftCapTokens || !state.turnId || state.completed) return;
+    || !Number.isSafeInteger(inputTokens) || inputTokens < state.contextSoftCapTokens
+    || !state.turnId || state.completed) return;
   state.contextCheckpointSent = true;
   state.checkpointPromise = state.rpc?.request('turn/steer', {
     threadId: state.threadId,
     expectedTurnId: state.turnId,
     input: [{ type: 'text', text: '上下文已接近自动轮换阈值。请立即停止无关探索，保留当前可导入修改，完成一个最小定向检查，然后用简短摘要结束本轮。不要继续读取无关文件。', text_elements: [] }],
   }).catch(() => null);
-  onEvent?.({ type: 'contextCheckpoint', contextTokens: state.lastUsage.inputTokens });
+  onEvent?.({ type: 'contextCheckpoint', contextTokens: inputTokens });
 }
 
 function consume(state, method, params, onEvent) {

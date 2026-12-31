@@ -160,7 +160,7 @@ test('snapshot exclusions, manifest clamping, validation and round trip', () => 
 test('review reroutes to coding and cannot count repeated reviews of one commit', () => {
   const visualPolish = { enabled: true, minPasses: 2, maxPasses: 3 };
   const ctx = { state: { onboarding: { manifest: { visualPolish } } }, graph: { maxReworkRounds: 1 }, run: {} };
-  assert.equal(resolveAutoReworkBudgets(ctx).postCoding, 3);
+  assert.equal(resolveAutoReworkBudgets(ctx).postCoding, Infinity);
   assert.equal(resolveAutoReworkBudgets({ ...ctx, run: { enableAutoRework: false } }).postCoding, 0);
   assert.equal(resolveAutoReworkBudgets({ ...ctx, graph: { failFast: true } }).postCoding, 0);
   const review = (commit, clippedWhiteRatio = 0.18) => {

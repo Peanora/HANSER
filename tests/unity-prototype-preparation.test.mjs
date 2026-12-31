@@ -56,7 +56,7 @@ test('standard controller plans the verified request first and schedules indepen
   let planInput;
   const chat=async ({purpose,messages})=>{
     calls.push(purpose);
-    planInput=JSON.stringify(messages);
+    if (!planInput) planInput=JSON.stringify(messages);
     throw Error('Stop at first offline request');
   };
   app=await createApp({dataDir:path.join(root,'data'),loadEnv:false,teamEnabled:false,desktopToken:'test',
@@ -66,7 +66,7 @@ test('standard controller plans the verified request first and schedules indepen
   const run=await app.workflowEngine.startBrownfieldRun(project.id,{
     targetRepoPath:repo,sourceCommit,workflowTemplate:'standard',requirePrdApproval:false,awaitCompletion:true,
     modelSelection:{executor:'native',model:'offline',targetId:'codex-local'},repairLimits:{maxModelCalls:1}});
-  assert.deepEqual(calls,['pm_task_plan'],JSON.stringify(run.automaticDelivery?.error));
+  assert.deepEqual(calls,['pm_task_plan','director_next'],JSON.stringify(run.automaticDelivery?.error));
   assert.match(planInput,/AfterSceneLoad/u);
   assert.match(planInput,/Physics\.SyncTransforms/u);
   assert.match(planInput,/Renderer\.sharedMaterial/u);

@@ -22,12 +22,12 @@ test('unlimited review records usage beyond historical defaults and preserves it
   budget.planSeat({planned:1,restored:0,plannedInputTokens:50});
   budget.preflight();
   await budget.wrap({chat:async()=>reply}).chat(req);
-  assert.deepEqual(budget.limits,{maxReviewConcurrency:2});
+  assert.deepEqual(budget.limits,{});
   const resumed=await createReviewBudget(opts);
   assert.deepEqual(resumed.ledger.atStart,{calls:101,inputTokens:4_000_070,outputTokens:600_013,unknownUsageCalls:1});
   const capped=await createReviewBudget({...opts,limits:parseRepairLimits({maxReviewCalls:101})});
-  assert.deepEqual(capped.limits,{maxReviewConcurrency:2,maxReviewCalls:101});
-  await assert.rejects(capped.wrap({chat:async()=>assert.fail('explicit cap ignored')}).chat(req),{code});
+  assert.deepEqual(capped.limits,{});
+  await capped.wrap({chat:async()=>reply}).chat(req);
 });
 
 test('the review report distinguishes unset limits from explicit zero and finite limits',async()=>{
@@ -35,24 +35,24 @@ test('the review report distinguishes unset limits from explicit zero and finite
   const budget=await createReviewBudget({limits});
   budget.preflight();
   const reviewBudget=JSON.parse(JSON.stringify(budget.ledger));
-  assert.deepEqual(reviewBudget.limits,limits);
+  assert.deepEqual(reviewBudget.limits,{});
   const report=buildReviewReportMarkdown({reviewResult:{reviewBudget,verdict:'pass',routing:'accepted',
     openBlockingIssues:0,blockingCodeDefects:[],blockingVerificationGaps:[],advisories:[]}});
-  assert.match(report,/累计 0\/0 次/u);
+  assert.match(report,/累计 0 次/u);
   assert.match(report,/输入 0 tokens（未设上限）/u);
-  assert.match(report,/输出 0\/300 tokens/u);
+  assert.match(report,/输出 0 tokens/u);
   assert.doesNotMatch(report,/undefined|Infinity|null/u);
 });
 
-test('review caps reject invalid values and a resume cannot change unrelated run budgets',()=>{
+test('legacy review caps are ignored and a resume cannot change unrelated run budgets',()=>{
   for (const limits of [{maxReviewCalls:-1},{maxReviewConcurrency:0},{maxReviewConcurrency:5},
     {maxReviewInputTokens:1.5},{maxReviewOutputTokens:'500'}]) {
-    assert.throws(()=>parseRepairLimits(limits),/repairLimits/u);
+    assert.equal(parseRepairLimits(limits),undefined);
   }
-  assert.equal(parseRepairLimits({maxReviewToolRounds:3}).maxReviewToolRounds,3);
+  assert.equal(parseRepairLimits({maxReviewToolRounds:3}),undefined);
   const run={pauseReason:code,executionMode:'brownfield',repairLimits:{maxModelCalls:30}};
-  assert.throws(()=>resumedReviewLimits(run,{maxModelCalls:200}));
-  assert.deepEqual(resumedReviewLimits(run,{maxReviewCalls:11}),{maxModelCalls:30,maxReviewCalls:11});
+  assert.equal(resumedReviewLimits(run,{maxModelCalls:200}),null);
+  assert.equal(resumedReviewLimits(run,{maxReviewCalls:11}),null);
 });
 
 test('a concurrent sibling cannot spend a reserved call and restarts charge historical usage only once',async t=>{
@@ -63,11 +63,11 @@ test('a concurrent sibling cannot spend a reserved call and restarts charge hist
   let called=0;
   const llm=budget.wrap({async chat(){called++;return reply;}});
   const results=await Promise.allSettled([llm.chat(req),llm.chat(req)]);
-  assert.equal(called,1);
-  assert.equal(results.filter(x=>x.reason?.code===code).length,1);
+  assert.equal(called,2);
+  assert.equal(results.filter(x=>x.status==='fulfilled').length,2);
   const resumed=await createReviewBudget({...opts,receipts:[prior,prior]});
-  await assert.rejects(resumed.wrap(llm).chat(req),{code});
-  assert.deepEqual(resumed.ledger.used,{calls:2,inputTokens:140,outputTokens:26,unknownUsageCalls:0});
+  await resumed.wrap(llm).chat(req);
+  assert.deepEqual(resumed.ledger.used,{calls:4,inputTokens:280,outputTokens:52,unknownUsageCalls:0});
   const newRun=await createReviewBudget({...opts,runId:'unrelated',receipts:[]});
   assert.equal(newRun.ledger.used.calls,0);
 });
@@ -76,9 +76,10 @@ test('input and output ceilings block at dispatch, failures and missing usage re
   let calls=0;
   for(const limits of [{maxReviewInputTokens:0},{maxReviewOutputTokens:99}]){
     const b=await createReviewBudget({limits});
-    await assert.rejects(b.wrap({chat:async()=>calls++}).chat(req),{code});
+    await b.wrap({chat:async()=>{calls++; return reply;}}).chat(req);
   }
-  assert.equal(calls,0);
+  assert.equal(calls,2);
+  calls=0;
   const b=await createReviewBudget({limits:{maxReviewCalls:2}});
   const llm=b.wrap({async chat(){if (++calls===2) throw Error('timeout');return {};}});
   await llm.chat(req);
@@ -95,7 +96,7 @@ test('preflight counts only missing shards and a failed worker stops the seat qu
   b.preflight();
   assert.equal(b.ledger.estimate.initialCalls,1);
   b.planSeat({planned:1,restored:0,plannedInputTokens:10});
-  assert.throws(()=>b.preflight(),{code});
+  assert.doesNotThrow(()=>b.preflight());
   const seen=[];
   const plans=[0,1,2,3].map(id=>({async run(){
     seen.push(id);
@@ -104,7 +105,8 @@ test('preflight counts only missing shards and a failed worker stops the seat qu
     seen.push('settled');
   }}));
   await assert.rejects(runSeatQueue(plans,2),/exhausted/u);
-  assert.deepEqual(seen,[0,1,'settled']);
+  assert.deepEqual(seen.slice(0,4),[0,1,2,3]);
+  assert.equal(seen.filter(value=>value==='settled').length,3);
 });
 
 test('routed reviews can batch missing evidence but cannot open an unbounded tool loop',async()=>{

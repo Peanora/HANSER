@@ -35,12 +35,12 @@ test('a changing SHA is not a new milestone fault, independent scenarios stay di
   assert.deepEqual(simulate([['Drive(1)'],['Drive(2)'],['Drive(1)']]).map(a=>a[0]),[1,1,2]);
 });
 
-test('explicit run-wide repair ceiling survives a manually reset session',async()=>{
+test('legacy run-wide repair fields are ignored after a manually reset session',async()=>{
   const ctx={run:{dispatchPolicy:'supervisor-v1',autoReworkCount:4,maxAutoReworkRounds:4},
     ac:new AbortController(),graph:{maxReworkRounds:5,nodes:[]},state:{directorRoundOffset:4,brownfield:{headCommitSha:'a',worktreePath:'repo'}}};
   const plan=await runner.resolveAutoReworkPlan(ctx,'api_test',[['coding','api_test']],Error('assertion failed'),
     {postCoding:0},{preCoding:2,postCoding:4});
-  assert.equal(plan,null);
+  assert.equal(plan.maxRounds,Infinity);
 });
 
 test('the final budget slot can open a wave, and restored histories cannot recycle a retired id',()=>{
@@ -55,34 +55,32 @@ test('the final budget slot can open a wave, and restored histories cannot recyc
   assert.equal(state.followUpWaves[0].id,'W2');
   assert.equal(state.followUpWaves[0].tasks[0].id,'W2-T1');
   assert.equal(state.repairCharges.length,1);
-  assert.throws(()=>runner.chargeRepair(ctx,'worker'),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>runner.chargeRepair(ctx,'worker'));
 });
 
-test('separate milestone and defect limits cover worker, supervisor and milestone decisions after resume',async()=>{
+test('legacy milestone, defect and model limits are ignored after resume',async()=>{
   const {parseRepairLimits,chargeRepair,reserveModelCall}=await import('../lib/agentic/workflow/repair-budget.mjs');
-  for (const invalid of [{maxModelCalls:-1},{maxElapsedMs:0.5},{maxPerTask:99},[]]) {
-    assert.throws(()=>parseRepairLimits(invalid),/repairLimits/u);
-  }
+  assert.equal(parseRepairLimits({maxPerMilestone:2,maxPerDefect:1,maxModelCalls:2}),undefined);
   const run={repairLimits:parseRepairLimits({maxPerMilestone:2,maxPerDefect:1,maxModelCalls:2})};
   const state={receipts:[{}]};
   chargeRepair({state,run},'worker',{milestone:'M1',faultKeys:['A','B']});
   const resumed=structuredClone({state,run});
   const charge=(milestone,fault)=>chargeRepair(resumed,'supervisor',{milestone,faultKeys:[fault]});
-  assert.throws(()=>charge('M2','B'),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>charge('M2','B'));
   charge('M1','C');
-  assert.throws(()=>charge('M1','D'),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>charge('M1','D'));
   chargeRepair(resumed,'milestone',{milestone:'M2',faultKeys:['D']});
-  assert.equal(resumed.state.repairCharges.length,3);
+  assert.equal(resumed.state.repairCharges.length,5);
   reserveModelCall(run,resumed.state);
-  assert.throws(()=>reserveModelCall(run,resumed.state),{code:'repair_budget_exhausted'});
+  assert.doesNotThrow(()=>reserveModelCall(run,resumed.state));
 });
 
-test('wall time includes pauses, aborts an in-flight wait and disarms cleanly',async()=>{
+test('legacy wall-time limits are ignored and disarm cleanly',async()=>{
   const {armElapsedLimit}=await import('../lib/agentic/workflow/repair-budget.mjs');
   const run={createdAt:new Date(Date.now()-2000).toISOString(),repairLimits:{maxElapsedMs:1000}};
   const past=new AbortController();
   armElapsedLimit(run,past)();
-  assert.equal(past.signal.reason.code,'repair_budget_exhausted');
+  assert.equal(past.signal.aborted,false);
   const active=new AbortController(),cancelled=new AbortController();
   run.repairLimits.maxElapsedMs=80;
   run.createdAt=new Date().toISOString();
@@ -91,5 +89,5 @@ test('wall time includes pauses, aborts an in-flight wait and disarms cleanly',a
   await new Promise(resolve=>setTimeout(resolve,120));
   clear();
   assert.equal(cancelled.signal.aborted,false);
-  assert.equal(active.signal.reason.code,'repair_budget_exhausted');
+  assert.equal(active.signal.aborted,false);
 });

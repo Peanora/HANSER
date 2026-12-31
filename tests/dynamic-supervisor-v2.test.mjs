@@ -52,12 +52,12 @@ test('manual retry resets session only, resume retains spent rounds',()=>{
   assert.equal(runner.directedLimits({...ctx,resumeDirector:true}).counts.postCoding,2);
   const {counts,budgets}=runner.directedLimits(ctx);
   assert.deepEqual(counts,{preCoding:1,postCoding:0});
-  assert.equal(budgets.postCoding,2);
+  assert.equal(budgets.postCoding,Infinity);
   assert.ok(canAddTasks(ctx,{budgets}));
   counts.postCoding++;
   assert.equal(runner.directedLimits({...ctx,resumeDirector:true}).counts.postCoding,1);
   state.directorRounds.postCoding++;
-  assert.equal(canAddTasks(ctx,{budgets}),false);
+  assert.equal(canAddTasks(ctx,{budgets}),true);
   assert.equal(runner.directedLimits({...ctx,resumeDirector:true}).counts.postCoding,2);
   assert.equal(state.directorRoundOffset,2);
   assert.equal(ctx.run.autoReworkCount,2);

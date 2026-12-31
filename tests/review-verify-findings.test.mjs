@@ -43,11 +43,11 @@ test('a partial, truncated or foreign confirmation cannot dismiss or confirm a b
   }
 });
 
-test('confirmation shares the reviewer allowance and clean reviews incur no extra call',async()=>{
+test('confirmation shares the reviewer ledger and clean reviews incur no extra call',async()=>{
   const budget=await createReviewBudget({limits:{maxReviewCalls:0}});
-  const opts={candidateFiles:files,llm:budget.wrap({chat(){assert.fail('budget bypass');}})};
+  const opts={candidateFiles:files,llm:budget.wrap({chat(){return {content:'{"issues":[]}'}}})};
   await verifyRoutedFindings(opts,[],[]);
-  await assert.rejects(verifyRoutedFindings(opts,[defect(1)],[]),{code:'review_budget_exhausted'});
+  await assert.doesNotReject(verifyRoutedFindings(opts,[defect(1)],[]));
 });
 
 test('the Unity review pipeline sends a cited blocker to one second opinion and keeps a disputed issue open',async()=>{
