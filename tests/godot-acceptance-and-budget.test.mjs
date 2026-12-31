@@ -188,6 +188,7 @@ describe('Godot 4 release quality gate (godot_engine_verified)', () => {
       ['failed=1 with ok=true', { contract: { failed: 1, ok: true } }],
       ['notRun=1', { contract: { notRun: 1 } }],
       ['attempt commit missing', { contract: { candidateCommit: '' } }],
+      ['attempt commit padded whitespace', { contract: { candidateCommit: ' commit-1 ' } }],
       ['attempt hash missing', { contract: { sourceHash: '' } }],
       ['suite-level contractStale', { contract: { candidateCommit: 'commit-old' } }],
       ['case-level contractStale', { contract: { cases: [{ name: 'REQ-001.scene | stale', passed: true, candidateCommit: 'commit-old', sourceHash: 'hash-1' }] } }],
