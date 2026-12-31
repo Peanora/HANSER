@@ -28,7 +28,7 @@ import {
 } from './bridge';
 import { EFFORT_META, resolveSelectionInfo } from './ModelPicker';
 import { available, CODING_CAPABILITY_ITEMS } from './StepModels';
-import { type Environment, type QuickChat } from './assistant/quick';
+import { limits, type Environment, type QuickChat } from './assistant/quick';
 
 const CLI_STATUS_LABEL: Record<string, string> = {
   ready: '就绪',
@@ -869,7 +869,14 @@ export function HarnessToolPicker({
             {tab === 'limits' && quick && (
               <div className="htLimitsPane">
                 <div className="htLimitSection">
-                  <span className="htLimitLabel">模型调用和返工轮次持续执行，实际用量会完整记录。</span>
+                  <span className="htLimitLabel">单轮调用额度（默认不限）</span>
+                  <div className="chatLimits">
+                    {limits.map((n) => (
+                      <button key={n} type="button" onClick={() => quick.changeLimit(n)} aria-pressed={quick.cap === n}>
+                        {n == null ? '不限' : `${n} 次`}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {!quick.pending && (

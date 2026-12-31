@@ -114,21 +114,21 @@ test('Unity follow-ups put stable evidence first and collapse only successful de
   assert.equal(executionSummary.repoTest.output,'- FAIL HUD');
 });
 
-test('real acceptance entry records managed review routing without legacy caps',async()=>{
+test('real acceptance entry forwards managed review routing and manual caps including zero before dispatch',async()=>{
   const opts=options(), limits={maxReviewCalls:0};
   let called=0;
   for (const maxMessageTokens of [undefined,9000]) {
     const reviewBudget=await createReviewBudget({limits,receipts:[],commit:candidateCommit});
-    const llm=reviewBudget.wrap({model,chat(){called++;return {content:'{"issues":[]}',receipt:{inputTokens:10,outputTokens:5}};}});
-    await assert.doesNotReject(reviewCandidateAndTests({...opts,parallelSeats:true,reviewBudget,llm,
-      maxMessageTokens,maxShards:1,changedFiles:files.map(f=>f.path)}));
+    const llm=reviewBudget.wrap({model,chat(){called++;throw Error('budget did not stop before dispatch');}});
+    await assert.rejects(reviewCandidateAndTests({...opts,parallelSeats:true,reviewBudget,llm,
+      maxMessageTokens,maxShards:1,changedFiles:files.map(f=>f.path)}),{code:'review_budget_exhausted'});
     assert.ok(reviewBudget.ledger.seats.length>0);
     assert.ok(reviewBudget.ledger.seats.every(row=>row.messageLimit===(maxMessageTokens??64000) && row.planned===1));
   }
-  assert.ok(called>0);
+  assert.equal(called,0);
 });
 
-test('supplementary review messages are charged against the same cumulative ledger',async()=>{
+test('supplementary review messages are charged against the same cumulative budget',async()=>{
   const reviewBudget=await createReviewBudget({limits:{maxReviewCalls:1},receipts:[],commit:candidateCommit});
   const first=[];
   const llm=reviewBudget.wrap({model,async chat(opts){
@@ -136,8 +136,8 @@ test('supplementary review messages are charged against the same cumulative ledg
     return {content:JSON.stringify({tools:[{name:'unknown'}]}),receipt:{inputTokens:100,outputTokens:5}};
   }});
   const prepared=await prepareReviewSeat({...options(),reviewBudget,llm,receipts:[]});
-  await assert.doesNotReject(prepared.run());
-  assert.ok(first.length>=1);
+  await assert.rejects(prepared.run(),{code:'review_budget_exhausted'});
+  assert.equal(first.length,1);
   assert.ok(estimateMessagesTokens(first[0].messages)<=64000);
-  assert.equal(reviewBudget.ledger.used.calls,4);
+  assert.equal(reviewBudget.ledger.used.calls,1);
 });

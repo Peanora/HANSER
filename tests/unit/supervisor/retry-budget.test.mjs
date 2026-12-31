@@ -33,13 +33,13 @@ test('resuming a legacy run preserves cumulative charges across the first checkp
     directedLimits(ctx);
     await syncNow();
     assert.equal(run.autoReworkCount, 3);
-    assert.equal(repairRoom(ctx), Infinity);
+    assert.equal(repairRoom(ctx), 1);
     chargeRepair(ctx, 'supervisor');
     ctx.state.directorRounds.postCoding++;
     await syncNow();
     assert.equal(run.autoReworkCount, 4);
     assert.equal(runReworkUsage(ctx), 4);
-    assert.doesNotThrow(() => chargeRepair(ctx, 'worker'));
+    assert.throws(() => chargeRepair(ctx, 'worker'), { code: 'repair_budget_exhausted' });
   }
 });
 
@@ -89,21 +89,21 @@ async function retry(maxAutoReworkRounds) {
   return run;
 }
 
-test('launch ignores legacy caller-specified round caps', async () => {
+test('launch uses the full caller-specified round cap without a hidden 30-round ceiling', async () => {
   const run = await launch(50);
-  assert.equal(run.maxAutoReworkRounds, undefined);
-  assert.equal(resolveAutoReworkBudgets({ run, graph: run.workflowGraph }).postCoding, Infinity);
+  assert.equal(run.maxAutoReworkRounds, 50);
+  assert.equal(resolveAutoReworkBudgets({ run, graph: run.workflowGraph }).postCoding, 50);
   assert.equal((await launch()).maxAutoReworkRounds, undefined);
 });
 
-test('retry ignores explicit legacy limits and preserves the run state', async () => {
-  assert.equal((await retry(50)).maxAutoReworkRounds, 2);
-  assert.equal((await retry(0)).maxAutoReworkRounds, 2);
+test('retry accepts explicit limits beyond 30 and preserves the previous limit when omitted', async () => {
+  assert.equal((await retry(50)).maxAutoReworkRounds, 50);
+  assert.equal((await retry(0)).maxAutoReworkRounds, 0);
   assert.equal((await retry()).maxAutoReworkRounds, 2);
 });
 
-test('launch and retry accept invalid legacy round limits as ignored input', async () => {
+test('launch and retry reject invalid round limits instead of silently ignoring them', async () => {
   for (const value of ['3', -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
-    for (const action of [launch, retry]) await assert.doesNotReject(action(value));
+    for (const action of [launch, retry]) await assert.rejects(action(value), { status: 422, message: /maxAutoReworkRounds/u });
   }
 });

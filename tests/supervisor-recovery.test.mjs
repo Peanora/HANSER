@@ -78,9 +78,8 @@ test('different review seats and independent failures retain their own repair co
 test('workflow option survives normalization, old versions, fail-fast and explicit budgets stay bounded',()=>{
   const graph = normalizeWorkflowGraphDraft({executionMode:'brownfield',continuousRework:true,maxReworkRounds:3},'demo');
   assert.ok(continuous({graph,run:{}}));
-  assert.ok(continuous({graph,run:{maxAutoReworkRounds:2}}));
-  assert.ok(!continuous({graph,run:{enableAutoRework:false}}));
-  for (const patch of [{continuousRework:undefined},{failFast:true}]) {
+  for (const run of [{maxAutoReworkRounds:2},{enableAutoRework:false}]) assert.ok(!continuous({graph,run}));
+  for (const patch of [{maxReworkRounds:1},{continuousRework:undefined},{failFast:true}]) {
     assert.ok(!continuous({graph:{...graph,...patch},run:{}}));
   }
 });

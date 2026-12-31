@@ -42,6 +42,7 @@ export function useChatActions({
       projectId,
       text: inputText,
       uploads,
+      cap: quick.cap,
       readOnly: quick.readOnly,
       workers: quick.workers,
       execute: quick.execute,
@@ -66,7 +67,7 @@ export function useChatActions({
 
   function resumeTurn(turn: AgentTurn) {
     if (!canResumeDirectly(turn)) {
-      agent.setGrant({ projectId: turn.owner, text: turn.goal, existing: turn });
+      agent.setGrant({ projectId: turn.owner, text: turn.goal, existing: turn, cap: quick.cap });
       return;
     }
     void perform(async () => {

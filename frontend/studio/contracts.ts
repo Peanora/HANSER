@@ -264,6 +264,7 @@ export interface WorkflowGraphDraft {
   enableCrossCritique?: boolean;
   targetRepoPath?: string | null;
   sourceCommit?: string | null;
+  maxReworkRounds: number;
   continuousRework?: boolean;
   nodes: WorkflowNodeConfig[];
 }

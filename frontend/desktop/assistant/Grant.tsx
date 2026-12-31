@@ -30,6 +30,7 @@ export function Grant({ request, controls, folder, runId, cancel, started, pick 
   const [compute, setCompute] = useState(existing?.compute ?? true);
   const [execute, setExecute] = useState(existing ? !!existing.execute : (request.execute ?? true));
   const [external, setExternal] = useState(existing?.external ?? false);
+  const [limit, setLimit] = useState(request.cap == null ? '' : String(request.cap));
   const [criteria, setCriteria] = useState([emptyCriterion()]);
   const [busy, setBusy] = useState(false);
   const [error, show] = useState('');
@@ -50,6 +51,7 @@ export function Grant({ request, controls, folder, runId, cancel, started, pick 
       compute,
       execute,
       external: external && !readOnly,
+      limit: limit.trim() ? Number(limit) : null,
       required: existing?.required ?? (readOnly ? [] : requirements(criteria)),
     }),
     [
@@ -65,6 +67,7 @@ export function Grant({ request, controls, folder, runId, cancel, started, pick 
       compute,
       execute,
       external,
+      limit,
       criteria,
     ],
   );
@@ -160,7 +163,7 @@ export function Grant({ request, controls, folder, runId, cancel, started, pick 
             </label>
             <label>
               <input type="checkbox" checked={workers} onChange={(e) => setWorkers(e.target.checked)} />
-              按需分派子任务，共享当前任务上下文
+              按需分派子任务，共享本轮次数
             </label>
             {workers && !readOnly && (
               <label className="agentSubGrant">
@@ -216,7 +219,18 @@ export function Grant({ request, controls, folder, runId, cancel, started, pick 
           </div>
         )}
         <footer>
-          <span className="grantCap">模型调用和返工轮次持续执行，实际用量会完整记录。</span>
+          <label className="grantCap">
+            {existing ? '追加授权' : '本轮额度'}
+            <input
+              aria-label="本次授权次数"
+              disabled={busy}
+              min="1"
+              type="number"
+              placeholder="不限"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+            />{limit.trim() ? ' 次模型请求' : '（留空表示不限）'}
+          </label>
           <button disabled={busy} onClick={cancel}>
             返回修改
           </button>

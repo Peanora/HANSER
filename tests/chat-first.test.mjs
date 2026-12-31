@@ -56,13 +56,14 @@ test('chat preview is free, redacted, and cannot be spent on a different model, 
   const f = await session(t, () => ({ content: '你好，我能帮你整理资料。' }));
   const a = { limit: 3, readOnly: true, compute: true };
   const q = await f.request({ ...a, projectId: '_new', verb: 'brief' });
-  assert.equal(q.allowance, null);
+  assert.equal(q.allowance, 3);
   assert.equal(q.targets[0].api, true);
   assert.doesNotMatch(JSON.stringify(q), /fingerprint|private-value/);
   assert.deepEqual(await f.request({ verb: 'history' }), []);
   const estimate = { ...a, verb: 'estimate', stamp: q.stamp, text: '你好' };
   await assert.rejects(f.request({ ...estimate, projectId: '_new' }), /保存会话/);
   for (const patch of [
+    { limit: 4 },
     { compute: false },
     { readOnly: false },
     { attachments: [file('x.md', 'abc').item] },
@@ -124,7 +125,7 @@ test('ordinary chat resumes a managed clarification with its draft, original evi
   const args = { id: first.id, limit: 6, text: '春季', attachments: [attachment.item], upload: [attachment.data] };
   const q = await f.request({ ...args, verb: 'brief' });
   assert.equal(q.remaining, true);
-  assert.equal(q.allowance, null);
+  assert.equal(q.allowance, 2);
   const estimate = await f.request({ ...args, verb: 'estimate', stamp: q.stamp });
   await assert.rejects(
     f.request({ ...args, verb: 'start', stamp: q.stamp, grant: estimate.id, confirmed: true, text: '冬季' }),
@@ -133,7 +134,7 @@ test('ordinary chat resumes a managed clarification with its draft, original evi
   const done = await f.run(args);
   assert.equal(done.id, first.id);
   assert.equal(done.status, 'completed', done.issue);
-  assert.equal(done.limit, null);
+  assert.equal(done.limit, 3);
   assert.equal(done.calls.length, 3);
   assert.equal(done.attachments.length, 1);
   assert.equal(done.clarifications[0].reply, '春季');
@@ -170,15 +171,15 @@ test('native questions suspend the remaining actions, accept a newly chosen fold
   await writeFile(path.join(f.folder, '本周.txt'), '8');
   const args = { id: first.id, limit: 2, text: '已添加', readOnly: false, workers: true, compute: true };
   const q = await f.request({ ...args, verb: 'brief' });
-  assert.equal(q.remaining, true);
-  assert.equal(q.allowance, null);
+  assert.equal(q.remaining, false);
+  assert.equal(q.allowance, 2);
   assert.equal(q.readOnly, true);
   assert.equal(q.workers, false);
   assert.equal(q.compute, false);
   const done = await f.run(args);
   assert.equal(done.status, 'completed', done.issue);
   assert.equal(done.inputs.length, 1);
-  assert.ok(done.calls.length >= 2);
+  assert.equal(done.calls.length, 2);
 });
 test('clarifying a task cannot switch existing directories or silently change locked user requirements', async (t) => {
   const f = await session(t, (_, n) => ({
@@ -189,7 +190,7 @@ test('clarifying a task cannot switch existing directories or silently change lo
   const done = await f.run({ id: first.id, text: 'txt', required: [], limit: 1 });
   assert.equal(done.status, 'failed', done.issue);
   assert.match(done.issue, /must.txt/);
-  assert.ok(f.calls.length >= 2);
+  assert.equal(f.calls.length, 2);
 });
 test('plain chat text is accepted without treating a malformed tool action as a successful delivery', () => {
   assert.equal(decodeReply('可以直接问我。').answer, '可以直接问我。');
@@ -250,21 +251,21 @@ test('a repeated question spends remaining allowance and rejects a stale or doub
   const first = await f.run({ limit: 3 });
   const answer = { id: first.id, text: '左', limit: 20 };
   const brief = await f.request({ ...answer, verb: 'brief' });
-  assert.equal(brief.allowance, null);
+  assert.equal(brief.allowance, 2);
   const second = await f.run(answer);
   assert.equal(second.status, 'question');
   await assert.rejects(f.request({ ...answer, stamp: brief.stamp, verb: 'estimate' }), /已变化/);
   const [left, same] = await Promise.all([1, 2].map(() => f.request({ ...answer, verb: 'brief' })));
   assert.deepEqual(left, same);
-  assert.equal(left.allowance, null);
+  assert.equal(left.allowance, 1);
   const done = await f.run({ ...answer, text: '蓝' });
   assert.equal(done.status, 'completed', done.issue);
   assert.equal(done.id, first.id);
   assert.equal(done.calls.length, 3);
-  assert.notEqual(done.limit, 3);
+  assert.equal(done.limit, 3);
   assert.equal((await f.request({ verb: 'history' })).length, 1);
   await assert.rejects(f.request({ ...answer, verb: 'estimate' }), /任务状态/);
-  assert.ok(f.calls.length >= 3);
+  assert.equal(f.calls.length, 3);
 });
 
 test('conversation can attach a first folder after ordinary chat without importing another scope', async (t) => {

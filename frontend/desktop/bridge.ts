@@ -29,6 +29,7 @@ export type Preferences = {
   theme?: ThemeMode;
   modelSelection?: ModelSelection;
   assistantSelection?: ModelSelection;
+  chatLimit?: number | null;
 };
 
 export type UsageInfo = {

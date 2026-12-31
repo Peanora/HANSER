@@ -68,16 +68,22 @@ async function fixture(t,repairLimits,serial=false) {
   return {seen,calls,run,retry,resume};
 }
 
-test('legacy review allowance is recorded but does not stop the candidate',async t=>{
-  const {calls,run}=await fixture(t,{maxReviewCalls:0},true);
+test('a zero review allowance stops before any seat, then an explicit increase resumes the same candidate',async t=>{
+  const {calls,run,resume}=await fixture(t,{maxReviewCalls:0},true);
   const count=()=>calls.filter(p=>p.startsWith('review_seat_') || p==='independent_review').length;
-  assert.equal(run.status,'completed',run.automaticDelivery?.error);
+  assert.equal(run.status,'paused',run.automaticDelivery?.error);
+  assert.equal(run.pauseReason,'review_budget_exhausted');
+  assert.equal(run.currentNodeId,'review');
+  assert.equal(run.brownfieldState.reviewBudgetLedger.blockedBy,'maxReviewCalls');
   assert.ok(run.brownfieldState.reviewBudgetLedger.estimate.initialCalls>0);
-  assert.ok(count()>0);
+  assert.equal(count(),0);
   assert.ok(run.artifacts.some(a=>a.name==='review-budget.json'));
   const commit=run.brownfieldState.brownfield.headCommitSha;
-  assert.equal(run.brownfieldState.brownfield.headCommitSha,commit);
-  assert.equal(run.brownfieldState.reviewBudgetLedger.used.calls,count());
+  const resumed=await resume({maxReviewCalls:12});
+  assert.equal(resumed.status,'completed',resumed.automaticDelivery?.error);
+  assert.equal(resumed.brownfieldState.brownfield.headCommitSha,commit);
+  assert.ok(count()>0);
+  assert.equal(resumed.brownfieldState.reviewBudgetLedger.used.calls,count());
 });
 
 test('test failure then review failure create distinct targeted repairs through the live controller',async t=>{
@@ -107,11 +113,12 @@ test('test failure then review failure create distinct targeted repairs through 
   assert.ok(run.psp);
 });
 
-test('legacy time and model budgets are ignored while usage remains observable',async t=>{
+test('explicit zero time and model budgets stop cleanly without calling providers',async t=>{
   for (const limits of [{maxElapsedMs:0},{maxModelCalls:0}]) {
     const {run,calls}=await fixture(t,limits);
-    assert.equal(run.status,'completed',run.automaticDelivery?.error);
-    assert.ok(calls.length>0);
+    assert.equal(run.status,'failed');
+    assert.match(run.automaticDelivery.error,/预算/u);
+    assert.deepEqual(calls,[]);
     assert.ok(run.runTiming);
   }
 });

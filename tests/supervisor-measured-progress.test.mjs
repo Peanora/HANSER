@@ -133,8 +133,9 @@ test('a new commit, fewer lines, narrower filters or cycling old results do not 
   assert.equal(route(stale).action,'hold');
 });
 
-test('no progress exception bypasses disabled recovery or a different dispatch policy',()=>{
-  for (const settings of [{enableAutoRework:false},{dispatchPolicy:'static'}]){
+test('no progress exception can bypass an explicit cap, disabled recovery or a different dispatch policy',()=>{
+  for (const settings of [{repairLimits:{maxPerDefect:0}},{repairLimits:{maxPerDefect:2}},{repairLimits:{maxRepairRounds:0}},
+    {maxAutoReworkRounds:0},{enableAutoRework:false},{dispatchPolicy:'static'}]){
     const ctx=twice();
     Object.assign(ctx.run,settings);
     result(ctx,3,4);

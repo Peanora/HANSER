@@ -136,7 +136,7 @@ test('Final Integration E2E (Real Microsoft Edge Desktop + 390px Mobile): Workfl
   await page.getByTestId('wf-execution-mode').selectOption('brownfield');
   const continuous = page.getByRole('checkbox',{name:'主管持续返工'});
   await continuous.check();
-  assert.equal(await continuous.isChecked(),true);
+  await expect(page.getByText('同一故障轮次',{exact:true})).toBeVisible();
   await page.getByTestId('wf-repo-path-input').fill(repoDir);
   await page.getByTestId('wf-inspect-repo-btn').click();
   await page.waitForSelector('.wf-repo-meta');

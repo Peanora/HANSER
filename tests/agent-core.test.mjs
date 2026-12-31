@@ -257,13 +257,21 @@ test('the router repairs only a failed dependency, reuses independent work and r
     );
   });
   const first = await f.run({ limit: 1 });
-  assert.equal(first.status, 'completed');
+  assert.equal(first.status, 'limited');
   assert.deepEqual(
     first.routes.map((r) => r.status),
-    ['passed', 'failed', 'passed', 'passed'],
+    ['passed', 'failed', 'blocked'],
   );
   await f.restart();
-  await assert.rejects(f.run({ id: first.id, limit: 1 }), /改变/);
+  const job = await f.run({ id: first.id, limit: 1 });
+  assert.equal(job.status, 'completed', job.issue);
+  assert.deepEqual(
+    job.files.map((f) => f.path),
+    ['head.txt', 'tail.txt'],
+  );
+  assert.equal(job.routes.at(-1).attempt, 2);
+  assert.ok(job.routes.find((row) => row.id === 'follow').dependencies.includes(job.routes.at(-1).evidence));
+  assert.equal(job.queue, undefined);
 });
 
 test('the router runs compatible jobs concurrently, publishes verified drafts, then feeds actual results into review', async (t) => {
@@ -342,7 +350,7 @@ test('a rejected draft can be reassigned once to a different permitted role with
     required: [{ path: 'note.md', contains: 'exact' }],
   });
   assert.equal(job.status, 'completed', job.issue);
-  assert.ok(job.calls.length >= 3);
+  assert.equal(job.calls.length, 3);
   assert.deepEqual(
     job.routes.map((r) => r.role),
     ['planning', 'spec'],

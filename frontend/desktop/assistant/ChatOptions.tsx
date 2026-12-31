@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronRight, LockKeyhole, SlidersHorizontal, Terminal, X } from 'lucide-react';
 import type { ModelCatalog } from '../bridge';
-import { type Brief, type Environment, type QuickChat } from './quick';
+import { limits, type Brief, type Environment, type QuickChat } from './quick';
 
 const roles: Record<string, string> = { lead: '主 Agent', spec: '研究', planning: '分析', review: '复核' };
 function RuntimeProbe({ quick }: { quick: QuickChat }) {
@@ -132,7 +132,15 @@ export function ChatOptions({ quick, catalog, disabled, custom, canReview }: Pro
                 <X />
               </button>
             </header>
-            <p>模型调用和返工轮次持续执行，实际用量会完整记录。</p>
+            <p>每次发送的调用额度 · 自动保存，默认不限</p>
+            <div className="chatLimits">
+              {limits.map((n) => (
+                <button key={n} onClick={() => quick.changeLimit(n)} aria-pressed={quick.cap === n}>
+                  {n == null ? '不限' : `${n} 次`}
+                </button>
+              ))}
+            </div>
+            <small>按托管请求或原生回合计数，所有协作者共用。原生回合可能包含多次推理。</small>
             {quick.pending ? (
               <p>正在回答上一条提问，沿用原任务的权限和验收条件。</p>
             ) : (

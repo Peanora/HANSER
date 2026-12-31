@@ -214,8 +214,8 @@ test('one correction shared with scope rejection, no forced retry on hold, cance
   await assert.rejects(diagnose(ctx,tasks,'failed',async()=>{
     reserveModelCall(ctx.run,ctx.state);
     return broken;
-  }),{code:'supervisor_handoff_invalid'});
-  assert.equal(ctx.state.modelStarts,2);
+  }),{code:'repair_budget_exhausted'});
+  assert.equal(ctx.state.modelStarts,1);
   await assert.rejects(diagnose(ctx,tasks,'failed',async()=>{count++;ctx.ac.abort();return broken;}),{name:'AbortError'});
   assert.equal(count,4);
 });
