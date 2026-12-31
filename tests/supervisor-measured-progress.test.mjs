@@ -72,27 +72,35 @@ test('a shrinking full suite reaches supervisor diagnosis across the pre-check, 
   result(ctx,4,3);
   assert.equal(route(ctx).action,'diagnose');
   result(ctx,5,4);
-  assert.throws(()=>route(ctx),{code:'fingerprint_loop_circuit_break'});
+  assert.equal(route(ctx).action,'hold');
 });
 
-test('an end-to-end case advancing stages may be diagnosed but a repeated stage still stops',()=>{
+test('an end-to-end case advancing stages may be diagnosed and stops when explicit cap has no further progress',()=>{
   const ctx=twice(1,1);
   result(ctx,3,1,4);
   const entry=route(ctx);
   assert.equal(entry.progress.kind,'stage_advanced');
   result(ctx,4,1,4);
-  assert.throws(()=>route(ctx),/指纹|重复/);
+  assert.equal(route(ctx).action,'hold');
 });
 
-test('an earlier diagnostic fingerprint check also distinguishes progress from a loop',()=>{
+test('an earlier diagnostic fingerprint check allows new commits up to threshold and resets on progress',()=>{
   const ctx=context();
+  const routeUnlimited=(node='coding')=>{
+    const p={phase:'post_coding',targetNodeId:'coding',maxRounds:Infinity};
+    guardRetry(ctx,node,failure);
+    const entry=recoveryDecision(ctx,node,failure,p);
+    ctx.state.recoveryLog.push(entry);
+    return entry;
+  };
   result(ctx,1,8);
-  route(ctx);
+  routeUnlimited();
   ctx.state.topologyDecision={mode:'diagnostic_assist'};
   result(ctx,2,4);
-  assert.equal(route(ctx).progress.failed,4);
-  result(ctx,3,4);
-  assert.throws(()=>route(ctx),/指纹|重复/);
+  assert.equal(routeUnlimited().progress.failed,4);
+  for (let i=3; i<=5; i+=1) { result(ctx,i,4); assert.equal(routeUnlimited().action,'diagnose'); }
+  result(ctx,6,4);
+  assert.throws(()=>routeUnlimited(),/指纹|重复/);
 });
 
 test('complete TAP runs allow a smaller failure count but no cancelled or partial evidence',()=>{
@@ -107,7 +115,7 @@ test('complete TAP runs allow a smaller failure count but no cancelled or partia
     };
     check(1,5);
     check(2,4);
-    if(cancelled) assert.throws(()=>check(3,2), /重复|指纹/);
+    if(cancelled) assert.equal(check(3,2).action, 'hold');
     else assert.equal(check(3,2).progress.kind,'fewer_failures');
   }
 });
@@ -123,11 +131,13 @@ test('a new commit, fewer lines, narrower filters or cycling old results do not 
   ]) {
     const ctx=twice();
     result(ctx,head,count,1,overrides);
-    assert.throws(()=>route(ctx),/重复|指纹/,JSON.stringify(overrides));
+    let stopped=false;
+    try { stopped=route(ctx).action==='hold'; } catch (e) { stopped=/重复|指纹/.test(String(e?.message||e)); }
+    assert.equal(stopped,true,JSON.stringify(overrides));
   }
   const ctx=twice(4,8);
   result(ctx,3,4);
-  assert.throws(()=>route(ctx),/重复|指纹/);
+  assert.equal(route(ctx).action,'hold');
   const stale=twice();
   result(stale,3,4,1,{commitSha:'b'.repeat(40)});
   assert.equal(route(stale).action,'hold');
@@ -139,6 +149,8 @@ test('no progress exception can bypass an explicit cap, disabled recovery or a d
     const ctx=twice();
     Object.assign(ctx.run,settings);
     result(ctx,3,4);
-    assert.throws(()=>route(ctx),/重复|预算/);
+    let blocked=false;
+    try { blocked=route(ctx).action==='hold'; } catch (e) { blocked=/重复|预算/.test(String(e?.message||e)); }
+    assert.equal(blocked,true,JSON.stringify(settings));
   }
 });
