@@ -29,7 +29,9 @@ function fileLabel(cwd, name) {
 // This is a per-thread rotation threshold. It never limits total calls or
 // repair rounds. Once a native thread reaches it, the host asks the worker to
 // finish a focused checkpoint and starts the next turn with a short handoff.
-const DEFAULT_SEAT_CONTEXT_SOFT_CAP = 100_000;
+function defaultSeatContextSoftCap() {
+  return codingBudget().contextSoftCapTokens;
+}
 
 function trimHandoffSummary(text) {
   const clean = String(text ?? '').replace(/\s+/gu, ' ').trim();
@@ -327,7 +329,7 @@ function prepareSeatArgs(buildArgs, seat) {
   return args;
 }
 
-async function invokeWithSeat(invoke, seat, buildArgs, signal, softCap = DEFAULT_SEAT_CONTEXT_SOFT_CAP) {
+async function invokeWithSeat(invoke, seat, buildArgs, signal, softCap = defaultSeatContextSoftCap()) {
   const resumeId = seat.conversationId;
   try {
     const response = await invoke(prepareSeatArgs(buildArgs, seat));
@@ -458,7 +460,7 @@ async function withUnityDiagnostics({adapter,task,cwd,signal,run,workspaceMeta,c
 }
 
 export function createNativeCoder({ launch, model, reasoningEffort, run, nativeSessions = createNativeSessions(), execute,
-  createQuickCheck = createUnityQuickCheckBridge, seatContextSoftCap = DEFAULT_SEAT_CONTEXT_SOFT_CAP }) {
+  createQuickCheck = createUnityQuickCheckBridge, seatContextSoftCap = defaultSeatContextSoftCap() }) {
   const adapter = resolveNativeAdapter(launch, execute, false);
   return {
     model, nativeAgent: true,

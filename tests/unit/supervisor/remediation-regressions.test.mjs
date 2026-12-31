@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { buildBrownfieldMessages } from '../../../lib/agentic/brownfield/messages.mjs';
+import { runVisualCritiqueLoop } from '../../../lib/agentic/acceptance/visual-critic.mjs';
+import { createNativeCoder } from '../../../desktop/cli/native-coder.mjs';
 import { normalizeWorkflowGraphDraft } from '../../../lib/agentic/workflow-validator.mjs';
 import { migrateLegacyDefaultBudgets, repositoryDefaultsForRetry } from '../../../lib/agentic/workflow/repository-defaults.mjs';
 import { diagnose } from '../../../lib/agentic/workflow/supervisor-diagnosis.mjs';
@@ -80,6 +82,85 @@ test('repair messages keep supervisor instructions, human directives, Unity guid
   const stalePayload = JSON.parse(staleMessages[1].content);
   assert.equal(stalePayload.repairHandoff, undefined);
   assert.equal(stalePayload.repairPacket.repairHandoff, undefined);
+
+  const codeOnlyWorker = {
+    ...worker,
+    title: '修复账本计算',
+    failure: 'LedgerTests.Balance mismatch',
+    reason: '扣款公式符号反了',
+    instruction: '仅修正 Ledger.cs 扣款逻辑',
+    writePaths: ['Assets/Scripts/Core/Ledger.cs'],
+  };
+  const codeOnlyMessages = buildBrownfieldMessages({
+    requirements,
+    inspection: { techStack: 'unity', existingPaths: ['Assets/Scripts/Core/Ledger.cs'], defaultBranch: 'main', entryPoints: [] },
+    worktree: { baseCommitSha: HEAD },
+    resolvedVerify: 'node scripts/run-unity-tests.mjs',
+    allowedWritePaths: codeOnlyWorker.writePaths,
+    spec,
+    taskPlan: { tasks: [codeOnlyWorker] },
+    worker: codeOnlyWorker,
+  });
+  const codeOnlyPayload = JSON.parse(codeOnlyMessages[1].content);
+  assert.equal(codeOnlyPayload.presentationSpec, undefined);
+  assert.ok(codeOnlyPayload.unityTestGuidance);
+});
+
+test('visual critique loop terminates cleanly without onRefine even when maxRounds is Infinity', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-visual-critic-'));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 4 }));
+  let captures = 0;
+  const result = await runVisualCritiqueLoop({
+    url: 'http://127.0.0.1:0/',
+    outputDir: dir,
+    maxRounds: Infinity,
+    captureFn: async () => {
+      captures += 1;
+      return { screenshots: [], telemetry: { nonBlankRatio: 0 }, pageErrors: [], consoleErrors: [] };
+    },
+    llm: {
+      async chat() {
+        return { content: JSON.stringify({ overallScore: 2, blockingDefects: ['blank'] }) };
+      },
+    },
+  });
+  assert.equal(result.passed, false);
+  assert.equal(captures, 1);
+  assert.equal(result.rounds.length, 1);
+});
+
+test('createNativeCoder inherits HANSER_NATIVE_CODER_CONTEXT_SOFT_CAP for seat rotation', async t => {
+  const prev = process.env.HANSER_NATIVE_CODER_CONTEXT_SOFT_CAP;
+  process.env.HANSER_NATIVE_CODER_CONTEXT_SOFT_CAP = '1234';
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-native-cap-'));
+  t.after(async () => {
+    if (prev === undefined) delete process.env.HANSER_NATIVE_CODER_CONTEXT_SOFT_CAP;
+    else process.env.HANSER_NATIVE_CODER_CONTEXT_SOFT_CAP = prev;
+    await rm(dir, { recursive: true, force: true, maxRetries: 4 });
+  });
+  let rotated = false;
+  const nativeSessions = {
+    open: () => ({ onEvent() {}, onReady() {}, info: {}, close() {}, signal: new AbortController().signal }),
+    acquireSeat: () => ({
+      conversationId: 'conv-1',
+      handoffSummary: '',
+      memoryContext: '',
+      persistThread: false,
+      release(_nextId, rotate) { rotated = Boolean(rotate); },
+    }),
+  };
+  const coder = createNativeCoder({
+    model: 'test-model',
+    run: { id: 'run-cap', projectId: 'proj-cap' },
+    nativeSessions,
+    execute: async () => ({ text: 'checkpoint done', usage: { contextTokens: 1500, inputTokens: 1500, outputTokens: 10 }, conversationId: 'conv-1' }),
+  });
+  await coder.chat({
+    purpose: 'coding',
+    messages: [{ role: 'user', content: 'hi' }],
+    nativeTask: { workspace: dir, repoPath: dir, taskId: 'T1', writePaths: [], canWrite: () => true, allowUnchanged: true },
+  });
+  assert.equal(rotated, true);
 });
 
 test('supervisor diagnosis protects active fixedOwner, blocks sealed task hijacking, and keeps inherited paths out of amendments', async () => {
