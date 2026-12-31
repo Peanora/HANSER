@@ -147,7 +147,7 @@ test('a resumed Antigravity turn books its own usage, not the running total', as
       { event: 'result', result: { conversation_id: 'usage-thread', status: 'SUCCESS', response: 'ok', usage: total } }]) onStdout(Buffer.from(JSON.stringify(row) + '\n'));
     return { exitCode: 0, terminationConfirmed: true };
   };
-  const turn = resumeConversationId => runAntigravity({ launch: { command: 'agy', prefix: [] }, cwd, env: {}, model: 'm',
+  const turn = resumeConversationId => runAntigravity({ launch: { command: 'agy', prefix: [] }, cwd, env: process.env, model: 'm',
     prompt: 'x', native: true, readOnly: true, resumeConversationId, run });
   assert.deepEqual((await turn(null)).usage, { inputTokens: 15028, outputTokens: 23, cachedInputTokens: 0 });
   assert.deepEqual((await turn('usage-thread')).usage,
