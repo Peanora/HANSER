@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { desktop, reason, type ModelCatalog, type ModelSelection, type Preferences } from '../bridge';
+import { reason, type ModelCatalog, type ModelSelection } from '../bridge';
 import { agentCall, uploadDescriptor, type AgentTurn, type Upload } from './session';
 
 type Target = {
@@ -39,17 +39,13 @@ type Params = {
   catalog: ModelCatalog | null;
   selection?: ModelSelection;
   uploads: Upload[];
-  initialLimit?: number | null;
-  setError: (s: string) => void;
 };
-export const limits: Array<number | null> = [null, 1, 3, 6, 10, 20];
 type Delivery = {
   inspectRuntime?: boolean;
   id?: string;
   selection?: ModelSelection;
   folder?: string;
   runId?: string;
-  limit: number | null;
   readOnly: boolean;
   workers: boolean;
   compute: boolean;
@@ -85,10 +81,7 @@ export function useQuickChat({
   catalog,
   selection,
   uploads,
-  initialLimit,
-  setError,
 }: Params) {
-  const [cap, setCap] = useState<number | null>(initialLimit !== undefined && limits.includes(initialLimit) ? initialLimit : null);
   const [readOnly, toggleReadOnly] = useState(false);
   const [execute, toggleExecute] = useState(true);
   const [workers, toggleWorkers] = useState(true);
@@ -102,7 +95,6 @@ export function useQuickChat({
       runId,
       id: pending?.id,
       selection,
-      limit: cap,
       attachments: uploads.map(uploadDescriptor),
       readOnly: pending?.readOnly ?? readOnly,
       workers: pending?.workers ?? workers,
@@ -110,7 +102,7 @@ export function useQuickChat({
       compute: pending?.compute ?? true,
       execute: pending ? !!pending.execute : execute,
     }),
-    [folder, runId, selection, cap, pending, uploads, readOnly, workers, execute],
+    [folder, runId, selection, pending, uploads, readOnly, workers, execute],
   );
   useEffect(() => {
     if (!active || !catalog) return;
@@ -133,10 +125,6 @@ export function useQuickChat({
     save(undefined);
     bump((v) => v + 1);
   };
-  function changeLimit(n: number | null) {
-    setCap(n);
-    void desktop<Preferences>('setPrefs', { chatLimit: n }).catch((e) => setError(reason(e)));
-  }
   async function submit(owner: string, text: string) {
     if (!brief) throw Error(current?.issue || '正在核对本轮模型和目录。');
     const raw = { ...request, workers: brief.workers, contribute: brief.contribute, text, stamp: brief.stamp };
@@ -148,13 +136,12 @@ export function useQuickChat({
     }
   }
   async function resume(turn: AgentTurn) {
-    const raw = { id: turn.id, text: turn.goal, folder, selection, limit: cap };
+    const raw = { id: turn.id, text: turn.goal, folder, selection };
     try {
       const info = await agentCall<Brief>(turn.owner, 'brief', raw);
       if (
         !brief ||
         JSON.stringify(info.targets) !== JSON.stringify(brief.targets) ||
-        (cap != null && info.allowance !== cap) ||
         info.servers.length ||
         info.readOnly !== brief.readOnly ||
         info.workers !== brief.workers ||
@@ -172,8 +159,6 @@ export function useQuickChat({
   return {
     brief,
     issue: current?.issue,
-    cap,
-    changeLimit,
     readOnly,
     toggleReadOnly,
     workers,

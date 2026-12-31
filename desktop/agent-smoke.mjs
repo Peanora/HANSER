@@ -327,8 +327,7 @@ async function checkExternal() {
   await page.getByText('样例查到 18 项', { exact: true }).last().waitFor();
 }
 async function checkCollaboration() {
-  const grant = await send('协作演练，安排两个人配合交付清单');
-  await grant.getByLabel('本次授权次数').fill('5');
+  await send('协作演练，安排两个人配合交付清单');
   await btn('授权并执行').click();
   await page.locator('.agentTurn').nth(4).waitFor();
   await waitDone('completed');
@@ -476,16 +475,7 @@ async function run() {
   await resize(880, 660);
   await page.waitForFunction(() => !document.querySelector('.agentGrant .primary')?.disabled);
   await shot('02-grant-small');
-  const cap = grant.getByLabel('本次授权次数');
   await grant.locator('.agentOptions').evaluate((el) => (el.scrollTop = el.scrollHeight));
-  assert.ok(await cap.evaluate((el) => el.closest('footer') && el.getBoundingClientRect().bottom < innerHeight));
-  await cap.fill('0');
-  await grant
-    .getByRole('alert')
-    .filter({ hasText: /请输入 1 到 100/ })
-    .waitFor();
-  assert.ok(await btn('授权并执行').isDisabled());
-  await cap.fill('6');
   await page.waitForFunction(() => !document.querySelector('.agentGrant .primary')?.disabled);
   await shot('02a-scroll');
   await checkTeamSettings(grant);

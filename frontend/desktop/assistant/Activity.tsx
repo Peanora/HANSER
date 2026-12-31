@@ -127,7 +127,7 @@ export function ActivityButton({ turns }: { turns: AgentTurn[] }) {
             次，原生回合 {stats.native} 次。输入与输出按服务回执累计，单位为 token。原生回合内部请求数不可见。
           </p>
           {stats.unknown > 0 && (
-            <p className="agentMissing">有 {stats.unknown} 次请求的用量回执不完整，已计入授权次数。</p>
+            <p className="agentMissing">有 {stats.unknown} 次请求的用量回执不完整，仍已保留在用量记录中。</p>
           )}
           <div className="agentActivityList">
             {[...turns].reverse().map((t) => (
@@ -149,7 +149,7 @@ export function ActivityButton({ turns }: { turns: AgentTurn[] }) {
             ))}
           </div>
           {!turns.length && (
-            <p>发送任务前可确认模型和授权次数。开始后，这里可以回到对应的答复、文件和检查记录。</p>
+            <p>发送任务前可确认模型和权限。开始后，这里可以回到对应的答复、文件和检查记录。</p>
           )}
         </dialog>
       )}

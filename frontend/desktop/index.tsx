@@ -93,8 +93,6 @@ function App({
     catalog,
     selection: assistantSelection,
     uploads,
-    initialLimit: initial.chatLimit,
-    setError,
   });
 
   useEffect(() => {

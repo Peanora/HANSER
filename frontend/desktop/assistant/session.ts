@@ -264,7 +264,6 @@ export type PermissionRequest = {
   text: string;
   existing?: AgentTurn;
   uploads?: Upload[];
-  cap?: number | null;
   readOnly?: boolean;
   workers?: boolean;
   execute?: boolean;
