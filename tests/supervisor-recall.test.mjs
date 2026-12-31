@@ -89,6 +89,18 @@ test('recall cannot claim unobserved, ambiguous, frozen, retired or test sources
   await rejects(/受保护/u);
 });
 
+test('recall allows newly added candidate test files when baseline inventory proves they are not baseline or frozen tests', async t => {
+  const ctx = fixture(t);
+  const head = ctx.state.brownfield.headCommitSha;
+  ctx.state.repositoryProfile = { engine: 'unity', existingPaths: ['Assets/Tests/EditMode/BaselineEnvironmentTests.cs'] };
+  ctx.state.supervisorMemory = { sources: [{ file: testFile, commit: head }] };
+  ctx.resolveSupervisor = () => ({ chat: async () => answer({ action: 'recall', files: [testFile], reason: '补齐新建 PlayMode 用例的 runtime-proof 导出' }) });
+  const cards = await planRepairCards(ctx, tasks, 'runtime-proof missing', head);
+  assert.equal(cards.length, 1);
+  assert.deepEqual(cards[0].sourceTaskIds, ['QA']);
+  assert.deepEqual(cards[0].writePaths, [testFile]);
+});
+
 test('an independent opinion can be requested during diagnosis without an extra repair round',async()=>{
   const ctx={state:{brownfield:{headCommitSha:'abc'}},run:{dispatchPolicy:'supervisor-v1'},resolveDiagnosticReview(){}};
   const calls=[];
