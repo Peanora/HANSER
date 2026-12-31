@@ -63,3 +63,10 @@ test('milestone_blocked at coding triggers targeted coding auto-rework',async()=
   assert.equal(plan?.targetNodeId,'coding');
   assert.equal(plan?.phase,'post_coding');
 });
+
+test('pre_review_gate_failed with code_or_asset_defect auto-routes back to coding',async()=>{
+  const err=Object.assign(Error('缺少 .meta 文件'),{code:'pre_review_gate_failed',failureClass:'code_or_asset_defect'});
+  const plan=await route(context([]),{postCoding:0},err,'review');
+  assert.equal(plan?.targetNodeId,'coding');
+  assert.equal(plan?.phase,'post_coding');
+});
