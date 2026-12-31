@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { withReadOnlyCopy } from '../../../desktop/cli/native-workspace.mjs';
 import { synthesizeProceduralPng } from '../../../lib/runtime/binary-assets.mjs';
+import { normalizeProjectManifest } from '../../../lib/runtime/project-manifest.mjs';
 import { applyUnityArtDirectorReview } from '../../../lib/agentic/workflow/brownfield-nodes/visual-review.mjs';
 import {
   buildUnityArtDirectorMessages,
@@ -227,4 +228,31 @@ test('runUnityArtDirectorReview degrades gracefully without crashing on LLM fail
   const res = await runUnityArtDirectorReview(ctx, { stage: 'review', visualEvidence: makeVisualEvidence() });
   assert.equal(res.status, 'error');
   assert.equal(res.verdict, 'pass');
+});
+
+test('normalizeProjectManifest preserves explicit artDirector configuration', () => {
+  const withoutArt = normalizeProjectManifest({ name: 'plain' });
+  assert.equal('artDirector' in withoutArt, false);
+
+  const withArt = normalizeProjectManifest({
+    name: 'RedHorizon',
+    artDirector: {
+      enabled: true,
+      milestoneCheck: true,
+      minScore: 7.2,
+      minMilestoneScore: 6.2,
+      maxRounds: 2,
+      maxMilestoneRounds: 1,
+      targetStyle: 'photorealistic Mars open-world (Unity 6 URP)',
+    },
+  });
+  assert.deepEqual(withArt.artDirector, {
+    enabled: true,
+    milestoneCheck: true,
+    minScore: 7.2,
+    minMilestoneScore: 6.2,
+    maxRounds: 2,
+    maxMilestoneRounds: 1,
+    targetStyle: 'photorealistic Mars open-world (Unity 6 URP)',
+  });
 });
