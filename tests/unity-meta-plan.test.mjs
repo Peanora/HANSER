@@ -119,6 +119,30 @@ test('new folders may need metadata even when their new script already has a GUI
   assert.deepEqual([...(await collectUnityMetadata(plan,env.stage)).keys()],[folder]);
 });
 
+test('plan also collects default metadata for newly added .asmdef and .asset files', async t => {
+  const asmdef = 'Assets/Scripts/NewMod/Mod.asmdef';
+  const asset = 'Assets/Resources/Catalog.asset';
+  const env = await fixture(t, { [asmdef]: '{"name":"Mod"}', [asset]: '%YAML 1.1\n' });
+  const plan = await env.plan({ writePaths: [asmdef, asset] });
+  assert.ok(plan.paths.includes(`${asmdef}.meta`));
+  assert.ok(plan.paths.includes(`${asset}.meta`));
+  const asmMeta = `${metadata('e')}AssemblyDefinitionImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n`;
+  const assetMeta = `${metadata('f')}NativeFormatImporter:\n  externalObjects: {}\n  mainObjectFileID: 11400000\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n`;
+  const dirBody = 'folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n';
+  await put(env.stage, {
+    [asmdef]: '{"name":"Mod"}',
+    [asset]: '%YAML 1.1\n',
+    [`${asmdef}.meta`]: asmMeta,
+    [`${asset}.meta`]: assetMeta,
+    'Assets/Scripts.meta': `${metadata('1')}${dirBody}`,
+    'Assets/Scripts/NewMod.meta': `${metadata('2')}${dirBody}`,
+    'Assets/Resources.meta': `${metadata('3')}${dirBody}`,
+  });
+  const collected = await collectUnityMetadata(plan, env.stage);
+  assert.equal(collected.has(`${asmdef}.meta`), true);
+  assert.equal(collected.has(`${asset}.meta`), true);
+});
+
 test('committed companions make a second plan a no-op even when no write scope remains',async t=>{
   const env=await fixture(t);
   await put(env.opts.worktreePath,{[companion]:metadata('b'),[folder]:directoryMeta});
