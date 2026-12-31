@@ -59,10 +59,32 @@ describe('Godot 4 acceptance, .uid file policy, bot case parsing, and 30m coder 
     };
     assert.equal(hasVerifiedArchive(delivery, verification, { archetypeId: 'web-game', stackId: 'godot4-3d-game' }), true);
   });
+});
+
+describe('Godot 4 release quality gate (godot_engine_verified)', () => {
+  const godotProfile = resolveProjectProfile({ archetypeId: 'web-game', stackId: 'godot4-3d-game' });
+
+  function validVisualQa(overrides = {}) {
+    return {
+      ok: true,
+      blankCount: 0,
+      blockingIssues: [],
+      screenshots: [{ path: 'visual-qa/01_overview.png', valid: true, isBlankOrUniform: false, bytes: 842502 }],
+      ...overrides,
+    };
+  }
 
   function makeGodotIntegrationInput({
     appProfile = { archetypeId: 'web-game', stackId: 'godot4-3d-game' },
-    contract = {
+    contract = {},
+    attemptVisualQa = validVisualQa(),
+    releaseVisualQa = validVisualQa(),
+    includeReleaseVerification = true,
+    rtmRows = [
+      { reqId: 'REQ-001', priority: 'P0', status: 'untested', taskIds: ['TASK-001'], sourceFiles: ['scripts/main.gd'], missingMatrixIds: ['TM-001'], failedMatrixIds: [] },
+    ],
+  } = {}) {
+    const baseContract = {
       engine: 'godot4-headless',
       runner: 'godot4-headless',
       ok: true,
@@ -72,13 +94,10 @@ describe('Godot 4 acceptance, .uid file policy, bot case parsing, and 30m coder 
       failed: 0,
       candidateCommit: 'commit-1',
       sourceHash: 'hash-1',
-      cases: [{ name: 'REQ-001.scene | main scene boots', passed: true, evidencePurpose: 'engine_check' }],
-    },
-    visualQa = { blankCount: 0, blockingIssues: [], screenshots: [{ path: 'visual-qa/01_overview.png', valid: true }] },
-    rtmRows = [
-      { reqId: 'REQ-001', priority: 'P0', status: 'untested', taskIds: ['TASK-001'], sourceFiles: ['scripts/main.gd'], missingMatrixIds: ['TM-001'], failedMatrixIds: [] },
-    ],
-  } = {}) {
+      visualQa: attemptVisualQa,
+      cases: [{ name: 'REQ-001.scene | main scene boots', passed: true, evidencePurpose: 'engine_check', candidateCommit: 'commit-1', sourceHash: 'hash-1' }],
+      ...contract,
+    };
     return {
       appProfile,
       candidateCommit: 'commit-1',
@@ -92,76 +111,92 @@ describe('Godot 4 acceptance, .uid file policy, bot case parsing, and 30m coder 
         selfCheck: { ok: true, candidateCommit: 'commit-1', sourceHash: 'hash-1', testsPassed: 40, testsFailed: 0, smokeOk: true },
         http: { ok: true, skipped: true, passed: 0, failed: 0, cases: [], candidateCommit: 'commit-1', sourceHash: 'hash-1' },
         browser: { ok: true, skipped: true, passed: 0, failed: 0, cases: [], candidateCommit: 'commit-1', sourceHash: 'hash-1' },
-        contract,
+        contract: baseContract,
         review: { verdict: 'pass', openBlockingIssues: 0, issues: [], candidateCommit: 'commit-1', sourceHash: 'hash-1' },
       }],
-      releaseVerification: {
-        status: 'checks_passed',
-        archiveHash: 'abc123',
-        candidateCommit: 'commit-1',
-        sourceHash: 'hash-1',
-        sourceUnchanged: true,
-        terminationConfirmed: true,
-        coldStart: { passed: true, skipped: false, httpStatus: null, terminationConfirmed: true, visualQa },
-        contractSuite: { ok: true, passed: 43, failed: 0, skipped: false, notRun: 0, engine: 'godot4-headless' },
-      },
+      releaseVerification: includeReleaseVerification
+        ? {
+          status: 'checks_passed',
+          archiveHash: 'abc123',
+          candidateCommit: 'commit-1',
+          sourceHash: 'hash-1',
+          sourceUnchanged: true,
+          terminationConfirmed: true,
+          coldStart: { passed: true, skipped: false, httpStatus: null, terminationConfirmed: true },
+          contractSuite: { ok: true, passed: 43, failed: 0, skipped: false, notRun: 0, engine: 'godot4-headless', visualQa: releaseVisualQa },
+        }
+        : null,
     };
   }
 
-  it('passes release quality gate for godot4-3d-game when native Godot suite + Visual QA pass, while keeping L2_ENGINEERING honesty', () => {
-    assert.ok(godotProfile.releaseGates.includes('contract_passed'));
-    assert.ok(!godotProfile.releaseGates.includes('e2e_not_skipped'));
+  it('passes godot4-3d-game via honest godot_engine_verified gate while keeping p0_verified=false and L2_ENGINEERING', () => {
+    assert.deepEqual([...godotProfile.releaseGates], ['godot_engine_verified', 'unit_passed', 'contract_passed', 'no_blocking_review', 'zip_verified']);
 
     const report = buildIntegrationTestReport(makeGodotIntegrationInput());
-    assert.equal(report.exitCriteria.e2e_not_skipped, true);
-    assert.equal(report.exitCriteria.p0_verified, true);
+    assert.equal(report.exitCriteria.godot_engine_verified, true);
     assert.equal(report.exitCriteria.contract_passed, true);
+    assert.equal(report.exitCriteria.p0_verified, false);
+    assert.equal(report.exitCriteria.e2e_not_skipped, false);
     assert.equal(report.overallPassed, true);
     assert.equal(report.verificationLevel.level, 'L2_ENGINEERING');
     assert.equal(report.verificationLevel.realBrowserExecuted, false);
   });
 
-  it('still blocks godot4-3d-game when Godot suite fails, Visual QA has blank/blocking issues, or RTM is empty/uncovered', () => {
-    const failedSuite = buildIntegrationTestReport(makeGodotIntegrationInput({
-      contract: {
-        engine: 'godot4-headless',
-        runner: 'godot4-headless',
-        ok: false,
-        skipped: false,
-        notRun: 0,
-        passed: 41,
-        failed: 2,
-        candidateCommit: 'commit-1',
-        sourceHash: 'hash-1',
-        cases: [{ name: 'REQ-001.scene | failed', passed: false }],
-      },
-    }));
-    assert.equal(failedSuite.exitCriteria.e2e_not_skipped, false);
-    assert.equal(failedSuite.exitCriteria.p0_verified, false);
-    assert.equal(failedSuite.overallPassed, false);
+  it('blocks godot4-3d-game on every single-fault engine or staleness violation, even with a verified RTM', () => {
+    const verifiedRtm = [{ reqId: 'REQ-001', priority: 'P0', status: 'verified', taskIds: ['TASK-001'], sourceFiles: ['scripts/main.gd'], missingMatrixIds: [], failedMatrixIds: [] }];
+    const cases = [
+      ['wrong engine', { contract: { engine: 'cli' } }],
+      ['passed=0', { contract: { passed: 0 } }],
+      ['failed=1', { contract: { failed: 1, ok: false } }],
+      ['notRun=1', { contract: { notRun: 1 } }],
+      ['suite-level contractStale', { contract: { candidateCommit: 'commit-old' } }],
+      ['case-level contractStale', { contract: { cases: [{ name: 'REQ-001.scene | stale', passed: true, candidateCommit: 'commit-old', sourceHash: 'hash-1' }] } }],
+    ];
+    for (const [label, patch] of cases) {
+      const report = buildIntegrationTestReport(makeGodotIntegrationInput({ rtmRows: verifiedRtm, ...patch }));
+      assert.equal(report.exitCriteria.godot_engine_verified, false, `${label}: godot_engine_verified`);
+      assert.equal(report.exitCriteria.contract_passed, false, `${label}: contract_passed`);
+      assert.equal(report.overallPassed, false, `${label}: overallPassed`);
+    }
+  });
 
-    const blankVisualQa = buildIntegrationTestReport(makeGodotIntegrationInput({
-      visualQa: { blankCount: 1, blockingIssues: ['01_overview.png is blank'] },
-    }));
-    assert.equal(blankVisualQa.exitCriteria.e2e_not_skipped, false);
-    assert.equal(blankVisualQa.exitCriteria.p0_verified, false);
-    assert.equal(blankVisualQa.overallPassed, false);
+  it('blocks godot4-3d-game on every single-fault Visual QA or RTM/matrix failure', () => {
+    const verifiedRtm = [{ reqId: 'REQ-001', priority: 'P0', status: 'verified', taskIds: ['TASK-001'], sourceFiles: ['scripts/main.gd'], missingMatrixIds: [], failedMatrixIds: [] }];
+    const visualCases = [
+      ['missing attempt visualQa', { attemptVisualQa: null }],
+      ['missing release visualQa', { releaseVisualQa: null }],
+      ['zero valid screenshots', { attemptVisualQa: validVisualQa({ screenshots: [] }) }],
+      ['invalid screenshot only', { releaseVisualQa: validVisualQa({ screenshots: [{ path: 'a.png', valid: false, bytes: 0 }] }) }],
+      ['blankCount=1 only', { attemptVisualQa: validVisualQa({ blankCount: 1 }) }],
+      ['blockingIssues only', { attemptVisualQa: validVisualQa({ blockingIssues: ['black frame'] }) }],
+      ['ok=false only', { attemptVisualQa: validVisualQa({ ok: false }) }],
+      ['releaseVisualQa failed', { releaseVisualQa: validVisualQa({ blankCount: 1 }) }],
+    ];
+    for (const [label, patch] of visualCases) {
+      const report = buildIntegrationTestReport(makeGodotIntegrationInput({ rtmRows: verifiedRtm, ...patch }));
+      assert.equal(report.exitCriteria.godot_engine_verified, false, `${label}: godot_engine_verified`);
+      assert.equal(report.exitCriteria.contract_passed, false, `${label}: contract_passed`);
+      assert.equal(report.overallPassed, false, `${label}: overallPassed`);
+    }
 
-    const uncoveredRtm = buildIntegrationTestReport(makeGodotIntegrationInput({
-      rtmRows: [{ reqId: 'REQ-001', priority: 'P0', status: 'uncovered', taskIds: [], sourceFiles: [], missingMatrixIds: ['TM-001'], failedMatrixIds: [] }],
-    }));
-    assert.equal(uncoveredRtm.exitCriteria.p0_verified, false);
-    assert.equal(uncoveredRtm.overallPassed, false);
-
-    const emptyRtm = buildIntegrationTestReport(makeGodotIntegrationInput({ rtmRows: [] }));
-    assert.equal(emptyRtm.exitCriteria.p0_verified, false);
-    assert.equal(emptyRtm.overallPassed, false);
+    const rtmCases = [
+      ['id-less failed matrixResult', [{ reqId: 'REQ-001', priority: 'P0', status: 'untested', taskIds: ['TASK-001'], sourceFiles: ['scripts/main.gd'], matrixResults: [{ status: 'failed' }] }]],
+      ['NFR-only RTM', [{ reqId: 'NFR-001', isNfr: true, priority: 'P0', status: 'untested', taskIds: ['TASK-001'], sourceFiles: ['scripts/main.gd'] }]],
+      ['empty RTM', []],
+      ['uncovered RTM row', [{ reqId: 'REQ-001', priority: 'P0', status: 'uncovered', taskIds: [], sourceFiles: [] }]],
+    ];
+    for (const [label, rtmRows] of rtmCases) {
+      const report = buildIntegrationTestReport(makeGodotIntegrationInput({ rtmRows }));
+      assert.equal(report.exitCriteria.godot_engine_verified, false, `${label}: godot_engine_verified`);
+      assert.equal(report.overallPassed, false, `${label}: overallPassed`);
+    }
   });
 
   it('never relaxes e2e_not_skipped or p0_verified for non-Godot web-canvas-game skipping browser E2E', () => {
     const webReport = buildIntegrationTestReport(makeGodotIntegrationInput({
       appProfile: { archetypeId: 'web-game', stackId: 'web-canvas-game' },
     }));
+    assert.equal(webReport.exitCriteria.godot_engine_verified, false);
     assert.equal(webReport.exitCriteria.e2e_not_skipped, false);
     assert.equal(webReport.exitCriteria.p0_verified, false);
     assert.equal(webReport.overallPassed, false);
