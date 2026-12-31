@@ -8,6 +8,12 @@ const COMMAND_TOOLS = new Set(['bash', 'shell', 'run_command', 'terminal']);
 const WRITE_TOOLS = new Set(['edit', 'write', 'multiedit', 'notebookedit', 'write_file', 'replace_file']);
 const TARGET_PATH_KEYS = ['file_path', 'filePath', 'path', 'target_file', 'notebook_path'];
 
+// Text calls carry their own instructions. Without this, every call also sends
+// the coding-agent system prompt and loads the user's own settings.
+export const claudeTextArguments = Object.freeze([
+  '--setting-sources', '', '--system-prompt', 'Follow the instructions in the message and return only the requested output.',
+]);
+
 function claudeArguments({ model, reasoningEffort, native, readOnly, resumeConversationId, persistThread }) {
   const args = [
     '--print',
@@ -20,7 +26,7 @@ function claudeArguments({ model, reasoningEffort, native, readOnly, resumeConve
   ];
 
   if (!native) {
-    args.push('--tools', '', '--no-session-persistence');
+    args.push('--tools', '', '--no-session-persistence', ...claudeTextArguments);
   } else if (readOnly) {
     args.push(
       '--tools', 'Read,Glob,Grep',
@@ -86,6 +92,37 @@ function addInt(target, field, value) {
   }
 }
 
+// Claude Code stores a conversation under the directory that started it.
+const conversationCwds = new Map();
+
+export function claudeSeat(conversationId, cwd) {
+  if (!conversationId) return { conversationId: null, sessionMode: 'fresh' };
+  return conversationCwds.get(conversationId) === path.resolve(cwd)
+    ? { conversationId, sessionMode: 'resume_requested' } : { conversationId: null, sessionMode: 'fresh_unbound' };
+}
+
+function recordConversationCwd(native, conversationId, cwd) {
+  if (!native || !conversationId) return;
+  if (conversationCwds.size >= 256) conversationCwds.delete(conversationCwds.keys().next().value);
+  conversationCwds.set(conversationId, path.resolve(cwd));
+}
+
+// input_tokens leaves out both cache reads and cache writes.
+function recordContext(state, usage) {
+  if (!usage || typeof usage !== 'object') return;
+  const size = {};
+  for (const key of ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']) addInt(size, 'tokens', usage[key]);
+  if (size.tokens > (state.usage.contextTokens ?? 0)) state.usage.contextTokens = size.tokens;
+}
+
+function recordUsage(state, usage) {
+  if (!usage || typeof usage !== 'object') return;
+  addInt(state.usage, 'inputTokens', usage.input_tokens);
+  addInt(state.usage, 'inputTokens', usage.cache_creation_input_tokens);
+  addInt(state.usage, 'outputTokens', usage.output_tokens);
+  addInt(state.usage, 'cachedInputTokens', usage.cache_read_input_tokens);
+}
+
 function reportClaudeToolUse(block, { seenTools, readOnly, onEvent }) {
   const callId = String(block.id || '');
   if (callId && seenTools.has(callId)) return;
@@ -137,6 +174,7 @@ function createClaudeStream({ native, readOnly, onChunk, onEvent }) {
       state.conversationId = row.session_id;
     }
     if (row.type === 'assistant') {
+      if (!row.parent_tool_use_id) recordContext(state, row.message?.usage);
       const { violation } = handleAssistantBlocks(row, { native, readOnly, seenTools, onEvent, onChunk, state });
       if (violation) nativeViolation = true;
       return;
@@ -150,11 +188,7 @@ function createClaudeStream({ native, readOnly, onChunk, onEvent }) {
       if (typeof row.result === 'string' && row.result) {
         state.text = row.result;
       }
-      if (row.usage && typeof row.usage === 'object') {
-        addInt(state.usage, 'inputTokens', row.usage.input_tokens);
-        addInt(state.usage, 'outputTokens', row.usage.output_tokens);
-        addInt(state.usage, 'cachedInputTokens', row.usage.cache_read_input_tokens);
-      }
+      recordUsage(state, row.usage);
     }
   }
 
@@ -241,6 +275,7 @@ export async function runClaude({
   signal?.throwIfAborted();
   const state = finish(output);
   onUsage?.({ usage: state.usage });
+  recordConversationCwd(native, state.conversationId, cwd);
   return {
     text: state.text,
     usage: state.usage,

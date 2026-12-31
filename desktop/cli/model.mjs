@@ -1,3 +1,4 @@
+import { claudeTextArguments } from './claude.mjs';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -38,6 +39,11 @@ function counts(input, output, extra = {}) {
     ...(contextWindow !== null && contextWindow > 0 ? { context_window: contextWindow } : {}),
   };
 }
+// Claude reports cache writes apart from input_tokens. They are uncached input.
+function claudeInput(usage) {
+  const input = safeInt(usage?.input_tokens);
+  return input === null ? null : input + (safeInt(usage?.cache_creation_input_tokens) ?? 0);
+}
 function parseClaude(stdout) {
   const row = parse(stdout);
   if (row.type !== 'result' || row.is_error || row.subtype !== 'success' || row.stop_reason === 'max_tokens')
@@ -45,7 +51,7 @@ function parseClaude(stdout) {
   const modelUsage = row.modelUsage && typeof row.modelUsage === 'object' ? Object.values(row.modelUsage)[0] : null;
   return textOnly(
     row.result,
-    counts(row.usage?.input_tokens, row.usage?.output_tokens, {
+    counts(claudeInput(row.usage), row.usage?.output_tokens, {
       cacheRead: row.usage?.cache_read_input_tokens,
       cacheWrite: row.usage?.cache_creation_input_tokens,
       contextWindow: modelUsage?.contextWindow,
@@ -136,6 +142,8 @@ export function cliEnvironment(key, interactive = false) {
   };
   for (const name of [
     'APPDATA',
+    // macOS looks up the Claude Code keychain entry by user name.
+    'USER',
     'USERNAME',
     'HOMEDRIVE',
     'HOMEPATH',
@@ -203,6 +211,7 @@ async function argumentsFor(item, cwd, { streaming = false, reasoningEffort = ''
         '{"mcpServers":{}}',
         '--settings',
         '{"disableAllHooks":true}',
+        ...claudeTextArguments,
         ...model,
         ...effort,
       ];
@@ -383,7 +392,7 @@ function applyClaudeResultEvent(evt, state) {
   if (typeof evt.result === 'string' && evt.result) state.finalText = evt.result;
   const usage = evt.usage || {};
   const modelMap = evt.modelUsage && typeof evt.modelUsage === 'object' ? Object.values(evt.modelUsage) : [];
-  state.usage = counts(usage.input_tokens, usage.output_tokens, {
+  state.usage = counts(claudeInput(usage), usage.output_tokens, {
     cacheRead: usage.cache_read_input_tokens,
     cacheWrite: usage.cache_creation_input_tokens,
     contextWindow: modelMap[0]?.contextWindow,
