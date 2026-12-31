@@ -48,3 +48,23 @@ test('explicit evidence and real files still block on a missing snapshot', async
     await assert.rejects(route(ctx), { code: 'platform_evidence_gap' });
   }
 });
+
+test('planned uncreated writePaths mentioned alongside read-only asset prose are routed as planning defects, not baseline snapshot gaps', async () => {
+  const issue = {
+    id: 'DRF-01',
+    title: '独立打包缺少外部只读资产的序列化引用清单',
+    detail: 'Assets/ExternalAssets/RedHorizon_MarsA 为只读挂载目录，新建的 ExternalAssetCatalogLoader.cs 需要打包清单。',
+    target: 'Assets/Scripts/Runtime/Core/ExternalAssetCatalogLoader.cs',
+  };
+  const ctx = context(issue);
+  ctx.state.repositoryProfile = { engine: 'unity' };
+  ctx.state.unityAssetPaths = ['Assets/Scenes/Main.unity', 'Assets/Tests/EditMode/BaselineEnvironmentTests.cs'];
+  ctx.state.taskPlan = {
+    tasks: [{ id: 'TASK-001', writePaths: ['Assets/Scripts/Runtime/Core/ExternalAssetCatalogLoader.cs'] }],
+  };
+  assert.deepEqual(requestedSources(ctx.state.designReview, [], ctx.state), []);
+  assert.deepEqual(classifyDesignFindings(ctx.state.designReview, ctx.state), {
+    specDefects: [], planningDefects: [issue], qaCoverageDefects: [], snapshotGaps: [],
+  });
+  assert.equal((await route(ctx)).targetNodeId, 'planning');
+});
