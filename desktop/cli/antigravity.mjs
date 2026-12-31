@@ -156,8 +156,9 @@ function eventStream({ native, readOnly = false, onChunk, onEvent }) {
   const decoder = new StringDecoder('utf8');
   const seen = new Set();
   let pending = '', streamed = false, streamedText = '', received = false, result, invalid = false;
-  let nativeViolation = false, wroteFiles = false, conversationId = null;
+  let nativeViolation = false, wroteFiles = false, conversationId = null, lastRequest = null;
   function consumeStep(step) {
+    if (step?.usage) lastRequest = step.usage;
     if (step?.step_type === 'tool' || step?.tool_name || step?.tool_info) {
       if (!native) { invalid = true; nativeViolation = true; }
       else if (reportTool(step, seen, onEvent, readOnly)) wroteFiles = true;
@@ -196,7 +197,7 @@ function eventStream({ native, readOnly = false, onChunk, onEvent }) {
     const finalText = isEmptyAgyReply(rawResponse) ? streamedText : rawResponse;
     if (isEmptyAgyReply(finalText) && !wroteFiles) throw emptyReplyError(output);
     if (!streamed && finalText) onChunk?.(finalText);
-    return { result: { ...result, response: finalText }, conversationId: conversationId || result.conversation_id || null };
+    return { result: { ...result, response: finalText }, conversationId: conversationId || result.conversation_id || null, lastRequest };
   }
   return { onStdout, finish };
 }
@@ -287,8 +288,25 @@ async function executeAntigravityWithStartupRetry({ launch, args, cwd, runEnv, p
   throw Error('Antigravity 未成功完成。请先启动 agy 登录，检查所选模型、额度与 CLI 版本。');
 }
 
-function antigravityResponse({ result, conversationId, freshRetry }, model, onUsage) {
-  const usage = formatAntigravityUsage(result);
+// A resumed conversation reports its running total. Book only this turn, and use
+// the last request as the context size. A total that shrank is left unknown.
+const conversationTotals = new Map();
+
+function turnUsage(result, conversationId, resumedId, lastRequest) {
+  const total = formatAntigravityUsage(result);
+  const prior = resumedId && resumedId === conversationId ? conversationTotals.get(conversationId) : null;
+  if (conversationId) {
+    if (conversationTotals.size >= 256) conversationTotals.delete(conversationTotals.keys().next().value);
+    conversationTotals.set(conversationId, total);
+  }
+  if (!prior) return total;
+  const usage = Object.fromEntries(Object.keys(total).map(key => [key, total[key] >= prior[key] ? total[key] - prior[key] : null]));
+  const contextTokens = Number(lastRequest?.input_tokens) + Number(lastRequest?.cache_read_tokens || 0);
+  return Number.isSafeInteger(contextTokens) ? { ...usage, contextTokens } : usage;
+}
+
+function antigravityResponse({ result, conversationId, freshRetry, lastRequest }, model, onUsage, resumedId) {
+  const usage = turnUsage(result, conversationId, freshRetry ? null : resumedId, lastRequest);
   onUsage?.({ usage });
   return { text: result.response, usage, model, ...(conversationId ? { conversationId } : {}), ...(freshRetry ? { freshRetry } : {}) };
 }
@@ -312,5 +330,5 @@ export async function runAntigravity({
     signal, timeoutMs, native, readOnly, onChunk, onEvent, onUsage, run,
   });
   recordConversationCwd(response.conversationId, cwd, native);
-  return antigravityResponse(response, model, onUsage);
+  return antigravityResponse(response, model, onUsage, native ? effectiveResumeId : null);
 }

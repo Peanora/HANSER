@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { withUnityCheckCli } from './unity-check-cli.mjs';
 import { createUnityQuickCheckBridge } from '../../lib/runtime/unity-quick-check.mjs';
-import { isWindowsUnitySandbox, runAppServer } from './app-server.mjs';
+import { isWindowsUnitySandbox, openAgentThread, runAppServer } from './app-server.mjs';
 import { openReadOnlyCopy, withNativeCopy, withReadOnlyCopy } from './native-workspace.mjs';
 import { withProjectedExecutionWorkspace } from '../../lib/runtime/execution-workspace.mjs';
 import { antigravitySeat, runAntigravity } from './antigravity.mjs';
@@ -700,14 +700,46 @@ async function invokeValidReaderReply(adapter, args, body, runSignal) {
   return mergeReaderResponses(first, retry);
 }
 
-// Codex readers are ephemeral and Gemini has no stable conversation id.
-const CONVERSATION_EXECUTORS = new Set(['agy', 'claude', 'opencode', 'pi']);
+// Gemini has no stable conversation id. Codex threads stay in memory only.
+const CONVERSATION_EXECUTORS = new Set(['agy', 'claude', 'codex', 'opencode', 'pi']);
+
+// Codex keeps its thread ephemeral: the app-server process holds it for this one
+// decision and nothing can resume it afterwards.
+async function closeThread(conversation) {
+  const thread = conversation.thread;
+  conversation.thread = null;
+  await thread?.close();
+}
+
+function codexThreadInvoker(conversation) {
+  return async args => {
+    if (!args.resumeConversationId) await closeThread(conversation);
+    conversation.thread ??= await openAgentThread({ launch: args.launch, cwd: args.cwd, model: args.model, signal: args.signal });
+    const response = await conversation.thread.turn(args);
+    const cap = defaultSeatContextSoftCap();
+    if (cap > 0 && response.usage?.contextTokens >= cap) await closeThread(conversation);
+    return response;
+  };
+}
+
+function conversationAdapter(adapter, conversation, injected) {
+  if (!conversation || injected || adapter.executor !== 'codex') return adapter;
+  return { ...adapter, invoke: codexThreadInvoker(conversation), resolveSeat: () => conversation.thread
+    ? { conversationId: conversation.thread.id, sessionMode: 'resume_requested' } : { conversationId: null, sessionMode: 'fresh' } };
+}
+
+async function openConversationWorkspace(conversation, scope, signal) {
+  const copy = await openReadOnlyCopy(scope, signal);
+  return { run: copy.run, async close() {
+    try { await closeThread(conversation); } finally { await copy.close(); }
+  } };
+}
 
 // A caller that asks several questions in a row keeps one snapshot open, so the
 // CLI can resume. The caller closes the conversation.
 async function readerWorkspace(conversation, scope, signal, execute) {
   if (!conversation) return withReadOnlyCopy(scope, signal, execute);
-  conversation.workspace ??= await openReadOnlyCopy(scope, signal);
+  conversation.workspace ??= await openConversationWorkspace(conversation, scope, signal);
   try {
     return await conversation.workspace.run(signal, execute);
   } catch (error) {
@@ -732,18 +764,19 @@ function readerBody(body, conversation, resumeId) {
 export function createNativeReader({ launch, model, reasoningEffort, run, role, scope,
   nativeSessions = createNativeSessions(), execute }) {
   const textOnly = launch?.key === 'opencode' && TEXT_ONLY_OPENCODE_NODES.has(scope?.nodeId);
-  const adapter = resolveNativeAdapter(launch, execute, true, textOnly);
+  const baseAdapter = resolveNativeAdapter(launch, execute, true, textOnly);
   return {
     model, reasoningEffort, nativeAgent: true, readOnly: true,
-    baseUrl: adapter.transport + '://' + scope.nodeId + '/' + (scope.commit || 'new'),
+    baseUrl: baseAdapter.transport + '://' + scope.nodeId + '/' + (scope.commit || 'new'),
     async chat(opts) {
       const { signal, purpose } = opts;
+      const conversation = CONVERSATION_EXECUTORS.has(baseAdapter.executor) ? opts.conversation : null;
+      const adapter = conversationAdapter(baseAdapter, conversation, Boolean(execute));
       const effectiveEffort = opts.reasoningEffort ?? reasoningEffort;
       const body = { messages: opts.messages, tools: opts.tools, tool_choice: opts.toolChoice,
         response_format: opts.jsonMode, max_tokens: opts.maxOutputTokens };
       const meta = { start: Date.now(), role, model, transport: adapter.transport, commit: scope.commit };
       const task = { nodeId: scope.nodeId, taskId: purpose || scope.nodeId, readOnly: true };
-      const conversation = CONVERSATION_EXECUTORS.has(adapter.executor) ? opts.conversation : null;
       const seatKey = readerSeatKey(role, scope, purpose);
       const seat = nativeSessions.acquireSeat?.(run, seatKey, { executor: adapter.executor, model, commit: scope.commit })
         ?? { conversationId: null, memoryContext: '', persistThread: false, release() {} };
@@ -759,11 +792,14 @@ export function createNativeReader({ launch, model, reasoningEffort, run, role, 
           const invokeChecked = args => invokeValidReaderReply(adapter, args, body, runSignal);
           try {
             const activeSeat = await workspaceSeat(adapter,seat,cwd,meta);
+            const partial = id => readerBody(body, conversation, id);
+            // A held Codex thread already has the excerpts from its first message.
+            const evidenceFor = id => partial(id) === body ? evidence : '';
             const response = await invokeWithSeat(invokeChecked, activeSeat, (resumeConversationId,handoff) => ({
               launch, cwd, model, reasoningEffort: effectiveEffort, readOnly: true, outputSchema: opts.outputSchema,
               ...(resumeConversationId ? { resumeConversationId } : {}),
               ...(seat.persistThread || conversation ? { persistThread: true } : {}),
-              prompt: readerPrompt(scope, readerBody(body, conversation, resumeConversationId), Boolean(resumeConversationId), seat.memoryContext || '', textOnly || skipEvidence, evidence, handoff),
+              prompt: readerPrompt(scope, partial(resumeConversationId), Boolean(resumeConversationId), seat.memoryContext || '', textOnly || skipEvidence, evidenceFor(resumeConversationId), handoff),
               textOnlyPrompt: readerPrompt(scope, body, false, seat.memoryContext || '', true, inlineEvidence, handoff),
               signal: runSignal,
               onEvent: session.onEvent, onReady: session.onReady, onUsage: update => Object.assign(meta, update),

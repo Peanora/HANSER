@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { runAntigravity } from '../desktop/cli/antigravity.mjs';
 import { createNativeReader, createNativeSessions } from '../desktop/cli/native-coder.mjs';
 import { runSupervisorAgent } from '../lib/agentic/workflow/supervisor-agent.mjs';
 
@@ -40,20 +41,16 @@ async function supervise(t, plan, key = 'claude') {
   git('-c', 'user.name=QA', '-c', 'user.email=test@local.invalid', 'commit', '-qm', 'baseline');
   const commit = git('rev-parse', 'HEAD');
   const script = path.join(root, 'cli.cjs');
-  await writeFile(script, fakeClaude);
+  await writeFile(script, key === 'codex' ? fakeCodex : fakeClaude);
   await writeFile(path.join(root, 'plan.json'), JSON.stringify(plan));
-  const calls = [];
-  const execute = key === 'claude' ? undefined : async options => {
-    calls.push(options);
-    return { text: JSON.stringify(plan[calls.length - 1].reply), conversationId: 'thread', usage: { inputTokens: 10, outputTokens: 1 } };
-  };
   const llm = createNativeReader({ launch: { key, command: process.execPath, prefix: [script] }, model: 'm', role: 'engineering',
-    scope: { nodeId: 'coding', repoPath: repo, commit }, run: { id: 'r', projectId: 'p' }, nativeSessions: createNativeSessions(), execute });
+    scope: { nodeId: 'coding', repoPath: repo, commit }, run: { id: 'r', projectId: 'p' }, nativeSessions: createNativeSessions() });
   const ctx = { state: { brownfield: { headCommitSha: commit } }, graph: {}, ac: new AbortController(), tracer: { log() {} } };
   const result = await runSupervisorAgent(ctx, { llm, purpose: 'director_next', prompt: 'RULES', input: { goal: 'GOAL' },
     revision: { repoPath: repo, commit } });
-  const log = path.join(root, 'log.json');
-  return { result, calls, rows: existsSync(log) ? JSON.parse(await readFile(log, 'utf8')) : [] };
+  const saved = path.join(root, 'ephemeral');
+  return { result, rows: JSON.parse(await readFile(path.join(root, 'log.json'), 'utf8')),
+    ephemeral: existsSync(saved) ? await readFile(saved, 'utf8') : '' };
 }
 
 const isFull = prompt => /RULES/u.test(prompt) && /GOAL/u.test(prompt);
@@ -86,9 +83,73 @@ test('a conversation over the context cap is replaced and the new one gets every
   assert.match(rows[1].prompt, /fact one/u);
 });
 
-test('ephemeral Codex readers still receive the whole request every time', async t => {
-  const { calls } = await supervise(t, [{ reply: read('one.md') }, { reply: read('two.md') }, { reply: done }], 'codex');
-  assert.equal(calls.length, 3);
-  assert.ok(calls.every(call => !call.resumeConversationId && isFull(call.prompt)));
-  assert.match(calls[2].prompt, /fact one/u);
+// Speaks the app-server protocol. A thread lives only as long as its process.
+const fakeCodex = `
+const fs = require('node:fs'), path = require('node:path'), dir = __dirname;
+const plan = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json'))), log = path.join(dir, 'log.json');
+const load = () => fs.existsSync(log) ? JSON.parse(fs.readFileSync(log)) : [];
+const say = m => process.stdout.write(JSON.stringify(m) + '\\n');
+const threadId = 'thread-' + process.pid; let turns = 0, total = 0;
+require('node:readline').createInterface({ input: process.stdin }).on('line', line => {
+  const { id, method, params } = JSON.parse(line), reply = result => say({ id, result });
+  if (method === 'initialize') reply({});
+  if (method === 'account/read') reply({ account: { type: 'chatgpt' } });
+  if (method === 'config/read') reply({ config: {} });
+  if (method === 'mcpServerStatus/list') reply({ data: [], nextCursor: null });
+  if (method === 'thread/start') reply({ thread: { id: threadId }, model: 'm', modelProvider: 'openai', cwd: params.cwd,
+    approvalPolicy: 'never', sandbox: { type: 'readOnly', networkAccess: false }, ephemeral: fs.appendFileSync(path.join(dir, 'ephemeral'), String(params.ephemeral) + ' ') });
+  if (method === 'turn/start') {
+    const rows = load(), step = plan[rows.length] || {}, turnId = 't' + ++turns;
+    rows.push({ threadId, turn: turns, cwd: params.cwd, prompt: params.input[0].text });
+    fs.writeFileSync(log, JSON.stringify(rows));
+    if (step.fail) process.exit(1);
+    reply({ turn: { id: turnId } });
+    const last = { inputTokens: step.tokens || 10, outputTokens: 1, cachedInputTokens: 0 }; total += last.inputTokens;
+    say({ method: 'thread/tokenUsage/updated', params: { threadId, turnId, tokenUsage: { last, total: { inputTokens: total, outputTokens: turns, cachedInputTokens: 0 } } } });
+    say({ method: 'item/completed', params: { threadId, turnId, item: { type: 'agentMessage', text: JSON.stringify(step.reply) } } });
+    say({ method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'completed' } } });
+  }
+}).on('close', () => process.exit(0));
+`;
+const alive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+test('one Codex thread serves a decision without being saved, and ends with it', async t => {
+  const { result, rows, ephemeral } = await supervise(t, [{ reply: read('one.md') }, { reply: read('two.md') }, { reply: done }], 'codex');
+  assert.match(JSON.stringify(result), /"action":"repair"/u);
+  assert.equal(new Set(rows.map(r => r.threadId)).size, 1);
+  assert.deepEqual(rows.map(r => r.turn), [1, 2, 3]);
+  assert.deepEqual(rows.map(r => isFull(r.prompt)), [true, false, false]);
+  assert.match(rows[2].prompt, /fact two/u);
+  assert.doesNotMatch(rows[2].prompt, /fact one/u);
+  assert.equal(ephemeral, 'true ');
+  assert.equal(alive(Number(rows[0].threadId.slice(7))), false);
+  assert.equal(existsSync(rows[0].cwd), false);
+});
+
+test('a Codex thread that dies or grows too large is replaced with the whole request', async t => {
+  const dead = await supervise(t, [{ reply: read('one.md') }, { fail: true }, { reply: done }], 'codex');
+  assert.deepEqual(dead.rows.map(r => isFull(r.prompt)), [true, false, true]);
+  assert.match(dead.rows[2].prompt, /fact one/u);
+  const large = await supervise(t, [{ reply: read('one.md'), tokens: 5_000_000 }, { reply: done }], 'codex');
+  assert.deepEqual(large.rows.map(r => isFull(r.prompt)), [true, true]);
+  assert.equal(new Set(large.rows.map(r => r.threadId)).size, 2);
+});
+
+test('a resumed Antigravity turn books its own usage, not the running total', async t => {
+  const cwd = await mkdtemp(path.join(os.tmpdir(), 'tf-seat-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const usage = (input, output, cached) => ({ input_tokens: input, output_tokens: output, cache_read_tokens: cached });
+  const replies = [[usage(15028, 23, 0), usage(15028, 23, 0)], [usage(2427, 23, 12834), usage(17455, 46, 12834)]];
+  const run = async (command, args, { onStdout }) => {
+    const [step, total] = replies.shift();
+    for (const row of [{ event: 'init', init: { permission_mode: 'proceed-in-sandbox' } },
+      { event: 'step_update', step_update: { step_type: 'agent_response', text_delta: 'ok', usage: step } },
+      { event: 'result', result: { conversation_id: 'usage-thread', status: 'SUCCESS', response: 'ok', usage: total } }]) onStdout(Buffer.from(JSON.stringify(row) + '\n'));
+    return { exitCode: 0, terminationConfirmed: true };
+  };
+  const turn = resumeConversationId => runAntigravity({ launch: { command: 'agy', prefix: [] }, cwd, env: {}, model: 'm',
+    prompt: 'x', native: true, readOnly: true, resumeConversationId, run });
+  assert.deepEqual((await turn(null)).usage, { inputTokens: 15028, outputTokens: 23, cachedInputTokens: 0 });
+  assert.deepEqual((await turn('usage-thread')).usage,
+    { inputTokens: 2427, outputTokens: 23, cachedInputTokens: 12834, contextTokens: 15261 });
 });
