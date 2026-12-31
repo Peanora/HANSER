@@ -149,8 +149,12 @@ function isEmptyAgyReply(text) {
 function emptyReplyError(output) {
   const permMatch = String(output?.stderr || '').match(/required the "([^"]+)" permission/iu);
   const permNote = permMatch ? `（无头权限被拒：${permMatch[1]}）` : '';
-  return Object.assign(Error(`Antigravity CLI 提前返回空响应（无文件变更${permNote}），准备自动重试。`), { retryableStartup: true });
+  return Object.assign(Error(`Antigravity CLI 提前返回空响应（无文件变更${permNote}），准备自动重试。`), { retryableStartup: true, permissionDenied: Boolean(permMatch) });
 }
+
+// Headless agy ends the whole turn when a tool asks to leave the sandbox.
+// Resending the same prompt repeats the same request and burns another turn.
+const sandboxRetryNote = '\n\n[SANDBOX] The previous attempt ended without a result because a command requested permission to run outside the sandbox, which is always denied here. Run commands only inside the sandbox. If one is blocked, do not request elevated access: continue with file tools and report it as unverified.';
 
 function eventStream({ native, readOnly = false, onChunk, onEvent }) {
   const decoder = new StringDecoder('utf8');
@@ -268,11 +272,12 @@ function startupInput(content, attempt, native, onUsage) {
 // authorizes the host to consume a reply or inspect the candidate changes.
 async function executeAntigravityWithStartupRetry({ launch, args, cwd, runEnv, prompt, freshPrompt, signal, timeoutMs, native, readOnly, onChunk, onEvent, onUsage, run }) {
   const maxBytes = (native ? 32 : 4) * 1024 * 1024;
+  let retryPrompt = freshPrompt;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     signal?.throwIfAborted();
     const { onStdout, finish } = eventStream({ native, readOnly, onChunk, onEvent });
     const attemptArgs = attempt === 1 ? args : stripResumeArg(args);
-    const input = startupInput(attempt === 1 ? prompt : freshPrompt, attempt, native, onUsage);
+    const input = startupInput(attempt === 1 ? prompt : retryPrompt, attempt, native, onUsage);
     const output = await run(launch.command, [...launch.prefix, ...attemptArgs], {
       cwd, env: runEnv, input, signal, onStdout, timeoutMs, maxOutputBytes: maxBytes,
     });
@@ -281,6 +286,7 @@ async function executeAntigravityWithStartupRetry({ launch, args, cwd, runEnv, p
       return { ...finish(output), freshRetry:attempt > 1 };
     } catch (err) {
       if (!err?.retryableStartup || attempt >= 3) throw err;
+      if (native && err.permissionDenied) retryPrompt = freshPrompt + sandboxRetryNote;
       await delay(attempt * 1500, undefined, { signal });
     }
   }

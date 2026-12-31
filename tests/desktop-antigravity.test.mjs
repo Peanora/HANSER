@@ -304,3 +304,24 @@ test('runAntigravity retries transient zero-work model catalog startup hiccups c
   assert.equal(attempts, 2);
   assert.equal(out.text, 'ok');
 });
+
+test('a denied sandbox escape is explained to the retry instead of repeating the same prompt', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'tf-agy-denied-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const inputs = [];
+  const run = async (_command, _args, { input, onStdout }) => {
+    inputs.push(JSON.parse(input).message.content);
+    const denied = inputs.length === 1;
+    const rows = [{ event: 'init', init: { permission_mode: 'proceed-in-sandbox' } },
+      { event: 'result', result: { status: 'SUCCESS', response: denied ? '' : 'done', usage: {} } }];
+    onStdout(Buffer.from(rows.map(row => JSON.stringify(row)).join('\n') + '\n'));
+    return { exitCode: 0, terminationConfirmed: true, stdout: '',
+      stderr: denied ? 'tool required the "command" permission' : '' };
+  };
+  const reply = await runAntigravity({ launch: item, cwd, env: process.env, model: 'gemini-test',
+    prompt: 'task', native: true, run });
+  assert.equal(reply.text, 'done');
+  assert.equal(inputs.length, 2);
+  assert.equal(inputs[0], 'task');
+  assert.match(inputs[1], /^task\n\n\[SANDBOX\].*outside the sandbox/su);
+});
