@@ -202,24 +202,45 @@ function candidateSnapshot(files = []) {
 }
 
 const VISUAL_QA_OVERLAY_DIRS = ['visual-qa', 'Assets/Tests/VisualQA', 'Saved/Screenshots', 'test-results', 'playwright-report'];
+const MAX_VISUAL_QA_OVERLAY_FILES = 12;
 
-async function overlayVisualQaScreenshots(before, repoPath, signal) {
-  if (!repoPath) return;
-  let added = 0;
+async function overlaySinglePng(before, repoPath, rel, signal) {
+  const clean = String(rel || '').trim().replaceAll('\\', '/').replace(/^\.\//u, '');
+  if (!clean || !/\.png$/iu.test(clean) || before.has(clean) || !includeSource(clean)) return false;
+  const buf = await readFile(path.join(repoPath, clean), { signal }).catch(() => null);
+  if (!buf || !matchesBinaryAssetMagic(clean, buf) || buf.length > DEFAULT_MAX_BINARY_ASSET_BYTES) return false;
+  before.set(clean, buf);
+  return true;
+}
+
+async function discoverVisualQaPngs(before, repoPath) {
+  const discovered = [];
   for (const dirRel of VISUAL_QA_OVERLAY_DIRS) {
-    if (added >= 8) break;
     const absDir = path.join(repoPath, dirRel);
     let names = [];
-    try { names = (await readdir(absDir)).sort(); } catch { continue; }
+    try { names = await readdir(absDir); } catch { continue; }
     for (const name of names) {
-      if (added >= 8 || !/\.png$/iu.test(name)) continue;
+      if (!/\.png$/iu.test(name)) continue;
       const rel = `${dirRel}/${name}`;
-      if (before.has(rel) || !includeSource(rel)) continue;
-      const buf = await readFile(path.join(absDir, name), { signal }).catch(() => null);
-      if (!buf || !matchesBinaryAssetMagic(rel, buf) || buf.length > DEFAULT_MAX_BINARY_ASSET_BYTES) continue;
-      before.set(rel, buf);
-      added += 1;
+      if (before.has(rel)) continue;
+      const info = await lstat(path.join(absDir, name)).catch(() => null);
+      if (info?.isFile()) discovered.push({ rel, mtimeMs: info.mtimeMs || 0 });
     }
+  }
+  return discovered.sort((a, b) => b.mtimeMs - a.mtimeMs || a.rel.localeCompare(b.rel, 'en'));
+}
+
+async function overlayVisualQaScreenshots(before, repoPath, signal, priorityPaths = []) {
+  if (!repoPath) return;
+  let added = 0;
+  for (const rel of Array.isArray(priorityPaths) ? priorityPaths : []) {
+    if (added >= MAX_VISUAL_QA_OVERLAY_FILES) return;
+    if (await overlaySinglePng(before, repoPath, rel, signal)) added += 1;
+  }
+  const discovered = await discoverVisualQaPngs(before, repoPath);
+  for (const item of discovered) {
+    if (added >= MAX_VISUAL_QA_OVERLAY_FILES) break;
+    if (await overlaySinglePng(before, repoPath, item.rel, signal)) added += 1;
   }
 }
 
@@ -228,7 +249,7 @@ export async function withReadOnlyCopy(scope, signal, execute) {
     ? await readGitSnapshot({ ...scope, include: includeSource, maxFiles, maxBytes, signal })
     : candidateSnapshot(scope.files);
   if (scope.repoPath && scope.includeVisualQa !== false) {
-    await overlayVisualQaScreenshots(before, scope.repoPath, signal);
+    await overlayVisualQaScreenshots(before, scope.repoPath, signal, scope.visualQaPaths);
   }
   return withSnapshot(before, signal, async cwd => {
     const response = await execute(cwd, before);
