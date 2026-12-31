@@ -206,6 +206,32 @@ describe('Godot 4 release quality gate (godot_engine_verified)', () => {
       assert.equal(report.exitCriteria.contract_passed, false, `${label}: contract_passed`);
       assert.equal(report.overallPassed, false, `${label}: overallPassed`);
     }
+
+    const missingTargetVersionCases = [
+      ['target+attempt missing candidateCommit', { candidateCommit: '', contract: { candidateCommit: '' } }],
+      ['target+attempt missing sourceHash', { sourceHash: '', contract: { sourceHash: '' } }],
+      ['target+archive missing candidateCommit', { candidateCommit: '', releaseContract: { candidateCommit: '' } }],
+      ['target+archive missing sourceHash', { sourceHash: '', releaseContract: { sourceHash: '' } }],
+    ];
+    for (const [label, { candidateCommit = 'commit-1', sourceHash = 'hash-1', contract = {}, releaseContract = {} }] of missingTargetVersionCases) {
+      const input = makeGodotIntegrationInput({ rtmRows: verifiedRtm, contract, releaseContract });
+      input.candidateCommit = candidateCommit;
+      input.sourceHash = sourceHash;
+      input.rtm.candidateCommit = candidateCommit;
+      input.rtm.sourceHash = sourceHash;
+      input.attempts[0].candidateCommit = candidateCommit;
+      input.attempts[0].sourceHash = sourceHash;
+      input.attempts[0].selfCheck.candidateCommit = candidateCommit;
+      input.attempts[0].selfCheck.sourceHash = sourceHash;
+      input.attempts[0].review.candidateCommit = candidateCommit;
+      input.attempts[0].review.sourceHash = sourceHash;
+      input.releaseVerification.candidateCommit = candidateCommit;
+      input.releaseVerification.sourceHash = sourceHash;
+      const report = buildIntegrationTestReport(input);
+      assert.equal(report.exitCriteria.godot_engine_verified, false, `${label}: godot_engine_verified`);
+      assert.equal(report.exitCriteria.contract_passed, false, `${label}: contract_passed`);
+      assert.equal(report.overallPassed, false, `${label}: overallPassed`);
+    }
   });
 
   it('blocks godot4-3d-game on every single-fault Visual QA, mixed blank shot, or RTM/matrix failure', () => {
