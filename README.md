@@ -18,10 +18,49 @@
 <p align="center"><strong>在本机组织多 Agent 开发，从一句需求到可复验的交付。</strong></p>
 
 <p align="center">
-  <a href="#快速启动">快速启动</a> · <a href="#本机-cli">本机 CLI</a> · <a href="#api-服务">API 服务</a> · <a href="docs/GUIDE.md">使用手册</a> · <a href="#送审与验收">送审与验收</a>
+  <a href="#送审"><strong>送审</strong></a> · <a href="#快速启动">快速启动</a> · <a href="#本机-cli">本机 CLI</a> · <a href="#api-服务">API 服务</a> · <a href="docs/GUIDE.md">使用手册</a>
 </p>
 
+## 送审
+
+《软件工程与项目实践》第 1 组。评审老师可以从这里开始看。
+
+### 预答辩 PPT
+
+**[HANSER 预答辩 PPT](送审/HANSER_预答辩.pptx)**（14 页，讲稿在每页备注里）
+
+### 案例项目：《霓虹街区：法外账本》
+
+**[案例仓库](https://github.com/Peanora/Neon-District-Outlaw-Ledger)**　一款 Unity 第三人称都市游戏，可以接合约、战斗、驾驶、买车，并在总账里核对每笔收支。HANSER 在同一份工程上连续做了四版，每一版都接着前一版的代码改。
+
+| [▶ 人物战斗 · 14.5 秒](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-combat.mp4) | [▶ 驾驶交易 · 21.4 秒](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-driving.mp4) |
+| --- | --- |
+| [![冲刺、起跳与射击](https://raw.githubusercontent.com/Peanora/Neon-District-Outlaw-Ledger/6e999a2107ef974104a00cf4991cb410badf1e46/docs/combat.gif)](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-combat.mp4) | [![轿车驶入雨夜街区](https://raw.githubusercontent.com/Peanora/Neon-District-Outlaw-Ledger/6e999a2107ef974104a00cf4991cb410badf1e46/docs/driving.gif)](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/download/v2.2.0/V2.2-driving.mp4) |
+
+| 版本 | 新增内容 | 通过的 Unity 测试 |
+| --- | --- | ---: |
+| [V1](docs/showcase/V1/README.md) | 港湾到街区的路线，合约、驾驶和总账 | 33 |
+| [V2](docs/showcase/V2/README.md) | 警戒等级、路障和车库劫案 | 57 |
+| [V2.1](docs/showcase/V2.1/README.md) | 沿街建筑、天际线，黄昏与雨夜切换 | 69 |
+| [V2.2](docs/showcase/V2.2/README.md) | 人物动作、驾驶手感和旧存档兼容 | 113 |
+
+测试数只统计各版最终候选，均无失败或跳过。画面和手感仍需人工试玩评价，Windows 版尚未完整人工通关。
+
+### 我们走过的弯路
+
+- **流程太重**　12 月 3 日做一个四则计算器，调用模型 49 次，还没开始写代码。之后改成让一个开发边写边跑，再独立测试和审查。
+- **测试全过，仍有漏洞**　V2.2 有一版 109 项测试全部通过，独立审查又发现车位可能重复分配。主管派人修复，并补了三条测试。
+- **失败照实保留**　用公开题库测自己的找错能力，结果是 0/15。原因和改法都写进了工程笔记。
+
+[完整过程见工程笔记](docs/engineering/HANSER-工程笔记.md)
+
+### 辅助材料
+
+[送审目录](送审/README.md) · [四版对照](docs/showcase/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
+
 ## 工作台能做什么
+
+![HANSER 工作台首页，输入需求或导入文档后进入画布](docs/images/hanser-workbench.png)
 
 - **从需求新建应用**　和 Agent 确认业务规则，预览任务依赖和测试计划，再开始开发。[规格评审](docs/SPECIFICATION_MEETING.md)
 - **在已有仓库继续开发**　从指定提交创建独立工作树，分配任务、并行修改、核对每次提交的文件范围。[桌面工作流](docs/DESKTOP.md)
@@ -81,16 +120,6 @@ npm run desktop
 - **本机推理**　Ollama、LM Studio、vLLM
 
 也可以填写其他兼容 OpenAI Chat Completions 的基础地址，省略 `/chat/completions`。模型与工具调用能力以服务实际支持为准。[配置说明](docs/GUIDE.md#使用-api) · [预设地址](frontend/settings/presets.ts)
-
-## 送审与验收
-
-### 《霓虹街区：法外账本》V2.2
-
-同一份 Unity 工程从 V1 的合约和总账，迭代到 V2.2 的人物动作、驾驶与旧档兼容。
-
-**[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0)** · [V2.2 的 113 项 Unity 测试与验收范围](docs/showcase/V2.2/evidence/README.md) · [四版对照](docs/showcase/README.md) · [自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
-
-**辅助材料**　[工程笔记](docs/engineering/HANSER-工程笔记.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
 
 ## 开发文档
 

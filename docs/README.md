@@ -1,6 +1,6 @@
 # HANSER 文档导航
 
-[《霓虹街区：法外账本》V2.2 实机演示](showcase/V2.2/README.md) · [四版对照](showcase/README.md) · [验收证据](showcase/REVIEW.md)
+[送审材料](../送审/README.md) · [《霓虹街区：法外账本》V2.2 实机演示](showcase/V2.2/README.md) · [四版对照](showcase/README.md) · [验收证据](showcase/REVIEW.md)
 
 | 用途 | 阅读顺序 |
 | --- | --- |
