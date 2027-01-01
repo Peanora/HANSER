@@ -1,5 +1,12 @@
 # HANSER 状态与交接
 
+## 一眼看懂现状
+
+- **能做什么**　从[提出需求](GUIDE.md)到编码、独立验收和源码交付，还能在[已有项目上继续迭代](PROJECT_SPACE.md)。
+- **已验证**　[《霓虹街区》V2.2](showcase/V2.2/README.md)有实机演示和复验记录。2027 年 1 月 1 日，[模块 E 专项](team/e-acceptance-check.md)通过 36 项测试。
+- **未验证**　本次未跑全量回归，也未用真实模型重跑 [Unity 完整交付](UNITY_VERIFICATION.md)。[审查耗时和费用](REVIEW_COST_CONTROL.md)仍需实测。
+- **下一步**　按[发布条件](team/integration-test-plan.md)在同一提交上完成全量回归和真实交付，核对运行编号与交付包哈希。[发布记录](team/release-notes.md)中尚无 `v1.0.0` 标签。
+
 ## 游戏美术指导
 
 - [游戏美术参考库与使用示例](GAME_ART_DIRECTION.md)整理公开 Skill、制作经验与资料使用边界。工作台的规格节点展示主次关系、色板、备选构图和参考学习点，生成与评审保留定稿约束。包含离线回归和样例面板检查，尚未用真实模型生成整套游戏或验证 Unity 画质。

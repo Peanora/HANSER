@@ -4,7 +4,9 @@
 
 - B 的代码审查子系统已随 `c602b71` 集成到 `main`，包括四席证据审查、缺陷状态机、编码自检清单和回归夹具。[该提交的 CI](https://github.com/Peanora/HANSER/actions/runs/48245393385) 实测 157 项，其中 145 通过、0 失败、12 环境跳过。
 - 包声明与锁文件同步到已发布的 `v0.3.0`。
-- `v1.0.0` 尚待 C、D、E 集成、前端统一挂载、最终全量回归和一次真实模型端到端验收。D1 的评审入口为 [PR #30](https://github.com/Peanora/HANSER/pull/30)。
+- C 的需求与设计评审（`b26a89fe`）、D 的估算与风险收尾（`3465ca87`）、E 的验收报告（`5cc0b7cb`）均已合入主线。见[阶段集成报告](docs/team/integration-test-report.md)。
+- 工作台已集成协作面板（`5a9fe534`）。本机 CLI 共 37 款，其中 7 款可分配托管角色，另 30 款仅支持交互终端。API 预设共 20 个（`56d3685a`）。
+- 截至 2027 年 1 月 1 日，本地未见 `v1.0.0` 标签。[E 专项复验](docs/team/e-acceptance-check.md)已通过。[正式发布](docs/team/release-notes.md)所需的同版全量回归和真实交付未验证。
 
 ## [v0.3.0] - 2026-12-09
 
