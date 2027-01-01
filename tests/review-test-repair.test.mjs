@@ -132,3 +132,20 @@ test('review scope rejects stale, unverified, mixed, protected or unowned eviden
   assert.notEqual((await resolve(ctx,violation))?.targetNodeId,'coding');
   assert.throws(()=>guardRetry(ctx,'review',violation),e=>e.failureClass==='contract_violation');
 });
+
+test('review scope accepts sibling PlayMode test owned in writePaths even when ownedTestPath points to another test and task ran via rework lineage', async t => {
+  const ctx = await fixture(t);
+  ctx.state.taskPlan.tasks[0].ownedTestPath = 'Assets/Tests/PlayMode/OtherEndToEndTests.cs';
+  ctx.state.taskLedger = [{
+    id: 'R16-T4',
+    owner: 'UI',
+    sourceTaskIds: ['TASK-006'],
+    writePaths: ['Assets/Tests/PlayMode/OtherEndToEndTests.cs'],
+    writtenFiles: ['Assets/Tests/PlayMode/OtherEndToEndTests.cs'],
+  }];
+  const plan = await resolve(ctx);
+  assert.equal(plan.targetNodeId, 'coding');
+  assert.equal(plan.rootCause, 'review_test_gap');
+  assert.deepEqual(plan.reviewTestRepair.paths, [file]);
+  assert.deepEqual(plan.reviewTestRepair.taskIds, ['TASK-006']);
+});

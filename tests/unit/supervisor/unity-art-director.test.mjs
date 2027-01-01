@@ -175,6 +175,7 @@ test('applyUnityArtDirectorReview blocks review on real visual defects and caps 
 test('buildUnityArtDirectorMessages adapts guidance for early milestone vs final review', () => {
   const m1 = buildUnityArtDirectorMessages({ stage: 'milestone', milestoneId: 'M1', visualEvidence: makeVisualEvidence(), minScore: 6.0 });
   assert.match(m1[0].content, /早期里程碑（M1）/u);
+  assert.match(m1[0].content, /view_image/u);
   const fin = buildUnityArtDirectorMessages({ stage: 'review', visualEvidence: makeVisualEvidence(), minScore: 7.5 });
   assert.match(fin[0].content, /交付前终审美术验收/u);
 });
