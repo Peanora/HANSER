@@ -476,3 +476,57 @@ test('scope amendment accepts up to 8 unowned paths and diagnosis allows up to 3
   assert.equal(calls, 3);
   assert.deepEqual(res.selected[0].repairPaths, ['b.mjs']);
 });
+
+test('diagnose propagates inherited taskPlan paths into writePaths so narrowed unityRepair cards pass assertUnityRepairScope', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-inherited-unity-'));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 4 }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@local.invalid', ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    windowsHide: true,
+  }).trim();
+  git('init', '-q');
+  await mkdir(path.join(dir, 'Assets/Scripts/Vehicles'), { recursive: true });
+  await writeFile(path.join(dir, 'Assets/Scripts/Vehicles/Rover.cs'), 'class Rover {}');
+  await writeFile(path.join(dir, 'Assets/Scripts/Vehicles/Drone.cs'), 'class Drone {}');
+  git('add', '.');
+  git('commit', '-qm', 'init');
+  const head = git('rev-parse', 'HEAD');
+
+  const ctx = {
+    run: {},
+    ac: new AbortController(),
+    tracer: { log() {} },
+    state: {
+      brownfield: { worktreePath: dir, headCommitSha: head },
+      taskPlan: {
+        tasks: [{
+          id: 'TASK-004',
+          owner: '车辆工程师',
+          writePaths: ['Assets/Scripts/Vehicles/Rover.cs', 'Assets/Scripts/Vehicles/Drone.cs'],
+        }],
+      },
+    },
+  };
+  const narrowedPool = [{
+    id: 'TASK-004',
+    owner: '车辆工程师',
+    unityRepair: true,
+    writePaths: ['Assets/Scripts/Vehicles/Rover.cs'],
+    repairPaths: ['Assets/Scripts/Vehicles/Rover.cs'],
+  }];
+  const res = await diagnose(
+    ctx,
+    narrowedPool,
+    'Drone.cs wrong model binding',
+    async () => ({
+      action: 'repair',
+      taskIds: ['TASK-004'],
+      reason: 'Drone.cs 绑定错误资产',
+      assignments: [{ taskId: 'TASK-004', writePaths: ['Assets/Scripts/Vehicles/Drone.cs'] }],
+    }),
+  );
+  assert.deepEqual(res.selected[0].repairPaths, ['Assets/Scripts/Vehicles/Drone.cs']);
+  assert.ok(res.selected[0].writePaths.includes('Assets/Scripts/Vehicles/Drone.cs'));
+  assert.doesNotThrow(() => assertUnityRepairScope(ctx, res.selected));
+});
