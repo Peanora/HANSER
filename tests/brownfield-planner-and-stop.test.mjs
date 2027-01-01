@@ -141,14 +141,16 @@ test('repository planner supports vertical-slice 6-file tasks and forbids deferr
   assert.equal(plan.tasks[0].writePaths.length, 5);
 });
 
-test('runRepoVerifyCommand terminates grandchild process tree immediately when aborted via signal', async t => {
+for (const stdio of ['ignore', 'inherit']) test(stdio === 'inherit'
+  ? 'runRepoVerifyCommand abort also terminates grandchildren holding the output pipes open'
+  : 'runRepoVerifyCommand terminates grandchild process tree immediately when aborted via signal', async t => {
   const pidFile = path.join(os.tmpdir(), `tf-grandchild-pid-${Date.now()}-${Math.random().toString(16).slice(2)}.txt`);
   const repoDir = await initTempRepo('tf-stop-tree-', {
     'package.json': JSON.stringify({ name: 'stop-tree', type: 'module' }, null, 2),
     'scripts/spawn-tree.mjs': [
       'import { spawn } from "node:child_process";',
       'import { writeFileSync } from "node:fs";',
-      'const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore", windowsHide: true });',
+      `const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "${stdio}", windowsHide: true });`,
       `writeFileSync(${JSON.stringify(pidFile)}, String(child.pid), "utf8");`,
       'setInterval(() => {}, 1000);',
     ].join('\n'),

@@ -75,6 +75,7 @@ async function integration(t,interactive){
       const expr=nativeTask.taskId==='W1-T1'?'Number(a)+Number(b)':'a+b';
       return {content:'ok',changes:[{path:nativeTask.writePaths[0],content:'export const sum=(a,b)=>'+expr+';'}]};
     }
+    if (purpose==='independent_behavior_cases') return response({cases:[{file:'a.mjs',name:'sum',argsJson:'[2,3]',expectedJson:'5',error:''}]});
     if(purpose==='director_next') return response({reason:'check sum',...choose(JSON.parse(messages.at(-1).content),heads,interactive)});
     if(interactive==='repair' && seen.length===3 && purpose.includes('review')) return response({verdict:'fail',summary:'Missing conversion',checklist:[{item:'numeric',status:'fail',note:'a.mjs'}],
       issues:[{severity:'blocking',category:'code_defect',title:'Missing conversion',detail:'a.mjs sum must convert to a number',target:'brownfield-diff.patch',evidence:{path:'brownfield-diff.patch',startLine:1,endLine:1,quote:'diff --git a/a.mjs b/a.mjs'}}]});

@@ -54,7 +54,7 @@ async function reviewFixture(t) {
     calls.push({purpose,payload:messages.at(-1).content});
     return {content:JSON.stringify({verdict:'pass',issues:[],checklist:[{item:'read',note:'checked',status:'pass'}]}),receipt:{durationMs:1}};
   }};
-  return {calls,async review(attempt,extra={},missing=false,sensitive=false) {
+  return {calls,async review(attempt,{evidence,...extra}={},missing=false,sensitive=false) {
     const src=source(100*attempt);
     const content=sensitive?src.replace('return 200;', 'File.Delete(path); return 200;'):src;
     await writeFile(path.join(repoPath,file),content);
@@ -65,7 +65,7 @@ async function reviewFixture(t) {
     return reviewCandidateAndTests({llm,parallelSeats:true,attempt,round:attempt,requirements:'catalog',
       reviewIdentity:{runId:'run'},reviewDataDir:path.join(root,'snapshot'),
       candidateCommit:commit,sourceHash:git('rev-parse','HEAD^{tree}'),reviewRevision:{repoPath,commit},
-      httpTestCode:'',browserTestCode:'',executionResult:{allPassed:true,http:{},browserSuite:{}},
+      httpTestCode:evidence?.(commit) ?? '',browserTestCode:'',executionResult:{allPassed:true,http:{},browserSuite:{}},
       candidateFiles:[{path:file,content},{path:'brownfield-diff.patch',content:'synth '+attempt}],...extra});
   }};
 }
@@ -140,4 +140,15 @@ test('cumulative snapshots can add a pre-existing file and later revert it witho
   }
   const fourth=await review(4,await commit(catalog,changed),[{path:catalog,content:changed.replace('return 2','return 9')}]);
   assert.equal(fourth.mode,'full','matching line counts cannot prove the reviewed text matches Git');
+});
+
+test('behavior evidence keeps clean seats only when nothing but its own commit changed',async t=>{
+  const evidence=(passed,head)=>commit=>'npm test\n'+JSON.stringify({independent:{head:head || commit,passed}});
+  for (const [next,inherited] of [[evidence(1),true],[evidence(0),false],[evidence(1,'f'.repeat(40)),false]]) {
+    const {review}=await reviewFixture(t);
+    await review(1,{evidence:evidence(1)});
+    const second=await review(2,{evidence:next});
+    assert.equal(second.reviewScope.mode,'incremental');
+    assert.equal(second.reviewScope.inheritedSeats.length>0,inherited);
+  }
 });

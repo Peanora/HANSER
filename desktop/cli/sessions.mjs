@@ -1,3 +1,4 @@
+import { loadMacPty } from './pty.mjs';
 import { randomUUID } from 'node:crypto';
 import { realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -43,7 +44,7 @@ export function createSessions(registry, emit) {
     const item = registry.requireLaunch(key);
     const cwd = await realpath(dir);
     if (!(await stat(cwd)).isDirectory()) throw Error('需要项目目录。');
-    const { spawn } = await import('node-pty');
+    const { spawn } = process.platform === 'darwin' ? loadMacPty() : await import('node-pty');
     const env = cliEnvironment(key, true);
     const subcommand = terminalArguments(key);
     const modelArgs = ptyModelArgs(key, model);

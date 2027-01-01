@@ -2,7 +2,7 @@ import test from 'node:test';
 import { runAgenticCoder } from '../lib/agentic/coder.mjs';
 import { createLocalSqliteRuntime } from './helpers/studio-fixture.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
+import { access, constants, stat, mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { discover, agents, createRegistry } from '../desktop/cli/catalog.mjs';
@@ -325,6 +325,26 @@ test('saved CLI role bindings survive restart and missing executables without fa
   assert.throws(() => reloaded.resolve('review'), /不可用|未安装/);
   await assert.rejects(reloaded.save({ revision: 1, providers: [], roles: { ...bindings, spec: 'cli-unknown' } }));
   await reloaded.save({ revision: 1, providers: [], roles });
+});
+
+test('terminal fallback uses a private executable helper and leaves the installed files unchanged', async (t) => {
+  const { stagePty } = await import('../desktop/cli/pty.mjs');
+  const root = await temp(t);
+  const lib = path.join(root, 'lib');
+  const native = path.join(root, 'build', 'Release');
+  await mkdir(lib);
+  await mkdir(native, { recursive: true });
+  const helper = path.join(native, 'spawn-helper');
+  await writeFile(helper, 'fixture', { mode: 0o644 });
+  await writeFile(path.join(native, 'pty.node'), 'binding');
+  await writeFile(path.join(lib, 'index.js'), 'module.exports = __dirname;');
+  const before = (await stat(helper)).mode;
+  const staged = stagePty(lib, native, root);
+  const copy = path.join(staged, '..', 'build', 'Release', 'spawn-helper');
+  assert.notEqual(copy, helper);
+  await access(copy, constants.X_OK);
+  assert.equal(await readFile(copy, 'utf8'), 'fixture');
+  assert.equal((await stat(helper)).mode, before);
 });
 
 test('native terminal sessions require explicit launch, enforce project ownership and stream actual PTY I/O', async (t) => {
