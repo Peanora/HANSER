@@ -348,3 +348,75 @@ test('requiresIndependentTest skips Node export probe for Unreal/Unity/Python re
   assert.equal(requiresIndependentTest(nativeApiPlan, { brownfield: { inspection: { techStack: 'node' }, diff: { changedFiles: ['lib/calc.mjs', 'tests/calc.test.mjs'] } } }), true);
   assert.equal(requiresIndependentTest({ independentTest: true, nodes: { api_test: { executor: 'native' } } }, { repositoryProfile: { engine: 'unreal' } }), true);
 });
+
+const numericRequirement = '在 calc.mjs 新增导出函数 classify(score)：\n- 0 至 100 返回 true。\n- 传入非数字、NaN、小于 0 或大于 100 时抛出 RangeError。';
+
+// Only the fixed, local fixtures below run in this offline runner double.
+async function boundaryFixture(t) {
+  const { verifyExtras } = await import('../lib/agentic/workflow/brownfield-nodes/supplemental-checks.mjs');
+  const bf = await repo(t);
+  bf.diff = { changedFiles: ['calc.mjs', 'calc.test.mjs'] };
+  await bf.write('package.json', '{}');
+  const state = { brownfield: bf };
+  const sandbox = {
+    preflight() {},
+    run({ workspace, runnerFile, input }) {
+      assert.doesNotMatch(input, /RangeError|SyntaxError/u);
+      const stdout = execFileSync(process.execPath, [runnerFile], { cwd: workspace, input, encoding: 'utf8', timeout: 5000 });
+      return { stdout, exitCode: 0, terminationConfirmed: true };
+    },
+  };
+  return async (body, requirements = numericRequirement) => {
+    await bf.write('calc.mjs', 'export function classify(score) {' + body + '}');
+    bf.headCommitSha = bf.commit();
+    const ctx = { state, requirements, run: { dispatchPolicy: 'supervisor-v1' }, ac: new AbortController(),
+      tracer: { registerArtifact() {} }, resolveLlm: assert.fail };
+    return verifyExtras(ctx, state, bf, false, sandbox);
+  };
+}
+
+test('mixed source and test edits cannot hide coercion failures in declared error paths', async t => {
+  const check = await boundaryFixture(t);
+  const guard = "if (typeof score !== 'number' || Number.isNaN(score) || score < 0 || score > 100) ";
+  await assert.rejects(check(guard + 'throw new RangeError(`Invalid: ${score}`); return true;'),
+    /Symbol.*Object\.create\(null\)/u);
+  await assert.rejects(check('if (isNaN(score)) throw new RangeError(); ' + guard + 'throw new RangeError(); return true;'),
+    /BigInt/u);
+  assert.match((await check(guard + 'throw new RangeError(); return true;')).extra, /非数字/u);
+  // The wording leaves numeric strings open, so accepting them must not block delivery.
+  assert.match((await check("if (typeof score === 'string' && score.trim()) score = Number(score); " + guard + 'throw new RangeError(); return true;')).extra, /非数字/u);
+});
+
+test('non-number checks respect the named error and ignore narrower or unrelated contracts', async t => {
+  const check = await boundaryFixture(t);
+  const spec = numericRequirement.replace('RangeError', 'SyntaxError');
+  await assert.rejects(check('throw new RangeError();', spec), /SyntaxError/u);
+  assert.match((await check('throw new SyntaxError();', spec)).extra, /非数字/u);
+  for (const text of ['小于 0 时抛出 RangeError', '非数字返回 false。负数抛出 RangeError',
+    '非数字不抛出 RangeError', '字符串输入抛出 RangeError']) {
+    assert.equal((await check('return ' + JSON.stringify(text) + ';', '导出函数 classify(score)：' + text)).extra, '');
+  }
+});
+
+test('review highlights coercion only for broad JS error contracts', async () => {
+  const { buildReviewMessages } = await import('../lib/agentic/prompts/review.mjs');
+  const system = (requirements, file = 'calc.mjs') => buildReviewMessages({
+    requirements, candidateFiles: [{ path: file, content: 'export function classify(score) {}' }],
+  })[0].content;
+  assert.match(system(numericRequirement), /Symbol.*BigInt.*Object\.create\(null\)/u);
+  assert.doesNotMatch(system('负数抛出 RangeError'), /Object\.create\(null\)/u);
+  assert.doesNotMatch(system(numericRequirement, 'calc.py'), /Object\.create\(null\)/u);
+});
+
+test('boundary contract requires a unique export, source and error policy', async () => {
+  const { nonNumberContract } = await import('../lib/agentic/workflow/input-boundaries.mjs');
+  const contract = (text, files = ['calc.mjs']) => nonNumberContract(text, files);
+  assert.deepEqual(contract('export function parse(x): Throw TypeError for all non-number inputs.'), {
+    file: 'calc.mjs', name: 'parse', error: 'TypeError',
+  });
+  assert.equal(contract(numericRequirement, ['other.mjs']), null);
+  assert.equal(contract(numericRequirement, ['calc.mjs', 'other.mjs']), null);
+  assert.equal(contract(numericRequirement + '\n导出函数 another(x)'), null);
+  assert.equal(contract(numericRequirement + '\n字符串抛出 TypeError。'), null);
+  assert.equal(contract(numericRequirement.replace('非数字', '非数字字符串')), null);
+});
