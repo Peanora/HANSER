@@ -27,7 +27,7 @@
 
 ### 预答辩 PPT
 
-**[HANSER 预答辩 PPT](送审/HANSER_预答辩.pptx)**（14 页，讲稿在每页备注里）
+**[HANSER 预答辩 PPT](送审/HANSER_预答辩.pptx)**（12 页，讲稿在每页备注里）
 
 ### 案例项目：《霓虹街区：法外账本》
 
@@ -60,7 +60,9 @@
 
 ## 工作台能做什么
 
-![HANSER 工作台首页，输入需求或导入文档后进入画布](docs/images/hanser-workbench.png)
+![HANSER 运行画布：从需求、会议、开发，到测试审查和交付](docs/images/hanser-canvas.jpg)
+
+<sub>真实运行画面：给一个成绩小工具增加打分功能，8 次模型调用，2 分 29 秒完成。</sub>
 
 - **从需求新建应用**　和 Agent 确认业务规则，预览任务依赖和测试计划，再开始开发。[规格评审](docs/SPECIFICATION_MEETING.md)
 - **在已有仓库继续开发**　从指定提交创建独立工作树，分配任务、并行修改、核对每次提交的文件范围。[桌面工作流](docs/DESKTOP.md)
