@@ -15,7 +15,15 @@
 - [编码循环](../lib/agentic/coder/stage-loop.mjs)每轮用固定提示和工具定义的估算量加 6,200 计算窗口，最小 16,000，最大 48,000。调用和结果配对保留。无法完整容纳必要内容时返回 `context_budget_exceeded`，不发出残缺请求。
 - [历史裁剪](../lib/agentic/coder/working-context.mjs)优先保留当前版本的诊断和最近工具批次。实际变更会使旧文件内容、相关搜索结果和旧检查结论过期。失败写入和无变化写入不会制造新版本。重复与重叠读取按可见行合并，保留行号。较早批次只带路径、修订、接口轮廓等摘要。保留供应方要求的签名字段。
 - [下一步提示](../lib/agentic/coder/next-action.mjs)列出缺失文件、未通过的检查及当前是否可提交。浏览器观测到的控件标识有版本限制，页面代码变动后必须重新探查。开发可在自检或浏览器探查时用 `submit: true` 请求通过后提交。控制器核对当前版本的所有前置条件。
-- [统计](../lib/agentic/working-set.mjs)只在回执附加数字。每次记录压缩前后估算、窗口、工具定义、失效和重复数。摘要里的 `peakEstimate` 统计受控消息和工具定义，`peakReported` 取同组有用量回执的实际输入峰值。服务附加内容、序列化和分词都会影响差值。缓存命中已计入输入。估算删除量仅反映单次构造的差异，不能作为实付节省量。
+- [主管查证](DYNAMIC_SUPERVISOR_RUNTIME.md)优先放当前故障与可引用事实，目录和旧的只读结果按需取回。
+- [原生开发会话](../desktop/cli/native-coder.mjs)在构造输入前核对适配器能否使用旧会话。新会话和允许重试的回退路径带上可用记忆与交接摘要。Unity [返工交接](../lib/agentic/brownfield/repair-handoff.mjs)最多 2,400 字符，按当前提交、测试执行和任务范围选取失败用例、断言差异、文件变更、保护路径和主管明确排除的假设。缺项时省略，模型不能凭交接摘要扩大写权限。
+- [工作集统计](../lib/agentic/working-set.mjs)保留压缩前后估算、窗口、工具定义、失效和重复数。估算删除量只反映单次构造的差异。原生会话的累计输入和单轮上下文峰值分开记录。
+
+## 如何核对用量
+
+查看运行记录的 `contextTelemetry` 与[诊断字段](../lib/agentic/context-diagnostics.mjs)。`byPurpose` 按用途分组，同一审查席的编号分片合并。结合 `comparedCalls`、`cliMeasuredCalls` 对比平台消息估算、CLI 序列化后的字节数与估算、来自供应方的实际输入。仅有部分回执提供数据时，先核对样本范围。缺失原生峰值时查 `missingNativePeaks`。历史台账无法完整恢复时标记 `diagnosticsPartial`。
+
+缓存读取与输入是否重叠取决于回执口径。任何一次口径未知、读数越界或缺少必要数据时，`cacheHitRatio` 返回 `null`。例如 `cli-agy` 保留两项原始计数，不相加、不相减。工作台对未知值显示「—」。`shardedCalls` 记录标记为分片或带分片编号的调用，可能含补读。统计计划片数请查看[审查台账](REVIEW_COST_CONTROL.md)。
 
 ## 谁负责修复
 

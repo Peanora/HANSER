@@ -228,17 +228,18 @@ function formatAntigravityUsage(result) {
   };
 }
 
-const EPHEMERAL_SNAPSHOT_RE = /^tf-(?:native|read)-/u;
+const EPHEMERAL_SNAPSHOT_RE = /^tf-(?:native|read|exec)-/u;
 const conversationCwds = new Map();
 
-function resolveResumeConversationId(resumeConversationId, cwd, native) {
-  if (!resumeConversationId) return null;
-  if (!native) return resumeConversationId;
+// Only a conversation observed in the same persistent workspace can resume.
+// Shared by prompt construction and the final argv check.
+export function antigravitySeat(conversationId, cwd) {
+  if (!conversationId) return {conversationId:null,sessionMode:'fresh'};
   const resolvedCwd = path.resolve(cwd || process.cwd());
-  if (EPHEMERAL_SNAPSHOT_RE.test(path.basename(resolvedCwd))) return null;
-  const recorded = conversationCwds.get(resumeConversationId);
-  if (recorded && recorded !== resolvedCwd) return null;
-  return resumeConversationId;
+  if (EPHEMERAL_SNAPSHOT_RE.test(path.basename(resolvedCwd))) return {conversationId:null,sessionMode:'fresh_snapshot'};
+  const recorded = conversationCwds.get(conversationId);
+  if (!recorded || recorded !== resolvedCwd) return {conversationId:null,sessionMode:'fresh_unbound'};
+  return {conversationId,sessionMode:'resume_requested'};
 }
 
 function recordConversationCwd(conversationId, cwd, native) {
@@ -256,21 +257,28 @@ function stripResumeArg(args) {
   return out;
 }
 
+function startupInput(content, attempt, native, onUsage) {
+  if (Buffer.byteLength(content) > 4 * 1024 * 1024) throw Error('当前请求超过本机 CLI 的输入范围。');
+  if (attempt === 1) onUsage?.({ sent: true });
+  else if (native) onUsage?.({ sessionMode: 'fresh_retry' });
+  return JSON.stringify({ event: 'user', message: { content } }) + '\n';
+}
+
 // One stdin message per isolated process. Only a successful terminal receipt
 // authorizes the host to consume a reply or inspect the candidate changes.
-async function executeAntigravityWithStartupRetry({ launch, args, cwd, runEnv, input, signal, timeoutMs, native, readOnly, onChunk, onEvent, onUsage, run }) {
+async function executeAntigravityWithStartupRetry({ launch, args, cwd, runEnv, prompt, freshPrompt, signal, timeoutMs, native, readOnly, onChunk, onEvent, onUsage, run }) {
   const maxBytes = (native ? 32 : 4) * 1024 * 1024;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     signal?.throwIfAborted();
     const { onStdout, finish } = eventStream({ native, readOnly, onChunk, onEvent });
-    if (attempt === 1) onUsage?.({ sent: true });
     const attemptArgs = attempt === 1 ? args : stripResumeArg(args);
+    const input = startupInput(attempt === 1 ? prompt : freshPrompt, attempt, native, onUsage);
     const output = await run(launch.command, [...launch.prefix, ...attemptArgs], {
       cwd, env: runEnv, input, signal, onStdout, timeoutMs, maxOutputBytes: maxBytes,
     });
     signal?.throwIfAborted();
     try {
-      return finish(output);
+      return { ...finish(output), freshRetry:attempt > 1 };
     } catch (err) {
       if (!err?.retryableStartup || attempt >= 3) throw err;
       await delay(attempt * 1500, undefined, { signal });
@@ -279,25 +287,30 @@ async function executeAntigravityWithStartupRetry({ launch, args, cwd, runEnv, i
   throw Error('Antigravity 未成功完成。请先启动 agy 登录，检查所选模型、额度与 CLI 版本。');
 }
 
+function antigravityResponse({ result, conversationId, freshRetry }, model, onUsage) {
+  const usage = formatAntigravityUsage(result);
+  onUsage?.({ usage });
+  return { text: result.response, usage, model, ...(conversationId ? { conversationId } : {}), ...(freshRetry ? { freshRetry } : {}) };
+}
+
+function nativeTimeout(readOnly) {
+  return readOnly ? 15 * 60 * 1000 : Math.max(15 * 60 * 1000, Math.min(45 * 60 * 1000, Number(process.env.HANSER_NATIVE_CODER_TIMEOUT_MS) || 30 * 60 * 1000));
+}
+
 export async function runAntigravity({
   launch, cwd, env, model, reasoningEffort, prompt, signal, native = false, readOnly = false,
-  resumeConversationId = null, readOnlyExternalDirs = [],
-  timeoutMs = native
-    ? (readOnly ? 15 * 60 * 1000 : Math.max(15 * 60 * 1000, Math.min(45 * 60 * 1000, Number(process.env.HANSER_NATIVE_CODER_TIMEOUT_MS) || 30 * 60 * 1000)))
-    : 10 * 60 * 1000,
+  resumeConversationId = null, readOnlyExternalDirs = [], freshPrompt = prompt,
+  timeoutMs = native ? nativeTimeout(readOnly) : 10 * 60 * 1000,
   onChunk, onEvent, onUsage, run = runProcess,
 }) {
   signal?.throwIfAborted();
-  if (Buffer.byteLength(prompt) > 4 * 1024 * 1024) throw Error('当前请求超过本机 CLI 的输入范围。');
-  const effectiveResumeId = resolveResumeConversationId(resumeConversationId, cwd, native);
+  const effectiveResumeId = native ? antigravitySeat(resumeConversationId, cwd).conversationId : resumeConversationId;
   const args = argumentsFor(model, normalizeEffort(reasoningEffort), native, readOnly, effectiveResumeId, readOnlyExternalDirs);
-  const input = JSON.stringify({ event: 'user', message: { content: prompt } }) + '\n';
   const runEnv = native ? nativeProcessEnv(cwd, env) : env;
-  const { result, conversationId } = await executeAntigravityWithStartupRetry({
-    launch, args, cwd, runEnv, input, signal, timeoutMs, native, readOnly, onChunk, onEvent, onUsage, run,
+  const response = await executeAntigravityWithStartupRetry({
+    launch, args, cwd, runEnv, prompt: resumeConversationId && !effectiveResumeId ? freshPrompt : prompt, freshPrompt,
+    signal, timeoutMs, native, readOnly, onChunk, onEvent, onUsage, run,
   });
-  recordConversationCwd(conversationId, cwd, native);
-  const usage = formatAntigravityUsage(result);
-  onUsage?.({ usage });
-  return { text: result.response, usage, model, ...(conversationId ? { conversationId } : {}) };
+  recordConversationCwd(response.conversationId, cwd, native);
+  return antigravityResponse(response, model, onUsage);
 }

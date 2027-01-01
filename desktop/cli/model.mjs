@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { minimalEnv, runProcess } from '../../lib/runtime/managed-process.mjs';
 import { CODEX_MODEL_ENDPOINT, selectModelFetch } from '../../lib/core/codex-provider.mjs';
+import { estimateTokens } from '../../lib/agentic/context-budget.mjs';
 import { knownContextWindowForModel, normalizeEffort } from './discovery-meta.mjs';
 import { runAntigravity } from './antigravity.mjs';
 import { ManagedReplyError, parseVirtualReply, validateManagedArguments } from '../../lib/core/managed-reply.mjs';
@@ -348,7 +349,11 @@ async function invoke(item, body, signal, run, onChunk, reportLength = false) {
         reasoningEffort: body.reasoning_effort || item.reasoningEffort,
         prompt: input, signal, run, onChunk,
       });
-      return { text, usage: counts(usage.inputTokens, usage.outputTokens, { cacheRead: usage.cachedInputTokens }) };
+      return { text, usage: {
+        ...counts(usage.inputTokens, usage.outputTokens, { cacheRead: usage.cachedInputTokens }),
+        hanser_prompt_bytes: Buffer.byteLength(input),
+        hanser_estimated_prompt_tokens: estimateTokens(input),
+      } };
     }
     const args = await argumentsFor(item, cwd, { reasoningEffort: body.reasoning_effort });
     signal?.throwIfAborted();
@@ -623,11 +628,13 @@ export function createCliConfig(item, run = runProcess) {
     const body = parse(init.body);
     if (body.model !== item.model || !Array.isArray(body.messages)) throw invalid();
     const { text, usage, truncated } = await invoke(item, body, init.signal, run, undefined, true);
-    if (truncated)
+    // Do not decode or authorize over-budget tool actions.
+    if (truncated || (body.tools?.length && usage?.completion_tokens > body.max_tokens))
       return Response.json({ choices: [{ message: { content: '' }, finish_reason: 'length' }], usage });
     const message = body.tools?.length ? decodeTools(text, body, usage ?? {}) : { content: text };
-    const finishReason =
-      usage?.completion_tokens > body.max_tokens ? 'length' : message.tool_calls ? 'tool_calls' : 'stop';
+    // Local CLIs may count hidden reasoning or additional steps in usage.
+    // Preserve the measured overrun in the receipt, separate from a cut reply.
+    const finishReason = message.tool_calls ? 'tool_calls' : 'stop';
     return Response.json({ choices: [{ message, finish_reason: finishReason }], usage });
   };
   const cliStream =

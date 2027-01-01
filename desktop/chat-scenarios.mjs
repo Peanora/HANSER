@@ -131,7 +131,7 @@ export async function checkChat({ launch, close, btn, shot, calls, resize, waitD
   assert.equal(await page.getByLabel('对话模式').inputValue(), 'auto');
   assert.match(await notice().innerText(), /可能计费/);
   assert.match(await notice().innerText(), /127\.0\.0\.1/);
-  assert.match(await notice().innerText(), /最多 6 次/);
+  assert.match(await notice().innerText(), /不限/);
   assert.equal(calls.length, 0);
   await shot('01-home');
   await input().fill('草稿');
@@ -151,7 +151,7 @@ export async function checkChat({ launch, close, btn, shot, calls, resize, waitD
   await waitDone('question');
   await btn(theme).waitFor();
   await ready(page);
-  assert.match(await notice().innerText(), /剩余 5 次/);
+  assert.match(await notice().innerText(), /不限/);
   assert.equal(calls.length, 2);
   const original = await page.locator('.agentTurn').last().getAttribute('id');
   await shot('03-ask');

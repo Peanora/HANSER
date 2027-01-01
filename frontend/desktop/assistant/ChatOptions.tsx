@@ -132,11 +132,11 @@ export function ChatOptions({ quick, catalog, disabled, custom, canReview }: Pro
                 <X />
               </button>
             </header>
-            <p>每次发送的默认上限 · 自动保存</p>
+            <p>每次发送的调用额度 · 自动保存，默认不限</p>
             <div className="chatLimits">
               {limits.map((n) => (
                 <button key={n} onClick={() => quick.changeLimit(n)} aria-pressed={quick.cap === n}>
-                  {n} 次
+                  {n == null ? '不限' : `${n} 次`}
                 </button>
               ))}
             </div>
@@ -232,7 +232,7 @@ export function SendNotice({ quick, catalog }: Pick<Props, 'quick' | 'catalog'>)
       {api && <b>可能计费</b>}
       {info.execute && <Terminal className="runEnabled" aria-label="允许在副本中运行程序" />}
       <span>
-        {verb} {info.allowance} 次
+        {verb} {info.allowance == null ? '不限' : `${info.allowance} 次`}
       </span>
     </span>
   );

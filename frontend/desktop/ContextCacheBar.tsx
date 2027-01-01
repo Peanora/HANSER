@@ -4,6 +4,8 @@ import { ChevronRight, Database, Layers, RefreshCw, Zap } from 'lucide-react';
 import type { AutomaticDeliveryStatus, RunRecord } from '../studio/types';
 import { formatTokens, formatWindowK, type ContextSnapshot } from './bridge';
 import type { AgentTurn } from './assistant/session';
+import { measuredCacheRatio } from '../shared/cache-rate';
+import { comparableCache } from '../../lib/agentic/context-diagnostics.mjs';
 
 type AnchorRect = { right: number; top?: number; bottom?: number; maxHeight: number };
 
@@ -142,17 +144,12 @@ export function computeContextTelemetry({
     (turnCacheReceipts > 0 ? turnCached : 0) + (runHasCache ? runCached : 0) + (snapHasCache ? snapCached : 0);
   const totalCalls = turnCalls.length + runCalls + snapCalls;
 
-  const telemetryCacheRatio =
-    typeof runTelemetry?.cacheHitRatio === 'number'
-      ? Math.round(runTelemetry.cacheHitRatio * 1000) / 10
-      : typeof runSummaryGov?.cacheHitRatio === 'number'
-        ? Math.round(runSummaryGov.cacheHitRatio * 1000) / 10
-        : null;
-
-  const cacheHitPct =
-    hasCacheData && totalInput > 0
-      ? Math.min(100, Math.round((totalCached / Math.max(totalInput, totalCached)) * 1000) / 10)
-      : telemetryCacheRatio ?? snapshot?.sessionTotals.cacheHitRate ?? null;
+  const knownRun = (runInput === 0 && runCalls === 0) || measuredCacheRatio(runTelemetry, runSummaryGov, runUsage) != null;
+  const knownTurns = turnCalls.every(c => !c.unknown &&
+    comparableCache({targetId: c.target}, c.inputTokens, c.cachedInputTokens));
+  const knownSnapshot = !snapCalls || snapshot?.sessionTotals.cacheHitRate != null;
+  const cacheHitPct = knownRun && knownTurns && knownSnapshot && hasCacheData && totalInput > 0 && totalCached <= totalInput
+    ? Math.round(totalCached / totalInput * 1000) / 10 : null;
 
   const estimated = snapshot?.totalEstimatedTokens ?? 0;
   const contextWindow = reportedContextWindow ?? snapshot?.contextWindow ?? null;
@@ -199,7 +196,7 @@ export function computeContextTelemetry({
           detail: st.peakContextTokens ? [
             st.calls + ' 轮', st.modelRequests ? (st.measuredTurns === st.calls ? '' : '已核对 ') + st.modelRequests + ' 次请求' : '',
             '单次峰值 ' + formatTokens(st.peakContextTokens),
-            st.cachedInputTokens != null ? '未缓存 ' + formatTokens(Math.max(0,(st.inputTokens ?? 0)-st.cachedInputTokens)) : '',
+            st.cachedInputTokens != null ? '缓存读取 ' + formatTokens(st.cachedInputTokens) : '',
           ].filter(Boolean).join(' · ') : undefined,
           input: st.inputTokens ?? 0,
           cached: st.cachedInputTokens ?? 0,
@@ -319,7 +316,7 @@ export function ContextCacheBar({
   const donutCirc = 2 * Math.PI * donutR;
   const donutPct = telemetry.cacheHitPct ?? 0;
   const donutOffset = donutCirc * (1 - Math.min(100, Math.max(0, donutPct)) / 100);
-  const uncachedInput = Math.max(0, telemetry.totalInput - telemetry.totalCached);
+  const uncachedInput = telemetry.totalInput - telemetry.totalCached;
   const maxBarInput = Math.max(1, ...telemetry.bars.map((b) => b.input));
 
   const pillTooltip = `${telemetry.activeContextLabel}：${formatTokens(telemetry.activeContext)}${
@@ -494,7 +491,7 @@ export function ContextCacheBar({
                   </div>
 
                   <div className="ccCacheStats">
-                    <div className="ccCacheCompareBar" aria-hidden="true">
+                    {telemetry.cacheHitPct !== null && <div className="ccCacheCompareBar" aria-hidden="true">
                       <span
                         className="isHit"
                         style={{
@@ -511,12 +508,12 @@ export function ContextCacheBar({
                           }%`,
                         }}
                       />
-                    </div>
+                    </div>}
                     <div className="ccStatRows">
                       <div>
                         <span>
                           <i className="dotHit" />
-                          缓存命中输入
+                          缓存读取
                         </span>
                         <strong className="mono">
                           {telemetry.hasCacheData ? formatTokens(telemetry.totalCached) : '未回报'}
@@ -528,7 +525,7 @@ export function ContextCacheBar({
                           新输入计算
                         </span>
                         <strong className="mono">
-                          {telemetry.totalInput > 0 ? formatTokens(uncachedInput) : '—'}
+                          {telemetry.cacheHitPct !== null ? formatTokens(uncachedInput) : '未知'}
                         </strong>
                       </div>
                       <div>
@@ -552,12 +549,13 @@ export function ContextCacheBar({
                 <div className="ccCard">
                   <div className="ccCardHead">
                     <span>阶段累计与近期对话输入</span>
-                    <small>青色为缓存复用</small>
+                    <small>{telemetry.cacheHitPct == null ? '缓存命中率未知' : '青色为缓存复用'}</small>
                   </div>
                   <div className="ccSparkList">
                     {telemetry.bars.map((b) => {
                       const totalW = Math.max(6, Math.round((b.input / maxBarInput) * 100));
-                      const hitPct = b.input > 0 ? Math.min(100, Math.round((b.cached / b.input) * 100)) : 0;
+                      const hitPct = telemetry.cacheHitPct != null && b.input > 0 && b.cached <= b.input
+                        ? Math.round((b.cached / b.input) * 100) : 0;
                       return (
                         <div key={b.id} className="ccSparkRow" title={b.detail}>
                           <span className="ccSparkLabel" title={b.label}>

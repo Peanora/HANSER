@@ -86,8 +86,8 @@ export async function openDraft(task, before) {
 export async function withDraftCapture(draft, changes, invoke) {
   if (!draft) return invoke();
   let queue = Promise.resolve();
-  const save = reason => {
-    queue = queue.then(async () => draft.save(await changes(),reason)).catch(draft.failed);
+  const save = (reason, checkedChanges) => {
+    queue = queue.then(async () => draft.save(checkedChanges ?? await changes(),reason)).catch(draft.failed);
     return queue;
   };
   let busy = false;
@@ -98,7 +98,7 @@ export async function withDraftCapture(draft, changes, invoke) {
   },30_000);
   timer.unref();
   try {
-    const result = await invoke(() => save('before_check'));
+    const result = await invoke(checkedChanges => save('before_check',checkedChanges));
     clearInterval(timer);
     await queue;
     await draft.discard().catch(draft.failed);

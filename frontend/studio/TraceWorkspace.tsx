@@ -410,6 +410,7 @@ export function TraceView({
       <ContextGovernanceCard
         summary={run.deliverySummary ?? ad?.deliverySummary ?? null}
         telemetry={run.contextTelemetry ?? ad?.contextTelemetry ?? null}
+        usage={ad?.usage}
         durationMs={ad?.durationMs}
         allAttempts={Boolean(psp?.timing)}
         tracedTotalMs={psp?.effort?.tracedTotalMs}

@@ -77,6 +77,23 @@ test('planning searches the fixed version before creating tasks and keeps the ex
   assert.equal(count,2);
 });
 
+test('supervisorPlanner rejects forbidden policy overrides on the original-message path', async () => {
+  const ctx = {
+    run: { dispatchPolicy: 'supervisor-v1' },
+    state: {},
+    graph: { targetRepoPath: process.cwd(), sourceCommit: 'a'.repeat(40) },
+    ac: new AbortController(),
+    tracer: { log() {} },
+  };
+  const llm = supervisorPlanner(ctx, {
+    chat: async () => ({ content: JSON.stringify({ action: 'repair', reason: 'force', maxRetries: 99 }) }),
+  });
+  await assert.rejects(
+    llm.chat({ purpose: 'pm_task_plan', messages: [{ role: 'system', content: 'return plan' }] }),
+    error => error.code === 'contract_violation',
+  );
+});
+
 test('director can request a callback on completion without replacing independent verification',async()=>{
   const { superviseDelivery }=await import('../lib/agentic/workflow/director.mjs');
   const order=[];
@@ -262,7 +279,7 @@ test('runSupervisorAgent bounds outer tool turns for native agents and strips ca
   assert.equal(answer.action, 'planning');
   assert.equal(turn, 3);
   assert.match(prompts[0], /原生只读沙箱/u);
-  assert.match(prompts[2], /严禁再返回 tools 字段/u);
+  assert.doesNotMatch(prompts[2], /严禁再返回 tools 字段/u);
 
   let extraTurn = 0;
   const runaway = {

@@ -869,11 +869,11 @@ export function HarnessToolPicker({
             {tab === 'limits' && quick && (
               <div className="htLimitsPane">
                 <div className="htLimitSection">
-                  <span className="htLimitLabel">单轮调用上限</span>
+                  <span className="htLimitLabel">单轮调用额度（默认不限）</span>
                   <div className="chatLimits">
                     {limits.map((n) => (
                       <button key={n} type="button" onClick={() => quick.changeLimit(n)} aria-pressed={quick.cap === n}>
-                        {n} 次
+                        {n == null ? '不限' : `${n} 次`}
                       </button>
                     ))}
                   </div>

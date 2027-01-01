@@ -300,6 +300,25 @@ test('ContextCacheBar telemetry reflects real workflow peak context and native t
   assert.equal(nativeRes.cacheHitPct, 50);
 });
 
+test('context UI does not recompute an unknown cache ratio or cap overreported reads to 100%', async () => {
+  const { computeContextTelemetry } = await loadFrontendModule('frontend/desktop/ContextCacheBar.tsx');
+  for(const [cachedInputTokens,cacheHitRatio] of [[120,1],[60,null]]){
+    const run={contextTelemetry:{totalActualInputTokens:100,totalCachedInputTokens:cachedInputTokens,cacheHitRatio}};
+    const result=computeContextTelemetry({snapshot:null,run,turns:[],automatic:null});
+    assert.equal(result.cacheHitPct,null);
+    assert.equal(result.totalCached,cachedInputTokens);
+  }
+  for(const [targetId,expected] of [['cli-agy',null],['cli-claude',null],['cli-codex',60]]){
+    const run={contextTelemetry:{totalActualInputTokens:100,totalCachedInputTokens:60,cacheHitRatio:0.6}};
+    const automatic={usage:{inputTokens:100,cachedInputTokens:60,calls:1,byRoute:[{targetId,executor:'managed'}]}};
+    const result=computeContextTelemetry({snapshot:null,run,automatic,turns:[]});
+    assert.equal(result.cacheHitPct,expected,targetId);
+    const turns=[{calls:[{target:targetId,executor:'native',inputTokens:100,cachedInputTokens:60,unknown:false}]}];
+    const conversation=computeContextTelemetry({snapshot:null,run:null,automatic:null,turns});
+    assert.equal(conversation.cacheHitPct,expected,targetId);
+  }
+});
+
 test('Unity MCP preflight detects Unity prompts without requiring literal mcp keyword and matches configured Unity servers', async () => {
   const { isUnityTaskPrompt, findUnityMcpServer } = await loadFrontendModule('frontend/desktop/ChatMcpConnectCard.tsx');
   assert.equal(isUnityTaskPrompt('帮我跑一下这个 Unity 工程，检查有没有报错'), true);

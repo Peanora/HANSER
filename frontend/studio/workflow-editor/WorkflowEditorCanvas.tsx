@@ -387,7 +387,7 @@ const WorkflowFlowNode = memo(function WorkflowFlowNode({ data }: NodeProps<Node
           <span>{zone.label} · V0 基线后分阶段切独立 Worktree 开发</span>
           {node.writePaths?.length
             ? <span className="wf-rf-paths">写: {node.writePaths.join(', ')}</span>
-            : <span>单节点重试 ≤ {node.maxRetries ?? 2}</span>}
+            : <span>单节点重试 {node.maxRetries == null || node.maxRetries === Infinity ? '不限' : `≤ ${node.maxRetries}`}</span>}
         </div>
         <Handle type="source" position={Position.Right} className="wf-rf-handle wf-rf-handle-out" />
       </div>
@@ -421,7 +421,7 @@ const WorkflowFlowNode = memo(function WorkflowFlowNode({ data }: NodeProps<Node
       <div className="wf-rf-title">{node.title || node.id}</div>
       <div className="wf-rf-meta">
         <span>{zone.label}</span>
-        {node.writePaths?.length ? <span className="wf-rf-paths">写: {node.writePaths.join(', ')}</span> : <span>重试 ≤ {node.maxRetries ?? 2}</span>}
+        {node.writePaths?.length ? <span className="wf-rf-paths">写: {node.writePaths.join(', ')}</span> : <span>重试 {node.maxRetries == null || node.maxRetries === Infinity ? '不限' : `≤ ${node.maxRetries}`}</span>}
       </div>
       <Handle type="source" position={Position.Right} className="wf-rf-handle wf-rf-handle-out" />
     </div>

@@ -109,6 +109,15 @@ test('native command loop breaker aborts runaway native sessions cleanly', () =>
   s.close();
 });
 
+test('native sessions have no implicit command-count fuse', () => {
+  const sessions = createNativeSessions();
+  const s = sessions.open({ id: 'r2', projectId: 'p1' }, { taskId: 'T2' }, 'm', process.cwd(), 'Antigravity');
+  for (let i = 0; i < 81; i += 1) s.onEvent({ type: 'commandExecution' });
+  assert.equal(s.signal.aborted, false);
+  assert.equal(s.info.commands, 81);
+  s.close();
+});
+
 test('native worker retries once on non-protected scope drift and hands off to supervisor on repeated stall', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'tf-native-hardening-'));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 5 }));

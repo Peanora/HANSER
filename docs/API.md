@@ -52,7 +52,7 @@
 
 默认通用会话使用桌面主窗口的 `assistant` 进程间调用。主进程从当前项目关联取得目录，控制器按项目校验访问，未增加任意路径读取的 HTTP 路由。具体操作见[控制器](../lib/agentic/assistant/hub.mjs)和[会话指南](UNIFIED_AGENT.md)。
 
-桌面 `modelPlan` 的 `assistant: true` 只解析通用会话的四个协作角色，返回服务标识、模型、执行方和可选推理强度，不启动模型。偏好中的 `assistantSelection` 与软件流程的 `modelSelection` 分开保存。首次使用通用会话时可沿用已有模型和对应角色。默认发送上限用 `chatLimit` 保存，支持 1、3、6、10、20，缺省为 6。
+桌面 `modelPlan` 的 `assistant: true` 只解析通用会话的四个协作角色，返回服务标识、模型、执行方和可选推理强度，不启动模型。偏好中的 `assistantSelection` 与软件流程的 `modelSelection` 分开保存。首次使用通用会话时可沿用已有模型和对应角色。`chatLimit` 用于保存用户选择的显式发送上限，支持 1、3、6、10、20，缺省为不限。
 
 | 操作 | 参数与约束 |
 | --- | --- |
@@ -140,8 +140,17 @@
 | `maxRepairRounds` | 主管调度的返工、里程碑就地修复、任务级重试的累计上限。与显式传入的 `maxAutoReworkRounds` 同时生效时取较小值。 |
 | `maxPerMilestone` | 每个里程碑可消耗的返工次数。没有里程碑归属的修复归入 `integration`。 |
 | `maxPerDefect` | 同一缺陷可消耗的返工次数。失败用例按名称和参数识别，更换提交或同批其他用例发生变化不会重置计数。 |
+| `maxReviewCalls` | 同一运行的仓库独立审查累计请求上限，默认不限。包含补读、阻塞项复核和失败请求。 |
+| `maxReviewInputTokens` | 审查累计输入上限，默认不限。派发前按消息预估，收到用量后校正。 |
+| `maxReviewOutputTokens` | 审查累计输出上限，默认不限。派发前按单次请求上限预留，收到用量后校正。 |
+| `maxReviewConcurrency` | 并发审查席位数，限 1 至 4，默认 2。 |
+| `maxReviewToolRounds` | 每个审查分片的补读轮数，默认不限。调用方可按需显式设置。 |
 
-显式上限为 0 时禁止相应操作。重试或恢复同一运行不会重置显式上限。已耗尽时保留候选提交和诊断记录，调用方可查看失败原因。省略字段时沿用工作流原有设置。[预算实现](../lib/agentic/workflow/repair-budget.mjs)
+默认仓库工作流在 `dispatchPolicy: "supervisor-v1"` 和持续返工模式下，不预设编码后的累计返工、追加派工、审查补读和原生命令轮数。希望设限时可传 `{"repairLimits":{"maxRepairRounds":5,"maxReviewCalls":80}}` 或显式的 `maxAutoReworkRounds`。省略这些字段表示不设工作流轮数上限。指定固定轮次的工作流和快速失败模式仍按显式配置执行。
+
+显式累计上限为 0 时禁止相应操作。重试或恢复同一运行不会重置累计用量。已耗尽时保留候选提交和诊断记录，调用方可查看失败原因。[预算实现](../lib/agentic/workflow/repair-budget.mjs)
+
+仅当仓库运行因 `review_budget_exhausted` 暂停时，`POST /api/projects/:projectId/runs/:runId/control/resume` 可传 `{"reviewLimits":{"maxReviewCalls":120}}`。这里只能修改上表五个审查字段。例中的 120 是本次运行累计总上限，原用量继续计入。未传则保持现有上限。其他暂停原因或混入非审查字段会返回 422。详见[审查成本与恢复](REVIEW_COST_CONTROL.md)。
 
 运行详情中的 `brownfieldState.taskLedger` 记录已集成的卡，原编号不再派工。自动修复卡编号为 `R批次-T序号`，主管新增卡为 `W批次-T序号`。用 `sourceTaskIds`、`baseCommit`、`writtenFiles`、`integrationCommit` 追溯来源与改动。增量批次的 `status: "completed"` 表示已集成。修复结论另看 `taskStatuses[id].verificationStatus` 和 `brownfieldState.repairChecks`。
 

@@ -101,7 +101,7 @@ export type AgentTurn = {
   owner: string;
   goal: string;
   status: string;
-  limit: number;
+  limit: number | null;
   created: string;
   updated: string;
   answer?: string;
@@ -148,6 +148,7 @@ export type AgentTurn = {
   }[];
   calls: {
     model: string;
+    target?: string;
     actualModel?: string;
     agent: string;
     status: string;
@@ -263,7 +264,7 @@ export type PermissionRequest = {
   text: string;
   existing?: AgentTurn;
   uploads?: Upload[];
-  cap?: number;
+  cap?: number | null;
   readOnly?: boolean;
   workers?: boolean;
   execute?: boolean;

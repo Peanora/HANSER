@@ -186,7 +186,7 @@ function threadInstructions(cwd,readOnly,bridge,toolBridge) {
   const unitySandboxNote = toolBridge?.compileOnly
     ? '\nImplement the requested prototype and its tests first. Use unity_quick_check mode:"compile" only after editing. A skipped check is unavailable, never a pass. Do NOT start Unity, run tests, or wait for results. The host runs EditMode and PlayMode on the integrated commit.'
     : toolBridge
-    ? '\nDo NOT run Unity.exe or the Unity runner via shell. After editing use unity_quick_check with mode:"compile" (a skipped check is unavailable, never a pass), then mode:"test" with testPlatform and a specific testFilter for a relevant behavior test. Avoid baseline template checks unrelated to the change. Diagnostics only. The host independently verifies the full suite.'
+    ? '\nDo NOT run Unity.exe or the Unity runner via shell. For changed C# use unity_quick_check with mode:"compile" (a skipped check is unavailable, never a pass). For a focused repair with a known failing case, use mode:"test" with testPlatform and a specific testFilter. Fix failures locally, avoid unrelated checks. Diagnostics only. The host independently verifies the full suite.'
     : !readOnly && isWindowsUnitySandbox(cwd)
     ? '\nIMPORTANT (Unity on Windows sandbox): Do NOT run Unity.exe or scripts/run-unity-tests.mjs inside this sandbox — Unity Licensing Client IPC is unreachable here and hangs 60s+ per retry. Directly edit the target C# source/test files, double-check syntax/types by reading the files, and finish immediately; the HANSER host runs scripts/run-unity-tests.mjs outside the sandbox (~30s) right after you return.'
     : '';
@@ -268,18 +268,39 @@ function applyTokenUsage(state, tokenUsage) {
   if (Number.isSafeInteger(modelContextWindow) && modelContextWindow > 0) state.contextWindow = modelContextWindow;
 }
 
+function maybeRequestContextCheckpoint(state, onEvent) {
+  const inputTokens = state.lastUsage?.inputTokens;
+  if (state.contextCheckpointSent || state.contextSoftCapTokens <= 0
+    || !Number.isSafeInteger(inputTokens) || inputTokens < state.contextSoftCapTokens
+    || !state.turnId || state.completed) return;
+  state.contextCheckpointSent = true;
+  state.checkpointPromise = state.rpc?.request('turn/steer', {
+    threadId: state.threadId,
+    expectedTurnId: state.turnId,
+    input: [{ type: 'text', text: '上下文已接近自动轮换阈值。请立即停止无关探索，保留当前可导入修改，完成一个最小定向检查，然后用简短摘要结束本轮。不要继续读取无关文件。', text_elements: [] }],
+  }).catch(() => null);
+  onEvent?.({ type: 'contextCheckpoint', contextTokens: inputTokens });
+}
+
 function consume(state, method, params, onEvent) {
   if (!state.threadId || params.threadId !== state.threadId || state.completed) return;
   const turnId = params.turnId ?? params.turn?.id;
   if (!turnId || (state.turnId && turnId !== state.turnId)) return;
   if (method === 'turn/started') state.turnId = turnId;
   if (method === 'item/agentMessage/delta') streamMessage(state, params);
-  if (method === 'thread/tokenUsage/updated') applyTokenUsage(state, params.tokenUsage);
+  if (method === 'thread/tokenUsage/updated') {
+    applyTokenUsage(state, params.tokenUsage);
+    maybeRequestContextCheckpoint(state, onEvent);
+  }
   if (method === 'item/completed') consumeItem(state, params.item, onEvent);
   if (method === 'turn/completed') {
     state.completed = true;
     state.done.resolve(params.turn);
   }
+}
+
+function resolveContextSoftCap(options) {
+  return Number.isSafeInteger(options.contextSoftCapTokens) ? options.contextSoftCapTokens : 0;
 }
 
 function executionDeadline(signal, timeoutMs) {
@@ -384,6 +405,7 @@ export async function runAppServer(options) {
   const { launch, cwd, signal, onEvent = () => {}, boot = serverProcess, timeoutMs = limits.turn } = options;
   signal?.throwIfAborted();
   const state = { done: Promise.withResolvers(), completed: false,
+    contextSoftCapTokens: resolveContextSoftCap(options),
     resumed: Boolean(options.resumeConversationId || options.resumeThreadId || options.forkFromThreadId) };
   const controller = new AbortController();
   const active = signal ? AbortSignal.any([signal,controller.signal]) : controller.signal;
@@ -392,7 +414,10 @@ export async function runAppServer(options) {
   const deadline = clock ?? executionDeadline(signal, timeoutMs);
   const notify = turnNotifier(state, clock, onEvent);
   let rpc;
-  try { rpc = connect(boot(launch, cwd, options.readOnly), notify, onTool); }
+  try {
+    rpc = connect(boot(launch, cwd, options.readOnly), notify, onTool);
+    state.rpc = rpc;
+  }
   catch (error) { deadline.dispose(); throw error; }
   const wait = promise => Promise.race([promise, rpc.failed, deadline.promise]);
   try {

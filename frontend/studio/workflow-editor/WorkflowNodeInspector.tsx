@@ -135,13 +135,16 @@ export function WorkflowNodeInspector({
             </select>
           </label>
           <label className="wf-insp-field">
-            <span>最大重试</span>
+            <span>最大重试（留空不限）</span>
             <input
               type="number"
               min={1}
-              max={5}
-              value={node.maxRetries ?? 2}
-              onChange={e => onUpdateNode(node.id, { maxRetries: Math.max(1, Math.min(5, Number(e.target.value) || 1)) })}
+              placeholder="不限"
+              value={node.maxRetries == null || node.maxRetries === Infinity ? '' : node.maxRetries}
+              onChange={e => {
+                const value = e.target.value.trim();
+                onUpdateNode(node.id, { maxRetries: value ? Number(value) : Infinity });
+              }}
             />
           </label>
         </div>

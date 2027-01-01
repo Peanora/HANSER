@@ -201,7 +201,8 @@ test('objective defects stay blocking, optional polish is bounded and only follo
   assert.equal(first.nextCompletedPasses, 1);
   assert.equal(evaluateVisualPolishGate(evidence, { polishConfig, completedPasses: 1 }).requestPolishPass, false);
   assert.equal(evaluateVisualPolishGate(evidence, { polishConfig, reviewVerdict: 'fail' }).requestPolishPass, false);
-  assert.equal(evaluateVisualPolishGate(evidence, { polishConfig: { ...polishConfig, minPasses: 99, maxPasses: 99 }, completedPasses: 4 }).requestPolishPass, false);
+  assert.equal(evaluateVisualPolishGate(evidence, { polishConfig: { ...polishConfig, minPasses: 5, maxPasses: 5 }, completedPasses: 5 }).requestPolishPass, false);
+  assert.equal(evaluateVisualPolishGate(evidence, { polishConfig: { ...polishConfig, minPasses: 99, maxPasses: 99 }, completedPasses: 4 }).requestPolishPass, true);
 });
 
 test('supervisor can accept soft polish but hard light thresholds always block release',()=>{
@@ -316,3 +317,4 @@ test('withNativeCopy mounts manifest externalAssets into sandbox even when sourc
   assert.equal(out.changes.length, 1);
   assert.equal(out.changes[0].path, 'Assets/Init.cs');
 });
+

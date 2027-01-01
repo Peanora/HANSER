@@ -82,7 +82,7 @@ export function ActivityButton({ turns }: { turns: AgentTurn[] }) {
         <Activity />
         <span>
           {running
-            ? last.calls.length + '/' + last.limit
+            ? last.calls.length + '/' + (last.limit == null ? '不限' : last.limit)
             : total
               ? short.format(total)
               : stats.count

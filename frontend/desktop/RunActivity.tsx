@@ -70,7 +70,7 @@ export function RunStats({ run, automatic }: { run: RunRecord; automatic?: Autom
           <tfoot><tr><th>合计</th><td>{usage.calls}</td>
             <td>{quantity(usage.inputTokens)}</td><td>{quantity(usage.outputTokens)}</td></tr></tfoot>
         </table>
-        {usage.cachedInputTokens != null && <small>输入中含 {quantity(usage.cachedInputTokens)} 个缓存 token。</small>}
+        {usage.cachedInputTokens != null && <small>缓存读取 {quantity(usage.cachedInputTokens)} 个 token。</small>}
         {Boolean(usage.unknownUsageCalls) && <small>有 {usage.unknownUsageCalls} 次调用缺少用量，合计仅统计已知部分。</small>}
         {running && <small>当前步骤结束后会更新用量。</small>}
         {usage.byRoute?.map((route, i) => <small key={i} className="routeUsage">

@@ -59,6 +59,20 @@ test('native agent uses a filtered copy and reports real file deltas, usage and 
   assert.deepEqual(nativeSessions.list('p1','run1'), []);
 });
 
+test('native sessions emit a real heartbeat with the latest activity phase', async () => {
+  const events = [];
+  const sessions = createNativeSessions({ heartbeatMs: 100 });
+  const session = sessions.open({ id: 'run1', projectId: 'p1' }, {
+    taskId: 't1', onActivity: item => events.push(item),
+  }, 'test-model', process.cwd(), 'codex');
+  session.onEvent({ type: 'commandExecution' });
+  await new Promise(resolve => setTimeout(resolve, 140));
+  assert.ok(events.some(item => item.type === 'heartbeat' && item.phase === 'tool'));
+  assert.equal(sessions.list('p1', 'run1')[0].activityPhase, 'tool');
+  session.close();
+  assert.deepEqual(sessions.list('p1', 'run1'), []);
+});
+
 test('native rejects out-of-scope files, links, deletion, protected paths, binary input and aborts without touching original', async t => {
   const workspace = await fixture(t);
   for (const mutate of [
@@ -157,6 +171,20 @@ test('resumed Codex turns account for new work only, including multiple tool ste
   assert.deepEqual(out.usage,{...reported,contextTokens:30});
   assert.equal(out.peakContextTokens,30);
   assert.equal(out.modelRequests,2);
+});
+
+test('native turn requests a context checkpoint before its history reaches the provider window', async () => {
+  const events = [];
+  const out = await runAppServer({
+    cwd: process.cwd(), prompt: 'test', timeoutMs: 5000, contextSoftCapTokens: 100,
+    onEvent: item => events.push(item.type),
+    boot: boot(
+      "if(method==='turn/start'){reply({turn:{id:'tr'}});event('turn/started',{turn:{id:'tr'}});setTimeout(()=>event('thread/tokenUsage/updated',{tokenUsage:{total:{inputTokens:120,outputTokens:2},last:{inputTokens:120,outputTokens:2}}}),0);}" +
+      "if(method==='turn/steer'){reply({turnId:'tr'});event('turn/completed',{turn:{id:'tr',status:'completed'}});}"
+    ),
+  });
+  assert.ok(events.includes('contextCheckpoint'));
+  assert.equal(out.usage.contextTokens, 120);
 });
 
 test('peak precedes the final step and duplicated notifications do not count as model requests',async()=>{

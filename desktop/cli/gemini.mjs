@@ -117,13 +117,17 @@ export function buildGeminiAdminPolicyToml({ native, readOnly }) {
   ].join('\n');
 }
 
+export function canResumeGemini(id, allowResumeIndex = false) {
+  return Boolean(id && (allowResumeIndex || id === 'latest' || /^\d+$/u.test(String(id))));
+}
+
 function geminiArguments({ model, policyPath, native, resumeConversationId, allowResumeIndex }) {
   const args = [
     '--prompt', 'Respond to the complete task supplied on stdin.',
     '--admin-policy', policyPath,
     '--output-format', 'stream-json',
   ];
-  if (native && resumeConversationId && (allowResumeIndex || resumeConversationId === 'latest' || /^\d+$/u.test(String(resumeConversationId)))) {
+  if (native && canResumeGemini(resumeConversationId, allowResumeIndex)) {
     args.push('--resume', String(resumeConversationId));
   }
   if (model && model !== 'gemini-default') {
