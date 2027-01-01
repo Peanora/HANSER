@@ -224,3 +224,26 @@ test('runSupervisorAgent grants one correction turn on unknown fact_ids and reje
   );
   assert.equal(failTurns, 2);
 });
+
+test('runSupervisorAgent accepts grounded taskPlan task IDs in fact_ids even when omitted from truncated contextBundle', async t => {
+  const { dir, head } = createGitFixture(t);
+  const { runSupervisorAgent } = await import('../../lib/agentic/workflow/supervisor-agent.mjs');
+  const ctx = {
+    state: {
+      brownfield: { worktreePath: dir, headCommitSha: head },
+      taskPlan: { tasks: [{ id: 'TASK-007', title: 'combat', writePaths: ['a.js'] }, { id: 'TASK-008', title: 'mission', writePaths: ['b.js'] }] },
+      supervisorFacts: [{ factId: 'FACT-1', status: 'active' }],
+    },
+    tracer: { log() {} },
+    ac: new AbortController(),
+  };
+  const ok = await runSupervisorAgent(ctx, {
+    llm: { chat: async () => ({ content: JSON.stringify({ action: 'advise', reason: 'scoped to tasks', fact_ids: ['TASK-007', 'TASK-008'] }) }) },
+    purpose: 'brownfield_supervision',
+    prompt: 'diagnose',
+    input: { head },
+    revision: { repoPath: dir, commit: head },
+  });
+  assert.equal(ok.answer.action, 'advise');
+  assert.deepEqual(ok.typedPlan.fact_ids, ['TASK-007', 'TASK-008']);
+});
