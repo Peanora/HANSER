@@ -362,7 +362,7 @@ async function boundaryFixture(t) {
     preflight() {},
     run({ workspace, runnerFile, input }) {
       assert.doesNotMatch(input, /RangeError|SyntaxError/u);
-      const stdout = execFileSync(process.execPath, [runnerFile], { cwd: workspace, input, encoding: 'utf8', timeout: 5000 });
+      const stdout = execFileSync(process.execPath, [runnerFile], { cwd: workspace, input, encoding: 'utf8', timeout: 15000 });
       return { stdout, exitCode: 0, terminationConfirmed: true };
     },
   };

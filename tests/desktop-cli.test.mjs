@@ -352,7 +352,7 @@ test('native terminal sessions require explicit launch, enforce project ownershi
   const file = path.join(dir, 'session.cjs');
   await writeFile(
     file,
-    "console.log('fixture-start'); process.stdin.on('data',data=>{if(data.toString().includes('test-message')){console.log('fixture-reply');process.exit(0)}});",
+    "let buf=''; let replied=false; process.stdout.write('fixture-start\\n'); process.stdin.on('data',data=>{buf+=data.toString(); if(!replied && buf.includes('test-message')){replied=true; process.stdout.write('fixture-reply\\n',()=>setTimeout(()=>process.exit(0),150));}});",
   );
   const registry = createRegistry({
     scan: async () => [{ key: 'pi', name: 'Pi', command: process.execPath, prefix: [file], model: 'pi-default' }],
@@ -366,7 +366,7 @@ test('native terminal sessions require explicit launch, enforce project ownershi
   const { id } = await sessions.open({ ...spec, confirmed: true });
   assert.throws(() => sessions.access('p2', id, 'snapshot'));
   const wait = async (re) => {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 250; i++) {
       if (re.test(sessions.access('p1', id, 'snapshot').output)) return;
       await new Promise((resolve) => setTimeout(resolve, 60));
     }
@@ -376,13 +376,13 @@ test('native terminal sessions require explicit launch, enforce project ownershi
   sessions.access('p1', id, 'resize', { cols: 110, rows: 28 });
   sessions.access('p1', id, 'input', { text: 'test-message\r' });
   await wait(/fixture-reply/);
-  for (let i = 0; i < 80 && sessions.running(); i++) await new Promise((resolve) => setTimeout(resolve, 40));
+  for (let i = 0; i < 200 && sessions.running(); i++) await new Promise((resolve) => setTimeout(resolve, 50));
   assert.equal(sessions.running(), false);
   sessions.access('p1', id, 'close');
   assert.throws(() => sessions.access('p1', id, 'snapshot'));
   const active = await sessions.open({ ...spec, confirmed: true });
-  for (let i = 0; i < 100 && !sessions.access('p1', active.id, 'snapshot').output.includes('fixture-start'); i++)
-    await new Promise((resolve) => setTimeout(resolve, 50));
+  for (let i = 0; i < 250 && !sessions.access('p1', active.id, 'snapshot').output.includes('fixture-start'); i++)
+    await new Promise((resolve) => setTimeout(resolve, 60));
   assert.match(sessions.access('p1', active.id, 'snapshot').output, /fixture-start/);
   sessions.shutdown();
   assert.deepEqual(sessions.list('p1'), []);

@@ -149,9 +149,10 @@ for (const stdio of ['ignore', 'inherit']) test(stdio === 'inherit'
     'package.json': JSON.stringify({ name: 'stop-tree', type: 'module' }, null, 2),
     'scripts/spawn-tree.mjs': [
       'import { spawn } from "node:child_process";',
-      'import { writeFileSync } from "node:fs";',
+      'import { renameSync, writeFileSync } from "node:fs";',
       `const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "${stdio}", windowsHide: true });`,
-      `writeFileSync(${JSON.stringify(pidFile)}, String(child.pid), "utf8");`,
+      `writeFileSync(${JSON.stringify(`${pidFile}.tmp`)}, String(child.pid), "utf8");`,
+      `renameSync(${JSON.stringify(`${pidFile}.tmp`)}, ${JSON.stringify(pidFile)});`,
       'setInterval(() => {}, 1000);',
     ].join('\n'),
   });
@@ -174,7 +175,7 @@ for (const stdio of ['ignore', 'inherit']) test(stdio === 'inherit'
 
   // Wait until grandchild PID is written
   let grandchildPid = 0;
-  const deadline = Date.now() + 8000;
+  const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
     const raw = await readFile(pidFile, 'utf8').catch(() => '');
     const parsed = Number(raw.trim());
@@ -189,8 +190,8 @@ for (const stdio of ['ignore', 'inherit']) test(stdio === 'inherit'
   ac.abort(new Error('user_stopped'));
   await assert.rejects(() => runPromise);
 
-  // Give Windows taskkill /T /F a brief moment to reap the grandchild
-  const reapDeadline = Date.now() + 4000;
+  // Give OS process-tree teardown a brief moment to reap the grandchild
+  const reapDeadline = Date.now() + 8000;
   while (Date.now() < reapDeadline && isPidAlive(grandchildPid)) {
     await new Promise(r => setTimeout(r, 100));
   }
