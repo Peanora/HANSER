@@ -36,7 +36,6 @@
 - `LINT_BASE=origin/main npm run lint` / `npm run lint`：通过（157 文件，基线由 **86 收紧至 77**，改动文件 0 警告）
 - `npm test`：全量 **209 项**通过（197 通过 / 0 失败 / 12 环境跳过）
 
-## 四、剩余待人工补录项
+## 四、历史流程说明
 
-1. [product-brief.md](product-brief.md) 第六节“真实用户调查”中的 **3 份同学/助教访谈记录**必须由真人访谈后手填（严禁 AI 编造）。
-2. 模块 C 变更的正式交叉评审记录待 D（`QI-LGTM`）在 PR/复核记录中确认。
+- 模块 C 变更的正式交叉评审记录由 D（`QI-LGTM`）在后续集成复核中确认；产品简报保留 NABCD / Persona / Scenario / 竞品对比，未开展的访谈空白模板已移除。

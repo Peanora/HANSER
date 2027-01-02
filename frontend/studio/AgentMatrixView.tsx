@@ -87,7 +87,7 @@ function buildCardsFromRun(run: RunRecord, ad: AutomaticDeliveryStatus | null, s
           title: `${task.id} · ${task.title}`,
           status: st,
           statusText: task.status,
-          branch: task.branch?.branch || `stage/${stage.id.toLowerCase()}/${task.id.toLowerCase()}`,
+          branch: task.branch?.branch || undefined,
           files: files.slice(0, 6),
           steps,
           detail: task.recovery ? `主管重派：${task.recovery.previous} → ${task.recovery.owner}` : task.reason,
@@ -158,7 +158,14 @@ function buildCardsFromRun(run: RunRecord, ad: AutomaticDeliveryStatus | null, s
       }
     }
     if (tr.testSuite) {
-      steps.push({ text: `用例通过 ${tr.testSuite.passed} / 失败 ${tr.testSuite.failed}`, done: tr.testSuite.failed === 0 });
+      const skippedCount = (typeof tr.testSuite.skipped === 'number' ? tr.testSuite.skipped : 0) + (tr.testSuite.notRun || 0);
+      const isSkippedSuite = tr.testSuite.skipped === true;
+      steps.push({
+        text: isSkippedSuite
+          ? `已跳过（通过 ${tr.testSuite.passed} / 失败 ${tr.testSuite.failed}）`
+          : `用例通过 ${tr.testSuite.passed} / 失败 ${tr.testSuite.failed}${skippedCount > 0 ? ` / 跳过或未执行 ${skippedCount}` : ''}`,
+        done: tr.testSuite.failed === 0 && skippedCount === 0 && !isSkippedSuite,
+      });
     }
     if (tr.reviewSeats) {
       steps.push({ text: `结论 ${tr.reviewSeats.verdict} · 阻塞 ${tr.reviewSeats.openBlockingIssues}`, done: tr.reviewSeats.openBlockingIssues === 0 });

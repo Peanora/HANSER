@@ -9,7 +9,7 @@
 
 | 阶段 | 核心能力 | 主要实现文件 | 离线验证测试 |
 | --- | --- | --- | --- |
-| **Wave 0** | L1/L2/L3 诚实验收分级、消除首页探活假 `REQ` 标签与假 E2E 标题、19 技术栈一致性审计、本机 `http-process` 运行器 | [contracts.mjs](../lib/core/contracts.mjs)、[verification-level.mjs](../lib/agentic/workflow/verification-level.mjs)、[capability-audit.mjs](../lib/stacks/capability-audit.mjs)、[native-http-runtime.mjs](../lib/runtime/native-http-runtime.mjs)、[multi-stack-acceptance.mjs](../lib/agentic/acceptance/multi-stack-acceptance.mjs)、[rtm.mjs](../lib/agentic/reports/rtm.mjs) | [wave0-honest-verification.test.mjs](../tests/wave0-honest-verification.test.mjs) |
+| **Wave 0** | L1/L2/L3 诚实验收分级、消除首页探活假 `REQ` 标签与假 E2E 标题、多技术栈目录一致性审计（当前目录含 24 条技术栈定义：4 基础栈 + 20 细分栈）、本机 `http-process` 运行器 | [contracts.mjs](../lib/core/contracts.mjs)、[verification-level.mjs](../lib/agentic/workflow/verification-level.mjs)、[capability-audit.mjs](../lib/stacks/capability-audit.mjs)、[native-http-runtime.mjs](../lib/runtime/native-http-runtime.mjs)、[multi-stack-acceptance.mjs](../lib/agentic/acceptance/multi-stack-acceptance.mjs)、[rtm.mjs](../lib/agentic/reports/rtm.mjs) | [wave0-honest-verification.test.mjs](../tests/wave0-honest-verification.test.mjs) |
 | **Wave 1** | 声明式 `.hanser/project.json` 清单、`ProjectOnboarder` 自动摸底与干跑校验、统一 `ProjectAdapter` 接口、多工具链安全命令解析 | [project-manifest.mjs](../lib/runtime/project-manifest.mjs)、[project-onboarder.mjs](../lib/runtime/project-onboarder.mjs)、[project-adapter.mjs](../lib/runtime/project-adapter.mjs)、[brownfield-verification.mjs](../lib/agentic/workflow/brownfield-verification.mjs)、[routes-agentic.mjs](../lib/server/routes-agentic.mjs) | [wave1-onboarding-and-adapter.test.mjs](../tests/wave1-onboarding-and-adapter.test.mjs) |
 | **Wave 2** | 通用 Playwright 桥接与白屏崩溃检测、本地多端口白名单、解除分阶段调度单栈锁死、可执行公共契约冻结闸门、跨阶段断言生命周期与独立裁决 | [playwright-universal.mjs](../lib/agentic/acceptance/playwright-universal.mjs)、[playwright-native.mjs](../lib/agentic/acceptance/playwright-native.mjs)、[StageEditor.tsx](../frontend/studio/stages/StageEditor.tsx)、[context.mjs](../lib/agentic/nodes/context.mjs)、[contract-freeze.mjs](../lib/agentic/workflow/contract-freeze.mjs)、[assertion-lifecycle.mjs](../lib/agentic/acceptance/assertion-lifecycle.mjs) | [wave2-universal-playwright-and-contracts.test.mjs](../tests/wave2-universal-playwright-and-contracts.test.mjs) |
 | **Wave 3** | 全栈/存量仓通用策略入口、动态执行拓扑主 Router（含成本止损与根因驱动）、基于证据的 Worker 监督器、SQLite 双层持久项目与岗位记忆 + 主管中转协作账本 | [strategy.mjs](../lib/agentic/workflow/strategy.mjs)、[topology-router.mjs](../lib/agentic/workflow/topology-router.mjs)、[worker-supervisor.mjs](../lib/agentic/workflow/worker-supervisor.mjs)、[project-memory-store.mjs](../lib/agentic/memory/project-memory-store.mjs) | [wave3-router-supervision-memory.test.mjs](../tests/wave3-router-supervision-memory.test.mjs) |
@@ -22,7 +22,7 @@
 ## 二、已授权真实模型实测记录（`cli-agy` / `gemini-4-neon-medium`）
 
 - **首轮试跑（基线 `056678c`，2026-12-18）**：共发起 `2` 次原生回合（未知用量 `0` 次），3 题均失败（0/3），暴露并定位两处真实环境与脚本问题：① Windows 下 `python` 命中 Microsoft Store 占位别名返回退出码 `9009`（已在 `f0035e8` 让 [native-http-runtime.mjs](../lib/runtime/native-http-runtime.mjs) 通过 [python-installation.mjs](../lib/runtime/python-installation.mjs) 解析真实 CPython）；② 基准脚本传入 `project.source.content` 与 `resolveLlm` 三参签名缺失。
-- **第二轮实测（基线 `f0035e8`，2026-12-18）**：使用本机 `cli-agy`（`gemini-4-neon-medium`），在临时目录跑通全部 3 道异构题及隐藏独立验收集，**一次性通过率 3/3（100%）、零人工干预率 100%、假通过率 0%、累计原生回合 8 次、未知用量 0 次**（注：原生回合内部子调用次数不可见）：
+- **第二轮实测（基线 `f0035e8`，2026-12-18）**：使用本机 `cli-agy`（`gemini-4-neon-medium`），在临时目录跑通全部 3 道异构题及隐藏独立验收集，**一次性通过率 3/3（100%）、零人工干预率 100%、假通过率 0%、累计原生回合 8 次、未知用量 0 次**（注：原生回合内部子调用次数不可见；其中 Bench B 走完整 `workflowEngine`，Bench A 与 Bench C 通过 `run-universal-benchmarks.mjs` 的直连原生编码器夹具执行编码并接受独立隐藏验收）：
 
 | 基准题 | 运行编号 / 候选提交 | 平台结论 | 隐藏独立验收 | 原生回合 | 已知输入 / 输出 token | 耗时 |
 | --- | --- | --- | --- | ---: | ---: | ---: |
@@ -46,7 +46,7 @@
 
 - **P3 冻结平台真实模型实测（2026-12-18，`cli-agy` / `gemini-4-neon-medium`，[run-p3-benchmark.mjs](../scripts/run-p3-benchmark.mjs)）**：
   - **Track 1（真实 React 19 + Vite 8 + FastAPI + SQLite，走 `workflowEngine.startBrownfieldRun`，连续 3 次重复）**：`52f322e6`、`63886e6b`、`350fae27` 全部 `completed`，**Pass@1 = 3/3（100%）**，均通过契约冻结、真实交互式 Edge Playwright（8 次交互 + 重启持久化，真 `L3_DOMAIN_ACCEPTANCE`）与独立隐藏验收，假通过率 `0%`，累计 6 次原生回合（未知用量 0 次），单次平均 `202.3s`。
-  - **Track 2（连续 V1→V2→V3 演进 + 主管中转裁决 + 换班蒸馏）**：`ae699acc` → `51ba1807` → `dafa6894` 三轮均一次通过，V1+V2+V3 联合隐藏防回归通过（累计 6 次原生回合，未知用量 0 次，耗时 `263.5s`，沉淀记忆 6 条、裁决工单 1 条）。
+  - **Track 2（连续 V1→V2→V3 演进，`single_dev_mvp` 预设；V2 主管裁决与 V3 换班蒸馏由基准脚本 `beforeRun` 钩子预置触发）**：`ae699acc` → `51ba1807` → `dafa6894` 三轮均一次通过，V1+V2+V3 联合隐藏防回归通过（累计 6 次原生回合，未知用量 0 次，耗时 `263.5s`，沉淀记忆 6 条、裁决工单 1 条）。
 
 ## 三、已知边界与待验证项
 

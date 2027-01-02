@@ -92,7 +92,7 @@
         },
         {
           "file": "23052-EditMode.xml",
-          "sha256": "78fab601a8de4b9a9fc9397cd4c97a4a9aa249728d390f3c3d4bdf51b18015b2",
+          "sha256": "65e7eabd2046ad796e481503d69f4daaa48a801900151dfe1e9cc9e7b5feb619",
           "candidate": "58260a9834efb6eb8955793f13a23861c7a05392",
           "cases": [
             {
@@ -204,7 +204,7 @@
         },
         {
           "file": "39132-PlayMode.xml",
-          "sha256": "004142a948ea7fea75ed7976c3bfb2f1934944dd646240d35f038878ce042100",
+          "sha256": "49c1f7f947138b9969324ce5aa5160dbd10d73418851b8f79cf99710ddc0489c",
           "candidate": "58260a9834efb6eb8955793f13a23861c7a05392",
           "cases": [
             {
@@ -394,7 +394,7 @@
         },
         {
           "file": "39132-PlayMode.xml",
-          "sha256": "004142a948ea7fea75ed7976c3bfb2f1934944dd646240d35f038878ce042100",
+          "sha256": "49c1f7f947138b9969324ce5aa5160dbd10d73418851b8f79cf99710ddc0489c",
           "candidate": "58260a9834efb6eb8955793f13a23861c7a05392",
           "cases": [
             {

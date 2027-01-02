@@ -224,7 +224,7 @@ test('Stage 3: resolveWorktreeAllocation enforces Windows 215-byte GIT_DIR limit
   assert.equal(posix.shortened, false);
 
   const deepCjkRoot = path.win32.join(
-    'E:\\', '学习资料（绝密）', '不要点开', '超长子目录名称测试路径',
+    'E:\\', 'WorkspaceRoot', 'TeamProjects', '超长子目录名称测试路径',
     '工作区隔离目录', '深层嵌套工程目录', '多工作树并发目录测试', 'worktrees',
   );
   const win = resolveWorktreeAllocation({

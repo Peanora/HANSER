@@ -47,7 +47,14 @@ export function usePreview(files: WorkbenchFiles) {
       setPreviewError('仅支持预览本机地址（http://localhost:端口 或 http://127.0.0.1:端口）');
       return;
     }
-    if (new URL(normalized).origin === location.origin) {
+    let parsed: URL;
+    try {
+      parsed = new URL(normalized);
+    } catch {
+      setPreviewError('地址或端口无效（端口需在 1–65535 之间）');
+      return;
+    }
+    if (parsed.origin === location.origin) {
       setPreviewError('不能嵌套预览工作台自身地址');
       return;
     }

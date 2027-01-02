@@ -139,6 +139,13 @@ function assertPiOutputOk(output, state, native, flags) {
   return finalText;
 }
 
+function extractPiDelta(row) {
+  if (typeof row.delta === 'string' && row.delta) return row.delta;
+  const event = row.assistantMessageEvent;
+  if (event?.type === 'text_delta' && typeof event.delta === 'string') return event.delta;
+  return '';
+}
+
 function createPiStream({ native, readOnly, onChunk, onEvent }) {
   const decoder = new StringDecoder('utf8');
   const state = {
@@ -159,9 +166,12 @@ function createPiStream({ native, readOnly, onChunk, onEvent }) {
     } else if (row.type === 'tool_execution_start') {
       if (!native) nativeViolation = true;
       else reportPiTool(row, readOnly, onEvent);
-    } else if (row.type === 'message_update' && typeof row.delta === 'string' && row.delta) {
-      state.streamedText += row.delta;
-      onChunk?.(row.delta);
+    } else if (row.type === 'message_update') {
+      const delta = extractPiDelta(row);
+      if (delta) {
+        state.streamedText += delta;
+        onChunk?.(delta);
+      }
     } else if (row.type === 'agent_end') {
       if (handlePiAgentEnd(row, native, state)) nativeViolation = true;
     }

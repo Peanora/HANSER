@@ -12,17 +12,19 @@
 | [V2.2](V2.2/README.md) | 58260a98 → 0c9152c9 | 81 | 32 | [113 项通过](V2.2/evidence/cases.md) | [核对](V2.2/evidence/checks.json) · [回执](V2.2/evidence/RELEASE-RECEIPT.json) · [体验](V2.2/evidence/release-unity-experience.json) |
 | [V2.3](V2.3/README.md) | cf8e96f8 → 3ffcf98f | 90 | 52 | [142 项通过](V2.3/evidence/brownfield-test.log.txt) | [终审](V2.3/evidence/review-report-r1.md) · [核对](V2.3/evidence/checks.json) · [回执](V2.3/evidence/RELEASE-RECEIPT.json) · [体验](V2.3/evidence/release-unity-experience.json) |
 
-每版只统计最终候选。五版最终复验的 Unity 测试均无失败或跳过，终审均无开放阻塞项，且全程未由人工改写候选游戏源码或放宽测试断言；同时五版均经历过多轮自动返工、阶段重试或平台/宿主排障后的受控检查点续跑，不属于单次零中断跑通，过程记录见各版 `record.json` 与 `evidence/`。体验报告单独记录仍需人工核验的项目。
+每版只统计最终候选。五版最终复验的 Unity 测试均无失败或跳过，终审均无开放阻塞项，且全程未由人工改写候选游戏源码或人工放宽测试断言（V2.3 由 AI 编写的 PlayMode 测试中 3 处步进/瞬移加速捷径已由终审席如实记为非阻塞建议 `BUG-R1-04..06`）；同时五版均经历过多轮自动返工、阶段重试或平台/宿主排障后的受控检查点续跑，不属于单次零中断跑通，过程记录见各版 `record.json` 与 `evidence/`。体验报告单独记录仍需人工核验的项目。
 
-**附录与平台报告里的“0/17”“0/11”“0/15”不是测试失败。** 它们表示自动需求矩阵没有逐项对上 Unity 测试记录，实际测试结果以上表为准。
+**附录与平台报告里的“0/75”“0/19”“0/14”“0/17”“0/11”“0/15”（及 V2.3 缺失矩阵项 0/48）不是测试失败。** 它们表示自动需求矩阵没有逐项对上 Unity 测试记录，实际测试结果以上表为准。
 
-原始需求追踪矩阵按测试编号核对证据。当时的[已有工程发布流程](../../lib/agentic/workflow/brownfield-nodes.mjs#L1640-L1651)只向矩阵传入整轮测试结果，缺少逐项映射。因此 V2.2 与 V2.3 报告中的零值表示未匹配到逐项通过记录，无法用来计算需求通过率。
+原始需求追踪矩阵按测试编号核对证据。当时的[已有工程发布流程](../../lib/agentic/workflow/brownfield-nodes.mjs)（重构前位于 `brownfield-nodes.mjs` 约 L1640–L1651，现已拆分为子模块）只向矩阵传入整轮测试结果，缺少逐项映射。因此各版报告中的零值表示未匹配到逐项通过记录，无法用来计算需求通过率。
+
+**关于五版 `exeSha256` 相同的说明**：V1–V2.3 独立包主程序 `.exe` 的 SHA-256 均为 `001aeebfb92718f8...`，这是 Unity 6000.6.5f1 预编译 WindowsPlayer 启动壳的正常行为——所有游戏逻辑程序集与场景资产位于同目录 `_Data/` 中，五版的 `Windows.zip` 整体 SHA-256 与 `sourceTree` 均互不相同。
 
 ## 如何复核 V2.3
 
 1. 对照[版本记录](V2.3/record.json)、[核对记录](V2.3/evidence/checks.json)与[发布回执](V2.3/evidence/RELEASE-RECEIPT.json)，核验同一运行号 `9c9954c4`、执行号 `9cf94f34`、候选提交 `cf8e96f8` 与公开快照 `3ffcf98f` 的 `sourceTree`（`3c269aa1`）完全一致。
-2. 对照[测试输出](V2.3/evidence/brownfield-test.log.txt)、[运行时证明](V2.3/evidence/v23-runtime-proof.json)与[审查报告](V2.3/evidence/review-report-r1.md)，核验 EditMode 90/90、PlayMode 52/52、5 条体验流程（`EXP-01`–`EXP-05`）及 4 席零阻塞结论与 6 条非阻塞建议。
-3. 对照[耗时统计](V2.3/evidence/run-timing.json)、[任务与检查点](V2.3/evidence/progress.json)与 [Windows 构建记录](V2.3/evidence/receipt.json)，复核 11 轮自动修复、检查点续跑轨迹以及独立包 `Windows.zip` / `.exe` / `first-frame.png` 校验值。
+2. 对照[测试输出](V2.3/evidence/brownfield-test.log.txt)、[运行时证明](V2.3/evidence/v23-runtime-proof.json)与[审查报告](V2.3/evidence/review-report-r1.md)，核验 EditMode 90/90、PlayMode 52/52、5 条体验流程（`EXP-01`–`EXP-05`）及 4 席零阻塞结论与 6 条非阻塞建议（含 `BUG-R1-04..06` 所指出的 AI 测试瞬移/步进加速捷径；另注：`v23-runtime-proof.json` 中 `EXP-04` 快照处于非追捕步行态故警车标记为 0、搜索圈为 False，雷达/追捕态势图层另由 `V23TacticalMapAndPursuitUiPlayModeTests` 覆盖，`playerShotPath` 引用的中间 PIE 截图未随公开证据包归档）。
+3. 对照[耗时统计](V2.3/evidence/run-timing.json)、[任务与检查点](V2.3/evidence/progress.json)、[平台报告](V2.3/evidence/DELIVERY-SUMMARY.md)与 [Windows 构建记录](V2.3/evidence/receipt.json)，复核 11 轮自动修复、检查点续跑轨迹（含起点 `c2db99de` 与中途平台提交 `d631d320`、`69fea538`）、Token 口径（`DELIVERY-SUMMARY.md` 分列未缓存 `4,809,175` 与缓存读取 `31,011,085`，合计即 `record.json` 的总输入 `35,820,260`）以及独立包 `Windows.zip` / `.exe` / `first-frame.png` 校验值。
 
 ## 如何复核 V2.2
 

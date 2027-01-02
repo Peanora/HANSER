@@ -40,14 +40,30 @@ function ReworkProofStoryboard({ run }: { run: RunRecord | null }) {
         </span>
       </div>
       <div className="cb-storyboard">
-        <div className={`cb-story-step ${apiSuite?.failed ? 'is-fail' : apiSuite ? 'is-pass' : ''}`}>
-          <span className="cb-mono">01 · 接口实测拦截</span>
-          <strong>{apiSuite ? `${apiSuite.passed} 通过 / ${apiSuite.failed} 失败` : '未执行或待记录'}</strong>
-          <small>独立 HTTP + SQLite 重启持久化验证</small>
+        <div className={`cb-story-step ${apiSuite?.failed ? 'is-fail' : apiSuite && apiSuite.skipped !== true ? 'is-pass' : ''}`}>
+          <span className="cb-mono">01 · {run.executionMode === 'brownfield' ? '仓库自动化测试' : '接口实测拦截'}</span>
+          <strong>
+            {apiSuite
+              ? (() => {
+                  const skipped = (typeof apiSuite.skipped === 'number' ? apiSuite.skipped : 0) + (apiSuite.notRun || 0);
+                  if (apiSuite.skipped === true) return `已跳过（${apiSuite.passed} 通过 / ${apiSuite.failed} 失败）`;
+                  return `${apiSuite.passed} 通过 / ${apiSuite.failed} 失败${skipped > 0 ? ` / ${skipped} 跳过或未跑` : ''}`;
+                })()
+              : '未执行或待记录'}
+          </strong>
+          <small>{run.executionMode === 'brownfield' ? '在隔离候选提交执行目标仓库自有测试套件' : '独立 HTTP + SQLite 重启持久化验证'}</small>
         </div>
-        <div className={`cb-story-step ${e2eSuite?.failed ? 'is-fail' : e2eSuite ? 'is-pass' : ''}`}>
+        <div className={`cb-story-step ${e2eSuite?.failed ? 'is-fail' : e2eSuite && e2eSuite.skipped !== true ? 'is-pass' : ''}`}>
           <span className="cb-mono">02 · 桌面浏览器实测</span>
-          <strong>{e2eSuite ? `${e2eSuite.passed} 通过 / ${e2eSuite.failed} 失败` : '未执行或非 Web 项目'}</strong>
+          <strong>
+            {e2eSuite
+              ? (() => {
+                  const skipped = (typeof e2eSuite.skipped === 'number' ? e2eSuite.skipped : 0) + (e2eSuite.notRun || 0);
+                  if (e2eSuite.skipped === true) return `已跳过（${e2eSuite.passed} 通过 / ${e2eSuite.failed} 失败）`;
+                  return `${e2eSuite.passed} 通过 / ${e2eSuite.failed} 失败${skipped > 0 ? ` / ${skipped} 跳过或未跑` : ''}`;
+                })()
+              : '未执行或非 Web 项目'}
+          </strong>
           <small>真实 Edge 1280×800 串行首错停止</small>
         </div>
         <div className={`cb-story-step ${hadRework ? '' : 'is-pass'}`}>
@@ -56,9 +72,15 @@ function ReworkProofStoryboard({ run }: { run: RunRecord | null }) {
           <small>保留失败快照与修复前后对照证据</small>
         </div>
         <div className={`cb-story-step ${reviewSeats?.openBlockingIssues ? 'is-fail' : passedAll ? 'is-pass' : ''}`}>
-          <span className="cb-mono">04 · 独立审查与解包复验</span>
-          <strong>{passedAll ? 'SHA-256 与冷启动通过' : (reviewSeats ? `阻塞缺陷 ${reviewSeats.openBlockingIssues} 项` : '等待复验')}</strong>
-          <small>封包后在干净目录重新冷启动并复跑冻结脚本</small>
+          <span className="cb-mono">04 · {run.executionMode === 'brownfield' ? '独立审查与分支交付' : '独立审查与解包复验'}</span>
+          <strong>
+            {run.mergedBranchInfo?.merged
+              ? '候选分支已核验并合并'
+              : (passedAll
+                ? 'SHA-256 与冷启动通过'
+                : (reviewSeats ? `阻塞缺陷 ${reviewSeats.openBlockingIssues} 项` : '等待复验'))}
+          </strong>
+          <small>{run.executionMode === 'brownfield' ? '核对当前提交树哈希、仓库测试与独立审查结论后放行' : '封包后在干净目录重新冷启动并复跑冻结脚本'}</small>
         </div>
       </div>
     </section>
@@ -176,7 +198,11 @@ export function OpsDashboardView({
             <div className="cb-kpi-card">
               <span>Prompt 缓存命中</span>
               <strong>{s.cacheHitPct != null ? `${s.cacheHitPct}%` : '—'}</strong>
-              <small>缓存 {formatTokensShort(s.cachedInputTokens)} / 输入 {formatTokensShort(s.knownInputTokens)}</small>
+              <small>
+                {s.cacheHitPct != null
+                  ? `缓存 ${formatTokensShort(s.cachedInputTokens)} / 输入 ${formatTokensShort(s.knownInputTokens)}`
+                  : '跨模型缓存口径未知或未上报'}
+              </small>
             </div>
             <div className="cb-kpi-card">
               <span>累计调用与未知用量</span>

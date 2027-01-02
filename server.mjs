@@ -219,9 +219,8 @@ export async function createApp(options = {}) {
     agenticDelivery,
   });
   const factoryWorkbench = options.factoryWorkbench ?? createFactoryWorkbench({
-    binaryPath: options.factoryBinaryPath ?? process.env.HANSER_FACTORY_EXE ?? factoryBinaryPath(ROOT),
+    binary: options.factoryBinaryPath ?? process.env.HANSER_FACTORY_EXE ?? factoryBinaryPath(ROOT),
     dataDir: store.directory,
-    handoffDir: path.join(store.directory, 'factory-handoffs'),
   });
 
   const factoryDeletionLocks = new Set();

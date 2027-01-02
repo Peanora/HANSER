@@ -113,28 +113,32 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
         id: `V${idx}`,
         badge: isMvp ? 'V0 · MVP 骨架基线' : isIntegration ? `V${idx} · 集成收口` : `V${idx} · 并行分支层`,
         title: isMvp
-          ? (layerTasks[0]?.title || '最小可运行 MVP 基线')
+          ? (layerTasks[0]?.title || '骨架与基础模块层')
           : isIntegration
-            ? '分支合并、契约核对与全量自测'
-            : `${layerTasks.length} 条隔离分支并行开发`,
+            ? '集成收口与全量自测'
+            : `第 ${idx + 1} 层任务（共 ${layerTasks.length} 项）`,
         subtitle: isMvp
-          ? '先打通可启动骨架，作为后续分支的统一父提交'
+          ? '计划第 1 层任务（实际是否切独立分支取决于是否启用并行 Worktree）'
           : isIntegration
-            ? (run.parallelIntegration?.integrationBranch || '合并并行分支并验证跨模块契约')
-            : '按文件边界切出独立工作副本并行编写，互不覆盖',
+            ? (run.parallelIntegration?.integrationBranch || '汇总前置任务并执行自测')
+            : (run.parallelIntegration?.workerCount && run.parallelIntegration.workerCount > 1
+              ? '按文件边界切出独立工作副本并行编写，互不覆盖'
+              : '按任务依赖顺序在同一工作区推进（未切独立分支）'),
         isMvp,
         tone,
         statusLabel: tone === 'passed' ? '已完成' : tone === 'running' ? '进行中' : tone === 'fail' ? '受阻' : '待执行',
-        branchRef: isMvp ? (run.gitBranch || 'mvp/v0-baseline') : `stage/v${idx}-parallel`,
+        branchRef: isMvp
+          ? (run.gitBranch || '主工作区（单分支）')
+          : (run.parallelIntegration?.integrationBranch || run.gitBranch || '未切分阶段分支'),
         tasks: layerTasks.slice(0, 4).map(t => {
           const view = taskView(taskStatuses[t.id]);
-          const st = view.status || (tone === 'passed' ? 'passed' : 'pending');
+          const st = view.status || 'pending';
           const worker = workers.find(w => w.taskId === t.id);
           return {
             id: t.id,
             title: t.title,
             owner: taskStatuses[t.id]?.owner || t.owner || '开发 Agent',
-            branch: worker?.branchName || `branch/${t.id.toLowerCase()}`,
+            branch: worker?.branchName || run.gitBranch || '主工作区',
             tone: toTone(st),
             statusText: view.label || STAGE_STATUS_TEXT[st] || st,
           };
@@ -143,47 +147,55 @@ function buildSyntheticLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null)
     });
   }
 
-  // Fallback blueprint showing the real MVP -> Feature Branches -> Integration flow even before tasks exist
+  // Fallback linear summary when the run did not enable staged branch coordination
   const mvpTasks = tasks.slice(0, 1);
   const featureTasks = tasks.slice(1, 5);
-  return [
+  const v1Tone: BranchTone = codingTone === 'passed'
+    ? 'passed'
+    : (featureTasks.some(t => toTone(taskView(taskStatuses[t.id]).status) === 'running') ? 'running' : 'pending');
+  const fallbackLanes: StageLaneCard[] = [
     {
       id: 'V0',
-      badge: 'V0 · MVP 最小闭环',
-      title: mvpTasks[0]?.title || '先做可运行的最小 MVP 基线',
-      subtitle: '冻结首版可运行骨架、数据模型与契约，再切出并行工作分支',
+      badge: '计划概览 · 基础层',
+      title: mvpTasks[0]?.title || '主流程基础实现',
+      subtitle: '当前运行未启用多阶段分支协调，按标准单工作区流程推进',
       isMvp: true,
       tone: codingTone,
-      statusLabel: codingTone === 'passed' ? '基线已冻结' : codingTone === 'running' ? '构建中' : '待启动',
-      branchRef: run.gitBranch || 'mvp/v0-baseline',
+      statusLabel: codingTone === 'passed' ? '已完成' : codingTone === 'running' ? '构建中' : '待启动',
+      branchRef: run.gitBranch || '主工作区（无阶段分支）',
       tasks: mvpTasks.map(t => ({
         id: t.id,
         title: t.title,
         owner: t.owner || '主开发席',
-        branch: `mvp/${t.id.toLowerCase()}`,
+        branch: run.gitBranch || '主工作区',
         tone: toTone(taskView(taskStatuses[t.id]).status),
         statusText: taskView(taskStatuses[t.id]).label || taskStatuses[t.id]?.status || '待执行',
       })),
     },
-    {
+  ];
+  if (featureTasks.length) {
+    fallbackLanes.push({
       id: 'V1',
-      badge: 'V1 · 切分支并行迭代',
-      title: featureTasks.length ? `${featureTasks.length} 条功能分支按阶段推进` : '从 MVP 切出独立分支按阶段开发',
-      subtitle: '各 Agent 在隔离分支/Worktree 并行开发 → 阶段快检与独立 QA 交叠 → 合并进候选分支',
+      badge: '计划概览 · 后续任务',
+      title: `${featureTasks.length} 项后续开发任务`,
+      subtitle: run.parallelIntegration?.workerCount && run.parallelIntegration.workerCount > 1
+        ? `隔离工作副本并行开发（实测 ${run.parallelIntegration.workerCount} 路）`
+        : '在同一工作区按任务依赖推进，完成后进入独立验收',
       isMvp: false,
-      tone: codingTone === 'passed' ? 'passed' : featureTasks.some(t => toTone(taskView(taskStatuses[t.id]).status) === 'running') ? 'running' : 'pending',
-      statusLabel: codingTone === 'passed' ? '已合入候选' : '阶段分支并行',
-      branchRef: run.parallelIntegration?.integrationBranch || 'codex/integrate/v1',
+      tone: v1Tone,
+      statusLabel: codingTone === 'passed' ? '已完成' : '待执行',
+      branchRef: run.parallelIntegration?.integrationBranch || run.gitBranch || '未切分阶段分支',
       tasks: featureTasks.map(t => ({
         id: t.id,
         title: t.title,
-        owner: taskStatuses[t.id]?.owner || t.owner || '并行席',
-        branch: `codex/task/${t.id.toLowerCase()}`,
+        owner: taskStatuses[t.id]?.owner || t.owner || '开发席',
+        branch: run.parallelIntegration?.integrationBranch || run.gitBranch || '主工作区',
         tone: toTone(taskView(taskStatuses[t.id]).status),
         statusText: taskView(taskStatuses[t.id]).label || taskStatuses[t.id]?.status || '待派发',
       })),
-    },
-  ];
+    });
+  }
+  return fallbackLanes;
 }
 
 export function deriveStagedLanes(run: RunRecord, ad: AutomaticDeliveryStatus | null): {
@@ -202,11 +214,10 @@ export function deriveStagedLanes(run: RunRecord, ad: AutomaticDeliveryStatus | 
     };
   }
   const lanes = buildSyntheticLanes(run, ad);
-  const maxWidth = Math.max(1, ...lanes.map(l => l.tasks.length));
   return {
     lanes,
     isRealStaged: false,
-    peakParallel: run.parallelIntegration?.workerCount ?? (maxWidth > 1 ? maxWidth : null),
+    peakParallel: run.parallelIntegration?.workerCount ?? null,
     concurrentQa: [],
   };
 }

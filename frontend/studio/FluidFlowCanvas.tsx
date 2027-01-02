@@ -864,7 +864,14 @@ export function FluidFlowCanvas({
               <small>{traces.api_test?.durationMs ? formatDuration(traces.api_test.durationMs) : 'HTTP 实测'}</small>
             </div>
             <em className={`is-${apiTone}`}>
-              {apiSuite ? `${apiSuite.passed}/${apiSuite.passed + apiSuite.failed}` : (apiTone === 'passed' ? 'PASS' : apiTone === 'fail' ? 'FAIL' : '—')}
+              {apiSuite
+                ? (() => {
+                    const skippedCount = (typeof apiSuite.skipped === 'number' ? apiSuite.skipped : 0) + (apiSuite.notRun || 0);
+                    const total = apiSuite.passed + apiSuite.failed + skippedCount;
+                    if (total === 0 && apiSuite.skipped === true) return 'SKIP';
+                    return skippedCount > 0 ? `${apiSuite.passed}/${total} (${skippedCount}跳过)` : `${apiSuite.passed}/${total}`;
+                  })()
+                : (apiTone === 'passed' ? 'PASS' : apiTone === 'fail' ? 'FAIL' : '—')}
             </em>
           </button>
 
@@ -874,7 +881,14 @@ export function FluidFlowCanvas({
               <small>{traces.e2e_test?.durationMs ? formatDuration(traces.e2e_test.durationMs) : '桌面浏览器'}</small>
             </div>
             <em className={`is-${e2eTone}`}>
-              {e2eSuite ? `${e2eSuite.passed}/${e2eSuite.passed + e2eSuite.failed}` : (e2eTone === 'passed' ? 'PASS' : e2eTone === 'fail' ? 'FAIL' : '—')}
+              {e2eSuite
+                ? (() => {
+                    const skippedCount = (typeof e2eSuite.skipped === 'number' ? e2eSuite.skipped : 0) + (e2eSuite.notRun || 0);
+                    const total = e2eSuite.passed + e2eSuite.failed + skippedCount;
+                    if (total === 0 && e2eSuite.skipped === true) return 'SKIP';
+                    return skippedCount > 0 ? `${e2eSuite.passed}/${total} (${skippedCount}跳过)` : `${e2eSuite.passed}/${total}`;
+                  })()
+                : (e2eTone === 'passed' ? 'PASS' : e2eTone === 'fail' ? 'FAIL' : '—')}
             </em>
           </button>
 

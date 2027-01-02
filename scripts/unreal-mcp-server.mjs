@@ -156,7 +156,7 @@ import unreal
 def find_map(preferred):
     if preferred and unreal.EditorAssetLibrary.does_asset_exist(preferred):
         return preferred
-    for c in ["/Game/Maps/Lvl_NeonVice", "/Game/ThirdPerson/Lvl_ThirdPerson", "/Game/VehicleTemplate/Maps/Lvl_VehicleBasic"]:
+    for c in ["/Game/ThirdPerson/Lvl_ThirdPerson", "/Game/VehicleTemplate/Maps/Lvl_VehicleBasic"]:
         if unreal.EditorAssetLibrary.does_asset_exist(c):
             return c
     return None

@@ -79,11 +79,18 @@ export async function requestStartupReadiness(signal: AbortSignal): Promise<Star
   try {
     const response = await fetch('/api/health', { cache: 'no-store', signal });
     if (!response.ok) return { kind: 'unknown' };
-    const config = (await response.json())?.automaticDelivery;
-    const reason = typeof config?.reason === 'string' && config.reason.trim() ? config.reason.trim() : undefined;
-    if (config?.available === false) return { kind: 'unavailable', reason };
-    if (config?.available === true && config.ready === false) return { kind: 'blocked', reason };
-    if (config?.available === true && config.ready === true) return { kind: 'ready' };
+    const payload = await response.json();
+    const config = payload?.agenticDelivery ?? payload?.automaticDelivery;
+    if (!config || typeof config !== 'object') return { kind: 'unknown' };
+    const available = config.available ?? true;
+    const explicitReason = typeof config.reason === 'string' && config.reason.trim() ? config.reason.trim() : undefined;
+    const derivedReason = !config.modelConfigured
+      ? '尚未配置可用模型服务或凭据'
+      : (config.sandboxConfigured === false ? '未检测到受控沙盒运行时' : undefined);
+    const reason = explicitReason ?? derivedReason;
+    if (available === false) return { kind: 'unavailable', reason };
+    if (config.ready === false) return { kind: 'blocked', reason };
+    if (config.ready === true) return { kind: 'ready' };
   } catch {
     return { kind: 'unknown' };
   }

@@ -57,10 +57,10 @@ test('verifyGodotProjectHeadless reports pass/fail accurately from Godot stdout/
   assert.equal(failRes.ok, false);
   assert.equal(failRes.errorLines.length, 2);
 
-  // Live host verification when both local Godot 4 and CitySmasherGodot exist
+  // Optional live host verification when HANSER_TEST_GODOT_PROJECT_DIR points to a local Godot 4 project
   const liveGodot = detectLocalGodot();
-  const liveDir = '/Users/ntroi/.gemini/antigravity/scratch/CitySmasherGodot';
-  if (liveGodot.found && existsSync(liveDir)) {
+  const liveDir = process.env.HANSER_TEST_GODOT_PROJECT_DIR || '';
+  if (liveGodot.found && liveDir && existsSync(liveDir)) {
     const live = await verifyGodotProjectHeadless({ projectDir: liveDir, godotPath: liveGodot.path, quitAfterFrames: 5 });
     assert.equal(live.ok, true);
   }

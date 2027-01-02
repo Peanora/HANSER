@@ -1601,6 +1601,7 @@ export interface MergeQueueItem {
   status: string;
   fencingToken?: string;
   lastError?: string | null;
+  diagnostics?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1631,6 +1632,7 @@ export interface AutomationIntent {
   projectId: string;
   source: string;
   status: string;
+  requestedAction?: string;
   summary?: string;
   createdAt: string;
 }
@@ -1643,7 +1645,10 @@ export interface AutomationHubResponse {
 
 export interface MicroIterateScopeResponse {
   confirmedScopeId: string;
-  allowedWritePaths: string[];
+  allowedPaths?: string[];
+  allowedWritePaths?: string[];
+  revisionId?: string;
+  headCommitSha?: string;
   expiresAt?: string;
   invalidatesDownstream?: string[];
 }

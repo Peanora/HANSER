@@ -550,7 +550,7 @@ function readResponse(text, body) {
 function readerSeatKey(role, scope, purpose) {
   const nodeId = scope?.nodeId || role;
   if (role === 'engineering' || nodeId === 'planning') return 'supervisor';
-  if (nodeId === 'review') return 'review:' + (scope?.commit || 'new');
+  if (nodeId === 'review') return 'review:' + (scope?.commit || 'new') + ':' + (purpose || 'seat');
   if (nodeId === 'api_test' || nodeId === 'e2e_test') return 'verify:' + nodeId + ':' + (scope?.commit || 'new');
   if (nodeId === 'meeting') return 'meeting:' + (purpose || 'seat');
   return nodeId;

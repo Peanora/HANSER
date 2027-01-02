@@ -72,7 +72,10 @@ export function useFileFeedback(
           })),
         });
         setScopePreview(res);
-        scopeHeader = `[micro-iterate confirmedScopeId=${res.confirmedScopeId} allowedPaths=${res.allowedWritePaths.join(', ')}]\n`;
+        const paths = Array.isArray(res.allowedPaths)
+          ? res.allowedPaths
+          : (Array.isArray(res.allowedWritePaths) ? res.allowedWritePaths : []);
+        scopeHeader = `[micro-iterate-draft scopeId=${res.confirmedScopeId} allowedPaths=${paths.join(', ')}]\n`;
       } catch (e) {
         setPreviewError('微调作用域预检失败（已改用普通反馈格式）：' + reason(e));
       } finally {

@@ -9,7 +9,7 @@
 
 | 案例项目 | 应用形态 / 技术栈 | 复杂度等级 | 执行模式与模型 | 代码规模（SLOC） | 关键实测结果 |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **活动报名 / 个人记账 / Todo** | 全栈 Web (`node-zero-dep-web`) | Light / Medium | 托管 / 原生 API | 600–1,400 | CI 巡检与基线交付稳定通过 |
+| **活动报名 / 个人记账 / Todo** | 全栈 Web (`node-zero-dep-web`) | Light / Medium | 托管 / 原生 API | 600–1,400 | 内置基准样例已接入 `benchmark-patrol-bot`；2026-12-15 在 `214b1cb` 上的 3 轮 ProjectEval 实跑均为 `0/3` 失败（原始记录保留于 [latest-report.md](team/benchmark/latest-report.md)） |
 | **共享设备预约与候补调度系统** | 全栈 Web (`node-zero-dep-web` + SQLite) | Complex | `standard` 完整 10 步 | 1,800+ | HTTP 5/5 + 桌面/窄屏 Edge 2/2 + 独立审查 0 阻塞 + ZIP 冷启复验通过 |
 | **3D 海滩冲浪游戏** | 网页 3D 小游戏 (`web-canvas-game`) | Medium | **Antigravity (`cli-agy`) 原生编码** | **2,717**（8 文件） | 第 1 轮编码 2,605 SLOC → 独立审查检出 `app.js:253` 最高分持久化真缺陷 → **自动第 2 轮返工修复** → 单测 3/3 + E2E 1/1 + 5/5 独立审查通过 → 封存 353 KB ZIP 并冷启复验 `checks_passed` |
 
@@ -46,4 +46,4 @@
 - **核心自动化测试套件**：
   - `tests/e-self-improving-loop.test.mjs`（自我进化闭环、去重、淘汰、Antigravity 参数与禁用工具清单、macOS/Windows Unity 6 路径解析）
   - `tests/e-stability-guards.test.mjs`（中间层校验完成保护、Playwright E2E 缺失用例修复）
-  - `npm run check`（UI + Server TypeScript + 683 个脚本语法检查）与 `npm run postcheck`（文档断链 0 失效）
+  - `npm run check`（UI + Server TypeScript + 脚本语法检查）与 `npm run postcheck`（文档断链 0 失效）

@@ -94,11 +94,11 @@ flowchart LR
 ### A｜编排核心重构与集成
 
 **背景问题**
-- `runAgenticDelivery` 一个函数 1235 行、30 个参数，开头约 20 个可变 `let`（[delivery.mjs:96](../../lib/agentic/delivery.mjs#L96)）；
+- `runAgenticDelivery` 一个函数 1235 行、30 个参数，开头约 20 个可变 `let`（[delivery.mjs](../../lib/agentic/delivery.mjs)）；
 - `createAgenticDeliveryService` 是 1515 行的闭包；
 - 绿地流程按写死的顺序执行，`dependsOn` 出现 0 次，画布上连线对它无效；
 - 绿地和存量是两套编排，靠 `typeof x === 'function'` 互相调用；
-- `coder.mjs`（786 行）与 `workflow-engine.mjs`（791 行）同样超长，且 `coder.mjs` 在没有单元测试时直接把 `tests.ok` 记为 `true`（[coder.mjs L165-L172](../../lib/agentic/coder.mjs#L165-L172)）；
+- `coder.mjs`（786 行）与 `workflow-engine.mjs`（791 行）同样超长，且 `coder.mjs` 在没有单元测试时直接把 `tests.ok` 记为 `true`（[coder.mjs](../../lib/agentic/coder.mjs)）；
 - 前后端契约双份维护已不一致（`lib/core/contracts.mjs` 19 个导出 vs `frontend/studio/contracts.ts` 28 个导出）；前端 `TaskDagView.tsx`（1948 行）与 `studio.css`（3127 行）严重超长。
 
 **任务**
@@ -144,9 +144,9 @@ flowchart LR
 
 **背景问题**
 - 审查提示词禁止评论代码风格，三个审查席里没有负责规范的；
-- 模型不返回清单时，代码会自动生成全部 pass、备注写“已逐项核验”的伪造清单（[review.mjs L64-L108](../../lib/agentic/acceptance/review.mjs#L64-L108)）；
+- 模型不返回清单时，代码会自动生成全部 pass、备注写“已逐项核验”的伪造清单（[review.mjs](../../lib/agentic/acceptance/review.mjs)）；
 - 问题没有绑定行号证据，每轮审查全部源码而不是本次改动；
-- 下一轮没再报同一问题就算“确认关闭”（[L188-L198](../../lib/agentic/acceptance/review.mjs#L188-L198)）；
+- 下一轮没再报同一问题就算“确认关闭”（[review.mjs](../../lib/agentic/acceptance/review.mjs)）；
 - 第 7 讲的评审度量只做了缺陷密度；
 - 原来那个带行号证据的审查模块，在 `26accda` 中被删除了。
 
@@ -195,8 +195,8 @@ flowchart LR
 ### C｜需求工程与设计评审
 
 **背景问题**
-- 模型漏写 NABCD、Persona、Scenario、NFR 时，代码用硬编码套话补齐（[meeting.mjs L140-L153](../../lib/agentic/meeting.mjs#L140-L153)），正好是老师警告的“模板变填表”；
-- 设计评审 DR-02/04/05/06 写死为 pass（[design-review.mjs L43-L76](../../lib/agentic/design-review.mjs#L43-L76)）；
+- 模型漏写 NABCD、Persona、Scenario、NFR 时，代码用硬编码套话补齐（[meeting.mjs](../../lib/agentic/meeting.mjs)），正好是老师警告的“模板变填表”；
+- 设计评审 DR-02/04/05/06 写死为 pass（[design-review.mjs](../../lib/agentic/design-review.mjs)）；
 - 会议由主持人一人拍板；PRD 人工确认默认关闭；生成的测试计划没有人审。
 
 **任务**
@@ -236,7 +236,7 @@ flowchart LR
 ### D｜估算、进度与风险
 
 **背景问题**
-- 规划提示词写死了“1 → 2~3 → 1”的菱形结构（[prompts/planning.mjs L12-L16](../../lib/agentic/prompts/planning.mjs#L12-L16)），关键路径几乎固定；
+- 规划提示词写死了“1 → 2~3 → 1”的菱形结构（[prompts/planning.mjs](../../lib/agentic/prompts/planning.mjs)），关键路径几乎固定；
 - 估算的“人工小时”来自 LLM，和 Agent 实际的耗时无法比较；
 - 故事点是从工时换算出来的（`schedule.mjs` 的 `nearestStoryPoints`），和课件说法相反；
 - 风险表只生成一次，之后从不重新评估。
@@ -275,9 +275,9 @@ flowchart LR
 ### E｜测试、验收与度量报告
 
 **背景问题**
-- RTM 中，PRD 对不上时用第一条顶替，源码对不上时随便挂 3 个文件，每条需求的状态由全局测试结果决定（[reports.mjs L53-L81](../../lib/agentic/reports.mjs#L53-L81)）；
+- RTM 中，PRD 对不上时用第一条顶替，源码对不上时随便挂 3 个文件，每条需求的状态由全局测试结果决定（[reports.mjs](../../lib/agentic/reports.mjs)）；
 - 浏览器测试被跳过也算 E2E 通过；没有自检数据时显示“编码自检已通过”；
-- PIP 是固定模板句（[reports.mjs L352-L374](../../lib/agentic/reports.mjs#L352-L374)）；没有缺陷放大统计；
+- PIP 是固定模板句（[reports.mjs](../../lib/agentic/reports.mjs)）；没有缺陷放大统计；
 - `lib/agentic/llm.mjs`、MCP（660 行）与 Factory（412 行）目前 0 单元测试。
 
 **任务**

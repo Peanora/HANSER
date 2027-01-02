@@ -1,9 +1,13 @@
 # HANSER 定时 Benchmark & 质量巡检报告
 
-- **巡检结论**：✅ 巡检通过（OK）
+- **巡检结论**：🚨 严重质量退化（CRITICAL）
 - **被测版本**：`214b1cb`（分支 `feat/e-benchmark-patrol-bot`）
 - **执行时间**：2026-12-15T01:53:10.123Z
 - **测试套件 / 模型 / 模式**：`projecteval` · `deepseek-flash` · `live`
+
+## 质量退化告警
+
+- **[CRITICAL]** 全部基准用例交付失败（0/3，0%），不满足巡检通过标准
 
 ## 一、核心 KPI 汇总（对比上一基线）
 

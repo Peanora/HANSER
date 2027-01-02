@@ -151,6 +151,13 @@ export function AutomationHubPanel({
         </button>
       </header>
 
+      <div className="cb-alert" style={{ background: 'rgba(148,163,184,0.12)', borderColor: 'var(--cb-border)' }}>
+        <AlertTriangle size={14} />
+        <span>
+          当前为持久化登记与门禁控制面板（SQLite 台账、HMAC 验签与急停开关均已生效）；后台自动合并消费器与定时调度执行器尚未接入主循环，队列项与触发记录保留待外部守护进程或手动操作处理。
+        </span>
+      </div>
+
       {error && <div className="cb-alert is-fail"><AlertTriangle size={14} /> {error}</div>}
 
       {/* Global Kill-Switch Banner */}
@@ -223,14 +230,14 @@ export function AutomationHubPanel({
                     <td className="mono">{item.branchName || item.runId.slice(0, 8)} → {item.targetBranch}</td>
                     <td className="mono">{item.candidateCommitSha?.slice(0, 8) || '—'}</td>
                     <td>
-                      <span className={`cb-state-pill ${item.status === 'merged' ? 'is-passed' : item.status === 'failed' || item.status === 'conflict' ? 'is-failed' : 'is-running'}`}>
+                      <span className={`cb-state-pill ${item.status === 'merged' ? 'is-passed' : ['failed', 'conflict', 'conflict_rework', 'verification_rework', 'stale_target'].includes(item.status) ? 'is-failed' : 'is-running'}`}>
                         {item.status}
                       </span>
-                      {item.lastError && <div className="cb-mono">{item.lastError}</div>}
+                      {(item.lastError || item.diagnostics) && <div className="cb-mono">{item.lastError || String(item.diagnostics)}</div>}
                     </td>
                     <td className="mono">{formatTime(item.updatedAt, true)}</td>
                     <td>
-                      {['queued', 'running'].includes(item.status) ? (
+                      {['queued', 'leased', 'integrating', 'verifying', 'promoting', 'running'].includes(item.status) ? (
                         <button type="button" className="cb-btn is-danger" disabled={busy} onClick={() => void handleCancelMerge(item.id)}>
                           <XCircle size={12} /> 取消
                         </button>
@@ -318,7 +325,7 @@ export function AutomationHubPanel({
               {(hub?.intents ?? []).slice(-8).reverse().map(intent => (
                 <li key={intent.id}>
                   <span className="cb-tag">{intent.status}</span>
-                  <span>{intent.source} · {intent.summary || intent.id} · {formatTime(intent.createdAt, true)}</span>
+                  <span>{intent.source} · {intent.requestedAction || intent.summary || intent.id} · {formatTime(intent.createdAt, true)}</span>
                 </li>
               ))}
             </ul>

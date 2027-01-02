@@ -267,9 +267,9 @@ export function FileViewer({
               className="minor"
               disabled={scopeBusy}
               onClick={() => void handleDispatchLineComments(true)}
-              title="调用后端 /micro-iterate/scope 签发受控微调作用域后回传"
+              title="调用后端 /micro-iterate/scope 预检文件范围后带入对话草稿（当前通过普通对话迭代执行）"
             >
-              <ShieldCheck size={12} /> {scopeBusy ? '签发中…' : '签发微调作用域并回传'}
+              <ShieldCheck size={12} /> {scopeBusy ? '预检中…' : '预检范围并带入对话'}
             </button>
           )}
           <button type="button" className="minor isPrimary" onClick={() => void handleDispatchLineComments(false)}>
@@ -282,13 +282,11 @@ export function FileViewer({
         <div className="fwScopeBanner" data-testid="micro-iterate-scope-banner">
           <strong>
             <ShieldCheck size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-            已签发受控微调作用域：{scopePreview.confirmedScopeId}
+            已登记微调范围参考：{scopePreview.confirmedScopeId}
           </strong>
           <small className="mono">
-            授权写入范围：{scopePreview.allowedWritePaths.join('、') || '按评论文件限定'}
-            {scopePreview.invalidatesDownstream?.length
-              ? ` · 修改后将自动作废下游：${scopePreview.invalidatesDownstream.join('、')}`
-              : ''}
+            建议修改范围：{(scopePreview.allowedPaths ?? scopePreview.allowedWritePaths ?? []).join('、') || '按评论文件限定'}
+            {' · 注：当前版本仅带入对话上下文参考，实际变更走标准迭代流程并重新验收'}
           </small>
         </div>
       )}

@@ -259,7 +259,7 @@ export function FactoryPage() {
             <h2 id="factory-handoff-heading">已确认规格</h2>
             <p id="factory-handoff-message">{handoffMessage}</p>
             <dl id="factory-handoff-version" className="factory-spec" hidden={!revision}>
-              <div><dt>规格</dt><dd id="factory-spec-title">{handoff?.title || '设计规格'}</dd></div>
+              <div><dt>规格</dt><dd id="factory-spec-title">{(handoff as { specTitle?: string; title?: string } | null)?.specTitle || handoff?.title || '设计规格'}</dd></div>
               <div><dt>版本</dt><dd id="factory-spec-revision">{revision}</dd></div>
             </dl>
             <form id="factory-plan-form" hidden={!revision} onSubmit={plan}>

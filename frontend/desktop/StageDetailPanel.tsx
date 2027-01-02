@@ -332,6 +332,7 @@ export function StageDetailPanel({
                 <div className="sdStatStrip">
                   <span className="is-pass">通过 {node.testSuite.passed}</span>
                   <span className={node.testSuite.failed ? 'is-fail' : ''}>失败 {node.testSuite.failed}</span>
+                  {Boolean(node.testSuite.skipped) && <span>跳过 {node.testSuite.skipped}</span>}
                   {Boolean(node.testSuite.notRun) && <span>未执行 {node.testSuite.notRun}</span>}
                 </div>
                 {!!node.testSuite.failures?.length && (
@@ -477,6 +478,35 @@ export function StageDetailPanel({
                 </div>
                 <div className="sdDocList">
                   {partitionedFiles.primary.map(({ item, meta }) => (
+                    <button
+                      key={item.name}
+                      type="button"
+                      className="sdDocRow"
+                      onClick={() => onInspectFile?.(item.name)}
+                    >
+                      <FileText size={14} />
+                      <div className="sdDocMeta">
+                        <div className="sdDocNameRow">
+                          <b>{meta.label}</b>
+                          <span className="sdDocBadge">{meta.badge}</span>
+                        </div>
+                        <small>{meta.description}</small>
+                      </div>
+                      <ChevronRight size={14} className="sdDocArrow" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {partitionedFiles.code.length > 0 && (
+              <section className="sdSection">
+                <div className="sdSectionHead">
+                  <strong>代码与测试产物</strong>
+                  <small>{partitionedFiles.code.length} 份</small>
+                </div>
+                <div className="sdDocList">
+                  {partitionedFiles.code.map(({ item, meta }) => (
                     <button
                       key={item.name}
                       type="button"
