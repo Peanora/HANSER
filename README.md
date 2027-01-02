@@ -11,14 +11,14 @@
   <img src="https://img.shields.io/badge/Node-%3E%3D22.21-339933?style=flat-square" alt="Node.js 22.21+" />
   <img src="https://img.shields.io/badge/Electron-47848F?style=flat-square" alt="Electron" />
   <img src="https://img.shields.io/badge/Architecture-Local--First-111111?style=flat-square" alt="Local-First" />
-  <a href="#本机-cli"><img src="https://img.shields.io/badge/CLI-37-635BFF?style=flat-square" alt="37 款 CLI" /></a>
-  <a href="#api-服务"><img src="https://img.shields.io/badge/API-20-E97722?style=flat-square" alt="20 个 API 预设" /></a>
+  <a href="#支持的工具与模型"><img src="https://img.shields.io/badge/CLI-37-635BFF?style=flat-square" alt="37 款 CLI" /></a>
+  <a href="#支持的工具与模型"><img src="https://img.shields.io/badge/API-20-E97722?style=flat-square" alt="20 个 API 预设" /></a>
 </p>
 
 <p align="center"><strong>本地优先的多智能体软件工程编排与受控交付工作台。</strong></p>
 
 <p align="center">
-  <a href="#送审">送审</a> · <a href="#核心特色">核心特色</a> · <a href="#本机-cli">本机 CLI</a> · <a href="#api-服务">API 服务</a> · <a href="#快速启动">快速启动</a> · <a href="docs/GUIDE.md">使用手册</a>
+  <a href="#送审">送审</a> · <a href="#核心特色">核心特色</a> · <a href="#支持的工具与模型">工具与模型</a> · <a href="#快速启动">快速启动</a> · <a href="docs/GUIDE.md">使用手册</a>
 </p>
 
 ## 送审
@@ -59,18 +59,78 @@
 
 ## 核心特色
 
-- **三方需求圆桌与原文核验**　需求简单明确时直接进入开发；有歧义或边界矛盾时启动产品、架构、测试三席交叉质疑，自动核对原文冲突、否定条件与数值边界，锁死基线后再开工。[规格评审](docs/SPECIFICATION_MEETING.md)
-- **多 Worktree 并行开发与文件白名单**　从指定提交创建独立工作树，先冻结公共接口契约，再按任务卡限定允许修改的文件范围，拦截越界写入，逐分支合入并核对提交边界。[桌面工作流](docs/DESKTOP.md) · [分阶段并行](docs/STAGE_COORDINATION.md)
-- **动态主管分页查证与定点返工**　在「运行与版本」保留失败断言、测试脚本与候选提交快照；主管分页只读故障日志与对应源码，按归属召回原责任卡定向修复，无实质进展自动熔断，支持检查点断点续跑。[动态主管](docs/DYNAMIC_SUPERVISOR_RUNTIME.md) · [运行与版本](docs/PROJECT_SPACE.md)
-- **独立验收与四席代码审查**　编码与验收、审查角色严格隔离。Web 流程导出源码 ZIP 后在干净目录冷启复验（真实 HTTP、SQLite 重启持久化与浏览器交互）；Unity / Godot 工程执行自动化测试、MCP 宿主检查、5 视角画面亮暗检测、四席独立审查与 Windows 独立包首帧渲染检查。[交付流程](docs/UNIVERSAL_DELIVERY_ARCHITECTURE.md) · [审查成本控制](docs/REVIEW_COST_CONTROL.md)
-- **37 款本机 CLI 与 20 组 API 双轨混编**　可按研发角色（需求、架构、测试、编码、审查）或按步骤自由混用原生 CLI 与兼容 API，统一纳入本地 SQLite 台账与用量透明统计。[模型与 CLI](docs/GUIDE.md#模型与-cli)
-- **5 席常驻项目班底与本地记忆同步**　桌面端内置架构、后端、前端、独立测试、主管 5 席常驻角色，支持群聊协作室 `@mention` 讨论（默认仅记录发言，显式勾选才调用模型）及 SQLite ↔ `.hanser/bots/*.SOUL.md` / `*.MEMORY.md` 三路同步。
+<p align="center">
+  <img src="./docs/readme/architecture-flow.png" width="960" alt="HANSER 全局调度与五阶段闭环架构图" />
+</p>
 
-![HANSER 全局调度与五阶段闭环架构](docs/readme/architecture-flow.png)
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## 本机 CLI
+### 三方需求圆桌与原文核验
 
-**7 款支持托管角色和交互终端**　安装并登录后，打开桌面端「本机 CLI → 重新检测 → 分配角色」，可混用不同 CLI 和 API 分别承担需求分析、工程设计、测试设计、编码和代码审查。
+需求简单明确时直接进入开发；存在歧义或边界矛盾时启动产品、架构、测试三方圆桌交叉质疑，逐条核对原文冲突、否定条件与数值边界，锁死基线后再排期开工。
+
+[规格评审机制 →](docs/SPECIFICATION_MEETING.md)
+
+</td>
+<td width="50%" valign="top">
+
+### 动态主管分页查证与定点返工
+
+动态主管实时跟踪各分支进展：验收失败时分页只读故障日志与对应源码快照，按文件归属定向召回原责任卡或拆卡修复；无实质进展自动熔断，支持检查点断点续跑。
+
+[动态主管运行时 →](docs/DYNAMIC_SUPERVISOR_RUNTIME.md)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 隔离 Worktree 并行与文件白名单
+
+先冻结公共入口与模块契约，再给每个开发任务分配独立 `git worktree` 与允许修改的文件白名单；越界改动直接拦截，逐分支合入并核对提交范围，保护平台源码与测试脚本。
+
+[分阶段并行协作 →](docs/STAGE_COORDINATION.md)
+
+</td>
+<td width="50%" valign="top">
+
+### 独立验收、四席审查与干净目录复验
+
+编码与测试/四席代码审查角色严格隔离：Web 流程导出源码 ZIP 后在**干净空目录**冷启复验（HTTP + SQLite 重启 + 真浏览器交互）；Unity / Godot 工程执行自动化测试、MCP 宿主检查、5 视角画面亮暗检测与 Windows 独立包首帧校验。
+
+[通用交付架构 →](docs/UNIVERSAL_DELIVERY_ARCHITECTURE.md)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 37 款本机 CLI 与 20 组 API 双轨混编
+
+同时支持 **7 款可编排 CLI + 30 款交互终端** 与 **20 个云端/推理平台/本机 API 预设**。可按研发角色（需求、架构、测试、编码、审查）或按步骤自由混搭不同模型，统一纳入台账审计与用量透明统计。
+
+[桌面工作流与按步骤配置 →](docs/DESKTOP.md)
+
+</td>
+<td width="50%" valign="top">
+
+### 5 席常驻班底与本地 SQLite 台账
+
+桌面端内置架构、后端、前端、独立测试、主管 5 席常驻角色，支持群聊协作室 `@mention` 讨论与 SQLite ↔ `.hanser/bots/*.SOUL.md` / `*.MEMORY.md` 三路同步；所有运行记录、审批票据、审查报告与交付哈希均留在本地。
+
+[运行与版本空间 →](docs/PROJECT_SPACE.md)
+
+</td>
+</tr>
+</table>
+
+## 支持的工具与模型
+
+不绑定单一模型，可按研发角色（需求、架构、测试、编码、审查）或工作流步骤自由混用本机原生 CLI 与兼容 API。
+
+**7 款可编排本机 CLI**（安装登录后在桌面端「本机 CLI → 重新检测 → 分配角色」直接接入工作流）：
 
 <p>
   <a href="https://github.com/openai/codex"><kbd><img src="./docs/icons/cli/codex-color.svg" width="16" height="16" valign="middle" alt="" /> Codex</kbd></a> &nbsp;
@@ -82,7 +142,7 @@
   <a href="https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html"><kbd><img src="./docs/icons/cli/kimi-color.svg" width="16" height="16" valign="middle" alt="" /> Kimi Code CLI</kbd></a>
 </p>
 
-**30 款支持交互终端**　在项目目录中直接拉起交互会话，按工具自身权限运行（可能修改文件、联网或消耗额度）。点击徽章查看安装与使用说明。
+**30 款交互终端 CLI**（在所选项目目录直接拉起原生交互终端）：
 
 <p>
   <a href="https://cursor.com/cli"><kbd><img src="./docs/icons/cli/cursor.svg" width="16" height="16" valign="middle" alt="" /> Cursor Agent</kbd></a> &nbsp;
@@ -117,48 +177,36 @@
   <a href="https://www.trae.cn/download?product_type=cli"><kbd><img src="./docs/icons/cli/trae-color.svg" width="16" height="16" valign="middle" alt="" /> TRAE CLI</kbd></a>
 </p>
 
-[全部启动命令与路径配置](docs/DESKTOP.md#本机-cli) · [托管与原生执行方式](docs/GUIDE.md#模型与-cli) · [图标来源](https://github.com/lobehub/lobe-icons)与[许可](docs/icons/cli/LICENSE)
+**20 个内置 API 预设**（亦支持任意兼容 OpenAI 接口的自定义地址，详见 [配置说明](docs/GUIDE.md#使用-api) · [预设清单](frontend/settings/presets.ts)）：
 
-## API 服务
+- **云端模型**
+  <p>
+    <a href="https://platform.openai.com/docs"><kbd><img src="./docs/icons/api/openai.svg" width="16" height="16" valign="middle" alt="" /> OpenAI GPT</kbd></a> &nbsp;
+    <a href="https://ai.google.dev/gemini-api/docs"><kbd><img src="./docs/icons/cli/gemini-color.svg" width="16" height="16" valign="middle" alt="" /> Google Gemini</kbd></a> &nbsp;
+    <a href="https://docs.anthropic.com/"><kbd><img src="./docs/icons/cli/claude-color.svg" width="16" height="16" valign="middle" alt="" /> Anthropic Claude</kbd></a> &nbsp;
+    <a href="https://api-docs.deepseek.com/"><kbd><img src="./docs/icons/api/deepseek-color.svg" width="16" height="16" valign="middle" alt="" /> DeepSeek</kbd></a> &nbsp;
+    <a href="https://open.bigmodel.cn/dev/api"><kbd><img src="./docs/icons/api/zhipu-color.svg" width="16" height="16" valign="middle" alt="" /> 智谱 GLM</kbd></a> &nbsp;
+    <a href="https://help.aliyun.com/zh/model-studio/"><kbd><img src="./docs/icons/api/qwen-color.svg" width="16" height="16" valign="middle" alt="" /> 通义千问 Qwen</kbd></a> &nbsp;
+    <a href="https://platform.moonshot.cn/docs"><kbd><img src="./docs/icons/cli/kimi-color.svg" width="16" height="16" valign="middle" alt="" /> Moonshot Kimi</kbd></a> &nbsp;
+    <a href="https://platform.minimax.io/docs"><kbd><img src="./docs/icons/api/minimax-color.svg" width="16" height="16" valign="middle" alt="" /> MiniMax 国际</kbd></a> &nbsp;
+    <a href="https://docs.mistral.ai/"><kbd><img src="./docs/icons/api/mistral-color.svg" width="16" height="16" valign="middle" alt="" /> Mistral</kbd></a> &nbsp;
+    <a href="https://docs.x.ai/"><kbd><img src="./docs/icons/api/grok.svg" width="16" height="16" valign="middle" alt="" /> xAI Grok</kbd></a> &nbsp;
+    <a href="https://docs.cohere.com/"><kbd><img src="./docs/icons/api/cohere-color.svg" width="16" height="16" valign="middle" alt="" /> Cohere</kbd></a>
+  </p>
+- **推理平台与本机推理**
+  <p>
+    <a href="https://openrouter.ai/docs"><kbd><img src="./docs/icons/api/openrouter-color.svg" width="16" height="16" valign="middle" alt="" /> OpenRouter</kbd></a> &nbsp;
+    <a href="https://docs.siliconflow.cn/"><kbd><img src="./docs/icons/api/siliconcloud-color.svg" width="16" height="16" valign="middle" alt="" /> 硅基流动</kbd></a> &nbsp;
+    <a href="https://cloud.baidu.com/doc/WENXINWORKSHOP/"><kbd><img src="./docs/icons/api/baiducloud-color.svg" width="16" height="16" valign="middle" alt="" /> 百度千帆</kbd></a> &nbsp;
+    <a href="https://console.groq.com/docs"><kbd><img src="./docs/icons/api/groq.svg" width="16" height="16" valign="middle" alt="" /> Groq</kbd></a> &nbsp;
+    <a href="https://docs.together.ai/"><kbd><img src="./docs/icons/api/together-color.svg" width="16" height="16" valign="middle" alt="" /> Together AI</kbd></a> &nbsp;
+    <a href="https://docs.fireworks.ai/"><kbd><img src="./docs/icons/api/fireworks-color.svg" width="16" height="16" valign="middle" alt="" /> Fireworks AI</kbd></a> &nbsp;
+    <a href="https://ollama.com/"><kbd><img src="./docs/icons/api/ollama.svg" width="16" height="16" valign="middle" alt="" /> Ollama</kbd></a> &nbsp;
+    <a href="https://lmstudio.ai/docs"><kbd><img src="./docs/icons/api/lmstudio.svg" width="16" height="16" valign="middle" alt="" /> LM Studio</kbd></a> &nbsp;
+    <a href="https://docs.vllm.ai/"><kbd><img src="./docs/icons/api/vllm-color.svg" width="16" height="16" valign="middle" alt="" /> vLLM</kbd></a>
+  </p>
 
-在 [API 服务](http://127.0.0.1:4317/api-settings.html) 选择预设，核对地址和模型 ID，填写所需凭据，保存后前往 [Agent 角色](http://127.0.0.1:4317/agent-settings.html) 分配。连通测试会发出一次可能计费的短请求。
-
-**云端模型**
-
-<p>
-  <a href="https://platform.openai.com/docs"><kbd><img src="./docs/icons/api/openai.svg" width="16" height="16" valign="middle" alt="" /> OpenAI GPT</kbd></a> &nbsp;
-  <a href="https://ai.google.dev/gemini-api/docs"><kbd><img src="./docs/icons/cli/gemini-color.svg" width="16" height="16" valign="middle" alt="" /> Google Gemini</kbd></a> &nbsp;
-  <a href="https://docs.anthropic.com/"><kbd><img src="./docs/icons/cli/claude-color.svg" width="16" height="16" valign="middle" alt="" /> Anthropic Claude</kbd></a> &nbsp;
-  <a href="https://api-docs.deepseek.com/"><kbd><img src="./docs/icons/api/deepseek-color.svg" width="16" height="16" valign="middle" alt="" /> DeepSeek</kbd></a> &nbsp;
-  <a href="https://open.bigmodel.cn/dev/api"><kbd><img src="./docs/icons/api/zhipu-color.svg" width="16" height="16" valign="middle" alt="" /> 智谱 GLM</kbd></a> &nbsp;
-  <a href="https://help.aliyun.com/zh/model-studio/"><kbd><img src="./docs/icons/api/qwen-color.svg" width="16" height="16" valign="middle" alt="" /> 通义千问 Qwen</kbd></a> &nbsp;
-  <a href="https://platform.moonshot.cn/docs"><kbd><img src="./docs/icons/cli/kimi-color.svg" width="16" height="16" valign="middle" alt="" /> Moonshot Kimi</kbd></a> &nbsp;
-  <a href="https://platform.minimax.io/docs"><kbd><img src="./docs/icons/api/minimax-color.svg" width="16" height="16" valign="middle" alt="" /> MiniMax 国际</kbd></a> &nbsp;
-  <a href="https://docs.mistral.ai/"><kbd><img src="./docs/icons/api/mistral-color.svg" width="16" height="16" valign="middle" alt="" /> Mistral</kbd></a> &nbsp;
-  <a href="https://docs.x.ai/"><kbd><img src="./docs/icons/api/grok.svg" width="16" height="16" valign="middle" alt="" /> xAI Grok</kbd></a> &nbsp;
-  <a href="https://docs.cohere.com/"><kbd><img src="./docs/icons/api/cohere-color.svg" width="16" height="16" valign="middle" alt="" /> Cohere</kbd></a>
-</p>
-
-**推理平台**
-
-<p>
-  <a href="https://openrouter.ai/docs"><kbd><img src="./docs/icons/api/openrouter-color.svg" width="16" height="16" valign="middle" alt="" /> OpenRouter</kbd></a> &nbsp;
-  <a href="https://docs.siliconflow.cn/"><kbd><img src="./docs/icons/api/siliconcloud-color.svg" width="16" height="16" valign="middle" alt="" /> 硅基流动</kbd></a> &nbsp;
-  <a href="https://cloud.baidu.com/doc/WENXINWORKSHOP/"><kbd><img src="./docs/icons/api/baiducloud-color.svg" width="16" height="16" valign="middle" alt="" /> 百度千帆</kbd></a> &nbsp;
-  <a href="https://console.groq.com/docs"><kbd><img src="./docs/icons/api/groq.svg" width="16" height="16" valign="middle" alt="" /> Groq</kbd></a> &nbsp;
-  <a href="https://docs.together.ai/"><kbd><img src="./docs/icons/api/together-color.svg" width="16" height="16" valign="middle" alt="" /> Together AI</kbd></a> &nbsp;
-  <a href="https://docs.fireworks.ai/"><kbd><img src="./docs/icons/api/fireworks-color.svg" width="16" height="16" valign="middle" alt="" /> Fireworks AI</kbd></a>
-</p>
-
-**本机推理**
-
-<p>
-  <a href="https://ollama.com/"><kbd><img src="./docs/icons/api/ollama.svg" width="16" height="16" valign="middle" alt="" /> Ollama</kbd></a> &nbsp;
-  <a href="https://lmstudio.ai/docs"><kbd><img src="./docs/icons/api/lmstudio.svg" width="16" height="16" valign="middle" alt="" /> LM Studio</kbd></a> &nbsp;
-  <a href="https://docs.vllm.ai/"><kbd><img src="./docs/icons/api/vllm-color.svg" width="16" height="16" valign="middle" alt="" /> vLLM</kbd></a>
-</p>
-
-也可以填写其他兼容 OpenAI Chat Completions 的基础地址，省略 `/chat/completions`。模型与工具调用能力以服务实际支持为准。[配置说明](docs/GUIDE.md#使用-api) · [预设地址](frontend/settings/presets.ts)
+[CLI 启动命令与路径配置](docs/DESKTOP.md#本机-cli) · [图标来源（LobeHub）](https://github.com/lobehub/lobe-icons)与[许可](docs/icons/cli/LICENSE)
 
 ## 快速启动
 
