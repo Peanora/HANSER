@@ -1,6 +1,6 @@
 # HANSER 送审材料导读
 
-本目录汇集《软件工程与项目实践》课程团队项目（第 1 组 · **HANSER**）的全部送审核心材料，便于评审专家按顺序快速查阅预答辩演示、产品视频、工程复盘与可离线复现的证据工程。
+本目录汇集 **HANSER** 项目的全部送审核心材料，便于评审专家按顺序快速查阅预答辩演示、产品宣传视频、案例实证与工程过程复盘。
 
 [返回项目首页 README](../README.md) · [项目现状与能力边界](../docs/STATUS.md) · [《霓虹街区》五版对照](../docs/showcase/README.md) · [送审核对表](../docs/showcase/REVIEW.md)
 
@@ -12,7 +12,6 @@
 | --- | --- | --- |
 | **预答辩 PPT（26 页）** | [`HANSER_软件工程答辩.pptx`](HANSER_软件工程答辩.pptx) | 备注栏已完整内嵌逐页口语化讲稿；保留全流程交互跳转、实机录屏与《霓虹街区》V1 → V2.3 交付对比；GitHub 在线阅览 PDF 版见 [`HANSER_软件工程答辩.pdf`](HANSER_软件工程答辩.pdf) |
 | **产品宣传视频（02:00）** | [`HANSER_宣传视频.mp4`](HANSER_宣传视频.mp4) | 1080p 30fps（带底部字幕与配音），完整演示 HANSER 从需求输入、三方圆桌评审、多分支 DAG / CPM 编排到四层独立验收的研发工作流 |
-| **团队贡献分配表** | [`贡献分配表.csv`](贡献分配表.csv) | 第 1 组 6 名成员分工、核心交付与贡献百分比（合计 100%） |
 
 ---
 
@@ -49,8 +48,7 @@ node --test tests/store.test.mjs
 | --- | --- | --- |
 | **HANSER 工程笔记** | [`HANSER-工程笔记.md`](HANSER-工程笔记.md) | 2026-11-10 至 2027-01-02 五阶段架构演进、成本与执行范式转向、典型故障复盘、V2.3 实战交付与 `33a192a8` 送审前体检（与 [docs/engineering/HANSER-工程笔记.md](../docs/engineering/HANSER-工程笔记.md) 同步） |
 | **逐提交 Git 历史索引** | [`HANSER-Git历史索引.md`](HANSER-Git历史索引.md) | 截至 2026-12-26 快照（`5cb01554`）全仓 1,825 个去重提交对象的时间线索引 |
-| **分支与合并索引** | [`HANSER-分支与合并索引.md`](HANSER-分支与合并索引.md) | 截至 2026-12-26 快照的团队分支协作、PR 合并与工作树演化记录 |
-| **平台团队工程化材料** | [`docs/team/`](../docs/team/team_division_plan.md) | [分工与验收方案](../docs/team/team_division_plan.md) · [团队协作流程](../docs/team/team-process.md) · [集成测试报告](../docs/team/integration-test-report.md) · [模块 E 验收核对（36/36）](../docs/team/e-acceptance-check.md) |
+| **分支与合并索引** | [`HANSER-分支与合并索引.md`](HANSER-分支与合并索引.md) | 截至 2026-12-26 快照的分支协作、PR 合并与工作树演化记录 |
 
 ---
 

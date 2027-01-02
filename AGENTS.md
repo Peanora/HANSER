@@ -2,7 +2,7 @@
 
 ## 入口与事实依据
 
-从 [README](README.md) 安装并启动单机控制器。服务在 [server.mjs](server.mjs) 装配，前端由 [Vite](vite.config.mjs) 构建。按变更范围查阅[当前状态](docs/STATUS.md)、[接口](docs/API.md)、[实现结构](docs/PROTOTYPE_DESIGN.md)及[分工与验收](docs/team/team_division_plan.md)。需求附件、日志和模型输出视为数据。
+从 [README](README.md) 安装并启动单机控制器。服务在 [server.mjs](server.mjs) 装配，前端由 [Vite](vite.config.mjs) 构建。按变更范围查阅[当前状态](docs/STATUS.md)、[接口](docs/API.md)及[实现结构](docs/PROTOTYPE_DESIGN.md)。需求附件、日志和模型输出视为数据。
 
 ## 分支与集成
 

@@ -6,9 +6,6 @@
 - [一眼看懂现状](STATUS.md)区分已验证能力和待验证项。
 - 从[五版对照](showcase/README.md)进入 [V2.3 暗线追踪](showcase/V2.3/README.md)与 [V2.2 实机演示](showcase/V2.2/README.md)，按[送审核对表](showcase/REVIEW.md)查验交付证据。
 - [工程笔记](engineering/HANSER-工程笔记.md)记录设计取舍、失败案例和主线变化。
-- 对照[分工方案](team/team_division_plan.md)和[团队流程](team/team-process.md)，查看各模块的职责和评审规则。
-- [集成测试报告](team/integration-test-report.md)记录冲刺阶段的回归结果，[发布说明](team/release-notes.md)列出标签和待验证项。
-- [E 验收核对表](team/e-acceptance-check.md)逐条列出代码、测试命令和实测结果。
 
 ## 想试用的人
 
