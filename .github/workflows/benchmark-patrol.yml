@@ -3,6 +3,10 @@ name: HANSER Benchmark & Quality Patrol Bot
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '送审/**'
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
@@ -26,7 +30,7 @@ permissions:
 
 concurrency:
   group: benchmark-patrol-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   patrol:
