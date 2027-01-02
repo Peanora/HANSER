@@ -54,6 +54,7 @@ async function fixture(t,repairLimits,serial=false) {
       const expr=seen.length>(serial?1:3)?'Number(a)+Number(b)':file==='a.mjs'?'a*b':'a+b';
       return {content:'ok',changes:[{path:file,content:'export const sum=(a,b)=>'+expr+';'}]};
     }
+    if (purpose==='independent_behavior_cases') return json({cases:[{file:'a.mjs',name:'sum',argsJson:'[2,3]',expectedJson:'5',error:''}]});
     if (purpose==='director_next') return json({reason:'Verify sum',...choose(JSON.parse(messages.at(-1).content),serial)});
     if (purpose.includes('review')) return verdict(seen.length===4 && purpose.includes('business_consistency'));
     throw Error('unexpected '+purpose);

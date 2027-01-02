@@ -54,6 +54,7 @@ test('supervisor traces a regression and recalls a sealed owner through a verifi
       const body=attempts.length===1?'a+b':'Number(a)+Number(b)';
       return {content:'ok',changes:[{path:file,content:'export const sum=(a,b)=>'+body+';'}]};
     }
+    if (purpose==='independent_behavior_cases') return response({cases:[{file,name:'sum',argsJson:'[2,3]',expectedJson:'5',error:''}]});
     if (purpose==='director_next') return response(direct(JSON.parse(messages.at(-1).content)));
     if (purpose==='brownfield_supervision') return response(investigate(JSON.parse(messages.at(-1).content)));
     if (purpose.includes('review') && attempts.length===1) return response({

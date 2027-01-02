@@ -38,7 +38,8 @@ test('normal repository and linked worktree ignore real links idempotently', asy
   await add('Manny.uasset');
   git(root, 'init', '-q');
   const linked = path.join(dir, 'linked tree');
-  git(root, 'worktree', 'add', '--orphan', '-b', 'probe', linked);
+  git(root, '-c', 'user.name=QA', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'base');
+  git(root, 'worktree', 'add', '-b', 'probe', linked);
   for (const workspace of [linked, root]) {
     const target = path.join(workspace, mount);
     assert.equal((await mountExternalAssets(workspace, mounts)).mounted.length, 1);

@@ -1196,6 +1196,10 @@ for (const pause of [false,true]) test('director selects lean route, preserves r
     desktopWorkflowModels:()=>({resolve:role=>{
       const llm=base(role);
       return {...llm,async chat(opts){
+        if (opts.purpose === 'independent_behavior_cases') return {
+          content: JSON.stringify({cases:[{file:'calc.mjs',name:'compute',argsJson:'[2,5]',expectedJson:'10',error:''}]}),
+          receipt: makeReceipt(role,opts.purpose),
+        };
         if(opts.purpose!=='director_next') return llm.chat(opts);
         const {choices}=JSON.parse(opts.messages.at(-1).content);
         const action=choices.includes('planning')?'planning':'coding';

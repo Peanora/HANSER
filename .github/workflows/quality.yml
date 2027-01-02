@@ -50,3 +50,30 @@ jobs:
           } else {
             Write-Output 'Test step did not produce a log'
           }
+  macos:
+    name: HANSER macOS
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      # Terminal, process cleanup, sandboxed verification and repair flows behave
+      # differently on POSIX. The full suite stays on Windows.
+      - name: Run platform tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/hanser-tests"
+          export TMPDIR="$(cd "$RUNNER_TEMP/hanser-tests" && pwd -P)"
+          node --test --test-concurrency=2 \
+            tests/desktop-cli.test.mjs \
+            tests/brownfield-planner-and-stop.test.mjs \
+            tests/brownfield-auto-rework-all-stages.test.mjs \
+            tests/external-asset-pool-and-visual-polish.test.mjs \
+            tests/repair-pipeline.test.mjs \
+            tests/follow-up-waves.test.mjs \
+            tests/supervisor-recall-integration.test.mjs \
+            tests/targeted-review.test.mjs \
+            tests/independent-behavior.test.mjs
