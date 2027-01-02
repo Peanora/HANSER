@@ -1,6 +1,6 @@
 # V2.3 · 暗线追踪与城市动态生态
 
-[五版对照](../README.md) · [需求原文](requirements.md) · [正式源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.3.0) · [版本记录](record.json) · **[测试与发布记录](evidence/README.md)** · [送审核对表](../REVIEW.md)
+[五版对照](../README.md) · [需求原文](requirements.md) · [游戏仓库（main）](https://github.com/Peanora/Neon-District-Outlaw-Ledger) · [V2.3 快照](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.3.0) · [版本记录](record.json) · **[测试与发布记录](evidence/README.md)** · [送审核对表](../REVIEW.md)
 
 在 V2.2 基础上，V2.3 补齐了城市街道行人、社会车流与警戒联动的动态生态，新增多阶段分支合约「暗线追踪」，实装警车定向拦截、末次位置搜索与三途径脱战，并将战术地图升级为步行/驾驶自适应的实时小地图，同时保持 V2.2 历史存档与复式总账兼容。
 
@@ -27,7 +27,7 @@ HANSER 在 V2.2 正式候选（`58260a98`）基础上创建隔离工作树，围
 ## 从 V2.2 继续开发（过程与真实口径）
 
 - **基线**　V2.2 验收候选 `58260a98` 与公开快照 `0c9152c9` 文件树相同。V2.3 在此基础上变更 55 个文件（+11,502 / -293 行）。[比较源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/compare/v2.2.0...v2.3.0)
-- **过程**　北京时间 12 月 31 日 16:17 基于平台起点提交 `c2db99de` 启动，19:43 交付，累计历时约 3 小时 25 分（`205m 40s`，含 11 轮自动修复与 4 次检查点续跑，非单次零中断跑通）。运行中途先后在平台侧合入原生格式重试修复（`d631d320`）与主管恢复门禁调整（`69fea538`：将重复故障换人硬中断降级为告警、允许主管诊断后修复候选新增测试文件、放宽单次增补路径上限 4→8 与诊断取证轮次 1→3 并收窄候选测试失败时的宿主误判），随后从既有检查点续跑原任务；最后一次续跑后约 54 分钟（18:49–19:43）连续完成剩余编码修复、142 项 Unity 回归测试、4 席独立审查与 Windows 打包。全过程**未由人工修改候选游戏源码，亦未由人工放宽测试断言**（AI 编写的 PlayMode 测试中 3 处步进/瞬移加速捷径已由终审席如实披露为非阻塞建议 `BUG-R1-04..06`，详见[审查报告](evidence/review-report-r1.md)）。
+- **过程**　北京时间 12 月 31 日 16:17 从平台提交 `c2db99de` 启动，19:43 完成交付，累计历时约 3 小时 25 分（`205m 40s`，包含 11 轮自动修复和 4 次断点续跑，并非单次零中断跑通）。中途我们在平台侧修了原生格式重试（`d631d320`）并放宽了过于僵硬的主管熔断门禁（`69fea538`：取消重复故障换人直接硬中断、允许主管诊断后修复候选新增测试并减少宿主误判），随后从检查点继续跑完；最后 54 分钟（18:49–19:43）一次跑通剩余修复、142 项 Unity 测试、4 席独立审查与 Windows 打包。全过程**未由人工修改候选游戏源码，也未放宽任何测试断言**（AI 写的 PlayMode 测试里有 3 处步进/瞬移加速捷径，终审席已如实记为非阻塞建议 `BUG-R1-04..06`，详见[审查报告](evidence/review-report-r1.md)）。
 - **用量**　Gemini 4 Neon Medium（`cli-agy / native`）。平台记录 61 次模型启动与 61 份调用回执，其中 2 份回执用量未知；已知总输入 Token `35,820,260`（由未缓存输入 `4,809,175` + 缓存读取 `31,011,085` 构成；`DELIVERY-SUMMARY.md` 分列显示这两项且因原生单步峰值不可见记峰值为 `0`），输出 Token `948,482`。
 - **证据核对备注**　[v23-runtime-proof.json](evidence/v23-runtime-proof.json) 中 `EXP-04` 快照处于非追捕步行态（`警车标记=0 路障标记=4 搜索圈高亮=False`），小地图警车/搜索区雷达图层另由 `V23TacticalMapAndPursuitUiPlayModeTests` 专项覆盖；其 `playerShotPath` 引用的中间 PIE 截图路径未随公开证据包归档，公开首帧校验图见 [first-frame.png](evidence/first-frame.png)。
 
