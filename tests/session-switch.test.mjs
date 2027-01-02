@@ -57,6 +57,7 @@ async function serve() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return { url: 'http://127.0.0.1:' + server.address().port,
     stop: async () => {
+      server.closeAllConnections?.();
       await new Promise(resolve => server.close(resolve));
       return { terminationConfirmed: true };
     } };

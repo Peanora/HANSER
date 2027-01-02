@@ -265,7 +265,16 @@ export async function createApp(options = {}) {
         ]);
         sseBroker.close();
         if (server.listening) {
-          await new Promise((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
+          server.closeIdleConnections?.();
+          await new Promise((resolve, reject) => {
+            const force = setTimeout(() => server.closeAllConnections?.(), 1000);
+            force.unref?.();
+            server.close(error => {
+              clearTimeout(force);
+              if (error) reject(error);
+              else resolve();
+            });
+          });
         }
         teamAccess?.close();
         ownedMemoryStore?.close?.();

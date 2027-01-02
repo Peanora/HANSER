@@ -19,6 +19,7 @@ jobs:
   quality:
     name: HANSER quality
     runs-on: windows-2025
+    timeout-minutes: 30
     env:
       LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:

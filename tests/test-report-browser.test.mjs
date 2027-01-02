@@ -65,14 +65,15 @@ test('report in Edge selects two failures, cancels, retries from coding and comp
     agenticColdStartCheck: checkLocalColdStart(createLocalSqliteRuntime()), agenticVerifyArchive: true,
     automaticDeliveryReady: { available: true, ready: true }, agenticBudget: { maxCodeAttempts: 1 },
   });
+  let browser = null;
   t.after(async () => {
+    await browser?.close().catch(() => {});
     await app.close();
     await rm(dataDir, { recursive: true, force: true, maxRetries: 4 });
   });
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
   const { url, read } = await startFailedRun(app, 'http://127.0.0.1:' + app.server.address().port);
-  const browser = await chromium.launch({ channel: 'msedge', headless: true, chromiumSandbox: true, env: minimalEnv() });
-  t.after(() => browser.close());
+  browser = await chromium.launch({ channel: 'msedge', headless: true, chromiumSandbox: true, env: minimalEnv() });
   const page = await browser.newPage({ viewport: { width: 1440, height: 940 } });
   const report = page.getByTestId('test-report');
   const progress = page.getByRole('navigation', { name: '交付进度' });
