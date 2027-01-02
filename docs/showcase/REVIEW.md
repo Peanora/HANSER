@@ -67,4 +67,4 @@ console.log(count + ' files verified');
 
 ## 工程过程辅助材料
 
-[工程笔记](../engineering/HANSER-工程笔记.md)整理 2026 年 11 月 10 日至 12 月 26 日的架构演进、故障复盘和实验口径。[提交索引](../engineering/HANSER-Git历史索引.md)与[分支索引](../engineering/HANSER-分支与合并索引.md)记录采样时的历史，部分本地对象可能无法从公开仓库访问。[任务台账复现工程](../engineering/task-ledger/README.md)用于演示一次需求迭代，13 项复验单独统计，不计入游戏的 Unity 结果。
+[工程笔记](../engineering/HANSER-工程笔记.md)正文记录 2026 年 11 月 10 日至 12 月 26 日的架构演进、故障复盘和实验口径，第六节收口补记至 2027 年 1 月 2 日。[提交索引](../engineering/HANSER-Git历史索引.md)与[分支索引](../engineering/HANSER-分支与合并索引.md)记录采样时的历史，部分本地对象可能无法从公开仓库访问。[任务台账复现工程](../engineering/task-ledger/README.md)用于演示一次需求迭代，13 项复验单独统计，不计入游戏的 Unity 结果。

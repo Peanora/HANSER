@@ -1,9 +1,9 @@
 {
   "name": "hanser-requirements-workbench",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "面向全栈 Web 业务的透明多 Agent 软件研发编排与受控交付工作台",
+  "description": "本地优先的多智能体软件工程编排与受控交付工作台",
   "engines": {
     "node": ">=22.21.0"
   },

@@ -195,7 +195,7 @@ function threadInstructions(cwd,readOnly,bridge,toolBridge) {
 
 async function startThread(rpc, { cwd, model, readOnly, bridge, toolBridge, resumeConversationId, resumeThreadId, forkFromThreadId, persistThread = false }) {
   const dynamic = bridge || toolBridge;
-  await rpc.request('initialize', { clientInfo: { name: 'hanser_desktop', title: 'HANSER', version: '0.3.0' },
+  await rpc.request('initialize', { clientInfo: { name: 'hanser_desktop', title: 'HANSER', version: '1.0.0' },
     ...(dynamic ? {capabilities:{experimentalApi:true}} : {}) }, limits.handshake);
   rpc.send({ method: 'initialized', params: {} });
   const config = await threadConfig(rpc, cwd);
