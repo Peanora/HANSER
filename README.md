@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | **预答辩 PPT** | [HANSER_软件工程答辩.pptx](送审/HANSER_软件工程答辩.pptx) · [PDF 在线看](送审/HANSER_软件工程答辩.pdf) | 26 页，备注栏已完整写入逐页答辩讲稿 |
 | **产品宣传视频** | [HANSER_宣传视频.mp4](送审/HANSER_宣传视频.mp4) | 2 分钟 1080p，含配音与底部字幕 |
-| **工程过程材料** | [送审导读](送审/README.md) · [工程笔记](送审/HANSER-工程笔记.md) · [Git 历史索引](送审/HANSER-Git历史索引.md) · [分支与合并索引](送审/HANSER-分支与合并索引.md) | 7 周演进、踩坑复盘、1,825 个提交对象与分支索引 |
+| **工程过程材料** | [送审导读](送审/README.md) · [跨栈 5 项目交付索引](送审/跨栈复杂项目交付索引.md) · [工程笔记](送审/HANSER-工程笔记.md) · [Git 历史索引](送审/HANSER-Git历史索引.md) · [分支与合并索引](送审/HANSER-分支与合并索引.md) | 7 周演进、跨栈交付运行与 SHA-256 索引、踩坑复盘与 1,825 个提交对象索引 |
 | **设计与接口文档** | [文档总导航](docs/README.md) · [现状与能力边界](docs/STATUS.md) · [实现架构](docs/PROTOTYPE_DESIGN.md) · [接口说明](docs/API.md) · [协作约定](AGENTS.md) | 系统模块边界、接口契约、已验证与待验证清单 |
 
 ### 案例一：《霓虹街区：法外账本》（Unity 6 第三人称都市游戏，V1 → V2.3）
@@ -37,9 +37,9 @@
 对同一份 Unity 6 工程连续完成 **5 个版本**的增量迭代：从 V1 的港湾骨架与复式总账，演进到 V2.3 的行人车流生态、分支合约「暗线追踪」、定向警方追捕、自适应战术小地图及旧存档兼容。
 
 - **交付结果**：V2.3 最终候选通过 **142 项 Unity 自动化测试**（90 EditMode + 52 PlayMode，0 失败 0 跳过）、**4 席独立代码审查零阻塞**，并打出独立 Windows 可执行包通过首帧画面校验；较 V2.2 历时从 10h 55m 降至 3h 25m，模型调用从 114 次降至 61 次，宿主故障归零。
-- **真实过程**：五版全程**未由人工修改候选游戏源码或放宽测试断言**；过程中包含多轮自动返工与断点续跑（并非单次零中断跑通），终审席也如实记录了 AI 编写的 PlayMode 测试中 3 处步进/瞬移加速捷径（`BUG-R1-04..06`）。
+- **真实过程**：五版全程**未由人工修改候选游戏源码或放宽测试断言**；过程中包含多轮自动返工与断点续跑（并非单次零中断跑通），代表性返工证据可直接核对 [V1 首审拦截 15 阻塞原文](docs/showcase/V1/evidence/review-report-round1.md) 与 [V2.2 合约倒计时/车位返工记录](docs/showcase/V2.2/rework.json)（[图文摘要](docs/showcase/REPLAY.md#v22)）；终审席也如实记录了 AI 编写的 PlayMode 测试中 3 处步进/瞬移加速捷径（`BUG-R1-04..06`，[V2.3 需求与用例边界对照](docs/showcase/V2.3/evidence/cases.md)），尾随和脱战主要验证状态变化，连续驾驶体验仍需实机验证。
 
-**[案例仓库（main）](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [Release 版本页](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases) · [五版图文对照](docs/showcase/README.md) · [V2.3 测试与证据](docs/showcase/V2.3/evidence/README.md) · [V2.2 实机演示视频](docs/showcase/V2.2/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
+**[案例仓库（main）](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [Release 版本页](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases) · [五版图文对照](docs/showcase/README.md) · [纯 Codex V2 复算证据](docs/showcase/codex-compare/README.md) · [V2.3 测试与用例对照](docs/showcase/V2.3/evidence/cases.md) · [V2.2 实机演示视频](docs/showcase/V2.2/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
 
 | V1 · 港湾起点（33 项测试通过） | V2.2 · 雨夜驾驶（113 项测试通过） | V2.3 · 暗线追踪与追捕（142 项测试通过） |
 | --- | --- | --- |
