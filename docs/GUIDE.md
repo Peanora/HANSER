@@ -277,7 +277,7 @@ HANSER 会检查 Codex 和 Claude Code 的登录状态。给角色分配 Codex �
 - **架构**　[实现与数据流](PROTOTYPE_DESIGN.md) · [HTTP API](API.md) · [Factory 与 MCP](FACTORY_WORKBENCH.md)
 - **研发流程**　[需求会议](SPECIFICATION_MEETING.md) · [节点定义](../lib/agentic/workflow/node-registry.mjs) · [独立验收](../lib/agentic/acceptance.mjs) · [验收引擎](../lib/agentic/acceptance/engines/index.mjs) · [封包复验](../lib/agentic/delivery/archive.mjs)
 - **项目记录**　[当前状态](STATUS.md) · [历史验证](VERIFICATION.md) · [更新日志](../CHANGELOG.md)
-- **参与开发**　[开发约定](../AGENTS.md) · [分工与验收](team/team_division_plan.md) · [设计说明](DESIGN.md) · [课程实践清单](SE_UPGRADE_TODO.md)
+- **参与开发**　[开发约定](../AGENTS.md) · [设计说明](DESIGN.md) · [工程笔记](engineering/HANSER-工程笔记.md)
 
 ### 本地验证
 
