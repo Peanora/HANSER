@@ -10,6 +10,7 @@ import { runAgenticDelivery } from '../lib/agentic/delivery.mjs';
 import {
   detectQualityDegradation,
   extractCaseMetrics,
+  filterHistoryByMode,
   renderBenchmarkReport,
   renderTrendSvg,
   resolveBenchmarkCases,
@@ -21,6 +22,7 @@ function parseArgs(argv) {
     suite: 'projecteval',
     cases: [],
     outputDir: path.resolve('docs/team/benchmark'),
+    outputDirExplicit: false,
     dryRun: false,
     timeoutMs: 420_000,
     noHistory: false,
@@ -31,10 +33,34 @@ function parseArgs(argv) {
     else if (arg === '--no-history') opts.noHistory = true;
     else if (arg === '--suite' && argv[i + 1]) opts.suite = argv[++i];
     else if (arg === '--cases' && argv[i + 1]) opts.cases = argv[++i].split(',').filter(Boolean);
-    else if (arg === '--output-dir' && argv[i + 1]) opts.outputDir = path.resolve(argv[++i]);
-    else if (arg === '--timeout-ms' && argv[i + 1]) opts.timeoutMs = Number(argv[++i]) || opts.timeoutMs;
+    else if (arg === '--output-dir' && argv[i + 1]) {
+      opts.outputDir = path.resolve(argv[++i]);
+      opts.outputDirExplicit = true;
+    } else if (arg === '--timeout-ms' && argv[i + 1]) opts.timeoutMs = Number(argv[++i]) || opts.timeoutMs;
   }
   return opts;
+}
+
+function resolvePatrolStoragePaths(opts) {
+  const outputDir = opts.dryRun && !opts.outputDirExplicit
+    ? path.join(opts.outputDir, 'dry-run')
+    : opts.outputDir;
+  if (opts.dryRun) {
+    return {
+      outputDir,
+      historyPath: path.join(outputDir, 'dry-run-history.jsonl'),
+      reportPath: path.join(outputDir, 'dry-run-report.md'),
+      trendPath: path.join(outputDir, 'dry-run-trend.svg'),
+      alertPath: path.join(outputDir, 'dry-run-degradation-alert.md'),
+    };
+  }
+  return {
+    outputDir,
+    historyPath: path.join(outputDir, 'history.jsonl'),
+    reportPath: path.join(outputDir, 'latest-report.md'),
+    trendPath: path.join(outputDir, 'trend.svg'),
+    alertPath: path.join(outputDir, 'degradation-alert.md'),
+  };
 }
 
 function readGitMeta() {
@@ -211,13 +237,13 @@ async function notifyDegradation(degradation, reportMarkdown, currentRun) {
   }
 }
 
-async function writeOutputs(opts, currentRun, fullHistory, degradation) {
+async function writeOutputs(paths, currentRun, fullHistory, degradation) {
   const reportMd = renderBenchmarkReport(currentRun, fullHistory, degradation);
-  const trendSvg = renderTrendSvg(fullHistory);
-  await writeFile(path.join(opts.outputDir, 'latest-report.md'), reportMd, 'utf8');
-  await writeFile(path.join(opts.outputDir, 'trend.svg'), trendSvg, 'utf8');
+  const trendSvg = renderTrendSvg(fullHistory, { mode: currentRun.mode });
+  await writeFile(paths.reportPath, reportMd, 'utf8');
+  await writeFile(paths.trendPath, trendSvg, 'utf8');
   if (degradation.degraded) {
-    await writeFile(path.join(opts.outputDir, 'degradation-alert.md'), reportMd, 'utf8');
+    await writeFile(paths.alertPath, reportMd, 'utf8');
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${reportMd}\n`, 'utf8');
@@ -236,9 +262,10 @@ async function main() {
     throw new Error('模型未配置：请在 .env 或 CI Secrets 中提供 LLM_BASE_URL、LLM_MODEL、LLM_API_KEY，或使用 --dry-run。');
   }
 
+  const paths = resolvePatrolStoragePaths(opts);
   const gitMeta = readGitMeta();
   const runId = `bench-${new Date().toISOString().replace(/[:.]/g, '-')}-${gitMeta.commitSha}`;
-  const runDir = path.join(opts.outputDir, 'runs', runId);
+  const runDir = path.join(paths.outputDir, 'runs', runId);
   const llm = opts.dryRun ? null : createAgenticLlm();
 
   const caseMetrics = [];
@@ -259,20 +286,19 @@ async function main() {
     mode: opts.dryRun ? 'dry-run' : 'live',
   }, caseMetrics);
 
-  await mkdir(opts.outputDir, { recursive: true });
-  const historyPath = path.join(opts.outputDir, 'history.jsonl');
-  const priorHistory = readHistory(historyPath);
+  await mkdir(paths.outputDir, { recursive: true });
+  const priorHistory = filterHistoryByMode(readHistory(paths.historyPath), currentRun.mode);
   const previousRun = priorHistory.length ? priorHistory[priorHistory.length - 1] : null;
   const fullHistory = [...priorHistory, currentRun];
   if (!opts.noHistory) {
-    await writeFile(historyPath, `${fullHistory.map(r => JSON.stringify(r)).join('\n')}\n`, 'utf8');
+    await writeFile(paths.historyPath, `${fullHistory.map(r => JSON.stringify(r)).join('\n')}\n`, 'utf8');
   }
 
   const degradation = detectQualityDegradation(currentRun, previousRun);
-  await writeOutputs(opts, currentRun, fullHistory, degradation);
+  await writeOutputs(paths, currentRun, fullHistory, degradation);
 
-  console.log(`\n[Benchmark] 报告已生成：${path.join(opts.outputDir, 'latest-report.md')}`);
-  console.log(`[Benchmark] 趋势图已生成：${path.join(opts.outputDir, 'trend.svg')}`);
+  console.log(`\n[Benchmark] 报告已生成：${paths.reportPath}`);
+  console.log(`[Benchmark] 趋势图已生成：${paths.trendPath}`);
   if (degradation.severity === 'critical') console.error('[Benchmark] 检测到严重质量退化或编码死循环！');
 }
 

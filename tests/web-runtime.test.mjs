@@ -162,8 +162,9 @@ test('real web runtime forwards the CSV attachment to HTTP clients', real, async
 });
 
 test('real web runtime proxies HTTP, preserves stdin and SQLite across restart, filters credentials and stops', real, async t => {
+  const bodyLimit = 64 * 1024;
   const { workspace } = await fixture(t, echoSource);
-  let runtime = await startWebRuntime(options(workspace)); t.after(async () => { await runtime.stop(); });
+  let runtime = await startWebRuntime({ ...options(workspace), maxBodyBytes: bodyLimit }); t.after(async () => { await runtime.stop(); });
   const post = await call(runtime, 'POST', '/echo', { body: 'first', headers: { 'content-type': 'text/plain' } });
   assert.equal(post.status, 201); assert.equal(post.body, 'first');
   assert.match(post.headers['content-security-policy'], /script-src 'self'/u);
@@ -178,7 +179,7 @@ test('real web runtime proxies HTTP, preserves stdin and SQLite across restart, 
   assert.equal((await call(runtime, 'GET', '/', { host: 'attacker.example' })).status, 403);
   assert.equal((await call(runtime, 'POST', '/', { origin: 'https://attacker.example' })).status, 403);
   assert.equal((await call(runtime, 'GET', '/messages', { origin: runtime.url })).status, 200);
-  assert.equal((await call(runtime, 'POST', '/', { body: 'x'.repeat(MAX_WEB_BODY + 1) })).status, 413);
+  assert.equal((await call(runtime, 'POST', '/', { body: 'x'.repeat(bodyLimit + 1) })).status, 413);
   assert.equal((await call(runtime, 'POST', '/', { headers: { 'transfer-encoding': 'chunked' } })).status, 400);
   assert.equal(JSON.parse((await runtime.request({ method: 'GET', path: '/write-source' })).body).denied, true);
   const firstDone = await runtime.stop(); assert.equal(firstDone.status, 'stopped'); assert.equal(firstDone.terminationConfirmed, true);
@@ -207,7 +208,7 @@ test('real web runtime detects host-side source changes and invalidates response
 
 test('real web runtime bounds its queue and kills hung requests with confirmed termination', real, async t => {
   const { workspace } = await fixture(t, `export async function createApp(){return {async handle(){await new Promise(()=>{})}}}`);
-  const runtime = await startWebRuntime({ ...options(workspace), requestTimeoutMs: 1500 }); t.after(() => runtime.stop());
+  const runtime = await startWebRuntime({ ...options(workspace), requestTimeoutMs: 1500, queueLimit: 32 }); t.after(() => runtime.stop());
   const requests = Array.from({ length: 32 }, () => runtime.request({ method: 'GET', path: '/' }));
   const settled = Promise.allSettled(requests);
   await assert.rejects(runtime.request({ method: 'GET', path: '/' }), { code: 'queue_limit' });
@@ -275,20 +276,22 @@ test('real web runtime rejects unknown and duplicate response identities and bou
 });
 
 test('real web runtime separates validated response traffic from logs and bounds the total response stream', real, async t => {
-  const { workspace } = await fixture(t, `export async function createApp(){return {handle(){return {status:200,body:'x'.repeat(${MAX_WEB_BODY})}}}}`);
-  const runtime = await startWebRuntime({ ...options(workspace), maxOutputBytes: 4096 });
+  const chunkSize = 256 * 1024;
+  const responseBudget = 4 * 1024 * 1024;
+  const { workspace } = await fixture(t, `export async function createApp(){return {handle(){return {status:200,body:'x'.repeat(${chunkSize})}}}}`);
+  const runtime = await startWebRuntime({ ...options(workspace), maxOutputBytes: 4096, maxResponseProtocolBytes: responseBudget });
   t.after(() => runtime.stop());
   for (let attempt = 0; attempt < 11; attempt++) {
     const response = await runtime.request({ method: 'GET', path: '/' });
     assert.equal(response.status, 200);
-    assert.equal(response.body.length, MAX_WEB_BODY);
+    assert.equal(response.body.length, chunkSize);
   }
   await assert.rejects(runtime.request({ method: 'GET', path: '/' }), { code: 'output_limit' });
   const result = await runtime.done;
   assert.match(result.error, /响应协议总量/u);
   assert.equal(result.terminationConfirmed, true);
   assert.equal(result.sourceUnchanged, true);
-  assert.ok(result.responseProtocolBytes > 4 * 1024 * 1024);
+  assert.ok(result.responseProtocolBytes > responseBudget);
   assert.ok(result.controlProtocolBytes > 0 && result.controlProtocolBytes + result.stderrBytes <= 4096);
 });
 
