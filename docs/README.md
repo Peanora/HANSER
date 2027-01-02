@@ -2,7 +2,7 @@
 
 ## 评审老师
 
-- [项目首页送审与验收](../README.md#送审与验收)汇集《霓虹街区》V1–V2.3 核心案例与核验索引。
+- [项目首页送审章节](../README.md#送审)汇集预答辩 PPT、产品宣传视频、《霓虹街区》V1–V2.3 核心案例与全部辅助材料。
 - [一眼看懂现状](STATUS.md)区分已验证能力和待验证项。
 - 从[五版对照](showcase/README.md)进入 [V2.3 暗线追踪](showcase/V2.3/README.md)与 [V2.2 实机演示](showcase/V2.2/README.md)，按[送审核对表](showcase/REVIEW.md)查验交付证据。
 - [工程笔记](engineering/HANSER-工程笔记.md)记录设计取舍、失败案例和主线变化。
