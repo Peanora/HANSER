@@ -89,28 +89,37 @@ test('delivery summary does not claim HTTP 200 cold start passed when coldStart 
 
 test('blender-godot shot probe timeout is not misclassified as display-unavailable pass', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-godot-timeout-'));
+  const savedEnv = {
+    CI: process.env.CI,
+    GITHUB_ACTIONS: process.env.GITHUB_ACTIONS,
+    TASKFLOW_SKIP_GODOT_VISUAL_QA: process.env.TASKFLOW_SKIP_GODOT_VISUAL_QA,
+    DISPLAY: process.env.DISPLAY,
+  };
   try {
     const fs = await import('node:fs/promises');
     await fs.mkdir(path.join(dir, 'tests'), { recursive: true });
     await fs.writeFile(path.join(dir, 'tests', 'shot_probe.gd'), 'extends SceneTree\n', 'utf8');
-    const origCi = process.env.CI;
     delete process.env.CI;
-    try {
-      const res = await verifyGodotProjectHeadless({
-        projectDir: dir,
-        godotPath: '/fake/godot',
-        exec: async (_bin, args) => {
-          if (args.includes('--script') && args.some(a => a.includes('shot_probe.gd'))) {
-            throw new Error('Command failed: ETIMEDOUT killed');
-          }
-          return { stdout: 'Godot Engine v4.8', stderr: '' };
-        },
-      });
-      assert.equal(res.ok, false);
-    } finally {
-      if (origCi !== undefined) process.env.CI = origCi;
-    }
+    delete process.env.GITHUB_ACTIONS;
+    delete process.env.TASKFLOW_SKIP_GODOT_VISUAL_QA;
+    process.env.DISPLAY = ':99';
+    const res = await verifyGodotProjectHeadless({
+      projectDir: dir,
+      godotPath: '/fake/godot',
+      exec: async (_bin, args) => {
+        if (args.includes('--script') && args.some(a => a.includes('shot_probe.gd'))) {
+          throw new Error('Command failed: ETIMEDOUT killed');
+        }
+        return { stdout: 'Godot Engine v4.8', stderr: '' };
+      },
+    });
+    assert.equal(res.shotProbeRan, true);
+    assert.equal(res.ok, false);
   } finally {
+    for (const [key, val] of Object.entries(savedEnv)) {
+      if (val === undefined) delete process.env[key];
+      else process.env[key] = val;
+    }
     await rm(dir, { recursive: true, force: true });
   }
 });
