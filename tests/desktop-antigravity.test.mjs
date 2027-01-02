@@ -325,3 +325,34 @@ test('a denied sandbox escape is explained to the retry instead of repeating the
   assert.equal(inputs[0], 'task');
   assert.match(inputs[1], /^task\n\n\[SANDBOX\].*outside the sandbox/su);
 });
+
+test('resumed agy turns keep null usage fields unknown instead of coercing null minus null to zero', async t => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'tf-agy-null-usage-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  let turn = 0;
+  const run = async (_command, _args, { onStdout }) => {
+    turn += 1;
+    const rows = [
+      { event: 'init', conversation_id: 'conv-null-usage', init: { permission_mode: 'proceed-in-sandbox' } },
+      {
+        event: 'result',
+        conversation_id: 'conv-null-usage',
+        result: {
+          status: 'SUCCESS',
+          response: `turn-${turn}`,
+          usage: { input_tokens: null, output_tokens: turn * 10, cache_read_tokens: null },
+        },
+      },
+    ];
+    onStdout(Buffer.from(rows.map(row => JSON.stringify(row)).join('\n') + '\n'));
+    return { exitCode: 0, terminationConfirmed: true, stdout: '', stderr: '' };
+  };
+  const first = await runAntigravity({ launch: item, cwd, env: process.env, model: 'gemini-test', prompt: 'p1', native: true, run });
+  const second = await runAntigravity({
+    launch: item, cwd, env: process.env, model: 'gemini-test', prompt: 'p2', native: true,
+    resumeConversationId: first.conversationId, run,
+  });
+  assert.equal(second.usage.inputTokens, null);
+  assert.equal(second.usage.cachedInputTokens, null);
+  assert.equal(second.usage.outputTokens, 10);
+});

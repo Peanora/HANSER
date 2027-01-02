@@ -306,7 +306,12 @@ function turnUsage(result, conversationId, resumedId, lastRequest) {
     conversationTotals.set(conversationId, total);
   }
   if (!prior) return total;
-  const usage = Object.fromEntries(Object.keys(total).map(key => [key, total[key] >= prior[key] ? total[key] - prior[key] : null]));
+  const usage = Object.fromEntries(Object.keys(total).map(key => [
+    key,
+    Number.isFinite(total[key]) && Number.isFinite(prior[key]) && total[key] >= prior[key]
+      ? total[key] - prior[key]
+      : null,
+  ]));
   const contextTokens = Number(lastRequest?.input_tokens) + Number(lastRequest?.cache_read_tokens || 0);
   return Number.isSafeInteger(contextTokens) ? { ...usage, contextTokens } : usage;
 }
