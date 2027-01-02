@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createNativeCoder } from '../desktop/cli/native-coder.mjs';
@@ -160,6 +160,57 @@ test('cancelling an IPC diagnostic closes the pipe and awaits host cancellation'
     assert.equal((await request).ok,false);
   });
   assert.equal(stopped,true);
+});
+
+test('the helper never opens a socket, which agy sandboxes refuse with EPERM', async t => {
+  const task = await fixture(t);
+  const llm = coder('agy', async ({cwd,prompt}) => {
+    assert.doesNotMatch(await readFile(path.join(cwd,helper),'utf8'),/node:net|\.sock|pipe/u);
+    assert.match(prompt,/Never request permission to run a command outside the sandbox/u);
+    assert.match(prompt,/add or change a test, run that named test once/u);
+    assert.equal((await check(cwd,'compile')).ok,true);
+    return {text:'done'};
+  });
+  await llm.chat(turn(task));
+});
+
+test('a killed caller frees the host diagnostic and a linked request is not read', {timeout:20000}, async t => {
+  const {withUnityCheckCli} = await import('../desktop/cli/unity-check-cli.mjs');
+  const {workspace} = await fixture(t);
+  await mkdir(path.join(workspace,'.hanser-tmp'));
+  const box = path.join(workspace,'.hanser-tmp/unity-check');
+  const modes = [];
+  const bridge = {async invoke(args, {signal}) {
+    modes.push(args.mode);
+    if (modes.length === 1) await new Promise(resolve => signal.addEventListener('abort',resolve,{once:true}));
+    return {mode:args.mode,ok:true};
+  }};
+  const answer = async id => {
+    for (let i = 0; i < 100; i++) {
+      const text = await readFile(path.join(box,id+'.reply'),'utf8').catch(() => null);
+      if (text) return JSON.parse(text);
+      await new Promise(resolve => setTimeout(resolve,50));
+    }
+    throw Error('no reply');
+  };
+  await withUnityCheckCli(workspace,bridge,undefined,async () => {
+    const token = await readFile(path.join(box,'ready'),'utf8');
+    const dead = '00000000-0000-4000-8000-000000000001';
+    const request = path.join(box,dead+'.request');
+    await writeFile(request+'.tmp',JSON.stringify([token,'compile']));
+    await utimes(request+'.tmp',new Date(0),new Date(0));
+    await rename(request+'.tmp',request);
+    await answer(dead);
+    assert.equal((await check(workspace,'compile')).ok,true);
+    if (process.platform !== 'win32') {
+      const linked = '00000000-0000-4000-8000-000000000002';
+      await writeFile(path.join(workspace,'outside.json'),JSON.stringify([token,'compile']));
+      await symlink(path.join(workspace,'outside.json'),path.join(box,linked+'.request'));
+      assert.equal((await answer(linked)).ok,false);
+    }
+    assert.equal(modes.length,2);
+  },{staleMs:3000});
+  assert.ok(!(await readdir(box)).includes('ready'));
 });
 
 test('skipped compiler and diagnostics containing host paths are never success or full reports', async t => {

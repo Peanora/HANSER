@@ -1,32 +1,48 @@
 import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { createServer } from 'node:net';
 import path from 'node:path';
 
 const helper = '.hanser-tmp/unity-check.cjs';
+const mailbox = 'unity-check';
+const pollMs = 200;
+const maxRequests = 200;
 const unavailable = 'Unity diagnostics unavailable. Report this to the host. Never start Unity or the runner yourself.';
 const reject = error => ({ok:false, diagnosticOnly:true, error});
 
 // Only the disposable workspace gets this caller. Its argv, files and output
-// are untrusted. Never put the private endpoint in prompts or CLI arguments.
-function clientSource(endpoint, token) {
+// are untrusted. Requests travel as files because CLI sandboxes (agy on macOS
+// and Windows) refuse local sockets but always allow workspace writes.
+function clientSource(token) {
   return [
-    'const socket = require("node:net").connect('+JSON.stringify(endpoint)+');',
-    'const args = ['+JSON.stringify(token)+', ...process.argv.slice(2)];',
-    'let output = "";',
-    'process.exitCode = 1;',
-    'socket.setEncoding("utf8");',
-    'socket.on("connect", () => socket.write(JSON.stringify(args)+"\\n"));',
-    'socket.on("data", part => { output += part; });',
-    'socket.on("error", () => socket.destroy());',
-    'socket.on("close", () => {',
+    'const fs = require("node:fs"), path = require("node:path");',
+    'const dir = path.join(__dirname,'+JSON.stringify(mailbox)+');',
+    'const base = path.join(dir,require("node:crypto").randomUUID());',
+    'const read = file => { try { return fs.readFileSync(file,"utf8"); } catch { return null; } };',
+    'const open = () => read(path.join(dir,"ready")) === '+JSON.stringify(token)+';',
+    'function finish(output) {',
     '  let reply = null;',
     '  try { reply = JSON.parse(output); } catch {}',
     '  if (!reply?.diagnosticOnly) reply = {ok:false, diagnosticOnly:true, error:"Host unavailable"};',
-    '  if (reply.ok === true && !reply.skipped) process.exitCode = 0;',
+    '  process.exitCode = reply.ok === true && !reply.skipped ? 0 : 1;',
     '  console.log(JSON.stringify(reply));',
-    '});',
+    '}',
+    'let beat = Date.now();',
+    'function wait() {',
+    '  const output = read(base+".reply");',
+    '  if (output !== null || !open()) return finish(output);',
+    '  if (Date.now()-beat > 2000) {',
+    '    beat = Date.now();',
+    '    try { fs.utimesSync(base+".request",new Date(),new Date()); } catch {}',
+    '  }',
+    '  setTimeout(wait,'+pollMs+');',
+    '}',
+    'try {',
+    '  if (!open()) throw Error("closed");',
+    '  fs.writeFileSync(base+".tmp",JSON.stringify(['+JSON.stringify(token)+', ...process.argv.slice(2)])+"\\n",{flag:"wx"});',
+    '  fs.renameSync(base+".tmp",base+".request");',
+    '  wait();',
+    '} catch { finish(null); }',
   ].join('\n');
 }
 
@@ -55,37 +71,75 @@ function summary(result) {
   return {ok,diagnosticOnly:true,mode,platform,skipped,reason,errorCount,passed,failed,total,durationMs,timedOut,noMatches,detail};
 }
 
-function connectionHandler(session, bridge, token) {
-  return socket => {
+const requestName = /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.request$/u;
+
+// The worker owns this directory's contents, so never follow a link it planted.
+function readRequest(file) {
+  const fd = openSync(file,constants.O_RDONLY | (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0));
+  try {
+    const info = fstatSync(fd);
+    return info.isFile() && info.size <= 1024 ? readFileSync(fd,'utf8') : null;
+  } finally { closeSync(fd); }
+}
+
+function openMailbox(dir, bridge, token, staleMs) {
+  mkdirSync(dir,{mode:0o700});
+  const identity = lstatSync(dir,{bigint:true});
+  const seen = new Set();
+  let active = null, pending = null, timer = null;
+  const intact = () => {
+    const now = lstatSync(dir,{bigint:true,throwIfNoEntry:false});
+    return Boolean(now?.isDirectory() && now.ino === identity.ino && now.dev === identity.dev);
+  };
+  function reply(id, result) {
+    if (!intact()) return;
+    const file = path.join(dir,id+'.reply');
+    try {
+      writeFileSync(file+'.tmp',JSON.stringify(result),{flag:'wx',mode:0o600});
+      renameSync(file+'.tmp',file);
+    } catch { /* A broken mailbox only costs the worker its diagnostic. */ }
+  }
+  function receive(id) {
+    let line = null;
+    try { line = readRequest(path.join(dir,id+'.request')); } catch { /* treated as invalid */ }
+    const args = line === null ? null : parseRequest(line,token,bridge.compileOnly);
+    if (!args) return reply(id,reject('Invalid diagnostic. Use compile or one named test.'));
+    if (pending) return reply(id,reject('A diagnostic is already running.'));
     const ac = new AbortController();
-    session.sockets.add(socket);
-    socket.on('error', () => socket.destroy());
-    socket.once('close', () => {
-      session.sockets.delete(socket);
-      ac.abort();
-    });
-    socket.setTimeout(5000, () => socket.destroy());
-    socket.setEncoding('utf8');
-    let input = '';
-    const reply = result => {
-      if (!socket.destroyed) socket.end(JSON.stringify(result));
-    };
-    function receive(part) {
-      input += part;
-      if (input.length > 1024) return socket.destroy();
-      if (!input.includes('\n')) return;
-      socket.off('data',receive);
-      const args = parseRequest(input,token,bridge.compileOnly);
-      if (!args) return reply(reject('Invalid diagnostic. Use compile or one named test.'));
-      if (session.pending) return reply(reject('A diagnostic is already running.'));
-      socket.setTimeout(0);
-      session.pending = Promise.resolve()
-        .then(() => bridge.invoke(args,{signal:ac.signal}))
-        .then(result => reply(summary(result)))
-        .catch(() => reply(reject('Host rejected the diagnostic. Check the assigned write scope.')))
-        .finally(() => { session.pending = null; });
-    }
-    socket.on('data',receive);
+    active = {id,ac};
+    pending = Promise.resolve()
+      .then(() => bridge.invoke(args,{signal:ac.signal}))
+      .then(result => reply(id,summary(result)))
+      .catch(() => reply(id,reject('Host rejected the diagnostic. Check the assigned write scope.')))
+      .finally(() => { active = null; pending = null; });
+  }
+  // A caller that stopped touching its request was killed. Free the host.
+  function dropStale() {
+    if (!active) return;
+    const info = lstatSync(path.join(dir,active.id+'.request'),{throwIfNoEntry:false});
+    if (!info || Date.now()-info.mtimeMs > staleMs) active.ac.abort();
+  }
+  function poll() {
+    try {
+      if (!intact()) return;
+      dropStale();
+      for (const name of readdirSync(dir)) {
+        const id = requestName.exec(name)?.[1];
+        if (!id || seen.has(id) || seen.size >= maxRequests) continue;
+        seen.add(id);
+        receive(id);
+      }
+    } catch { /* The worker may be rewriting the directory. Retry next tick. */ }
+  }
+  writeFileSync(path.join(dir,'ready'),token,{flag:'wx',mode:0o600});
+  timer = setInterval(poll,pollMs);
+  return {
+    stop() {
+      clearInterval(timer);
+      active?.ac.abort();
+      try { if (intact()) rmSync(path.join(dir,'ready'),{force:true}); } catch { /* workspace is disposable */ }
+    },
+    drained: () => pending,
   };
 }
 
@@ -95,42 +149,35 @@ function usage(compileOnly) {
     'For changed C# run node '+helper+' compile.',
     compileOnly ? '' : 'For a focused repair with a known failing case, use node '+helper+
       ' test EditMode Namespace.Class.Method (or PlayMode). Fix reported failures locally. Do not run unrelated tests.',
+    compileOnly ? '' : 'If you add or change a test, run that named test once before finishing. If it only fails because another card is not integrated yet, report it as unverified.',
+    'Run it inside the sandbox and wait for its JSON reply. Never request permission to run a command outside the sandbox.',
     'If blocked, unavailable or skipped, report it as unverified. The host checks the integrated commit.',
   ].filter(Boolean).join(' ');
 }
 
-// Scope the socket and the in-flight diagnostic to exactly one worker turn.
-// No network listener, provider credentials, environment overrides or shell.
-export async function withUnityCheckCli(cwd, bridge, signal, invoke) {
-  const endpoint = process.platform === 'win32'
-    ? '\\\\.\\pipe\\hanser-unity-'+randomUUID()
-    : path.join(cwd,'.hanser-tmp','unity.sock');
+// Scope the mailbox and the in-flight diagnostic to exactly one worker turn.
+// No listener, provider credentials, environment overrides or shell.
+export async function withUnityCheckCli(cwd, bridge, signal, invoke, {staleMs = 30000} = {}) {
   const token = randomUUID();
-  const session = {sockets:new Set(), pending:null};
-  const server = createServer(connectionHandler(session,bridge,token));
-  server.maxConnections = 4;
-  function stop() {
-    server.close();
-    for (const socket of session.sockets) socket.destroy();
-  }
+  let session = null;
+  const stop = () => session?.stop();
   let instructions = unavailable;
   try {
     signal?.throwIfAborted();
     signal?.addEventListener('abort',stop,{once:true});
     try {
-      server.listen(endpoint);
-      await once(server,'listening',{signal});
-      await writeFile(path.join(cwd,helper),clientSource(endpoint,token),{flag:'wx',mode:0o600});
+      session = openMailbox(path.join(cwd,'.hanser-tmp',mailbox),bridge,token,staleMs);
+      await writeFile(path.join(cwd,helper),clientSource(token),{flag:'wx',mode:0o600});
       instructions = usage(bridge.compileOnly);
     } catch {
-      // A CLI whose isolation policy blocks local IPC must still be able to edit.
-      signal?.throwIfAborted();
+      // Without a writable temp directory the CLI must still be able to edit.
       stop();
     }
+    signal?.throwIfAborted();
     return await invoke(instructions);
   } finally {
     signal?.removeEventListener('abort',stop);
     stop();
-    await session.pending;
+    await session?.drained();
   }
 }

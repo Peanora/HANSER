@@ -12,14 +12,14 @@
 
 ## Worker 入口
 
-Codex 和支持函数工具的执行器使用 `unity_quick_check`。其他可写原生 CLI 在 Windows 上通过当前临时工作区的助手回调宿主。下面两条命令仅在该会话中有效。
+Codex 和支持函数工具的执行器使用 `unity_quick_check`。其他可写原生 CLI 通过当前临时工作区的助手回调宿主。助手与宿主用 `.hanser-tmp/unity-check/` 下的文件传递请求和结果，不使用套接字或命名管道，因为 agy 的沙箱会以 `EPERM` 拒绝本机连接。下面两条命令仅在该会话中有效。
 
 ```powershell
 node .hanser-tmp/unity-check.cjs compile
 node .hanser-tmp/unity-check.cjs test EditMode Game.InventoryTests.Sell
 ```
 
-测试需指定类或方法，支持 EditMode 和 PlayMode。命令不可指定项目目录、可执行文件或自定义脚本。最小原型仅开放编译。若沙箱无法访问宿主，记录未验证并交回宿主处理。
+测试需指定类或方法，支持 EditMode 和 PlayMode。命令不可指定项目目录、可执行文件或自定义脚本。最小原型仅开放编译。新增或改动测试的 Worker 应在交付前按名称试跑一次。若沙箱无法访问宿主，记录未验证并交回宿主处理。
 
 修复卡在首次试跑时才启动私有 Unity Editor。会话中修改已有 C# 文件时增量刷新。结构变化会重建，取消、空闲或结束时回收。热会话不会发布验收缓存。首次启动、大资源导入和用例自身等待仍可能较慢。
 
