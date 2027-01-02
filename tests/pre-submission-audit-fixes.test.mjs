@@ -12,7 +12,10 @@ import { buildIntegrationTestReport } from '../lib/agentic/reports/rtm.mjs';
 import { buildReleaseReceipt } from '../lib/agentic/reports/projector.mjs';
 import { buildRunFactLedger } from '../lib/agentic/fact-store.mjs';
 import { currentTests } from '../lib/agentic/reports/test-results.mjs';
-import { formatArchiveVerificationFailure } from '../lib/agentic/delivery/archive.mjs';
+import { coldStartArchive, formatArchiveVerificationFailure } from '../lib/agentic/delivery/archive.mjs';
+import { buildVerifyChildEnv } from '../lib/agentic/brownfield/verify-process.mjs';
+import { normalizeExpectedChannel } from '../lib/agentic/reports/matrix-verification.mjs';
+import { buildBrownfieldRtm } from '../lib/agentic/workflow/brownfield-nodes/release-report.mjs';
 import { isDelivered } from '../lib/project-space/common.mjs';
 import { gateSummary } from '../lib/project-space/evidence.mjs';
 import { evaluateRuntimeProof, resolveRuntimeProofPolicy } from '../lib/agentic/workflow/runtime-proof.mjs';
@@ -353,7 +356,100 @@ test('Fix 7: review reports label 40-char Git tree IDs as Git Tree SHA-1 and 64-
   assert.match(idxSha256, /Source SHA-256/u);
 });
 
+test('Fix 8: coldStartArchive without executable returns skipped with passed=null and exitCode=null', async () => {
+  const skipped = await coldStartArchive(process.cwd(), null);
+  assert.equal(skipped.skipped, true);
+  assert.equal(skipped.passed, null);
+  assert.equal(skipped.started, false);
+  assert.equal(skipped.exitCode, null);
+  assert.equal(skipped.terminationConfirmed, true);
+});
+
+test('Fix 9: buildVerifyChildEnv uses explicit allowlist and strips secrets and Unity filter keys', () => {
+  const childEnv = buildVerifyChildEnv({
+    PATH: '/usr/bin',
+    SystemRoot: 'C:\\Windows',
+    TEMP: 'C:\\Temp',
+    UNITY_EDITOR_PATH: 'C:\\Unity\\Unity.exe',
+    HANSER_UNITY_CACHE_DIR: 'E:\\cache',
+    HANSER_UNITY_TEST_FILTER: 'OnlyOneTest',
+    TASKFLOW_UNITY_ISOLATED_PROJECT: '1',
+    OPENAI_API_KEY: 'sk-secret',
+    DEEPSEEK_API_KEY: 'ds-secret',
+    GITHUB_TOKEN: 'ghp-secret',
+    AWS_SECRET_ACCESS_KEY: 'aws-secret',
+    HANSER_API_KEY: 'internal-secret',
+    NODE_TEST_CONTEXT: 'child-v8',
+    UNRELATED_HOST_VAR: 'should-not-leak',
+  });
+  assert.equal(childEnv.PATH, '/usr/bin');
+  assert.equal(childEnv.SystemRoot, 'C:\\Windows');
+  assert.equal(childEnv.UNITY_EDITOR_PATH, 'C:\\Unity\\Unity.exe');
+  assert.equal(childEnv.HANSER_UNITY_CACHE_DIR, 'E:\\cache');
+  assert.equal('HANSER_UNITY_TEST_FILTER' in childEnv, false);
+  assert.equal('TASKFLOW_UNITY_ISOLATED_PROJECT' in childEnv, false);
+  assert.equal('OPENAI_API_KEY' in childEnv, false);
+  assert.equal('DEEPSEEK_API_KEY' in childEnv, false);
+  assert.equal('GITHUB_TOKEN' in childEnv, false);
+  assert.equal('AWS_SECRET_ACCESS_KEY' in childEnv, false);
+  assert.equal('HANSER_API_KEY' in childEnv, false);
+  assert.equal('NODE_TEST_CONTEXT' in childEnv, false);
+  assert.equal('UNRELATED_HOST_VAR' in childEnv, false);
+});
+
+test('Fix 10: brownfield RTM maps tagged Unity/engine cases honestly without misclassifying editmode/playmode as browser', () => {
+  assert.equal(normalizeExpectedChannel('editmode'), 'contract');
+  assert.equal(normalizeExpectedChannel('playmode'), 'contract');
+  assert.equal(normalizeExpectedChannel('unit'), 'contract');
+  assert.equal(normalizeExpectedChannel('desktop'), 'browser');
+  assert.equal(normalizeExpectedChannel('api'), 'http');
+
+  const baseState = {
+    spec: {
+      title: 'Unity V2.3',
+      requirements: [
+        { id: 'REQ-001', title: '暗线追踪尾随合约', priority: 'P0' },
+        { id: 'REQ-002', title: '未绑定用例的需求', priority: 'P0' },
+      ],
+    },
+    taskPlan: {
+      tasks: [
+        { id: 'TASK-001', requirementIds: ['REQ-001', 'REQ-002'], writePaths: ['Assets/Scripts/ShadowTrail.cs'] },
+      ],
+    },
+    designReview: {
+      testPlan: {
+        testMatrix: [
+          { id: 'TM-001', reqId: 'REQ-001', viewport: 'playmode', scenario: '尾随合约双分支验证' },
+          { id: 'TM-002', reqId: 'REQ-002', viewport: 'editmode', scenario: '未匹配用例场景' },
+        ],
+      },
+    },
+    brownfield: {
+      headCommitSha: 'a'.repeat(40),
+      diff: { changedFiles: ['Assets/Scripts/ShadowTrail.cs'] },
+      testResult: {
+        ok: true,
+        fullUnity: true,
+        unityPassedCases: [
+          '[REQ-001][TM-001] NeonDistrict.Tests.V23ShadowTrailContractPlayModeTests.BranchesPass',
+          'NeonDistrict.Tests.UnrelatedCaseWithoutTag',
+        ],
+      },
+    },
+    review: { verdict: 'pass', openBlockingIssues: 0, issues: [] },
+  };
+  const rtm = buildBrownfieldRtm(baseState, true);
+  const req1 = rtm.rows.find(r => r.reqId === 'REQ-001');
+  const req2 = rtm.rows.find(r => r.reqId === 'REQ-002');
+  assert.equal(req1.status, 'verified');
+  assert.equal(req2.status, 'untested');
+  assert.equal(rtm.summary.verifiedMatrixCount, 1);
+  assert.equal(rtm.summary.totalMatrixItems, 2);
+});
+
 test('Fix 5 CLI default --dry-run does not touch docs/team/benchmark when run in isolated temp cwd', async () => {
+
   const dir = await mkdtemp(path.join(os.tmpdir(), 'hanser-patrol-default-'));
   try {
     const scriptPath = path.resolve('scripts/benchmark-patrol-bot.mjs');
