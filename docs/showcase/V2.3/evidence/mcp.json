@@ -1,0 +1,123 @@
+{
+  "ok": true,
+  "skipped": false,
+  "executed": 3,
+  "passedCount": 3,
+  "failedCount": 0,
+  "highestLevel": "L2_ENGINEERING",
+  "results": [
+    {
+      "id": "unity-editor-ready",
+      "serverId": "taskflow-local-unity",
+      "tool": "editor.status",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "latencyMs": 129,
+      "summary": "Unity 编辑器已就绪（6000.6.5f1）",
+      "payload": {
+        "status": "ready",
+        "compiling": false,
+        "domainReloadInProgress": false,
+        "codeLoadCount": 1,
+        "autoRefresh": "enabled",
+        "playMode": "stopped",
+        "sceneDirty": false,
+        "foreground": true,
+        "runInBackground": false,
+        "autoTick": false,
+        "lastHeartbeat": "2026-12-31T11:24:32.5340511Z",
+        "projectPath": "HOST_TEMP",
+        "unityVersion": "6000.6.5f1",
+        "role": "main",
+        "instanceName": "Main Editor"
+      }
+    },
+    {
+      "id": "unity-compile-clean",
+      "serverId": "taskflow-local-unity",
+      "tool": "script.recompile_status",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "latencyMs": 80,
+      "summary": "Unity 脚本编译干净（0 错误）",
+      "payload": {
+        "status": "idle",
+        "id": null,
+        "failed": false,
+        "errors": [],
+        "compilationFailed": false,
+        "generation": 0,
+        "updatedUtc": null
+      }
+    },
+    {
+      "id": "unity-console-clean",
+      "serverId": "taskflow-local-unity",
+      "tool": "console.status",
+      "level": "L2_ENGINEERING",
+      "ok": true,
+      "latencyMs": 83,
+      "summary": "Unity 控制台无错误（0 error）",
+      "payload": {
+        "entries": [],
+        "cursor": 50,
+        "session": "cd2f93eb337f46eb805e158320057004",
+        "returned": 0,
+        "dropped": false,
+        "reset": false,
+        "counts": {
+          "error": 0,
+          "warn": 50,
+          "log": 0
+        },
+        "groundTruth": {
+          "sampledUtc": "2026-12-31T11:24:32.5276046Z",
+          "ageMs": 164,
+          "compilationFailed": false,
+          "compiling": false,
+          "consoleErrors": 0,
+          "consoleWarnings": 50,
+          "consoleLogs": 0,
+          "seeded": true
+        }
+      }
+    }
+  ],
+  "materializeMs": 337,
+  "cacheRestoreMs": 18325,
+  "mcpUnityBootMs": 49930,
+  "mcpVerifyMs": 403,
+  "libraryCacheHit": true,
+  "unityCache": {
+    "seeded": true,
+    "saved": false,
+    "cacheKey": "c3eba08e95b48709bb0e53b0c3bf6854163cca4237a4fc9e634f3fc2e6a1bc06",
+    "skipSaveReason": "verified_seed_unchanged",
+    "saveMs": 0
+  },
+  "normalizedAssets": [
+    {
+      "file": "Assets/Resources/RealisticAssetCatalog.asset",
+      "before": "7c2a938b6b7ac1fe7831c29e3a5e67ff68777903830c76fb900d7f36785bf0b2",
+      "after": "f276e7c50ffabd24f2cbf636a800015f84132fe9012d8f135cf9eebd46863ff6"
+    },
+    {
+      "file": "Assets/Scenes/NeonDistrict.unity",
+      "before": "0bb6782e5e57e2200ebe0841291a6b226cfd877ee4fbda06871ac93a833d6e2d",
+      "after": "de53369d5048e69488a1b8b89c86b6a6f14dc7746f505c0ed1a88dd70821cfbd"
+    },
+    {
+      "file": "Assets/Settings/NeonDistrictDuskSkybox.mat",
+      "before": "21598b9da4d77740fde0a1b7bd01e4990f2aacd9a6fb6be65f49dd1bd9ebec8a",
+      "after": "c3f7f9a32cd293ad321897909a90cfc4dfb5ce4350ff3e0b2e9be54158d9b8fc"
+    },
+    {
+      "file": "Assets/Settings/NeonDistrictRainSkybox.mat",
+      "before": "fb58b1a1d5006f102a01777ea3299a02d4419fe1be4c1046618a429035cd2797",
+      "after": "16d396575b3f8c5963bee4e779774d18ff4fd6f1e13b6186cf515afa6615574d"
+    }
+  ],
+  "candidateCommit": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+  "editorVersion": "6000.6.5f1",
+  "verifiedFiles": 224
+}

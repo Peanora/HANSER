@@ -1,6 +1,6 @@
 # 《霓虹街区：法外账本》送审核对表
 
-[四版迭代](README.md) · [自动返工实例](REPLAY.md) · [工程笔记](../engineering/HANSER-工程笔记.md) · [返回 HANSER](../../README.md)
+[五版迭代](README.md) · [自动返工实例](REPLAY.md) · [工程笔记](../engineering/HANSER-工程笔记.md) · [返回 HANSER](../../README.md)
 
 ## 最终候选的 Unity 测试
 
@@ -10,10 +10,17 @@
 | [V2](V2/README.md) | 8474d5e2 → b9f56bae | 40 | 17 | [57 项通过](V2/evidence/brownfield-test.log.txt) | [终审](V2/evidence/review-report-r1.md) · [回执](V2/evidence/RELEASE-RECEIPT.json) · [体验](V2/evidence/release-unity-experience.json) |
 | [V2.1](V2.1/README.md) | e8b52dd8 → d584632b | 51 | 18 | [69 项通过](V2.1/evidence/brownfield-test.log.txt) | [终审](V2.1/evidence/review-report-r1.md) · [回执](V2.1/evidence/RELEASE-RECEIPT.json) · [体验](V2.1/evidence/release-unity-experience.json) |
 | [V2.2](V2.2/README.md) | 58260a98 → 0c9152c9 | 81 | 32 | [113 项通过](V2.2/evidence/cases.md) | [核对](V2.2/evidence/checks.json) · [回执](V2.2/evidence/RELEASE-RECEIPT.json) · [体验](V2.2/evidence/release-unity-experience.json) |
+| [V2.3](V2.3/README.md) | cf8e96f8 → 3ffcf98f | 90 | 52 | [142 项通过](V2.3/evidence/brownfield-test.log.txt) | [终审](V2.3/evidence/review-report-r1.md) · [核对](V2.3/evidence/checks.json) · [回执](V2.3/evidence/RELEASE-RECEIPT.json) · [体验](V2.3/evidence/release-unity-experience.json) |
 
-每版只统计最终候选。四版最终复验的 Unity 测试均无失败或跳过，终审均无开放阻塞项。体验报告单独记录仍需人工核验的项目。
+每版只统计最终候选。五版最终复验的 Unity 测试均无失败或跳过，终审均无开放阻塞项，且全程未由人工改写候选游戏源码或放宽测试断言；同时五版均经历过多轮自动返工、阶段重试或平台/宿主排障后的受控检查点续跑，不属于单次零中断跑通，过程记录见各版 `record.json` 与 `evidence/`。体验报告单独记录仍需人工核验的项目。
 
-原始需求追踪矩阵按测试编号核对证据。当时的[已有工程发布流程](../../lib/agentic/workflow/brownfield-nodes.mjs#L1640-L1651)只向矩阵传入整轮测试结果，缺少逐项映射。因此附录中的零值表示未匹配到逐项通过记录，无法用来计算需求通过率。
+原始需求追踪矩阵按测试编号核对证据。当时的[已有工程发布流程](../../lib/agentic/workflow/brownfield-nodes.mjs#L1640-L1651)只向矩阵传入整轮测试结果，缺少逐项映射。因此 V2.2 与 V2.3 报告中的零值表示未匹配到逐项通过记录，无法用来计算需求通过率。
+
+## 如何复核 V2.3
+
+1. 对照[版本记录](V2.3/record.json)、[核对记录](V2.3/evidence/checks.json)与[发布回执](V2.3/evidence/RELEASE-RECEIPT.json)，核验同一运行号 `9c9954c4`、执行号 `9cf94f34`、候选提交 `cf8e96f8` 与公开快照 `3ffcf98f` 的 `sourceTree`（`3c269aa1`）完全一致。
+2. 对照[测试输出](V2.3/evidence/brownfield-test.log.txt)、[运行时证明](V2.3/evidence/v23-runtime-proof.json)与[审查报告](V2.3/evidence/review-report-r1.md)，核验 EditMode 90/90、PlayMode 52/52、5 条体验流程（`EXP-01`–`EXP-05`）及 4 席零阻塞结论与 6 条非阻塞建议。
+3. 对照[耗时统计](V2.3/evidence/run-timing.json)、[任务与检查点](V2.3/evidence/progress.json)与 [Windows 构建记录](V2.3/evidence/receipt.json)，复核 11 轮自动修复、检查点续跑轨迹以及独立包 `Windows.zip` / `.exe` / `first-frame.png` 校验值。
 
 ## 如何复核 V2.2
 
@@ -29,10 +36,10 @@
 
 ## 复核源码与文件
 
-在游戏仓库中执行以下命令，可核对导入提交说明中的原始候选和运行编号，并与 [V2.2 版本记录](V2.2/record.json)的 `sourceTree` 对照。
+在游戏仓库中执行以下命令，可核对导入提交说明中的原始候选和运行编号，并与 [V2.3 版本记录](V2.3/record.json)的 `sourceTree` 对照。
 
 ```powershell
-git show -s --format="%H%n%T%n%B" v2.2.0
+git show -s --format="%H%n%T%n%B" v2.3.0
 ```
 
 在 HANSER 仓库根目录执行以下命令，按各版 `SHA256SUMS.txt` 校验 Git 中保存的证据。读取已提交的字节可避免 Windows 检出时自动转换换行符造成误报。
@@ -42,7 +49,7 @@ git show -s --format="%H%n%T%n%B" v2.2.0
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 let count = 0;
-for (const v of ['V1', 'V2', 'V2.1', 'V2.2']) {
+for (const v of ['V1', 'V2', 'V2.1', 'V2.2', 'V2.3']) {
   const read = name => execFileSync('git', ['show', 'HEAD:docs/showcase/' + v + '/evidence/' + name], { maxBuffer: 20000000 });
   for (const line of read('SHA256SUMS.txt').toString().trim().split(/\r?\n/)) {
     const [hash, file] = line.split('  ');

@@ -1,6 +1,6 @@
 # V2.2 · 人物战斗与驾驶交易
 
-[四版对照](../README.md) · [需求原文](requirements.md) · [正式源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0) · [版本记录](record.json) · [验收证据](evidence/README.md) · [三个返工实例](../REPLAY.md#v22)
+[五版对照](../README.md) · [需求原文](requirements.md) · [正式源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0) · [版本记录](record.json) · [验收证据](evidence/README.md) · [三个返工实例](../REPLAY.md#v22)
 
 玩家打开车库，花 ¥7,840 买车，驾车穿过雨夜街区。停车后，F9 总账会列出支出、四个账户的余额和交易重放结果。这段操作把驾驶手感和资金守恒放在同一个场景中。
 
@@ -26,7 +26,7 @@
 
 - **基线**　V2.1 的合入提交 `8a403144` 与公开快照 `d584632b` 文件树相同。正式版在此基础上变更 55 个文件。[比较源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/compare/v2.1.0...v2.2.0)
 - **任务**　[24 张任务卡](evidence/progress.json)含最初 8 项和后续 16 项。任务覆盖程序化步态、武器反馈、车位占用、界面焦点、限时合约和旧档恢复。
-- **过程**　北京时间 12 月 27 日 23:37 开始，28 日 10:32 交付，约 10 小时 55 分。05:37 至 09:20 因额度暂停。其间修复宿主提供历史存档、处理未判定测试及识别 Windows 窗口的逻辑，再续跑原任务。平台修复提交见版本记录，当前仓库的主分支仅展示本次案例材料。
+- **过程**　北京时间 12 月 27 日 23:37 开始，28 日 10:32 交付，约 10 小时 55 分（多轮自动返工与受控断点续跑，非单次零中断跑通；游戏候选源码未由人工手写修改）。05:37 至 09:20 因额度暂停。其间修复宿主提供历史存档、处理未判定测试及识别 Windows 窗口的逻辑，再续跑原任务。平台修复提交见版本记录，当前仓库的主分支仅展示本次案例材料。
 - **用量**　GPT-6.3 Astra High。平台记录 117 次模型启动、114 份调用回执，已知 1,177 次内部请求，1 份回执用量未知。由平台执行游戏修改，宿主修复、取证和录制另计。
 
 [检查测试与发布范围](evidence/README.md) · [查看发布页](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases/tag/v2.2.0)

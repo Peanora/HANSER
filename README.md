@@ -84,11 +84,11 @@ npm run desktop
 
 ## 送审与验收
 
-### 《霓虹街区：法外账本》V2.2
+### 《霓虹街区：法外账本》V2.3（暗线追踪）
 
-同一份 Unity 工程从 V1 的合约和总账，迭代到 V2.2 的人物动作、驾驶与旧档兼容。
+同一份 Unity 工程从 V1 的合约与复式总账连续迭代到 V2.3 的城市动态生态、分支合约「暗线追踪」、定向警方追捕、自适应战术小地图与旧档兼容。五版均在隔离工作树中由 HANSER 自主编码并取得工程验收通过、4 席独立审查零阻塞与 Windows 独立包首帧渲染（游戏源码零人工改写、零放宽断言），同时如实保留多轮自动返工、额度暂停或平台排障后检查点续跑的真实工程过程，而非单次零中断跑通。
 
-**[游戏源码](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.2.0)** · [V2.2 的 113 项 Unity 测试与验收范围](docs/showcase/V2.2/evidence/README.md) · [四版对照](docs/showcase/README.md) · [自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
+**[游戏源码（v2.3.0）](https://github.com/Peanora/Neon-District-Outlaw-Ledger/tree/v2.3.0)** · [V2.3 的 142 项 Unity 测试与验收范围](docs/showcase/V2.3/evidence/README.md) · [五版对照](docs/showcase/README.md) · [自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
 
 **辅助材料**　[工程笔记](docs/engineering/HANSER-工程笔记.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
 

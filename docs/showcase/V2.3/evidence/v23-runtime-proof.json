@@ -1,0 +1,306 @@
+{
+    "schemaVersion": 1,
+    "runtime": "unity",
+    "version": "V2.3",
+    "target": "Assets/Scenes/NeonDistrict.unity",
+    "commitSha": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+    "executionId": "9cf94f34-ac81-41e8-998d-a4c94dabc37e",
+    "generatedAt": "2026-12-31T11:22:02.4610898Z",
+    "scene": "Assets/Scenes/NeonDistrict.unity",
+    "blockingIssues": [],
+    "flows": [
+        {
+            "id": "EXP-01",
+            "evidence": "截图=True 人物可见/直立=True/True 环视=11.1°->24.6° 警戒=Lockdown 路障=4",
+            "before": {
+                "frame": 1121,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 8,
+                "traffic": 6,
+                "cash": 2500,
+                "bank": 12000,
+                "dirty": 0,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Low",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.05000000074505806,
+                    "z": -14.0
+                },
+                "cameraForward": {
+                    "x": -0.012961318716406822,
+                    "y": -0.2508743405342102,
+                    "z": 0.9679328799247742
+                }
+            },
+            "after": {
+                "frame": 1183,
+                "slot": 0,
+                "wantedLevel": 1,
+                "pedestrians": 8,
+                "traffic": 2,
+                "cash": 2500,
+                "bank": 12000,
+                "dirty": 0,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Lockdown",
+                "pursuitPhase": "VisualChase",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": 12.199999809265137,
+                    "y": 0.17000000178813934,
+                    "z": 21.909584045410156
+                },
+                "cameraForward": {
+                    "x": -0.012961320579051971,
+                    "y": -0.18274353444576263,
+                    "z": 0.9830752015113831
+                }
+            },
+            "ok": true
+        },
+        {
+            "id": "EXP-02",
+            "evidence": "雇主分支=+6000/+4000 敌对分支=+1500/+13500 价格系数=0.864/0.958 截图=True",
+            "before": {
+                "frame": 1183,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 8,
+                "traffic": 6,
+                "cash": 2500,
+                "bank": 12000,
+                "dirty": 0,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Low",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": 12.199999809265137,
+                    "y": 0.17000000178813934,
+                    "z": 21.909584045410156
+                },
+                "cameraForward": {
+                    "x": -0.012961320579051971,
+                    "y": -0.18274353444576263,
+                    "z": 0.9830752015113831
+                }
+            },
+            "after": {
+                "frame": 1220,
+                "slot": 0,
+                "wantedLevel": 1,
+                "pedestrians": 8,
+                "traffic": 6,
+                "cash": 10000,
+                "bank": 12000,
+                "dirty": 17500,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Low",
+                "pursuitPhase": "AreaSearch",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -40.79999923706055,
+                    "y": 0.17000000178813934,
+                    "z": -46.0
+                },
+                "cameraForward": {
+                    "x": -0.01296126190572977,
+                    "y": -0.18274353444576263,
+                    "z": 0.9830752015113831
+                }
+            },
+            "ok": true
+        },
+        {
+            "id": "EXP-03",
+            "evidence": "定向拦截=True 脱战手段=VehicleSwitch/DetourExhaustSearch 最终通缉=0",
+            "before": {
+                "frame": 1220,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 8,
+                "traffic": 6,
+                "cash": 10000,
+                "bank": 12000,
+                "dirty": 17500,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Low",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -40.79999923706055,
+                    "y": 0.17000000178813934,
+                    "z": -46.0
+                },
+                "cameraForward": {
+                    "x": -0.01296126190572977,
+                    "y": -0.18274353444576263,
+                    "z": 0.9830752015113831
+                }
+            },
+            "after": {
+                "frame": 1435,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 0,
+                "traffic": 2,
+                "cash": 10000,
+                "bank": 67146,
+                "dirty": 17500,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Lockdown",
+                "pursuitPhase": "Evaded",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -73.69962310791016,
+                    "y": 0.17000000178813934,
+                    "z": -76.26610565185547
+                },
+                "cameraForward": {
+                    "x": 0.013079621829092503,
+                    "y": -0.25086286664009094,
+                    "z": -0.967934250831604
+                }
+            },
+            "ok": true
+        },
+        {
+            "id": "EXP-04",
+            "evidence": "小地图截图=True 警车标记=0 路障标记=4 搜索圈高亮=False",
+            "before": {
+                "frame": 1435,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 8,
+                "traffic": 6,
+                "cash": 10000,
+                "bank": 67146,
+                "dirty": 17500,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Low",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -73.69962310791016,
+                    "y": 0.17000000178813934,
+                    "z": -76.26610565185547
+                },
+                "cameraForward": {
+                    "x": 0.013079621829092503,
+                    "y": -0.25086286664009094,
+                    "z": -0.967934250831604
+                }
+            },
+            "after": {
+                "frame": 1486,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 2,
+                "traffic": 2,
+                "cash": 10000,
+                "bank": 67146,
+                "dirty": 17500,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Lockdown",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -28.0,
+                    "y": 0.11999999731779099,
+                    "z": -22.0
+                },
+                "cameraForward": {
+                    "x": 0.013274661265313625,
+                    "y": -0.17489705979824066,
+                    "z": 0.9844972491264343
+                }
+            },
+            "ok": true
+        },
+        {
+            "id": "EXP-05",
+            "evidence": "V2.2兼容=True V2.3存档健康=True F9审计全绿=True 账本守恒=True",
+            "before": {
+                "frame": 1486,
+                "slot": 0,
+                "wantedLevel": 0,
+                "pedestrians": 8,
+                "traffic": 6,
+                "cash": 10000,
+                "bank": 67146,
+                "dirty": 17500,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Low",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -28.0,
+                    "y": 0.11999999731779099,
+                    "z": -22.0
+                },
+                "cameraForward": {
+                    "x": 0.013274661265313625,
+                    "y": -0.17489705979824066,
+                    "z": 0.9844972491264343
+                }
+            },
+            "after": {
+                "frame": 1511,
+                "slot": 2,
+                "wantedLevel": 0,
+                "pedestrians": 6,
+                "traffic": 5,
+                "cash": 2500,
+                "bank": 16160,
+                "dirty": 0,
+                "escrow": 0,
+                "screen": "GameplayHud",
+                "alertLevel": "Medium",
+                "pursuitPhase": "None",
+                "shadowTrailStage": "Available",
+                "driving": false,
+                "position": {
+                    "x": -28.0,
+                    "y": 0.11999999731779099,
+                    "z": -22.0
+                },
+                "cameraForward": {
+                    "x": 0.013274661265313625,
+                    "y": -0.17489705979824066,
+                    "z": 0.9844972491264343
+                }
+            },
+            "ok": true
+        }
+    ],
+    "playerExperience": {
+        "pawnVisible": true,
+        "characterUprightVerified": true,
+        "cameraTurnVerified": true,
+        "hudCrisp": true,
+        "playerShotPath": "visual-qa/v23_shot_player_pie.png"
+    },
+    "ok": true
+}

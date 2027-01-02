@@ -1,0 +1,76 @@
+{
+  "runId": "9c9954c4-851e-4919-8090-7310b6891d5b",
+  "projectId": "db78de6b-4a37-4470-9723-b6508045ff8a",
+  "status": "completed",
+  "verdict": "passed",
+  "sourceBranch": "hanser/9c9954c4-851e-4919-8090-7310b6891d5b-integrated",
+  "sourceCommit": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+  "baseline": "58260a9834efb6eb8955793f13a23861c7a05392",
+  "platformStartCommit": "c2db99de",
+  "platformCommit": "69fea538db24eed8b57ad8d9c29110668312cc68",
+  "executionId": "9cf94f34-ac81-41e8-998d-a4c94dabc37e",
+  "recordedAt": "2026-12-31T11:43:28.302Z",
+  "elapsedMs": 12339523,
+  "activeMs": 10843234,
+  "waitMs": 1258526,
+  "checkpointResumes": 4,
+  "repairRounds": 11,
+  "sealedCards": 24,
+  "tests": "[unity-tests] EditMode total=90 passed=90 failed=0 skipped=0\n[unity-tests] PlayMode total=52 passed=52 failed=0 skipped=0",
+  "testCount": 142,
+  "review": [
+    {
+      "seat": "code_maintainability",
+      "verdict": "pass"
+    },
+    {
+      "seat": "business_consistency",
+      "verdict": "pass"
+    },
+    {
+      "seat": "security_architecture",
+      "verdict": "pass"
+    },
+    {
+      "seat": "test_ux_adequacy",
+      "verdict": "pass"
+    }
+  ],
+  "reviewOpenBlockingIssues": 0,
+  "reviewAdvisoryCount": 6,
+  "artifactSmoke": "window-rendered",
+  "windowClass": "UnityWndClass",
+  "logIssue": "resolution",
+  "archiveSha256": "9b4f12ce6cb76a8c583faa7bd66ff9af0a662463ecbae6898b50bc24773a7942",
+  "exeSha256": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+  "frameSha256": "b6e91cd87d271ef73f124df60ed0822c5c0ba7acfa920c3f2297437355b44feb",
+  "models": [
+    "gemini-4-neon-medium"
+  ],
+  "receipts": 61,
+  "usageUnknown": 2,
+  "inputTokens": 35820260,
+  "uncachedInputTokens": 4809175,
+  "cachedInputTokens": 31011085,
+  "outputTokens": 948482,
+  "finalProof": {
+    "status": "passed",
+    "ok": true,
+    "blockers": [],
+    "missingFlowIds": [],
+    "verifiedFlowIds": [
+      "EXP-01",
+      "EXP-02",
+      "EXP-03",
+      "EXP-04",
+      "EXP-05"
+    ],
+    "binding": {
+      "runtime": "unity",
+      "target": "Assets/Scenes/NeonDistrict.unity",
+      "commitSha": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+      "executionId": "9cf94f34-ac81-41e8-998d-a4c94dabc37e",
+      "workspacePath": "PROJECT"
+    }
+  }
+}

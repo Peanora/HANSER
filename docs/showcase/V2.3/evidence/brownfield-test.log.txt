@@ -1,0 +1,7 @@
+$ node scripts/run-unity-tests.mjs
+exitCode=0 (135088ms)
+commit=cf8e96f8a7013789cc79105bbdab6097d445813c tree=3c269aa108424db4fe0b0733d6fced49b70963ab dirty=false
+env=win32/x64/v22.21.0 executedAt=2026-12-31T11:23:22.484Z
+
+[unity-tests] EditMode total=90 passed=90 failed=0 skipped=0
+[unity-tests] PlayMode total=52 passed=52 failed=0 skipped=0

@@ -1,0 +1,138 @@
+{
+  "asOf": "2026-12-31T11:43:28.277Z",
+  "elapsedMs": 12339523,
+  "activeMs": 10843234,
+  "waitMs": 1258526,
+  "elapsedWithoutWaitMs": 11080997,
+  "unattributedMs": 237763,
+  "overlapMs": 0,
+  "repairRounds": 11,
+  "nodes": {
+    "intake": {
+      "attempts": 1,
+      "finished": 1,
+      "failed": 0,
+      "durationMs": 133,
+      "firstMs": 0,
+      "retryMs": 133,
+      "elapsedMs": 133,
+      "waitMs": 0
+    },
+    "meeting": {
+      "attempts": 1,
+      "finished": 1,
+      "failed": 0,
+      "durationMs": 103641,
+      "firstMs": 103641,
+      "retryMs": 0,
+      "elapsedMs": 103641,
+      "waitMs": 0
+    },
+    "spec": {
+      "attempts": 3,
+      "finished": 3,
+      "failed": 1,
+      "durationMs": 342055,
+      "firstMs": 156437,
+      "retryMs": 185618,
+      "elapsedMs": 342055,
+      "waitMs": 0
+    },
+    "planning": {
+      "attempts": 2,
+      "finished": 2,
+      "failed": 0,
+      "durationMs": 245572,
+      "firstMs": 138369,
+      "retryMs": 107203,
+      "elapsedMs": 245572,
+      "waitMs": 0
+    },
+    "design_review": {
+      "attempts": 2,
+      "finished": 2,
+      "failed": 1,
+      "durationMs": 291855,
+      "firstMs": 141090,
+      "retryMs": 150765,
+      "elapsedMs": 291855,
+      "waitMs": 0
+    },
+    "coding": {
+      "attempts": 7,
+      "finished": 7,
+      "failed": 6,
+      "durationMs": 8679326,
+      "firstMs": 1579650,
+      "retryMs": 7099676,
+      "elapsedMs": 8679326,
+      "waitMs": 0
+    },
+    "api_test": {
+      "attempts": 1,
+      "finished": 1,
+      "failed": 0,
+      "durationMs": 77378,
+      "firstMs": 77378,
+      "retryMs": 0,
+      "elapsedMs": 77378,
+      "waitMs": 0
+    },
+    "review": {
+      "attempts": 1,
+      "finished": 1,
+      "failed": 0,
+      "durationMs": 309805,
+      "firstMs": 309805,
+      "retryMs": 0,
+      "elapsedMs": 309805,
+      "waitMs": 0
+    },
+    "release": {
+      "attempts": 1,
+      "finished": 0,
+      "failed": 0,
+      "durationMs": 793468,
+      "firstMs": 793468,
+      "retryMs": 0,
+      "elapsedMs": 793468,
+      "waitMs": 0
+    }
+  },
+  "nodeMs": 10843233,
+  "unfinishedAttempts": 0,
+  "phases": {
+    "workspacePrepMs": 549,
+    "repoVerifyMs": 307872,
+    "cacheRestoreMs": 29558,
+    "cacheSaveMs": 28510,
+    "mcpUnityBootMs": 49930,
+    "mcpVerifyMs": 403,
+    "materializeMs": 337,
+    "mcpCacheRestoreMs": 18325,
+    "visualGateMs": 207,
+    "totalApiTestMs": 77311
+  },
+  "hostFailures": 0,
+  "reviews": {
+    "full": 1,
+    "incremental": 0,
+    "freshSeats": 4,
+    "inheritedSeats": 0,
+    "unclassified": 0
+  },
+  "repairs": {
+    "supervisor": 3,
+    "milestone": 5,
+    "worker": 3
+  },
+  "dispatches": 31,
+  "peakWorkers": 3,
+  "repairCards": 17,
+  "receipts": 61,
+  "unknownDurations": 0,
+  "modelStarts": 61,
+  "modelServiceMs": 9073801,
+  "modelElapsedMs": 6961843,
+  "modelWallMs": 6961843
+}

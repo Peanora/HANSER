@@ -1,0 +1,213 @@
+{
+  "runId": "9c9954c4-851e-4919-8090-7310b6891d5b",
+  "candidateCommit": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "V2.3 领域模型、暗线追踪状态机、掩体元数据与 V2.2 存档兼容",
+      "owner": "核心领域架构师",
+      "status": "passed",
+      "commit": "1392473452c2125df5f91be3e20a48a30b6af822"
+    },
+    {
+      "id": "TASK-004",
+      "title": "「暗线追踪」世界实体、尾随反跟踪 AI 与地标掩体视觉",
+      "owner": "合约玩法与场景地标工程师",
+      "status": "passed",
+      "commit": "9de4d7324fc079c86feef73a4db91e78463ffd69"
+    },
+    {
+      "id": "TASK-002",
+      "title": "城市动态生态：行人避障受惊、社会车流与警戒联动",
+      "owner": "城市生态AI工程师",
+      "status": "passed",
+      "commit": "6d06b8dfb064a4099a4872765e2d7cda457435a8"
+    },
+    {
+      "id": "TASK-003",
+      "title": "动态警方追捕拦截、末次位置搜索与三途径脱战",
+      "owner": "追捕与载具系统工程师",
+      "status": "passed",
+      "commit": "4a078c399f75201d0d19f8c911c974c4591b8af8"
+    },
+    {
+      "id": "TASK-005",
+      "title": "自适应战术小地图、警情态势图层与中文交互面板升级",
+      "owner": "战术HUD与中文UI工程师",
+      "status": "passed",
+      "commit": "be6dc5a3eda450d57331a6dca5f3572b8cb81280"
+    },
+    {
+      "id": "TASK-006",
+      "title": "正式场景全局协同接线、生态追捕联动与存档闭环",
+      "owner": "主场景运行时集成工程师",
+      "status": "passed",
+      "commit": "d06cc734fa423bc98ebf56d68113b3fc9f9ae0d1"
+    },
+    {
+      "id": "TASK-007",
+      "title": "Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "passed",
+      "commit": "3c4dfa40ededbfa54dc0ec0ea12147b64e8640c9"
+    },
+    {
+      "id": "R1-T1",
+      "title": "修复 城市动态生态：行人避障受惊、社会车流与警戒联动",
+      "owner": "城市生态AI工程师",
+      "status": "passed",
+      "commit": "4834f56879fa6cb0ea4af8394f2e03a8572ecce7"
+    },
+    {
+      "id": "R3-T1",
+      "title": "修复 Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "unchanged_ok",
+      "commit": "1c2949e41a1818d3b7de1c7becbb5951d8e98a13"
+    },
+    {
+      "id": "R3-T2",
+      "title": "修复 定点修复 Unity 失败文件，保留所有验收断言",
+      "owner": "Unity",
+      "status": "passed",
+      "commit": "636157de0778357c50614ce45258d08270a5ab29"
+    },
+    {
+      "id": "R4-T1",
+      "title": "修复 Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "passed",
+      "commit": "50dce139744d0095956b5fac1237635b3525b6f9"
+    },
+    {
+      "id": "R6-T1",
+      "title": "修复 城市动态生态：行人避障受惊、社会车流与警戒联动",
+      "owner": "城市生态AI工程师",
+      "status": "passed",
+      "commit": "3ea6c5a370bca8082ce6db0f3a88291083e31081"
+    },
+    {
+      "id": "R6-T4",
+      "title": "修复 Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "passed",
+      "commit": "95af38764b81e585b20a993cc32001ac6934e88b"
+    },
+    {
+      "id": "R7-T1",
+      "title": "修复 Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "unchanged_ok",
+      "commit": "95af38764b81e585b20a993cc32001ac6934e88b"
+    },
+    {
+      "id": "R7-T2",
+      "title": "修复 定点修复 Unity 失败文件，保留所有验收断言",
+      "owner": "Unity",
+      "status": "passed",
+      "commit": "5cdfd7676b8140b9ba71d6dabdd94c3c3b621f95"
+    },
+    {
+      "id": "W1-T1",
+      "title": "修复合约面板跨轮次接取幂等键误复用",
+      "owner": "战术HUD与中文UI工程师",
+      "status": "passed",
+      "commit": "14f9233fb87a2ce61717bdef93fa31b61c899027"
+    },
+    {
+      "id": "W1-T2",
+      "title": "修复 E2E 追捕三途径脱战测试衰减加速时机",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "passed",
+      "commit": "8a7fd5d4bdf857d5625cdc256d22aa516c10ccf3"
+    },
+    {
+      "id": "R8-T1",
+      "title": "修复 城市动态生态：行人避障受惊、社会车流与警戒联动",
+      "owner": "城市生态AI工程师",
+      "status": "passed",
+      "commit": "3a641f055290bd37af1aad7b87e84eebca17f80b"
+    },
+    {
+      "id": "R8-T3",
+      "title": "修复 「暗线追踪」世界实体、尾随反跟踪 AI 与地标掩体视觉",
+      "owner": "合约玩法与场景地标工程师",
+      "status": "passed",
+      "commit": "a419c1150cca1bbd5607375359727f1f0c9e72d2"
+    },
+    {
+      "id": "R8-T2",
+      "title": "修复 动态警方追捕拦截、末次位置搜索与三途径脱战",
+      "owner": "追捕与载具系统工程师",
+      "status": "passed",
+      "commit": "e1c307a22bc939619c43cc50251751c6bdbac8b4"
+    },
+    {
+      "id": "R8-T4",
+      "title": "修复 正式场景全局协同接线、生态追捕联动与存档闭环",
+      "owner": "主场景运行时集成工程师",
+      "status": "passed",
+      "commit": "132977f5ea2a8c7ffecdce4a39124f19cc45bce5"
+    },
+    {
+      "id": "R8-T5",
+      "title": "修复 Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "unchanged_ok",
+      "commit": "132977f5ea2a8c7ffecdce4a39124f19cc45bce5"
+    },
+    {
+      "id": "R9-T1",
+      "title": "修复 Windows x64 独立构建与 V2.3 正式场景端到端实机验证",
+      "owner": "构建交付与端到端QA工程师",
+      "status": "passed",
+      "commit": "fe025a8bab86a0781198b7e99cf2f0b3839ad468"
+    },
+    {
+      "id": "R9-T2",
+      "title": "修复 定点修复 Unity 失败文件，保留所有验收断言",
+      "owner": "Unity",
+      "status": "passed",
+      "commit": "cf8e96f8a7013789cc79105bbdab6097d445813c"
+    }
+  ],
+  "lastTestedCandidate": {
+    "commitSha": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+    "treeSha": "3c269aa108424db4fe0b0733d6fced49b70963ab",
+    "command": "node scripts/run-unity-tests.mjs",
+    "executedAt": "2026-12-31T11:23:22.484Z",
+    "branch": "hanser/9c9954c4-851e-4919-8090-7310b6891d5b-integrated"
+  },
+  "gates": [
+    {
+      "id": "design_review",
+      "label": "前置设计评审",
+      "status": "passed",
+      "detail": "前置设计评审通过（pass），识别 4 项风险。"
+    },
+    {
+      "id": "coding",
+      "label": "隔离 Worktree 编码",
+      "status": "passed",
+      "detail": "动态集成（2 项任务 → hanser/9c9954c4-851e-4919-8090-7310b6891d5b-integrated）修改 55 文件，集成测试通过。"
+    },
+    {
+      "id": "api_test",
+      "label": "仓库自有测试",
+      "status": "passed",
+      "detail": "node scripts/run-unity-tests.mjs (exit 0)"
+    },
+    {
+      "id": "review",
+      "label": "独立代码审查",
+      "status": "passed",
+      "detail": "变更审查 pass，阻塞 0 项，允许提交候选分支。"
+    },
+    {
+      "id": "release",
+      "label": "候选分支放行",
+      "status": "passed",
+      "detail": "存量仓库增量改造完成，候选分支 hanser/9c9954c4-851e-4919-8090-7310b6891d5b-integrated 已就绪。 Unity 结构与体验检查 structural_pass，structural_pass EXP-01,EXP-02,EXP-03,EXP-04,EXP-05。Windows 首帧仅证明启动渲染，真人试玩需单独验证。"
+    }
+  ]
+}

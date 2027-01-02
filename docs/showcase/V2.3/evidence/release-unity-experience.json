@@ -1,0 +1,156 @@
+{
+  "candidateCommit": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+  "stack": "unity",
+  "overallStatus": "structural_pass",
+  "checks": {
+    "repo": true,
+    "editMode": true,
+    "playMode": true,
+    "mcp": true
+  },
+  "snapshotAvailable": true,
+  "criteria": [
+    {
+      "id": "EXP-01",
+      "domain": "城市动态生态体验",
+      "outcome": "街道行人、社会车辆与警方巡逻自然运转，遇枪击/冲撞即时惊慌逃离，且随城市警戒等级动态调整密度与巡逻频率。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-02",
+      "domain": "「暗线追踪」合约体验",
+      "outcome": "完整走通接取任务到撤离结算全流程，尾随控距与目标反跟踪反馈明确，交付雇主或敌对势力带来可验证的报酬、声望与后续交易价格差异。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-03",
+      "domain": "动态追捕与脱战体验",
+      "outcome": "警车依行驶方向追击拦截，脱离视野后在末次位置附近搜索，玩家通过换车、进入掩体或绕行街区可稳定摆脱追捕。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-04",
+      "domain": "战术地图信息可读性",
+      "outcome": "实时小地图准确呈现任务目标、动态导航、已发现警车、搜索区域及道路封锁，步行与驾驶态自动调整显示范围。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    },
+    {
+      "id": "EXP-05",
+      "domain": "兼容性、账本准确性与交付质量",
+      "outcome": "V2.2 功能与历史存档无缝兼容，经济账本、任务结算和资产状态准确无误，Windows x64 独立版本可在正式场景稳定运行。",
+      "status": "structural_pass",
+      "evidence": [
+        "checks"
+      ]
+    }
+  ],
+  "signals": [],
+  "unverifiedItems": [],
+  "evidenceManifest": {
+    "version": 1,
+    "executionId": "9cf94f34-ac81-41e8-998d-a4c94dabc37e",
+    "adapterId": "unity",
+    "candidateCommit": "cf8e96f8a7013789cc79105bbdab6097d445813c",
+    "buildHash": "001aeebfb92718f8b49f0c0e0a03e313c54669552b08e952b2fee3ddd143683a",
+    "contractHash": null,
+    "milestone": null,
+    "capturedAt": "2026-12-31T11:43:28.086Z",
+    "entries": [
+      {
+        "id": "repo",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "static_check",
+        "evidenceLevel": "L0_STATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "editMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_editmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "playMode",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "unity_playmode_test",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "mcp",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "programmatic",
+        "evidenceLevel": "L1_PROGRAMMATIC",
+        "composited": false,
+        "artifacts": [],
+        "observations": {},
+        "verdict": "pass"
+      },
+      {
+        "id": "windows-first-frame",
+        "scenarioId": "",
+        "experienceIds": [],
+        "surfaceIds": [],
+        "captureSource": "visible_window_composited",
+        "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+        "composited": true,
+        "artifacts": [
+          {
+            "type": "screenshot",
+            "path": "DELIVERY_DIR\\first-frame.png",
+            "sha256": "b6e91cd87d271ef73f124df60ed0822c5c0ba7acfa920c3f2297437355b44feb",
+            "notes": "Launch and first frame only",
+            "captureSource": "visible_window_composited",
+            "evidenceLevel": "L3_COMPOSITED_INTERACTIVE"
+          }
+        ],
+        "observations": {
+          "bootVerified": true,
+          "gameplayVerified": false
+        },
+        "verdict": "pass"
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "inconclusive": 0,
+      "invalidated": 0,
+      "highestLevel": "L3_COMPOSITED_INTERACTIVE",
+      "hasCompositedVisual": true
+    }
+  },
+  "evidenceLevel": "L3_COMPOSITED_INTERACTIVE",
+  "captureSource": "visible_window_composited"
+}
