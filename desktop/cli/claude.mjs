@@ -1,4 +1,5 @@
 import { StringDecoder } from 'node:string_decoder';
+import { rmdir } from 'node:fs/promises';
 import path from 'node:path';
 import { runProcess } from '../../lib/runtime/managed-process.mjs';
 import { normalizeEffort } from './discovery-meta.mjs';
@@ -8,7 +9,25 @@ const COMMAND_TOOLS = new Set(['bash', 'shell', 'run_command', 'terminal']);
 const WRITE_TOOLS = new Set(['edit', 'write', 'multiedit', 'notebookedit', 'write_file', 'replace_file']);
 const TARGET_PATH_KEYS = ['file_path', 'filePath', 'path', 'target_file', 'notebook_path'];
 
-function claudeArguments({ model, reasoningEffort, native, readOnly, resumeConversationId, persistThread }) {
+// Text calls carry their own instructions. Without this, every call also sends
+// the coding-agent system prompt and loads the user's own settings.
+export const claudeTextArguments = Object.freeze([
+  '--setting-sources', '', '--system-prompt', 'Follow the instructions in the message and return only the requested output.',
+]);
+
+// A headless seat cannot answer a permission prompt, so without this it can never run
+// the tests it is asked to run. Claude Code's own sandbox confines commands to the
+// workspace and blocks the network. Native Windows has no such sandbox, so there
+// commands stay refused and the host runs the tests.
+const commandSandbox = { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false };
+
+// One --settings value only: a second one would replace the first.
+function claudeSettings(native, readOnly, platform = process.platform) {
+  const sandboxed = native && !readOnly && platform !== 'win32';
+  return JSON.stringify({ disableAllHooks: true, ...(sandboxed && { sandbox: commandSandbox }) });
+}
+
+function claudeArguments({ model, reasoningEffort, native, readOnly, resumeConversationId, persistThread, platform }) {
   const args = [
     '--print',
     '--output-format', 'stream-json',
@@ -16,11 +35,11 @@ function claudeArguments({ model, reasoningEffort, native, readOnly, resumeConve
     '--disable-slash-commands',
     '--strict-mcp-config',
     '--mcp-config', '{"mcpServers":{}}',
-    '--settings', '{"disableAllHooks":true}',
+    '--settings', claudeSettings(native, readOnly, platform),
   ];
 
   if (!native) {
-    args.push('--tools', '', '--no-session-persistence');
+    args.push('--tools', '', '--no-session-persistence', ...claudeTextArguments);
   } else if (readOnly) {
     args.push(
       '--tools', 'Read,Glob,Grep',
@@ -48,6 +67,12 @@ function claudeArguments({ model, reasoningEffort, native, readOnly, resumeConve
     args.push('--effort', effort);
   }
   return args;
+}
+
+// The sandbox leaves an empty .claude/.cc-writes behind. rmdir only removes empty
+// directories, so anything written there still reaches the protected-file check.
+async function removeSandboxMarkers(cwd) {
+  for (const name of ['.claude/.cc-writes', '.claude']) await rmdir(path.join(cwd, name)).catch(() => {});
 }
 
 function claudeProcessEnv(cwd, env, native) {
@@ -84,6 +109,37 @@ function addInt(target, field, value) {
   if (Number.isSafeInteger(value) && value >= 0) {
     target[field] = (target[field] ?? 0) + value;
   }
+}
+
+// Claude Code stores a conversation under the directory that started it.
+const conversationCwds = new Map();
+
+export function claudeSeat(conversationId, cwd) {
+  if (!conversationId) return { conversationId: null, sessionMode: 'fresh' };
+  return conversationCwds.get(conversationId) === path.resolve(cwd)
+    ? { conversationId, sessionMode: 'resume_requested' } : { conversationId: null, sessionMode: 'fresh_unbound' };
+}
+
+function recordConversationCwd(native, conversationId, cwd) {
+  if (!native || !conversationId) return;
+  if (conversationCwds.size >= 256) conversationCwds.delete(conversationCwds.keys().next().value);
+  conversationCwds.set(conversationId, path.resolve(cwd));
+}
+
+// input_tokens leaves out both cache reads and cache writes.
+function recordContext(state, usage) {
+  if (!usage || typeof usage !== 'object') return;
+  const size = {};
+  for (const key of ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']) addInt(size, 'tokens', usage[key]);
+  if (size.tokens > (state.usage.contextTokens ?? 0)) state.usage.contextTokens = size.tokens;
+}
+
+function recordUsage(state, usage) {
+  if (!usage || typeof usage !== 'object') return;
+  addInt(state.usage, 'inputTokens', usage.input_tokens);
+  addInt(state.usage, 'inputTokens', usage.cache_creation_input_tokens);
+  addInt(state.usage, 'outputTokens', usage.output_tokens);
+  addInt(state.usage, 'cachedInputTokens', usage.cache_read_input_tokens);
 }
 
 function reportClaudeToolUse(block, { seenTools, readOnly, onEvent }) {
@@ -137,6 +193,7 @@ function createClaudeStream({ native, readOnly, onChunk, onEvent }) {
       state.conversationId = row.session_id;
     }
     if (row.type === 'assistant') {
+      if (!row.parent_tool_use_id) recordContext(state, row.message?.usage);
       const { violation } = handleAssistantBlocks(row, { native, readOnly, seenTools, onEvent, onChunk, state });
       if (violation) nativeViolation = true;
       return;
@@ -150,11 +207,7 @@ function createClaudeStream({ native, readOnly, onChunk, onEvent }) {
       if (typeof row.result === 'string' && row.result) {
         state.text = row.result;
       }
-      if (row.usage && typeof row.usage === 'object') {
-        addInt(state.usage, 'inputTokens', row.usage.input_tokens);
-        addInt(state.usage, 'outputTokens', row.usage.output_tokens);
-        addInt(state.usage, 'cachedInputTokens', row.usage.cache_read_input_tokens);
-      }
+      recordUsage(state, row.usage);
     }
   }
 
@@ -222,10 +275,11 @@ export async function runClaude({
   onEvent,
   onUsage,
   run = runProcess,
+  platform,
 }) {
   signal?.throwIfAborted();
   if (Buffer.byteLength(prompt) > 4 * 1024 * 1024) throw new Error('当前请求超过本机 CLI 的输入范围。');
-  const args = claudeArguments({ model, reasoningEffort, native, readOnly, resumeConversationId, persistThread });
+  const args = claudeArguments({ model, reasoningEffort, native, readOnly, resumeConversationId, persistThread, platform });
   const { onStdout, finish } = createClaudeStream({ native, readOnly, onChunk, onEvent });
   const runEnv = claudeProcessEnv(cwd, env, native);
   onUsage?.({ sent: true });
@@ -237,10 +291,11 @@ export async function runClaude({
     onStdout,
     timeoutMs,
     maxOutputBytes: (native ? 32 : 4) * 1024 * 1024,
-  });
+  }).finally(() => native && !readOnly && removeSandboxMarkers(cwd));
   signal?.throwIfAborted();
   const state = finish(output);
   onUsage?.({ usage: state.usage });
+  recordConversationCwd(native, state.conversationId, cwd);
   return {
     text: state.text,
     usage: state.usage,

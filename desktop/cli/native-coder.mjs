@@ -4,12 +4,12 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { withUnityCheckCli } from './unity-check-cli.mjs';
 import { createUnityQuickCheckBridge } from '../../lib/runtime/unity-quick-check.mjs';
-import { isWindowsUnitySandbox, runAppServer } from './app-server.mjs';
-import { withNativeCopy, withReadOnlyCopy } from './native-workspace.mjs';
+import { isWindowsUnitySandbox, openAgentThread, runAppServer } from './app-server.mjs';
+import { openReadOnlyCopy, withNativeCopy, withReadOnlyCopy } from './native-workspace.mjs';
 import { withProjectedExecutionWorkspace } from '../../lib/runtime/execution-workspace.mjs';
 import { antigravitySeat, runAntigravity } from './antigravity.mjs';
 import { runOpenCode } from './opencode.mjs';
-import { runClaude } from './claude.mjs';
+import { claudeSeat, runClaude } from './claude.mjs';
 import { canResumePi, runPi } from './pi.mjs';
 import { canResumeGemini, runGemini } from './gemini.mjs';
 import {
@@ -308,6 +308,7 @@ function transportSeat(id, supported) {
 
 const NATIVE_SEATS = {
   agy: antigravitySeat,
+  claude: claudeSeat,
   gemini: id => transportSeat(id, canResumeGemini(id)),
   pi: async (id, cwd) => transportSeat(id, await canResumePi(id, cwd)),
   opencode: id => transportSeat(id, true),
@@ -699,17 +700,78 @@ async function invokeValidReaderReply(adapter, args, body, runSignal) {
   return mergeReaderResponses(first, retry);
 }
 
+// Gemini has no stable conversation id. Codex threads stay in memory only.
+const CONVERSATION_EXECUTORS = new Set(['agy', 'claude', 'codex', 'opencode', 'pi']);
+
+// Codex keeps its thread ephemeral: the app-server process holds it for this one
+// decision and nothing can resume it afterwards.
+async function closeThread(conversation) {
+  const thread = conversation.thread;
+  conversation.thread = null;
+  await thread?.close();
+}
+
+function codexThreadInvoker(conversation) {
+  return async args => {
+    if (!args.resumeConversationId) await closeThread(conversation);
+    conversation.thread ??= await openAgentThread({ launch: args.launch, cwd: args.cwd, model: args.model, signal: args.signal });
+    const response = await conversation.thread.turn(args);
+    const cap = defaultSeatContextSoftCap();
+    if (cap > 0 && response.usage?.contextTokens >= cap) await closeThread(conversation);
+    return response;
+  };
+}
+
+function conversationAdapter(adapter, conversation, injected) {
+  if (!conversation || injected || adapter.executor !== 'codex') return adapter;
+  return { ...adapter, invoke: codexThreadInvoker(conversation), resolveSeat: () => conversation.thread
+    ? { conversationId: conversation.thread.id, sessionMode: 'resume_requested' } : { conversationId: null, sessionMode: 'fresh' } };
+}
+
+async function openConversationWorkspace(conversation, scope, signal) {
+  const copy = await openReadOnlyCopy(scope, signal);
+  return { run: copy.run, async close() {
+    try { await closeThread(conversation); } finally { await copy.close(); }
+  } };
+}
+
+// A caller that asks several questions in a row keeps one snapshot open, so the
+// CLI can resume. The caller closes the conversation.
+async function readerWorkspace(conversation, scope, signal, execute) {
+  if (!conversation) return withReadOnlyCopy(scope, signal, execute);
+  conversation.workspace ??= await openConversationWorkspace(conversation, scope, signal);
+  try {
+    return await conversation.workspace.run(signal, execute);
+  } catch (error) {
+    // The snapshot may have been touched. A later call starts over with everything.
+    const stale = conversation.workspace;
+    conversation.workspace = null;
+    conversation.deliveredId = null;
+    await stale.close();
+    throw error;
+  }
+}
+
+// Only a conversation that already holds this caller's full request may get the
+// follow-up alone. Any other id, including one from an earlier task, gets everything.
+function readerBody(body, conversation, resumeId) {
+  const followUp = conversation?.followUp;
+  return followUp && resumeId && resumeId === conversation.deliveredId ? { ...body, messages: followUp } : body;
+}
+
 // Each seat gets an isolated read-only snapshot; sequential calls for the same
 // native role seat reuse conversation memory within the same run.
 export function createNativeReader({ launch, model, reasoningEffort, run, role, scope,
   nativeSessions = createNativeSessions(), execute }) {
   const textOnly = launch?.key === 'opencode' && TEXT_ONLY_OPENCODE_NODES.has(scope?.nodeId);
-  const adapter = resolveNativeAdapter(launch, execute, true, textOnly);
+  const baseAdapter = resolveNativeAdapter(launch, execute, true, textOnly);
   return {
     model, reasoningEffort, nativeAgent: true, readOnly: true,
-    baseUrl: adapter.transport + '://' + scope.nodeId + '/' + (scope.commit || 'new'),
+    baseUrl: baseAdapter.transport + '://' + scope.nodeId + '/' + (scope.commit || 'new'),
     async chat(opts) {
       const { signal, purpose } = opts;
+      const conversation = CONVERSATION_EXECUTORS.has(baseAdapter.executor) ? opts.conversation : null;
+      const adapter = conversationAdapter(baseAdapter, conversation, Boolean(execute));
       const effectiveEffort = opts.reasoningEffort ?? reasoningEffort;
       const body = { messages: opts.messages, tools: opts.tools, tool_choice: opts.toolChoice,
         response_format: opts.jsonMode, max_tokens: opts.maxOutputTokens };
@@ -719,7 +781,7 @@ export function createNativeReader({ launch, model, reasoningEffort, run, role, 
       const seat = nativeSessions.acquireSeat?.(run, seatKey, { executor: adapter.executor, model, commit: scope.commit })
         ?? { conversationId: null, memoryContext: '', persistThread: false, release() {} };
       try {
-        const result = await withReadOnlyCopy(scope, signal, async (cwd, files) => {
+        const result = await readerWorkspace(conversation, scope, signal, async (cwd, files) => {
           const skipEvidence = PRE_CODING_READER_NODES.has(scope.nodeId) && !scope.repoPath && !scope.files?.length;
           const inlineEvidence = !skipEvidence && scope.nodeId !== 'meeting'
             ? readerEvidence(files, body, scope.requestedSources, scope.evidencePaths) : '';
@@ -730,11 +792,14 @@ export function createNativeReader({ launch, model, reasoningEffort, run, role, 
           const invokeChecked = args => invokeValidReaderReply(adapter, args, body, runSignal);
           try {
             const activeSeat = await workspaceSeat(adapter,seat,cwd,meta);
+            const partial = id => readerBody(body, conversation, id);
+            // A held Codex thread already has the excerpts from its first message.
+            const evidenceFor = id => partial(id) === body ? evidence : '';
             const response = await invokeWithSeat(invokeChecked, activeSeat, (resumeConversationId,handoff) => ({
               launch, cwd, model, reasoningEffort: effectiveEffort, readOnly: true, outputSchema: opts.outputSchema,
               ...(resumeConversationId ? { resumeConversationId } : {}),
-              ...(seat.persistThread ? { persistThread: true } : {}),
-              prompt: readerPrompt(scope, body, Boolean(resumeConversationId), seat.memoryContext || '', textOnly || skipEvidence, evidence, handoff),
+              ...(seat.persistThread || conversation ? { persistThread: true } : {}),
+              prompt: readerPrompt(scope, partial(resumeConversationId), Boolean(resumeConversationId), seat.memoryContext || '', textOnly || skipEvidence, evidenceFor(resumeConversationId), handoff),
               textOnlyPrompt: readerPrompt(scope, body, false, seat.memoryContext || '', true, inlineEvidence, handoff),
               signal: runSignal,
               onEvent: session.onEvent, onReady: session.onReady, onUsage: update => Object.assign(meta, update),
@@ -748,7 +813,9 @@ export function createNativeReader({ launch, model, reasoningEffort, run, role, 
             });
             session.signal.throwIfAborted();
             if (session.info.writeAttempted) throw Error('只读任务出现文件变更，已拒绝该结果。');
-            return readResponse(response.text, body);
+            const reply = readResponse(response.text, body);
+            if (conversation) conversation.deliveredId = nextConversationId(response, activeSeat.conversationId);
+            return reply;
           } finally { session.close(); }
         });
         return { ...result, receipt: makeReceipt(meta, purpose) };

@@ -244,22 +244,45 @@ async function overlayVisualQaScreenshots(before, repoPath, signal, priorityPath
   }
 }
 
-export async function withReadOnlyCopy(scope, signal, execute) {
+async function readOnlySource(scope, signal) {
   const before = scope.repoPath
     ? await readGitSnapshot({ ...scope, include: includeSource, maxFiles, maxBytes, signal })
     : candidateSnapshot(scope.files);
   if (scope.repoPath && scope.includeVisualQa !== false) {
     await overlayVisualQaScreenshots(before, scope.repoPath, signal, scope.visualQaPaths);
   }
-  return withSnapshot(before, signal, async cwd => {
-    const response = await execute(cwd, before);
-    signal?.throwIfAborted();
-    const after = await snapshot(cwd, { signal });
-    if (before.size !== after.size || [...before].some(([key, data]) => !after.get(key)?.equals(data))) {
-      throw Error('只读任务修改了快照，已拒绝该结果。');
-    }
-    return response;
-  });
+  return before;
+}
+
+async function readUnchanged(cwd, before, signal, execute) {
+  const response = await execute(cwd, before);
+  signal?.throwIfAborted();
+  const after = await snapshot(cwd, { signal });
+  if (before.size !== after.size || [...before].some(([key, data]) => !after.get(key)?.equals(data))) {
+    throw Error('只读任务修改了快照，已拒绝该结果。');
+  }
+  return response;
+}
+
+export async function withReadOnlyCopy(scope, signal, execute) {
+  const before = await readOnlySource(scope, signal);
+  return withSnapshot(before, signal, cwd => readUnchanged(cwd, before, signal, execute));
+}
+
+/** A read-only snapshot kept for several calls. CLIs find a conversation by its directory. */
+export async function openReadOnlyCopy(scope, signal) {
+  const before = await readOnlySource(scope, signal);
+  const cwd = await mkdtemp(path.join(tmpdir(), 'tf-seat-'));
+  try {
+    await fillSnapshot(cwd, before, signal);
+  } catch (error) {
+    await removeSnapshotDir(cwd);
+    throw error;
+  }
+  return {
+    run: (runSignal, execute) => readUnchanged(cwd, before, runSignal, execute),
+    close: () => removeSnapshotDir(cwd),
+  };
 }
 
 const TRANSIENT_CLEANUP_CODES = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']);
@@ -277,16 +300,20 @@ export async function removeSnapshotDir(cwd, rmImpl = rm) {
   }
 }
 
+async function fillSnapshot(cwd, before, signal) {
+  await mkdir(path.join(cwd, '.hanser-tmp'));
+  for (const [rel, value] of before) {
+    signal?.throwIfAborted();
+    const target = path.join(cwd, rel);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, value, { flag: 'wx', signal });
+  }
+}
+
 async function withSnapshot(before, signal, execute) {
   const cwd = await mkdtemp(path.join(tmpdir(), 'tf-native-'));
   try {
-    await mkdir(path.join(cwd, '.hanser-tmp'));
-    for (const [rel, value] of before) {
-      signal?.throwIfAborted();
-      const target = path.join(cwd, rel);
-      await mkdir(path.dirname(target), { recursive: true });
-      await writeFile(target, value, { flag: 'wx', signal });
-    }
+    await fillSnapshot(cwd, before, signal);
     return await execute(cwd);
   } finally {
     await removeSnapshotDir(cwd);

@@ -435,7 +435,7 @@ export async function runAppServer(options) {
 }
 
 // A resident lead thread is scoped to one HANSER conversation, directory, model and grant policy.
-// Only the active turn may invoke its bridge; ordinary software seats remain one-shot and isolated.
+// Without a bridge it is a plain read-only reader. Only the active turn may invoke its bridge; ordinary software seats remain one-shot and isolated.
 export async function openAgentThread({launch,cwd,model,bridge,signal,boot=serverProcess,resumeThreadId=null,forkFromThreadId=null,persistThread=false}) {
   let current=null,closed=false,previous=null;
   const seen=new Set(),finished=new Set();
@@ -453,7 +453,7 @@ export async function openAgentThread({launch,cwd,model,bridge,signal,boot=serve
     const text=JSON.stringify(results);
     return {success:results.every(r=>r.ok),contentItems:[{type:'inputText',text:text.length>20000?text.slice(0,20000)+'…已截断':text}]};
   }
-  const rpc=connect(boot(launch,cwd,true,true),notify,tool);
+  const rpc=connect(boot(launch,cwd,true,Boolean(bridge)),notify,bridge&&tool);
   const readyDeadline=executionDeadline(signal,limits.handshake);
   let ready;
   try {
@@ -467,7 +467,7 @@ export async function openAgentThread({launch,cwd,model,bridge,signal,boot=serve
     closed=true;
     await rpc.close();
   };
-  async function turn({prompt,reasoningEffort,signal,invoke,onReady,onEvent=()=>{},onDelta,onUsage,timeoutMs=limits.turn}){
+  async function turn({prompt,reasoningEffort,outputSchema,signal,invoke,onReady,onEvent=()=>{},onDelta,onUsage,timeoutMs=limits.turn}){
     if(closed||current)throw failure('原生会话已关闭或正在工作。');
     signal.throwIfAborted();
     const state={done:Promise.withResolvers(),completed:false,onDelta,baseline:previous,
@@ -476,7 +476,7 @@ export async function openAgentThread({launch,cwd,model,bridge,signal,boot=serve
     const wait=promise=>Promise.race([promise,rpc.failed,deadline.promise]);
     current={state,invoke,signal,onEvent};
     try{
-      const response=await executeTurn(rpc,state,wait,ready,{cwd,prompt,reasoningEffort,readOnly:true,signal,onReady,onUsage});
+      const response=await executeTurn(rpc,state,wait,ready,{cwd,prompt,reasoningEffort,outputSchema,readOnly:true,signal,onReady,onUsage});
       previous=state.total;
       return {...response,threadId:ready.thread.id,turnId:state.turnId};
     }catch(err){
