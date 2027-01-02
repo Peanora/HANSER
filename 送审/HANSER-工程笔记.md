@@ -187,7 +187,7 @@ HANSER 是一个面向多智能体协作的软件研发工作台：接收需求�
 
 ## 五、存量演进切片：任务台账从 V1 到 V2
 
-[12 月 18 日](HANSER-Git历史索引.md#d1218) 的任务台账迭代验证了在存量代码基础上扩展接口并保持向后兼容的流程（详见 [复现工程与历史依据](task-ledger/README.md)）：
+[12 月 18 日](HANSER-Git历史索引.md#d1218) 的任务台账迭代验证了在存量代码基础上扩展接口并保持向后兼容的流程（详见 [复现工程与历史依据](../docs/engineering/task-ledger/README.md)）：
 
 - **兼容性约束**：V1（运行 `ae699acc`）支持新建任务、状态变更及按状态/优先级筛选，`list(filter)` 直接返回任务数组。V2（运行 `51ba1807`）需同时返回列表、总数及 `open` / `in_progress` / `done` 各状态计数，同时保持现有按数组消费 `list()` 的调用方零改动。
 - **统计口径约定**：当台账包含 1 条 `open`（Beta）与 1 条 `done`（Alpha）且筛选条件为“只看已完成”时，统计值按**当前筛选结果**计算（`totalCount = 1`），而非全局计数。该约定由主管工单明确写入，实现上保留 `list()` 不变，新增 `listWithMeta()` 复用同一筛选逻辑：
@@ -282,4 +282,4 @@ function listWithMeta(filter = {}) {
 - [《霓虹街区：法外账本》五版演进与送审核对表](../docs/showcase/REVIEW.md)
 - [附录一：逐提交 Git 历史索引（截至 12.26 快照，1,825 个提交对象）](HANSER-Git历史索引.md)
 - [附录二：分支、PR 合并与历史工作树索引（截至 12.26 快照）](HANSER-分支与合并索引.md)
-- [复现工程：任务台账 V1 → V2 对照库与测试](task-ledger/README.md)
+- [复现工程：任务台账 V1 → V2 对照库与测试](../docs/engineering/task-ledger/README.md)

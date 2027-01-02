@@ -36,17 +36,6 @@
 - **运行与哈希索引**：[`跨栈复杂项目交付索引.md`](跨栈复杂项目交付索引.md)
 - **说明**：逐项给出 PPT 第 25 页 5 个跨栈项目（审批 Web、核销 CLI、离线甘特 SPA、优惠券 SDK、Webhook/MCP）的 `runId`、候选提交、模型与三类用量口径、64 位 `delivery.zip` SHA-256、非跳过冷启动实测结果、同轮验收数及与 `examples/` 历史记录的新旧对照关系。
 
-### 3. 轻量离线复现案例：《任务台账》V1 → V2
-
-- **目录入口**：[`./task-ledger/`](task-ledger/README.md)
-- **说明**：按真实多轮增量实验重建的零依赖 Node.js 任务台账核心库（V1 基础筛选 → V2 兼容旧接口并新增筛选统计）。无需配置任何模型密钥，10 秒即可在本机跑完 13 项跨版本兼容测试：
-
-```powershell
-cd 送审/task-ledger
-node demo.mjs
-node --test tests/store.test.mjs
-```
-
 ---
 
 ## 三、工程过程记录
