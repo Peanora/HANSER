@@ -25,10 +25,6 @@
 
 《软件工程与项目实践》第 1 组。评审老师可以从这里开始看。
 
-### 预答辩 PPT
-
-**[HANSER 预答辩 PPT](送审/HANSER_预答辩.pptx)**（12 页，讲稿在每页备注里）
-
 ### 案例项目：《霓虹街区：法外账本》
 
 **[案例仓库](https://github.com/Peanora/Neon-District-Outlaw-Ledger)**　一款 Unity 第三人称都市游戏，可以接合约、战斗、驾驶、买车、尾随调查与应对警方追捕，并在总账里核对每笔收支。HANSER 在同一份工程上连续做了五版，每一版都接着前一版的代码改。
@@ -57,7 +53,7 @@
 
 ### 辅助材料
 
-[送审目录](送审/README.md) · [五版对照](docs/showcase/README.md) · [V2.3 验收记录](docs/showcase/V2.3/evidence/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
+[五版对照](docs/showcase/README.md) · [V2.3 验收记录](docs/showcase/V2.3/evidence/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md) · [Git 历史](docs/engineering/HANSER-Git历史索引.md) · [分支与合并](docs/engineering/HANSER-分支与合并索引.md) · [任务台账复现](docs/engineering/task-ledger/README.md)
 
 ## 工作台能做什么
 
