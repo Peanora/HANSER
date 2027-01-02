@@ -10,48 +10,42 @@
   <img src="https://img.shields.io/badge/Windows%20%7C%20macOS-0078D4?style=flat-square" alt="Windows | macOS" />
   <img src="https://img.shields.io/badge/Node-%3E%3D22.21-339933?style=flat-square" alt="Node.js 22.21+" />
   <img src="https://img.shields.io/badge/Electron-47848F?style=flat-square" alt="Electron" />
+  <img src="https://img.shields.io/badge/Architecture-Local--First-111111?style=flat-square" alt="Local-First" />
   <a href="#支持的工具与模型"><img src="https://img.shields.io/badge/CLI-37-635BFF?style=flat-square" alt="37 款 CLI" /></a>
   <a href="#支持的工具与模型"><img src="https://img.shields.io/badge/API-20-E97722?style=flat-square" alt="20 个 API 预设" /></a>
 </p>
 
-<p align="center"><strong>把 AI 写代码变成真正的软件工程：先对齐需求，再分头开发，最后独立验真货。</strong></p>
+<p align="center"><strong>本地优先的多智能体软件工程编排与受控交付工作台。</strong></p>
 
 <p align="center">
-  <a href="#送审">送审</a> · <a href="#hanser-怎么做软工">核心特色与实机</a> · <a href="#支持的工具与模型">本机 CLI 与 API</a> · <a href="#快速启动">快速启动</a> · <a href="docs/GUIDE.md">使用手册</a>
+  <a href="#送审">送审</a> · <a href="#架构与工程机制">架构与机制</a> · <a href="#支持的工具与模型">工具与模型</a> · <a href="#快速启动">快速启动</a> · <a href="docs/GUIDE.md">使用手册</a>
 </p>
 
 ## 送审
 
-所有送审文件统一放在 [`送审/`](送审/README.md) 目录：
+所有答辩与过程复核材料归档在 [`送审/`](送审/README.md) 目录，平台设计与接口文档一并列于下表供查阅：
 
-| 材料 | 入口 | 说明 |
+| 类别 | 入口 | 说明 |
 | --- | --- | --- |
 | **预答辩 PPT** | [HANSER_软件工程答辩.pptx](送审/HANSER_软件工程答辩.pptx) · [PDF 在线看](送审/HANSER_软件工程答辩.pdf) | 26 页，备注栏已完整写入逐页答辩讲稿 |
 | **产品宣传视频** | [HANSER_宣传视频.mp4](送审/HANSER_宣传视频.mp4) | 2 分钟 1080p，含配音与底部字幕 |
-| **工程过程材料** | [送审导读](送审/README.md) · [工程笔记](送审/HANSER-工程笔记.md) · [Git 历史索引](送审/HANSER-Git历史索引.md) · [分支与合并索引](送审/HANSER-分支与合并索引.md) | 完整记录 7 周演进、踩坑复盘与真实提交历史 |
+| **工程过程材料** | [送审导读](送审/README.md) · [工程笔记](送审/HANSER-工程笔记.md) · [Git 历史索引](送审/HANSER-Git历史索引.md) · [分支与合并索引](送审/HANSER-分支与合并索引.md) | 7 周演进、踩坑复盘、1,825 个提交对象与分支索引 |
+| **设计与接口文档** | [文档总导航](docs/README.md) · [现状与能力边界](docs/STATUS.md) · [实现架构](docs/PROTOTYPE_DESIGN.md) · [接口说明](docs/API.md) · [协作约定](AGENTS.md) | 系统模块边界、接口契约、已验证与待验证清单 |
 
-<p align="center">
-  <a href="./送审/HANSER_宣传视频.mp4">
-    <img src="./docs/readme/hanser-film-poster.jpg" width="880" alt="点击观看 HANSER 2 分钟产品宣传视频" />
-  </a>
-  <br />
-  <sub>点击上方封面观看 2 分钟产品宣传视频（<a href="./送审/HANSER_宣传视频.mp4"><code>送审/HANSER_宣传视频.mp4</code></a>）</sub>
-</p>
+### 案例一：《霓虹街区：法外账本》（Unity 6 第三人称都市游戏，V1 → V2.3）
 
-### 案例一：《霓虹街区：法外账本》（Unity 6 第三人称都市游戏，V1 → V2.3 五版演进）
+对同一份 Unity 6 工程连续完成 **5 个版本**的增量迭代：从 V1 的港湾骨架与复式总账，演进到 V2.3 的行人车流生态、分支合约「暗线追踪」、定向警方追捕、自适应战术小地图及旧存档兼容。
 
-我们用 HANSER 对同一份 Unity 6 游戏工程连续做了 **5 个版本**的增量开发：从最初的港湾骨架和记账本，一路做成带有行人车流、分支任务「暗线追踪」、警车定向追捕和自适应小地图的 3D 都市游戏，并兼容旧版本存档。
+- **交付结果**：V2.3 最终候选通过 **142 项 Unity 自动化测试**（90 EditMode + 52 PlayMode，0 失败 0 跳过）、**4 席独立代码审查零阻塞**，并打出独立 Windows 可执行包通过首帧画面校验；较 V2.2 历时从 10h 55m 降至 3h 25m，模型调用从 114 次降至 61 次，宿主故障归零。
+- **真实过程**：五版全程**未由人工修改候选游戏源码或放宽测试断言**；过程中包含多轮自动返工与断点续跑（并非单次零中断跑通），终审席也如实记录了 AI 编写的 PlayMode 测试中 3 处步进/瞬移加速捷径（`BUG-R1-04..06`）。
 
-- **交付结果**：最终版（V2.3）通过 **142 项 Unity 自动化测试**（90 EditMode + 52 PlayMode，0 失败 0 跳过）、**4 席独立代码审查零阻塞**，并打出独立 Windows 可执行包通过首帧画面校验。对比上一版 V2.2，历时从 10 小时 55 分降到 3 小时 25 分，模型调用从 114 次降到 61 次，宿主故障归零。
-- **真实过程**：五个版本**没由人工手改一行游戏代码，也没放宽任何测试标准**；但它不是“点一下零中断跑通”，中间经历了多轮自动返工和断点续跑。终审也如实揪出了 AI 写的 3 处测试加速捷径（记在审查报告里，不做美化）。
-
-**[案例项目仓库（main）](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [Release 版本页](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases) · [五版图文对照](docs/showcase/README.md) · [V2.3 测试与证据](docs/showcase/V2.3/evidence/README.md) · [V2.2 实机演示视频](docs/showcase/V2.2/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
+**[案例仓库（main）](https://github.com/Peanora/Neon-District-Outlaw-Ledger)** · [Release 版本页](https://github.com/Peanora/Neon-District-Outlaw-Ledger/releases) · [五版图文对照](docs/showcase/README.md) · [V2.3 测试与证据](docs/showcase/V2.3/evidence/README.md) · [V2.2 实机演示视频](docs/showcase/V2.2/README.md) · [13 个自动返工实例](docs/showcase/REPLAY.md) · [送审核对表](docs/showcase/REVIEW.md)
 
 | V1 · 港湾起点（33 项测试通过） | V2.2 · 雨夜驾驶（113 项测试通过） | V2.3 · 暗线追踪与追捕（142 项测试通过） |
 | --- | --- | --- |
 | ![V1 港湾起点](docs/showcase/V1/scene.png) | ![V2.2 雨夜驾驶](docs/showcase/V2.2/scene.jpg) | ![V2.3 动态追捕与小地图](docs/showcase/V2.3/pursuit.png) |
 
-| 版本 | 这一版加了什么 | Unity 测试 | 历时 / 模型调用 | 审查与证据 |
+| 版本 | 新增内容 | Unity 测试 | 历时 / 模型调用 | 审查与证据 |
 | --- | --- | ---: | --- | --- |
 | [V1](docs/showcase/V1/README.md) | 港湾街区骨架、接单驾驶与复式总账 | 33/33 | 7h 15m · 129 次 | 0 阻塞 · [证据](docs/showcase/V1/evidence/README.md) |
 | [V2](docs/showcase/V2/README.md) | 黑市车库劫案、警戒路障与动态手续费 | 57/57 | 3h 44m · 68 次 | 0 阻塞 · [证据](docs/showcase/V2/evidence/README.md) |
@@ -61,31 +55,28 @@
 
 ### 案例二：《任务台账》V1 → V2（零依赖本地复现）
 
-按真实多轮增量实验重建的 Node.js 小型核心库：V1 实现建单与筛选，V2 保持旧接口兼容并新增按筛选结果统计数量的 `listWithMeta()`。不需要任何模型密钥，在 [`送审/task-ledger/`](送审/task-ledger/README.md) 下跑两条命令，10 秒即可复验 13 项回归测试。
+按真实多轮增量实验重建的 Node.js 核心库：V1 实现建单与筛选，V2 保持旧接口兼容并新增按筛选结果统计数量的 `listWithMeta()`。免模型密钥、免第三方依赖，在 [`送审/task-ledger/`](送审/task-ledger/README.md) 执行 `node demo.mjs` 与 `node --test tests/store.test.mjs`，10 秒可复验 13 项跨版本回归测试。
 
-## HANSER 怎么做软工
+## 架构与工程机制
 
-普通 AI 编程工具适合“聊着写几段代码”，但做稍大一点的工程经常前面写后面忘、改坏旧功能、甚至自己糊弄测试。HANSER 靠 **三条硬规矩** 把多 Agent 开发管起来：
+HANSER 的设计目标不是做一个多窗口聊天壳，而是把**需求冻结、隔离并行、失败归因、独立验收与发布门禁**固化进本地确定性控制器，由平台校验约束，而不是指望模型口头自律。
 
-1. **先吵明白需求，再动手写代码**　需求写得含糊，就拉产品、架构、测试三个角色开圆桌互相挑刺，自动揪出和原文打架的地方，敲定基线再动工；需求本来就写得很清楚的，直接跳过废话省时间。[规格评审](docs/SPECIFICATION_MEETING.md)
-2. **分分支并行开发，写错不串味**　每个任务领一个独立的 `git worktree` 和一份“只准改这些文件”的白名单，越界直接拦住。哪一步测挂了，动态主管只查失败日志和相关源码，把问题退回原负责人定点修，支持中途暂停、断点接着跑。[桌面工作流](docs/DESKTOP.md) · [动态主管](docs/DYNAMIC_SUPERVISOR_RUNTIME.md)
-3. **写代码的人，不准自己批改试卷**　开发、测试和四席代码审查完全分开。Web 项目导出源码 ZIP 后放到干净空目录重新启动、用真浏览器点一遍；Unity 项目跑自动化测试、拍 5 个机位检查画面亮暗，并打出独立 `.exe` 验证首帧渲染。没跑过的测试老实标未执行，绝不蒙混放行。[交付流程](docs/UNIVERSAL_DELIVERY_ARCHITECTURE.md)
+| 工程风险 | HANSER 约束机制 | 依据与文档 |
+| --- | --- | --- |
+| 需求有歧义就开工，编码后大面积返工 | 拆分「需求清晰度」与「实现难度」：规则明确时跳过冗余讨论；存在歧义或边界冲突时启动产品、架构、测试三方圆桌，通过原文冲突检查并锁定基线指纹后再排期 | [规格评审](docs/SPECIFICATION_MEETING.md) |
+| 多 Agent 并发改动互相覆盖或改坏无关文件 | 先冻结公共入口与模块契约，再按任务卡分配独立 `git worktree` 与文件写入白名单；越界改动直接拒收，触发合并冲突时退回串行安全集成 | [桌面工作流](docs/DESKTOP.md) · [分阶段并行](docs/STAGE_COORDINATION.md) |
+| 验收失败后整包重写，Token 失控且原地打转 | 动态主管采用分页只读查证（先看目录、再按失败编号读取断言与源码快照），按文件归属定向召回原责任卡或拆卡修复；无实质测试进展自动熔断，支持检查点断点续跑 | [动态主管](docs/DYNAMIC_SUPERVISOR_RUNTIME.md) · [运行与版本](docs/PROJECT_SPACE.md) |
+| 开发者自测放水、脱离工作区无法运行 | 编码与验收/四席代码审查角色隔离：Web 交付先封 ZIP 并在干净空目录冷启跑真实 HTTP、SQLite 重启与浏览器交互；Unity 交付执行自动化测试、MCP 宿主检查、5 视角画面亮暗检测与 Windows 独立包首帧校验 | [通用交付架构](docs/UNIVERSAL_DELIVERY_ARCHITECTURE.md) · [审查成本控制](docs/REVIEW_COST_CONTROL.md) |
+
+所有运行状态、审批票据、用量回执与交付包哈希均持久化在本地 SQLite 台账中；桌面端同时提供 5 席常驻项目角色（架构、后端、前端、测试、主管），支持群聊讨论与 `.hanser/bots/*.md` 本地记忆同步。
 
 ![HANSER 全局调度与五阶段闭环架构](docs/readme/architecture-flow.png)
 
-### 工作台实机界面
-
-| 1. 三方需求圆桌：互相挑刺、自动核对原文冲突 | 2. 任务编排图：多分支并行推进到 V2.3 实机交付 |
-| --- | --- |
-| ![三方需求圆桌](docs/readme/workbench-roundtable.png) | ![任务编排图与 V2.3 实机交付](docs/readme/workbench-dag-unity.png) |
-| **3. 独立测试与视觉验收：测试明细 + 5 视角画面检查** | **4. 常驻项目班底：5 席群聊协作 + 本地 Markdown 记忆** |
-| ![独立测试与视觉验收](docs/readme/workbench-visual-qa.png) | ![常驻项目班底与群聊协作室](docs/readme/workbench-bots.png) |
-
 ## 支持的工具与模型
 
-HANSER 跑在你自己电脑上，所有项目记录和台账都存在本地 SQLite 里，不绑定单一模型，可以按角色（需求、架构、测试、编码、审查）自由混搭。
+不绑定单一模型，可按研发角色（需求、架构、测试、编码、审查）或工作流步骤自由混用本机原生 CLI 与兼容 API。
 
-**7 款可编排本机 CLI**（安装登录后在桌面端「本机 CLI → 重新检测 → 分配角色」即可直接调度）：
+**7 款可编排本机 CLI**（安装登录后在桌面端「本机 CLI → 重新检测 → 分配角色」直接接入工作流）：
 
 <p>
   <a href="https://github.com/openai/codex"><kbd><img src="./docs/icons/cli/codex-color.svg" width="16" height="16" valign="middle" alt="" /> Codex</kbd></a> &nbsp;
@@ -97,7 +88,7 @@ HANSER 跑在你自己电脑上，所有项目记录和台账都存在本地 SQL
   <a href="https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html"><kbd><img src="./docs/icons/cli/kimi-color.svg" width="16" height="16" valign="middle" alt="" /> Kimi Code CLI</kbd></a>
 </p>
 
-**30 款交互终端 CLI**（可在项目目录内直接启动交互使用）：
+**30 款交互终端 CLI**（在所选项目目录直接拉起原生交互终端）：
 
 <p>
   <a href="https://cursor.com/cli"><kbd><img src="./docs/icons/cli/cursor.svg" width="16" height="16" valign="middle" alt="" /> Cursor Agent</kbd></a> &nbsp;
@@ -132,7 +123,7 @@ HANSER 跑在你自己电脑上，所有项目记录和台账都存在本地 SQL
   <a href="https://www.trae.cn/download?product_type=cli"><kbd><img src="./docs/icons/cli/trae-color.svg" width="16" height="16" valign="middle" alt="" /> TRAE CLI</kbd></a>
 </p>
 
-**20 个内置 API 预设**（也支持任意兼容 OpenAI 接口的自定义地址，详见 [配置说明](docs/GUIDE.md#使用-api) · [预设清单](frontend/settings/presets.ts)）：
+**20 个内置 API 预设**（亦支持任意兼容 OpenAI 接口的自定义地址，详见 [配置说明](docs/GUIDE.md#使用-api) · [预设清单](frontend/settings/presets.ts)）：
 
 - **云端模型**
   <p>
@@ -175,16 +166,12 @@ npm run desktop
 ```
 
 - **网页版工作台**：运行 `npm start`，浏览器打开 [http://127.0.0.1:4317](http://127.0.0.1:4317)，点「填入示例」即可体验。
-- **一分钟离线演示**（免模型密钥）：运行 `npm run demo`，演示需求规则改动如何自动联动验收场景。
-- **代码与文档自检**：`npm run check` · `npm run lint` · `npm test` · `npm run postcheck`。
+- **一分钟离线演示**（免模型密钥）：运行 `npm run demo`，演示需求规则变更如何联动验收场景。
+- **质量与链接自检**：`npm run check` · `npm run lint` · `npm test` · `npm run postcheck`。
 
 <details>
-<summary>本地数据存放位置与旧版目录兼容说明</summary>
+<summary>本地数据目录与旧版兼容说明</summary>
 
 桌面端数据默认保存在 `%APPDATA%\HANSER Desktop`，网页端保存在仓库下的 `data/`（详见 [排障说明](docs/GUIDE.md#排查问题)）。桌面端优先读取 `HANSER_DESKTOP_HOME`，如未设置且新版目录为空，会自动兼容早期 `TASKFLOW_DESKTOP_HOME` / `%APPDATA%\Taskflow Desktop` 的历史记录（两套目录不会自动合并）。
 
 </details>
-
-## 更多文档
-
-[文档总导航](docs/README.md) · [现状与能力边界](docs/STATUS.md) · [实现架构](docs/PROTOTYPE_DESIGN.md) · [接口说明](docs/API.md) · [协作约定](AGENTS.md)

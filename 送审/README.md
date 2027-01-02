@@ -50,6 +50,7 @@ node --test tests/store.test.mjs
 | **HANSER 工程笔记** | [`HANSER-工程笔记.md`](HANSER-工程笔记.md) | 2026-11-10 至 2027-01-02 五阶段演进、踩坑复盘、V2.3 实战交付与送审前自查（与 [docs/engineering/HANSER-工程笔记.md](../docs/engineering/HANSER-工程笔记.md) 同步） |
 | **Git 提交历史索引** | [`HANSER-Git历史索引.md`](HANSER-Git历史索引.md) | 截至 2026-12-26 快照（`5cb01554`）全仓 1,825 个提交对象的时间线索引 |
 | **分支与合并索引** | [`HANSER-分支与合并索引.md`](HANSER-分支与合并索引.md) | 截至 2026-12-26 快照的分支、PR 合并与工作树演化记录 |
+| **设计与接口文档** | [文档总导航](../docs/README.md) · [现状与能力边界](../docs/STATUS.md) · [实现架构](../docs/PROTOTYPE_DESIGN.md) · [接口说明](../docs/API.md) · [协作约定](../AGENTS.md) | 系统模块结构、接口契约及已验证/待验证范围说明 |
 
 ---
 
