@@ -1,3 +1,5 @@
+> Taskflow 是 HANSER 当时的名称。
+
 # 黄昏遗迹 · 2D 横版平台跳跃手感切片（Godot 4）
 
 由 Taskflow 标准工作流（`godot4-3d-game` 栈 + `Gemini Neon (High)`）仅依据 **52 字简短需求**自动讨论收敛、编码并验收生成的纯代码 Godot 4 游戏垂直切片，零第三方素材、零手工改码。

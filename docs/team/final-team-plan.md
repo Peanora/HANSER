@@ -1,5 +1,7 @@
 # SE 课程最终大作业：6 人按模块升级与分工规划（FROZEN v1.0 · Agent 直发开工版）
 
+> 历史说明　2026-12-08 早期方案。文中的 v1.0 是方案版本，本机路径仅供存档。分工见[冲刺任务卡](team_division_plan.md)，平台版本见[发布说明](release-notes.md)。
+
 > **契约状态**：**FROZEN v1.0（已锁死）** — 无需再开会讨论字段名，6 个成员的 Coding Agent 直接按本文件与代码契约源开工。  
 > **唯一代码契约源（Single Source of Truth）**：
 > - 后端共享契约：[lib/core/contracts.mjs](file:///e:/学习资料（绝密）/不要点开/SE/teamwork/lib/core/contracts.mjs)（所有后端模块直接 `import`，严禁手拼枚举/路径字符串）

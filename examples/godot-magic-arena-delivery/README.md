@@ -1,3 +1,5 @@
+> Taskflow 是 HANSER 当时的名称。
+
 # 3D 魔法演武场 · 雷电与寒冰实训（Godot 4）
 
 由 Taskflow 标准工作流（`godot4-3d-game` 栈 + `Gemini Neon (High)`）仅依据 **69 字简短需求**自动讨论收敛、编码并验收生成的纯代码 3D Godot 4 游戏垂直切片，零第三方素材、零手工改码。

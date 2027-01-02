@@ -14,6 +14,8 @@
 
 每版只统计最终候选。五版最终复验的 Unity 测试均无失败或跳过，终审均无开放阻塞项，且全程未由人工改写候选游戏源码或放宽测试断言；同时五版均经历过多轮自动返工、阶段重试或平台/宿主排障后的受控检查点续跑，不属于单次零中断跑通，过程记录见各版 `record.json` 与 `evidence/`。体验报告单独记录仍需人工核验的项目。
 
+**附录与平台报告里的“0/17”“0/11”“0/15”不是测试失败。** 它们表示自动需求矩阵没有逐项对上 Unity 测试记录，实际测试结果以上表为准。
+
 原始需求追踪矩阵按测试编号核对证据。当时的[已有工程发布流程](../../lib/agentic/workflow/brownfield-nodes.mjs#L1640-L1651)只向矩阵传入整轮测试结果，缺少逐项映射。因此 V2.2 与 V2.3 报告中的零值表示未匹配到逐项通过记录，无法用来计算需求通过率。
 
 ## 如何复核 V2.3
@@ -24,7 +26,7 @@
 
 ## 如何复核 V2.2
 
-1. 对照[测试矩阵](V2.2/evidence/appendix-verification-rtm.md)和[用例索引](V2.2/evidence/cases.md)。矩阵 17 项均要求 browser 通道，自动匹配为 0/17，需求验证为 0/11。索引只供人工查阅。
+1. 对照[测试矩阵](V2.2/evidence/appendix-verification-rtm.md)和[用例索引](V2.2/evidence/cases.md)。矩阵 17 项都按浏览器测试登记，而游戏用的是 Unity 测试，所以自动匹配为 0/17、需求验证为 0/11。索引只供人工查阅。
 2. 对照[早期 PlayMode](V2.2/evidence/33492-PlayMode.xml)与[最终 PlayMode](V2.2/evidence/39132-PlayMode.xml)，搜索 `ContinueDriveFightSaveAndReloadFromProductionMenu` 核对续玩用例的结果。独立进程复验另计。
 3. 对照[版本记录](V2.2/record.json)与 [Windows 构建记录](V2.2/evidence/receipt.json)。再看[驾驶交易演示](V2.2/README.md)约第 17 秒的总账，核对银行、现金和购车支出。
 
